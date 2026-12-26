@@ -152,24 +152,22 @@ end
 addEventHandler("onResourceStart", getResourceRootElement(), resourceStart)
 
 local factions = {
-{"Edare Police","#507dde",80,125,222, 281},-- 1
-{"Criminal Investigation Department","#2f64e1",47,100,225, 265},-- 2
-{"Security Unit","#1953e6",25,83,230, 282},-- 3
-{"Pezeshk","#ff7700",255,119,0, 70},-- 4
-{"Hitman Agency","#7a0707",122,7,7, 117},-- 5
-{"Edare Amoozesh","#2fa1d6",47,161,214, 172},-- 6
-{"KhabarNegar","#cd5c5c",205,92,92, 295},-- 7
-{"Shahrdar","#ef179d",191, 24, 189, 153},-- 8
-{"Mechanic","#649c9e",100,156,158, 50},-- 9
-
-{"Tokyo Gang","#cf9c0a",255, 255, 255, 108},-- 10
-{"Piky Gang","#00FFF7",255, 255, 255, 178},-- 11
-{"Virus Gang","#FF2D00",255,255,255, 255},-- 12
-{"Gang - oFF","#9400FF",255, 255, 255, 223},-- 13
-{"CraCkPoTs Gang","#9400FF",255, 255, 255, 223},-- 14
-{"Grove Street","#008000",255, 255, 255, 270},-- 15
-
-{"Hackers","#686e9b",104,110,155, 210},-- 16
+	{"Edare Police","#507dde",80,125,222,265}, -- 1 PD
+	{"Criminal Investigation Department","#2f64e1",47,100,225,126}, -- 2 FBI
+	{"Security Unit","#1953e6",25,83,230,282}, -- 3 NG
+	{"Pezeshk","#ff7700",255,119,0,258}, -- 4 Medic
+	{"ICA","#ffffff",255,255,255,279}, -- 5 ICA
+	{"Edare Amoozesh","#2fa1d6",47,161,214,227}, -- 6 Training
+	{"KhabarNegar","#cd5c5c",205,92,92,187}, -- 7 Khabar Negari
+	{"Disabled Faction","#777777",255,255,255,0}, -- 8 retired
+	{"Mechanic","#649c9e",100,156,158,268}, -- 9 Mechanic
+	{"Disabled Faction","#777777",255,255,255,0}, -- 10 retired
+	{"Disabled Faction","#777777",255,255,255,0}, -- 11 retired
+	{"Disabled Faction","#777777",255,255,255,0}, -- 12 retired
+	{"Disabled Faction","#777777",255,255,255,0}, -- 13 retired
+	{"Disabled Faction","#777777",255,255,255,0}, -- 14 retired
+	{"Disabled Faction","#777777",255,255,255,0}, -- 15 retired
+	{"Disabled Faction","#777777",255,255,255,0}, -- 16 retired
 }
 
 local BlipsTable = {

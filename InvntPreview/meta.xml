@@ -4,4 +4,6 @@
     <file src="index.html" />
     <file src="style.css" />
     <file src="app.js" />
+    <file src="libs/react.production.min.js" />
+    <file src="libs/react-dom.production.min.js" />
 </meta>

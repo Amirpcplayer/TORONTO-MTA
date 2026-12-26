@@ -1,17 +1,28 @@
 const $=id=>document.getElementById(id);
 const root=$("f1"),modal=$("nameModal"),nameInput=$("nameInput"),nameError=$("nameError");
 function callLua(name,...args){if(window.mta&&typeof window.mta.triggerEvent==="function")window.mta.triggerEvent(name,...args);}
+function setAvatar(model){
+ const id=Number(model),avatar=$("avatar");
+ avatar.onerror=()=>{avatar.onerror=null;avatar.src="http://mta/ID/Files/Avatars/None.png";};
+ if(!Number.isInteger(id)||id<1||id>312){avatar.src="http://mta/ID/Files/Avatars/None.png";return;}
+ avatar.src="http://mta/ID/Files/Avatars/"+id+".png";
+}
 window.setF1Data=data=>{
  if(!data||typeof data!=="object")return;
  const map={Money:"statMoney","Bank-Money":"statBank",Gold:"statGold",Lvl:"statLevel","Fac/Fam":"statFaction",FP:"statFP","Member-ShipDays":"statMember",Spawn:"statSpawn",Respect:"statRespect","Phone-Number":"statPhone","Car-Slot":"statCars",Warns:"statWarns"};
- Object.entries(map).forEach(([key,id])=>{if(data[key]!==undefined&&data[key]!==null)$(id).textContent=String(data[key]);});
+ Object.entries(map).forEach(([key,id])=>{
+  const node=$(id);
+  if(node&&data[key]!==undefined&&data[key]!==null)node.textContent=String(data[key]);
+ });
+ if(data.Skin!==undefined&&data.Skin!==null)setAvatar(data.Skin);
+ if(data.PlayerName)$("playerName").textContent=String(data.PlayerName);
+ if(data.PlayerID!==undefined&&data.PlayerID!==null)$("playerId").textContent=String(data.PlayerID);
+ callLua("f1:browserDebug","setF1Data received; keys="+Object.keys(data).join(","));
 };
 window.setF1Profile=data=>{
  $("playerName").textContent=data?.name||"—";
  $("playerId").textContent=data?.id??"—";
- const avatar=$("avatar"),model=Number(data?.model)||0;
- avatar.onerror=()=>{avatar.onerror=null;avatar.src="http://mta/ID/Files/Avatars/0.png";};
- avatar.src="http://mta/ID/Files/Avatars/"+model+".png";
+ if(Number(data?.model)>0)setAvatar(data.model);
 };
 window.openF1Animation=()=>{root.classList.remove("hidden","closing","opening");void root.offsetWidth;root.classList.add("opening");};
 window.closeF1Animation=()=>{root.classList.remove("opening");root.classList.add("closing");setTimeout(()=>root.classList.add("hidden"),190);};
@@ -44,4 +55,5 @@ $("nameCheck").addEventListener("click",()=>{const value=validateName();if(value
 $("nameApply").addEventListener("click",()=>{const value=validateName();if(value)callLua("f1:changeName",value);});
 nameInput.addEventListener("input",()=>nameError.textContent="");
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!modal.classList.contains("hidden"))modal.classList.add("hidden");else callLua("f1:close");}});
+callLua("f1:browserDebug","F1 app.js loaded; CEF bridge="+(!!(window.mta&&window.mta.triggerEvent)));
 callLua("f1:cefReady");

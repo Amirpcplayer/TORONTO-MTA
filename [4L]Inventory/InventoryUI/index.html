@@ -2,19 +2,55 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="style.css?v=20261226e">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css?v=20261227f">
 </head>
 <body>
-<main id="inventory">
-  <header><span>INVENTORY</span><button id="close" aria-label="Close">×</button></header>
-  <section id="slots" aria-label="Inventory slots"></section>
-  <nav id="actions" class="hidden">
-    <button id="primary"></button>
-    <button id="drop">DROP</button>
-    <button id="delete">DELETE</button>
-  </nav>
+<main id="inventory" class="hidden">
+  <header class="topbar">
+    <div class="brand">4L</div>
+    <div class="heading">
+      <b>INVENTORY</b>
+      <span>PLAYER ITEMS</span>
+    </div>
+    <div class="slot-count"><strong id="occupiedCount">0</strong><span>/ 30 SLOTS</span></div>
+    <button id="close" aria-label="Close">×</button>
+  </header>
+
+  <div class="inventory-layout">
+    <section class="items-card">
+      <div class="section-heading"><span>ITEM STORAGE</span><span class="section-note">DRAG TO MOVE</span></div>
+      <div id="slots" aria-label="Inventory slots"></div>
+    </section>
+
+    <aside class="details-card">
+      <div class="section-heading">ITEM DETAILS</div>
+      <div id="itemPreview" class="item-preview"><span>—</span></div>
+      <div class="item-info">
+        <small>SELECTED ITEM</small>
+        <b id="itemName">No item selected</b>
+      </div>
+      <div class="item-info">
+        <small>ITEM ID</small>
+        <b id="itemId">—</b>
+      </div>
+      <div class="item-info">
+        <small>QUANTITY</small>
+        <b id="itemAmount">—</b>
+      </div>
+      <div class="detail-hint">Select an item to use, sell, drop or delete it. Drag an item onto another slot to move it.</div>
+    </aside>
+  </div>
+
+  <footer class="bottom-bar">
+    <span id="statusText">Select an item to view its actions.</span>
+    <nav id="actions" class="hidden">
+      <button id="primary" class="primary-action">USE</button>
+      <button id="drop">DROP</button>
+      <button id="delete" class="danger-action">DELETE</button>
+    </nav>
+  </footer>
 </main>
-<script src="app.js?v=20261226e"></script>
+<script src="app.js?v=20261227f"></script>
 </body>
 </html>

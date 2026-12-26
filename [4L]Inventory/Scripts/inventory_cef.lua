@@ -7,6 +7,7 @@ local pendingInventory = nil
 local inventoryCache = {}
 local openTimer = nil
 local browserRetryTimer = nil
+local closeAnimationTimer = nil
 
 guiSetVisible(browserGUI, false)
 
@@ -132,8 +133,10 @@ addEventHandler("ShowInventoryForPlayer", root, function(inventoryData, showMode
 	outputDebugString("[4L]Inventory CEF: ShowInventoryForPlayer event received; mode="..tostring(showMode), 3)
 	updateInventoryUI(playerInventory)
 	if showMode ~= 1 then
+		if isTimer(closeAnimationTimer) then killTimer(closeAnimationTimer) end
 		inventoryOpen = true
 		guiSetVisible(browserGUI, true)
+		executeBrowserJavascript(inventoryBrowser, "if(window.inventoryOpenAnimation) window.inventoryOpenAnimation();")
 		showCursor(true)
 		setElementData(localPlayer, "disAll", true)
 		showChat(false)
@@ -145,11 +148,16 @@ end)
 local function closeInventory()
 	if not inventoryOpen then return end
 	inventoryOpen = false
-	guiSetVisible(browserGUI, false)
-	showCursor(false)
-	showChat(true)
-	setPlayerHudComponentVisible("radar", true)
-	setElementData(localPlayer, "disAll", false)
+	executeBrowserJavascript(inventoryBrowser, "if(window.inventoryCloseAnimation) window.inventoryCloseAnimation();")
+	if isTimer(closeAnimationTimer) then killTimer(closeAnimationTimer) end
+	closeAnimationTimer = setTimer(function()
+		closeAnimationTimer = nil
+		guiSetVisible(browserGUI, false)
+		showCursor(false)
+		showChat(true)
+		setPlayerHudComponentVisible("radar", true)
+		setElementData(localPlayer, "disAll", false)
+	end, 230, 1)
 end
 
 addEvent("inventory:close", true)

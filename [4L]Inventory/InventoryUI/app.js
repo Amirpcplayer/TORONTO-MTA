@@ -18,13 +18,45 @@ function notifyMTA(eventName, ...args) {
     }
 }
 
+// Accept both named Lua fields and numeric Lua/JSON arrays.
+// JSON arrays are zero-based in JavaScript: [itemID, amount].
+function readItem(raw) {
+    if (Array.isArray(raw)) {
+        return {
+            id: Number(raw[0] ?? raw[1] ?? 0) || 0,
+            amount: Number(raw[1] ?? raw[2] ?? 0) || 0
+        };
+    }
+
+    if (!raw || typeof raw !== "object") {
+        return { id: 0, amount: 0 };
+    }
+
+    return {
+        id: Number(raw.Item ?? raw.item ?? raw.ItemID ?? raw.itemID ?? raw.id ?? raw[1] ?? 0) || 0,
+        amount: Number(raw.Amount ?? raw.amount ?? raw.count ?? raw.quantity ?? raw[2] ?? 0) || 0
+    };
+}
+
 window.setInventory = function(data) {
     console.log("[INV DEBUG] Raw CEF data:", JSON.stringify(data));
-    inventory = Array.isArray(data)
-        ? data
-        : (data && typeof data === "object"
-            ? Object.keys(data).sort((a, b) => Number(a) - Number(b)).map(key => data[key])
-            : []);
+
+    // Also tolerate wrapped payloads in case the server sends { inventory: [...] }.
+    let source = data;
+    if (source && !Array.isArray(source) && typeof source === "object") {
+        source = source.inventory ?? source.slots ?? source.items ?? source;
+    }
+
+    if (Array.isArray(source)) {
+        inventory = source;
+    } else if (source && typeof source === "object") {
+        inventory = Object.keys(source)
+            .filter(key => /^\\d+$/.test(key))
+            .sort((a, b) => Number(a) - Number(b))
+            .map(key => source[key]);
+    } else {
+        inventory = [];
+    }
 
     selected = 0;
     actions.classList.add("hidden");
@@ -33,11 +65,15 @@ window.setInventory = function(data) {
     let occupied = 0;
 
     for (let i = 1; i <= 30; i++) {
-        const item = inventory[i - 1] || {};
-        const id = Number(item.Item ?? item.item ?? item[1]) || 0;
-        const amount = Number(item.Amount ?? item.amount ?? item[2]) || 0;
+        const raw = inventory[i - 1] ?? inventory[i] ?? {};
+        const values = readItem(raw);
+        const id = values.id;
+        const amount = values.amount;
         const filled = id > 0 && amount > 0;
-        console.log("[INV DEBUG] Slot", i, "ID:", id, "Amount:", amount, "Filled:", filled);
+
+        console.log("[INV DEBUG] Slot", i, "Raw:", JSON.stringify(raw),
+            "ID:", id, "Amount:", amount, "Filled:", filled);
+
         if (filled) occupied++;
 
         const cell = document.createElement("button");
@@ -50,7 +86,6 @@ window.setInventory = function(data) {
             img.src = imagePath(id);
             img.alt = "Item " + id;
 
-            // Keep the item identifiable even if its image file fails to load.
             img.addEventListener("error", function() {
                 img.remove();
                 const fallback = document.createElement("span");
@@ -72,21 +107,20 @@ window.setInventory = function(data) {
         slotsRoot.appendChild(cell);
     }
 
+    console.log("[INV DEBUG] Final occupied slots:", occupied);
     notifyMTA("inventory:cefRendered", occupied);
 };
 
 function selectSlot(slot) {
-    const item = inventory[slot - 1] || {};
-    if (!(Number(item.Item ?? item.item ?? item[1]) > 0 &&
-          Number(item.Amount ?? item.amount ?? item[2]) > 0)) return;
+    const values = readItem(inventory[slot - 1] ?? inventory[slot] ?? {});
+    if (!(values.id > 0 && values.amount > 0)) return;
 
     selected = slot;
     document.querySelectorAll(".slot").forEach(el => {
         el.classList.toggle("selected", Number(el.dataset.slot) === slot);
     });
 
-    const itemID = Number(item.Item ?? item.item ?? item[1]) || 0;
-    primary.textContent = isSellable(itemID) ? "SELL" : "USE";
+    primary.textContent = isSellable(values.id) ? "SELL" : "USE";
     actions.classList.remove("hidden");
 }
 
@@ -104,5 +138,4 @@ document.addEventListener("keydown", e => {
     if (e.key === "Escape") notifyMTA("inventory:close");
 });
 
-// Handshake proves that app.js loaded, not just the HTML document.
 notifyMTA("inventory:cefReady");

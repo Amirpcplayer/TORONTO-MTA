@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 const root=$("f1"),modal=$("nameModal"),nameInput=$("nameInput");
-let currentPage="store";
+let currentPage="overview";
 function mta(name,...args){if(window.mta&&typeof window.mta.triggerEvent==="function")window.mta.triggerEvent(name,...args)}
 window.setF1Data=data=>{
  const map={Money:"statMoney","Bank-Money":"statBank",Gold:"statGold",Lvl:"statLevel","Fac/Fam":"statFaction",FP:"statFP","Member-ShipDays":"statMember",Spawn:"statSpawn",Respect:"statRespect","Phone-Number":"statPhone","Car-Slot":"statCars",Warns:"statWarns"};
@@ -20,11 +20,9 @@ window.closeF1NameDialog=()=>modal.classList.add("hidden");
 function setPage(page){
  currentPage=page;
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ $("overview").classList.toggle("hidden",page!=="overview");
  $("storePage").classList.toggle("hidden",page!=="store");
  $("spawnPage").classList.toggle("hidden",page!=="spawn");
- $("overview").classList.toggle("hidden",page!=="store");
- $("eyebrow").textContent=page==="store"?"YOUR ACCOUNT":"PREFERRED LOCATION";
- $("pageTitle").textContent=page==="store"?"Overview":"Spawn location";
 }
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
 $("close").addEventListener("click",()=>mta("f1:close"));

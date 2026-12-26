@@ -16,8 +16,12 @@ if inventoryBrowser then
 	addEventHandler("onClientBrowserDocumentReady", inventoryBrowser, function()
 		browserReady = true
 		if pendingInventory then
-			executeBrowserJavascript(inventoryBrowser, "setInventory("..toJSON(pendingInventory)..")")
-			pendingInventory = nil
+			local ok = executeBrowserJavascript(inventoryBrowser, "setInventory("..toJSON(pendingInventory)..")")
+			if ok then
+				pendingInventory = nil
+			else
+				outputDebugString("[4L]Inventory CEF: browser rejected queued inventory data.", 1)
+			end
 		end
 	end)
 end
@@ -25,12 +29,25 @@ end
 local function updateInventoryUI(data)
 	local slots = {}
 	for i = 1, 30 do
-		local item = data and data[i] or {}
-		slots[i] = { Item = tonumber(item.Item) or 0, Amount = tonumber(item.Amount) or 0 }
+		local item = data and (data[i] or data[tostring(i)]) or {}
+		if type(item) ~= "table" then item = {} end
+		local itemID = tonumber(item.Item or item.item or item[1]) or 0
+		local amount = tonumber(item.Amount or item.amount or item[2]) or 0
+		if itemID <= 0 or amount <= 0 then itemID, amount = 0, 0 end
+		slots[i] = { Item = itemID, Amount = amount }
 	end
 	inventoryCache = slots
+	local occupied = 0
+	for i = 1, 30 do
+		if slots[i].Item > 0 then occupied = occupied + 1 end
+	end
+	outputDebugString("[4L]Inventory CEF: received "..occupied.." occupied slots.", 3)
 	if browserReady and inventoryBrowser then
-		executeBrowserJavascript(inventoryBrowser, "setInventory("..toJSON(slots)..")")
+		local ok = executeBrowserJavascript(inventoryBrowser, "setInventory("..toJSON(slots)..")")
+		if not ok then
+			pendingInventory = slots
+			outputDebugString("[4L]Inventory CEF: failed to pass data to browser; queued for retry.", 1)
+		end
 	else
 		pendingInventory = slots
 	end
@@ -42,7 +59,7 @@ addEventHandler("ShowInventoryForPlayer", localPlayer, function(thePlayer, inven
 	-- The direct array is sent separately because element-keyed tables are not reliable in CEF event payloads.
 	local playerInventory = directInventory
 	if type(playerInventory) ~= "table" and type(inventoryData) == "table" then
-		playerInventory = inventoryData[thePlayer] or inventoryData
+		playerInventory = inventoryData[thePlayer] or inventoryData[tostring(thePlayer)] or inventoryData
 	end
 	if type(playerInventory) ~= "table" then
 		outputDebugString("[4L]Inventory CEF: invalid inventory payload received.", 2)

@@ -6,7 +6,7 @@ let selected=0;
 function imagePath(id){return "http://mta/local/Items/"+id+(id===39||id===42?".PNG":".png");}
 function isSellable(id){return id===11||id===4||(id>=30&&id<=36)||(id>=39&&id<=49);}
 function setInventory(data){
- inventory=Array.isArray(data)?data:[];
+ inventory=Array.isArray(data)?data:(data&&typeof data==="object"?Object.keys(data).sort((a,b)=>Number(a)-Number(b)).map(key=>data[key]):[]);
  selected=0; actions.classList.add("hidden"); slotsRoot.innerHTML="";
  for(let i=1;i<=30;i++){
   const item=inventory[i-1]||{Item:0,Amount:0};

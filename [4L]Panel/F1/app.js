@@ -3,7 +3,7 @@ const root=$("f1"),modal=$("nameModal"),nameInput=$("nameInput");
 let currentPage="store";
 function mta(name,...args){if(window.mta&&typeof window.mta.triggerEvent==="function")window.mta.triggerEvent(name,...args)}
 window.setF1Data=data=>{
- const map={Money:"statMoney","Bank-Money":"statBank",Gold:"statGold",Lvl:"statLevel","Fac/Fam":"statFaction",FP:"statFP"};
+ const map={Money:"statMoney","Bank-Money":"statBank",Gold:"statGold",Lvl:"statLevel","Fac/Fam":"statFaction",FP:"statFP","Member-ShipDays":"statMember",Spawn:"statSpawn",Respect:"statRespect","Phone-Number":"statPhone","Car-Slot":"statCars",Warns:"statWarns"};
  Object.entries(map).forEach(([key,id])=>$(id).textContent=data?.[key]??"—");
 };
 window.setF1Profile=(name,id,model,logged)=>{

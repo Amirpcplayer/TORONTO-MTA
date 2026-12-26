@@ -8,18 +8,16 @@ local function setInventoryVisible(state)
     isOpen = state and true or false
     showCursor(isOpen)
     if isElement(browser) then
-        setBrowserInputEnabled(browser, isOpen)
         setBrowserRenderingPaused(browser, not isOpen)
+        if isOpen then
+            focusBrowser(browser)
+        end
     end
 end
 
-local function createInventoryBrowser()
-    if isElement(browser) then
-        return
-    end
-
-    -- React is loaded from unpkg, so this browser must allow remote resources.
-    browser = createBrowser(screenW, screenH, false, true)
+addEventHandler("onClientResourceStart", resourceRoot, function()
+    -- Local mode is required for MTA local files and Lua/JavaScript events.
+    browser = createBrowser(screenW, screenH, true, true)
     if not browser then
         outputChatBox("#E45D70[Inventory] #FFFFFFCEF browser could not be created.", 255, 255, 255, true)
         return
@@ -28,14 +26,14 @@ local function createInventoryBrowser()
     addEventHandler("onClientBrowserCreated", browser, function()
         local ok = loadBrowserURL(source, "http://mta/local/index.html")
         if not ok then
-            outputChatBox("#E45D70[Inventory] #FFFFFFCould not load InvntPreview/index.html.", 255, 255, 255, true)
+            browserFailed = true
+            outputChatBox("#E45D70[Inventory] #FFFFFFCould not load local index.html.", 255, 255, 255, true)
         end
     end)
 
     addEventHandler("onClientBrowserDocumentReady", browser, function()
         browserReady = true
         browserFailed = false
-        setBrowserInputEnabled(source, isOpen)
         setBrowserRenderingPaused(source, not isOpen)
         outputChatBox("#65DDB4[Inventory] #FFFFFFPreview loaded. Use /invnt to open it.", 255, 255, 255, true)
     end)
@@ -48,29 +46,42 @@ local function createInventoryBrowser()
     addEventHandler("onClientBrowserConsoleMessage", browser, function(message)
         outputDebugString("[InvntPreview CEF] "..tostring(message), 2)
     end)
-end
-
-addEventHandler("onClientResourceStart", resourceRoot, function()
-    -- Request the React CDN domain before creating a browser that can access it.
-    requestBrowserDomains({"unpkg.com"}, true, function(accepted)
-        if accepted then
-            createInventoryBrowser()
-        else
-            outputChatBox("#E45D70[Inventory] #FFFFFFAllow unpkg.com in the MTA browser whitelist, then restart InvntPreview.", 255, 255, 255, true)
-        end
-    end)
 end)
 
 addCommandHandler("invnt", function()
     if not isElement(browser) then
-        outputChatBox("#E45D70[Inventory] #FFFFFFPreview browser is not ready. Check the browser whitelist prompt and resource state.", 255, 255, 255, true)
+        outputChatBox("#E45D70[Inventory] #FFFFFFBrowser is not initialized. Check whether InvntPreview is started.", 255, 255, 255, true)
+        return
+    end
+    if not browserReady then
+        outputChatBox("#E4B85D[Inventory] #FFFFFFPreview is still loading. Wait a few seconds and try again.", 255, 255, 255, true)
         return
     end
     if browserFailed then
-        outputChatBox("#E45D70[Inventory] #FFFFFFThe preview page failed to load. Check the CEF message in debugscript 3.", 255, 255, 255, true)
+        outputChatBox("#E45D70[Inventory] #FFFFFFPreview failed to load. Check debugscript 3.", 255, 255, 255, true)
         return
     end
     setInventoryVisible(not isOpen)
+end)
+
+-- Forward mouse movement and clicks to the CEF browser texture.
+addEventHandler("onClientCursorMove", root, function()
+    if not isOpen or not isElement(browser) then return end
+    local x, y = getCursorPosition()
+    if x and y then
+        injectBrowserMouseMove(browser, x * screenW, y * screenH)
+    end
+end)
+
+addEventHandler("onClientClick", root, function(button, state)
+    if not isOpen or not isElement(browser) then return end
+    if button == "left" or button == "right" or button == "middle" then
+        if state == "down" then
+            injectBrowserMouseDown(browser, button)
+        else
+            injectBrowserMouseUp(browser, button)
+        end
+    end
 end)
 
 addEvent("invnt:close", true)

@@ -1909,6 +1909,10 @@ setElementData(semsar,"PedGM",true)
 
 
 addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,slot)
+	if not isElement(thePlayer) or not Inv[thePlayer] then return end
+	local usedItemID = tonumber(elementID[source])
+	if not usedItemID then return end
+
 	if elementID[source] == 1 then
 		local hp = getElementHealth(thePlayer)
 		
@@ -2029,6 +2033,12 @@ addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,slot)
 		
 		sendPlayerMessage("#00FF00* Shoma Az Poison Bullet Estefade Kardid!",thePlayer)
 	end
+
+	if elementID[source] == 26 then
+		setElementData(thePlayer,"fireBullet",true)
+		TakePlayerItem(thePlayer,slot,1)
+		sendPlayerMessage("#00FF00* Shoma Az Fire Bullet Estefade Kardid!",thePlayer)
+	end
 	
 	if elementID[source] == 21 then
 		smokePlayer(thePlayer,slot)
@@ -2062,53 +2072,61 @@ addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,slot)
 		giveWeapon(thePlayer,42,2000000,true)
 	end 
 
+	local function addPermanentGun(player,weaponID,itemSlot)
+		local rawData = accSys:GetPlayerData(player,"pDguns")
+		local decoded = type(rawData) == "table" and rawData or fromJSON(tostring(rawData or "[]"))
+		if type(decoded) ~= "table" then decoded = {} end
+
+		local normalized = {}
+		local alreadyOwned = false
+		for _,entry in ipairs(decoded) do
+			local existingWeapon = type(entry) == "table" and tonumber(entry[1]) or tonumber(entry)
+			if existingWeapon then
+				table.insert(normalized,{existingWeapon})
+				if existingWeapon == weaponID then alreadyOwned = true end
+			end
+		end
+
+		if alreadyOwned then
+			sendPlayerMessage("#ff0000[Weapon-System]:#ffffff Shoma In Silah Ra Ghablan Daeemi Darid.",player)
+			return false
+		end
+
+		table.insert(normalized,{weaponID})
+		local encoded = toJSON(normalized)
+		if not encoded then return false end
+		accSys:SetPlayerData(player,"pDguns",encoded)
+		TakePlayerItem(player,itemSlot,1)
+		outputChatBox("#9c9c9c[Weapon-System]: #ffffffPlayer "..getPlayerName(player).." Yek #9c9c9c"..getWeaponNameFromID(weaponID).." #ffffffDaeemi Daryaft Kard!",root,0,0,0,true)
+		return true
+	end
+
 	if elementID[source] == 62 then
-	DaeemiGuns = accSys:GetPlayerData(thePlayer, "pDguns")
-	RandomGun = 22
-	DaeemiGunsT = fromJSON(DaeemiGuns)
-	table.insert(DaeemiGunsT,{RandomGun})
-	DaeemiGunsS = toJSON(DaeemiGunsT)
-	accSys:SetPlayerData(thePlayer, "pDguns",DaeemiGunsS)
-	TakePlayerItem( thePlayer ,slot,1)
-	outputChatBox("#9c9c9c[Weapon-System]: #ffffffPlayer "..getPlayerName(thePlayer).." Yek #9c9c9c"..getWeaponNameFromID(RandomGun).." #ffffffDaeemi Daryaft Kard !",root,0,0,0,true)
-	DaeemiGuns , RandomGun , DaeemiGunsT , DaeemiGunsS = nil , nil , nil , nil 
-	end
-	if elementID[source] == 63 then
-	DaeemiGuns = accSys:GetPlayerData(thePlayer, "pDguns")
-	RandomGun = 1
-	DaeemiGunsT = fromJSON(DaeemiGuns)
-	table.insert(DaeemiGunsT,{RandomGun})
-	DaeemiGunsS = toJSON(DaeemiGunsT)
-	accSys:SetPlayerData(thePlayer, "pDguns",DaeemiGunsS)
-	TakePlayerItem( thePlayer ,slot,1)
-	outputChatBox("#9c9c9c[Weapon-System]: #ffffffPlayer "..getPlayerName(thePlayer).." Yek #9c9c9c"..getWeaponNameFromID(RandomGun).." #ffffffDaeemi Daryaft Kard !",root,0,0,0,true)
-	DaeemiGuns , RandomGun , DaeemiGunsT , DaeemiGunsS = nil , nil , nil , nil 
-	end
-	if elementID[source] == 64 then
-	DaeemiGuns = accSys:GetPlayerData(thePlayer, "pDguns")
-	RandomGun = 5
-	DaeemiGunsT = fromJSON(DaeemiGuns)
-	table.insert(DaeemiGunsT,{RandomGun})
-	DaeemiGunsS = toJSON(DaeemiGunsT)
-	accSys:SetPlayerData(thePlayer, "pDguns",DaeemiGunsS)
-	TakePlayerItem( thePlayer ,slot,1)
-	outputChatBox("#9c9c9c[Weapon-System]: #ffffffPlayer "..getPlayerName(thePlayer).." Yek #9c9c9c"..getWeaponNameFromID(RandomGun).." #ffffffDaeemi Daryaft Kard !",root,0,0,0,true)
-	DaeemiGuns , RandomGun , DaeemiGunsT , DaeemiGunsS = nil , nil , nil , nil 
+		addPermanentGun(thePlayer,22,slot)
+	elseif elementID[source] == 63 then
+		addPermanentGun(thePlayer,1,slot)
+	elseif elementID[source] == 64 then
+		addPermanentGun(thePlayer,5,slot)
 	end
 	if elementID[source] >= 50 and elementID[source] <=55 then 
 	createNewDrugerAndMatBox(thePlayer,elementID[source])
 	TakePlayerItem( thePlayer ,slot,1)
 	end
 	end)
-	addEventHandler("onPlayerSpawn",root,function()
-	if accSys:GetPlayerData(source,"pJailTime") > 5 then return end
-	SpawnG = accSys:GetPlayerData(source, "pDguns")
-	SpawnT = fromJSON(SpawnG)
-	for i=1,#SpawnT do 
-		giveWeapon(source,SpawnT[i][1],350)
+addEventHandler("onPlayerSpawn",root,function()
+	if (tonumber(accSys:GetPlayerData(source,"pJailTime")) or 0) > 5 then return end
+	local rawData = accSys:GetPlayerData(source,"pDguns")
+	local decoded = type(rawData) == "table" and rawData or fromJSON(tostring(rawData or "[]"))
+	if type(decoded) ~= "table" then return end
+
+	for _,entry in ipairs(decoded) do
+		local weaponID = type(entry) == "table" and tonumber(entry[1]) or tonumber(entry)
+		if weaponID and weaponID >= 0 and weaponID <= 46 then
+			giveWeapon(source,weaponID,350)
+		end
 	end
-	SpawnG,SpawnT = nil , nil
 end)
+
 createNewDrugerAndMatBoxElement = {
 	Obj = {},
 }

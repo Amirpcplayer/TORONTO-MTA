@@ -356,29 +356,39 @@ function GetPlayerDataOffline(pID,data)
 end
 
 function GetPlayerData(Player,Data)
-	if Player and isElement(Player) and getElementType(Player) == "player" then
-		if getElementData(Player,"loggedIn") == true then
-			local tempID = tonumber(playerID[Player])
-			if AccountsTable[tempID] then
-				if AccountsTable[tempID][Data] then
-					return AccountsTable[tempID][Data]
-				end
-			end
-		end
+	if not Player or not isElement(Player) or getElementType(Player) ~= "player"
+		or getElementData(Player,"loggedIn") ~= true then
+		return false
+	end
+	local tempID = tonumber(playerID[Player])
+	local account = tempID and AccountsTable[tempID]
+	if account and account[Data] ~= nil then
+		return account[Data]
 	end
 	return false
 end
 
 function SetPlayerData(Player,Data,Value)
-	if getElementData(Player,"loggedIn") == true then
-		local tempID = tonumber(playerID[Player])
-		if AccountsTable[tempID][Data] then
-			AccountsTable[tempID][Data] = Value
-			dbExec(getMySQLC(),"UPDATE `accounts` SET `"..Data.."` = '"..Value.."' WHERE `pID` = '"..tonumber(AccountsTable[tempID]["pID"]).."'")
-			return true
-		end
+	if not Player or not isElement(Player) or getElementType(Player) ~= "player"
+		or getElementData(Player,"loggedIn") ~= true then
+		return false
 	end
-	return false
+	Data = tostring(Data or "")
+	if not Data:match("^[%w_]+$") then return false end
+
+	local tempID = tonumber(playerID[Player])
+	local account = tempID and AccountsTable[tempID]
+	if not account or account[Data] == nil then return false end
+
+	local accountID = tonumber(account["pID"])
+	if not accountID or not getMySQLC() then return false end
+	if not dbExec(getMySQLC(),
+		"UPDATE `accounts` SET `" .. Data .. "` = ? WHERE `pID` = ?",
+		Value, accountID) then
+		return false
+	end
+	account[Data] = Value
+	return true
 end
 
 -- Guest System

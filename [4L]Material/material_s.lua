@@ -81,7 +81,6 @@ SpawnKeshtiLoc = {
 	{2926,427,7.19}, -- Rosta 2 Biz
 }
 function SpawnBedeKeshti(thePlayer)
-	setElementData(root,"Mafia:ShipActive",true,false)
    --if accSys:GetPlayerData(thePlayer,"pAdmin") >= 13 then
         --if (thePlayer) then
 			local ShansKeshti = math.random(1,5)
@@ -358,6 +357,7 @@ function SpawnBedeKeshti(thePlayer)
 				end)
 ---------------------------------------------------------------------------------------------
 			if (Keshti1) and (Keshti2) and (Keshti3) and (Keshti4) and (Keshti5) and (Keshti6) and (KBlip) and (easing) and (Rocket1) and (Rocket2) and (Lamp) then
+				setElementData(root,"Mafia:ShipActive",true,false)
 				outputChatBox("#FFFF00[Keshti-Alarm] #FFFFFFKeshti Material Ba Movafaghiat Create Shod.",thePlayer,255,255,255,true)
 				SendMafia("#FFFF00[Keshti-Alarm] #FFFFFFKeshti Hamele Material Spawn Shod!")
 			setTimer( function ()

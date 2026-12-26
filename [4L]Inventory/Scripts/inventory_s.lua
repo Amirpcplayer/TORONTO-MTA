@@ -2131,33 +2131,49 @@ createNewDrugerAndMatBoxElement = {
 	Obj = {},
 }
 function createNewDrugerAndMatBox(Player,ItemID)
-	positionPlayer = {getElementPosition(Player)}
-	createNewDrugerAndMatBoxElement.Obj[Player] = createObject(1271,positionPlayer[1],positionPlayer[2],positionPlayer[3])
-	setElementData(createNewDrugerAndMatBoxElement.Obj[Player],"Item:Value",ItemsTable[ItemID][2])
-	setElementData(createNewDrugerAndMatBoxElement.Obj[Player],"Item:Type",ItemsTable[ItemID][3])
+	if not isElement(Player) then return false end
+	ItemID = tonumber(ItemID)
+	if not ItemID or not ItemsTable[ItemID] or not ItemsTable[ItemID][2] or not ItemsTable[ItemID][3] then return false end
+
+	local x,y,z = getElementPosition(Player)
+	local object = createObject(1271,x,y,z)
+	if not isElement(object) then return false end
+
+	createNewDrugerAndMatBoxElement.Obj[Player] = object
+	setElementData(object,"Item:Value",tonumber(ItemsTable[ItemID][2]))
+	setElementData(object,"Item:Type",tonumber(ItemsTable[ItemID][3]))
+	return true
 end
 
-function repairClickedVehicle( button, state, player )
-	if getElementModel(source) == 1271 then 
-		if getElementData(source,"Item:Value") ~= false then 
-			if tonumber(getElementData(source,"Item:Value")) == 0 then 
-				setElementData(source,"Item:Value",false)
-				setElementData(source,"Item:Type",false)
-				destroyElement(source)
-			else
-				setElementData(source,"Item:Value",tonumber(getElementData(source,"Item:Value"))-1000)
-				if getElementData(source,"Item:Type") == 1 then 
-					accSys:SetPlayerData(player,"pDrugs",tonumber(accSys:GetPlayerData(player,"pDrugs"))+1000)
-					outputChatBox("Shoma Az Dakhel In Jabe Meghdar 1000 Geram Drug Bardshtin !",player,255,255,0,true)
-				else
-					accSys:SetPlayerData(player,"pMats",tonumber(accSys:GetPlayerData(player,"pMats"))+1000)
-					outputChatBox("Shoma Az Dakhel In Jabe Meghdar 1000 Geram Material Bardshtin !",player,255,255,0,true)
-				end
-			end
-		end	
+function repairClickedVehicle(button,state,player)
+	if not isElement(source) or getElementModel(source) ~= 1271 then return end
+	if not isElement(player) or getElementType(player) ~= "player" then return end
+
+	local remaining = tonumber(getElementData(source,"Item:Value"))
+	local itemType = tonumber(getElementData(source,"Item:Type"))
+	-- Ignore ordinary map objects that also use model 1271.
+	if not remaining or not itemType or remaining <= 0 then return end
+	if itemType ~= 1 and itemType ~= 2 then return end
+
+	local amount = math.min(1000,remaining)
+	if itemType == 1 then
+		local current = tonumber(accSys:GetPlayerData(player,"pDrugs")) or 0
+		accSys:SetPlayerData(player,"pDrugs",current+amount)
+		outputChatBox("Shoma Az Dakhel In Jabe Meghdar "..amount.." Geram Drug Bardashtid!",player,255,255,0,true)
+	else
+		local current = tonumber(accSys:GetPlayerData(player,"pMats")) or 0
+		accSys:SetPlayerData(player,"pMats",current+amount)
+		outputChatBox("Shoma Az Dakhel In Jabe Meghdar "..amount.." Geram Material Bardashtid!",player,255,255,0,true)
+	end
+
+	remaining = remaining-amount
+	if remaining <= 0 then
+		destroyElement(source)
+	else
+		setElementData(source,"Item:Value",remaining)
 	end
 end
-addEventHandler( "onElementClicked", root, repairClickedVehicle )
+addEventHandler("onElementClicked",root,repairClickedVehicle)
 
 invis = {}
 itemTimer = {}

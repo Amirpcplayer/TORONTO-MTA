@@ -261,7 +261,7 @@ addEventHandler("onClientMouseEnter", getRootElement(), function()
 	if IsSlot[source] then
 		if SlotBack[source] then
 			guiStaticImageLoadImage(SlotBack[source], "assets/Green.png")
-			guiStaticImageLoadImage(source, "Items/"..items[IsSlot[source]]..".png")
+			guiStaticImageLoadImage(source, getInventoryItemImage(items[IsSlot[source]]))
 			if not attachedGUI then
 				occupiedSlot = tonumber(IsSlot[source])
 				occupiedGUI = source
@@ -269,7 +269,7 @@ addEventHandler("onClientMouseEnter", getRootElement(), function()
 			end
 		else
 			guiStaticImageLoadImage(source, "assets/Green.png")
-			guiStaticImageLoadImage(BackSlot[source], "Items/"..items[IsSlot[source]]..".png")
+			guiStaticImageLoadImage(BackSlot[source], getInventoryItemImage(items[IsSlot[source]]))
 			occupiedGUI = BackSlot[source]
 			if not attachedGUI then
 				occupiedSlot = tonumber(IsSlot[source])
@@ -284,14 +284,14 @@ addEventHandler("onClientMouseLeave", getRootElement(), function()
 	if IsSlot[source] then
 		if SlotBack[source] then
 			guiStaticImageLoadImage(SlotBack[source], "assets/Item.png")
-			guiStaticImageLoadImage(source, "Items/"..items[IsSlot[source]]..".png")
+			guiStaticImageLoadImage(source, getInventoryItemImage(items[IsSlot[source]]))
 			if not attachedGUI then
 				occupiedGUI = nil
 			end
 			--occupiedSlot = nil
 		else
 			guiStaticImageLoadImage(source, "assets/Item.png")
-			guiStaticImageLoadImage(BackSlot[source], "Items/"..items[IsSlot[source]]..".png")
+			guiStaticImageLoadImage(BackSlot[source], getInventoryItemImage(items[IsSlot[source]]))
 			if not attachedGUI then
 				occupiedGUI = nil
 			end
@@ -323,6 +323,14 @@ end)
 
 items = {}
 
+local function getInventoryItemImage(itemID)
+	itemID = tonumber(itemID) or 0
+	if itemID == 39 or itemID == 42 then
+		return "Items/"..itemID..".PNG"
+	end
+	return getInventoryItemImage(itemID)
+end
+
 function LoadPlayerInventory(thePlayer,InvTable)
 	if not InvTable or not InvTable[thePlayer] then return false end
 	for i=1,21 do
@@ -333,7 +341,7 @@ function LoadPlayerInventory(thePlayer,InvTable)
 			if amount <= 0 then itemID,amount = 0,0 end
 
 			items[i] = itemID
-			guiStaticImageLoadImage(Slot[i],"Items/"..itemID..".png")
+			guiStaticImageLoadImage(Slot[i],getInventoryItemImage(itemID))
 			guiSetPosition(Slot[i],0.05,0.05,true)
 			guiSetSize(Slot[i],0.9,0.9,true)
 			guiSetProperty(Slot[i],"AlwaysOnTop","True")
@@ -419,7 +427,7 @@ bindKey("mouse1","down",function()
 			local cursorX,cursorY = getCursorPosition()
 			if cursorX and cursorY then
 				guiSetVisible(Slot[slotID],false)
-				attachedGUI = guiCreateStaticImage(cursorX*sx-30,cursorY*sy-30,60,70,"Items/"..tostring(items[slotID])..".png",false)
+				attachedGUI = guiCreateStaticImage(cursorX*sx-30,cursorY*sy-30,60,70,getInventoryItemImage(items[slotID]),false)
 				if attachedGUI then
 					guiSetProperty(attachedGUI,"AlwaysOnTop","True")
 				else

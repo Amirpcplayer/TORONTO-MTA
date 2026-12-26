@@ -1987,11 +1987,16 @@ addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,slot)
 	local usedItemID = tonumber(ItemID) or tonumber(elementID[source])
 	if not usedItemID then return end
 
-	if elementID[source] == 1 then
-		local hp = getElementHealth(thePlayer)
-		setElementHealth(thePlayer,math.min(100,hp+50))
-		
-		sendPlayerMessage("#00FF00* Shoma Az Bandage Estefade Kardid! +50 HP",thePlayer)
+	if usedItemID == 1 then
+		local hp = tonumber(getElementHealth(thePlayer)) or 0
+		if hp >= 99.9 then
+			notfSys:addNotification(thePlayer,"HP Shoma Por Ast!","warning")
+			return
+		end
+
+		local restoredHP = math.min(100,hp+50)
+		setElementHealth(thePlayer,restoredHP)
+		notfSys:addNotification(thePlayer,"Bandage estefade shod! + "..math.floor(restoredHP-hp).." HP","success")
 		TakePlayerItem(thePlayer,slot,1)
 	end
 	

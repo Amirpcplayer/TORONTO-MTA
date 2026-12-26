@@ -1,8 +1,14 @@
 <meta>
-	<!-- Scripts -->
+    <info author="4L" name="4L Player Panel" type="script" version="2.0.0" />
     <script src="Panel_S.lua" type="server" cache="false" />
     <script src="Panel_C.lua" type="client" cache="false" />
-	<!-- Imgs -->
+
+    <!-- CEF UI -->
+    <file src="F1/index.html" />
+    <file src="F1/style.css" />
+    <file src="F1/app.js" />
+
+    <!-- Legacy assets kept for existing related resources and compatibility -->
     <file src="Imgs/ChangeName.png" type="client" />
     <file src="Imgs/Civilian.png" type="client" />
     <file src="Imgs/ClearFP.png" type="client" />
@@ -26,9 +32,6 @@
     <file src="Imgs/Minigun.png" type="client" />
     <file src="Imgs/SpeakerMonth.png" type="client" />
     <file src="Imgs/SpeakerYear.png" type="client" />
-	<!-- Sounds -->
     <file src="Sounds/Click.mp3" type="client" />
-	<!-- Files -->
     <file src="Files/IranSans.ttf" type="client" />
-	<!-- Weapons -->
 </meta>

@@ -43,6 +43,8 @@ local function isMafiaEventActive()
 		or getElementData(root,"Mafia:AirDropActive") == true
 		or getElementData(root,"Mafia:CaptureActive") == true
 		or getElementData(root,"Mafia:ShipActive") == true
+		or getElementData(root,"Mafia:MaterialAirDropActive") == true
+		or getElementData(root,"Mafia:PublicEventActive") == true
 		or getElementData(root,"Mafia:EventActive") == true
 end
 

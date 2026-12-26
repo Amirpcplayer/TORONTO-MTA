@@ -1,0 +1,37 @@
+const slotsRoot=document.getElementById("slots");
+const actions=document.getElementById("actions");
+const primary=document.getElementById("primary");
+let inventory=[];
+let selected=0;
+function imagePath(id){return "http://mta/local/Items/"+id+(id===39||id===42?".PNG":".png");}
+function isSellable(id){return id===11||id===4||(id>=30&&id<=36)||(id>=39&&id<=49);}
+function setInventory(data){
+ inventory=Array.isArray(data)?data:[];
+ selected=0; actions.classList.add("hidden"); slotsRoot.innerHTML="";
+ for(let i=1;i<=30;i++){
+  const item=inventory[i-1]||{Item:0,Amount:0};
+  const id=Number(item.Item)||0, amount=Number(item.Amount)||0;
+  const cell=document.createElement("button"); cell.className="slot"+(id>0&&amount>0?"":" empty"); cell.type="button";
+  cell.dataset.slot=String(i);
+  if(id>0&&amount>0){
+   const img=document.createElement("img");img.src=imagePath(id);img.alt="";cell.appendChild(img);
+   const count=document.createElement("span");count.className="amount";count.textContent=String(amount);cell.appendChild(count);
+   cell.addEventListener("click",()=>selectSlot(i));
+  }
+  slotsRoot.appendChild(cell);
+ }
+}
+function selectSlot(slot){
+ const item=inventory[slot-1]||{};if(!(Number(item.Item)>0&&Number(item.Amount)>0))return;
+ selected=slot;
+ document.querySelectorAll(".slot").forEach(el=>el.classList.toggle("selected",Number(el.dataset.slot)===slot));
+ primary.textContent=isSellable(Number(item.Item))?"SELL":"USE";
+ actions.classList.remove("hidden");
+}
+function sendAction(action){if(!selected)return; if(window.mta&&mta.triggerEvent)mta.triggerEvent("inventory:action",action,selected);actions.classList.add("hidden");}
+document.getElementById("close").addEventListener("click",()=>{if(window.mta&&mta.triggerEvent)mta.triggerEvent("inventory:close");});
+primary.addEventListener("click",()=>sendAction("primary"));
+document.getElementById("drop").addEventListener("click",()=>sendAction("drop"));
+document.getElementById("delete").addEventListener("click",()=>sendAction("delete"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&window.mta&&mta.triggerEvent)mta.triggerEvent("inventory:close");});
+window.setInventory=setInventory;

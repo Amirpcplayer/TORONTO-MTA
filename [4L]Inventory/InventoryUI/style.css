@@ -20,3 +20,14 @@ header{height:42px;display:flex;align-items:center;justify-content:space-between
 #actions #primary:hover{filter:brightness(1.15)}
 #actions #delete:hover{background:rgba(210,54,64,.2);border-color:rgba(255,90,100,.5)}
 @media(max-width:600px){#inventory{width:94vw;padding:14px}#slots{gap:6px}.slot{border-radius:8px}#actions button{min-width:0;flex:1;padding:11px 6px}}
+
+/* Prevent accidental text selection in the inventory title and close control. */
+#inventory header, #inventory header span, #close {
+    -webkit-user-select: none;
+    user-select: none;
+}
+#close { -webkit-user-drag: none; }
+.slot { -webkit-user-select: none; user-select: none; }
+.slot img { -webkit-user-drag: none; pointer-events: none; }
+.slot.dragging { opacity: .38; transform: scale(.96); }
+.slot.drag-target { border-color: rgba(99,170,255,.95); background: rgba(70,130,210,.28); box-shadow: 0 0 0 2px rgba(100,170,255,.25); }

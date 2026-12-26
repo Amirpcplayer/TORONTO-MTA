@@ -62,16 +62,16 @@ addEventHandler("requestDataFromServer",root,function()
         return formatted
     end
 
-    local factionNames={[1]="PD",[2]="FBI",[3]="NG",[4]="Medic",[5]="ICA",[6]="Training",[7]="News",[9]="Mechanic"}
+    local factionNames={[1]="PD",[2]="FBI",[3]="NG",[4]="Medic",[5]="ICA",[6]="Training",[7]="Khabar Negari",[9]="Mechanic"}
     local factionID=number("pFaction",0)
     local mafiaID=number("pMafia",0)
     local memberships={}
     if factionNames[factionID] then memberships[#memberships+1]=factionNames[factionID] end
     if mafiaID>0 then
-        local query=dbQuery(accSys:getMySQLC(),"SELECT mName FROM mafia WHERE mID=? LIMIT 1",mafiaID)
-        local rows=query and dbPoll(query,500)
-        if rows and rows[1] and rows[1].mName then memberships[#memberships+1]=tostring(rows[1].mName) end
-        if query then dbFree(query) end
+        local connection=accSys:getMySQLC()
+        local query=connection and dbQuery(connection,"SELECT mName FROM mafia WHERE mID=? LIMIT 1",mafiaID)
+        local rows=query and dbPoll(query,500) or {}
+        if rows[1] and rows[1].mName then memberships[#memberships+1]=tostring(rows[1].mName) end
     end
 
     local level=number("pLevel",0)

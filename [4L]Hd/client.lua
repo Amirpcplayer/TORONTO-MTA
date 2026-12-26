@@ -2,10 +2,51 @@ local screenW, screenH = guiGetScreenSize()
 local getPanelLayout
 
 local hdPanelOpen = false
+local hdPanelVisible = false
 local closeButtonHovered = false
 
+-- Smooth open/close animation state.
+local hdAnimationDuration = 260
+local hdAnimationStart = 0
+local hdAnimationFrom = 0
+local hdAnimationTo = 0
+local hdAnimationProgress = 0
+
+local function animateHDPanel(open)
+    hdAnimationFrom = hdAnimationProgress
+    hdAnimationTo = open and 1 or 0
+    hdAnimationStart = getTickCount()
+    hdPanelOpen = open
+
+    if open then
+        hdPanelVisible = true
+        showCursor(true)
+    end
+end
+
+local function updateHDAnimation()
+    if hdAnimationProgress == hdAnimationTo then
+        return
+    end
+
+    local elapsed = getTickCount() - hdAnimationStart
+    local t = math.min(elapsed / hdAnimationDuration, 1)
+    -- Smoothstep easing: no abrupt start or stop.
+    local eased = t * t * (3 - 2 * t)
+    hdAnimationProgress = hdAnimationFrom + (hdAnimationTo - hdAnimationFrom) * eased
+
+    if t >= 1 then
+        hdAnimationProgress = hdAnimationTo
+        if hdAnimationTo == 0 then
+            hdPanelVisible = false
+            closeButtonHovered = false
+            showCursor(false)
+        end
+    end
+end
+
 local function updateCloseButtonHover(cursorX, cursorY)
-    if not hdPanelOpen or not cursorX or not cursorY then
+    if not hdPanelOpen or hdAnimationProgress < 0.98 or not cursorX or not cursorY then
         closeButtonHovered = false
         return
     end
@@ -110,9 +151,8 @@ addCommandHandler("hd", function()
     if not hdPanelOpen then
         readHDStates()
     end
-    hdPanelOpen = not hdPanelOpen
     closeButtonHovered = false
-    showCursor(hdPanelOpen)
+    animateHDPanel(not hdPanelOpen)
 end)
 
 addEventHandler("onClientCursorMove", root, function(_, _, absoluteX, absoluteY)
@@ -124,21 +164,31 @@ addEventHandler("onClientCursorMove", root, function(_, _, absoluteX, absoluteY)
 end)
 
 addEventHandler("onClientRender", root, function()
-    if not hdPanelOpen then return end
+    updateHDAnimation()
+    if not hdPanelVisible then return end
 
     local p = getPanelLayout()
+    local progress = hdAnimationProgress
+    local alpha = math.floor(255 * progress)
+    local scale = 0.94 + (0.06 * progress)
+    local drawW, drawH = p.w * scale, p.h * scale
+    local drawX = p.x + (p.w - drawW) / 2
+    local drawY = p.y + (p.h - drawH) / 2 + (1 - progress) * 12 * p.scale
+    local tint = tocolor(255, 255, 255, alpha)
 
-    -- Keep the original panel background and original option/close images.
-    dxDrawImage(p.x, p.y, p.w, p.h, "Data/Background.png")
+    -- Keep the original artwork; animate its opacity, scale and vertical position.
+    dxDrawImage(drawX, drawY, drawW, drawH, "Data/Background.png", 0, 0, 0, tint)
 
     for i, option in ipairs(hdOptions) do
         local x = p.cardX + (i - 1) * (p.cardW + p.gap)
         local image = hdStates[option.key] and option.onImage or option.offImage
-        dxDrawImage(x, p.cardY, p.cardW, p.cardH, image)
+        local cardX = drawX + (x - p.x) * scale
+        local cardY = drawY + (p.cardY - p.y) * scale
+        dxDrawImage(cardX, cardY, p.cardW * scale, p.cardH * scale, image, 0, 0, 0, tint)
     end
 
     -- Refresh from the current cursor position as a fallback, then draw the hover state.
-    if isCursorShowing() then
+    if hdPanelOpen and hdAnimationProgress >= 0.98 and isCursorShowing() then
         local cursorX, cursorY = getCursorPosition()
         if cursorX and cursorY then
             updateCloseButtonHover(cursorX * screenW, cursorY * screenH)
@@ -150,11 +200,13 @@ addEventHandler("onClientRender", root, function()
     end
 
     local closeImage = closeButtonHovered and "Data/CloseButton_0.png" or "Data/CloseButton.png"
-    dxDrawImage(p.closeX, p.closeY, p.closeW, p.closeH, closeImage)
+    local closeX = drawX + (p.closeX - p.x) * scale
+    local closeY = drawY + (p.closeY - p.y) * scale
+    dxDrawImage(closeX, closeY, p.closeW * scale, p.closeH * scale, closeImage, 0, 0, 0, tint)
 end)
 
 addEventHandler("onClientClick", root, function(button, state, absoluteX, absoluteY)
-    if not hdPanelOpen or button ~= "left" or state ~= "down" then return end
+    if not hdPanelOpen or hdAnimationProgress < 0.98 or button ~= "left" or state ~= "down" then return end
 
     local p = getPanelLayout()
 
@@ -169,8 +221,7 @@ addEventHandler("onClientClick", root, function(button, state, absoluteX, absolu
 
     if absoluteX >= p.closeX and absoluteX <= p.closeX + p.closeW
         and absoluteY >= p.closeY and absoluteY <= p.closeY + p.closeH then
-        hdPanelOpen = false
-        showCursor(false)
+        animateHDPanel(false)
     end
 end)
 

@@ -468,6 +468,27 @@ addCommandHandler("getpos",function(thePlayer,cmd)
 	end
 end,false,false)
 
+-- /dav: remove only vehicles spawned through the Admin Panel.
+addCommandHandler("dav", function(thePlayer)
+	local rank = tonumber(accSys:GetPlayerData(thePlayer, "pAdmin")) or 0
+	if rank < 10 then
+		sendPlayerMessage("#ff0000[Error]:#ffffff Dastresi be /dav faghat baraye Admin Rank 10+ mojaz ast.", thePlayer)
+		return
+	end
+
+	local removed = 0
+	for _, vehicle in ipairs(getElementsByType("vehicle")) do
+		if getElementData(vehicle, "adminSpawnedVehicle") == true then
+			if destroyElement(vehicle) then
+				removed = removed + 1
+			end
+		end
+	end
+
+	sendPlayerMessage("#00ff00[Admin]:#ffffff "..removed.." admin-spawned vehicle(s) deleted.", thePlayer)
+	outputServerLog("[DAV] "..getPlayerName(thePlayer).." (rank "..rank..") deleted "..removed.." admin-spawned vehicles.")
+end, false, false)
+
 addCommandHandler("mypos",function(thePlayer,cmd)
 		local x,y,z = getElementPosition(thePlayer)
 		local xx,yy,zz = getElementRotation(thePlayer)

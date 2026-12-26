@@ -5,11 +5,11 @@ local panel = { x=sx*0.10, y=sy*0.05, w=sx*0.80, h=sy*0.90 }
 -- Change these values to reposition/resize UI elements.
 local UI = {
     bg={x=0,y=0,w=1,h=1},
-    profile={x=0.035,y=0.035,w=0.17,h=0.20},
-    avatar={x=0.055,y=0.055,w=0.13,h=0.15},
-    statsBg={x=0.035,y=0.255,w=0.30,h=0.68},
-    shopBg={x=0.36,y=0.255,w=0.60,h=0.68},
-    settingBg={x=0.36,y=0.255,w=0.60,h=0.68},
+    profile={x=0.035,y=0.035,w=0.10,h=0.15},
+    avatar={x=0.035,y=0.040,w=0.10,h=0.12},
+    statsBg={x=0.05,y=0.120,w=0.75,h=0.80},
+    shopBg={x=0.03,y=0.120,w=0.90,h=0.80},
+    settingBg={x=0.03,y=0.120,w=0.90,h=0.80},
     settingButton={x=0.50,y=0.00,w=0.50,h=0.50},
     profileBack={x=0.50,y=0.50,w=0.50,h=0.50},
     stats={

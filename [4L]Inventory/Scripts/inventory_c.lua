@@ -2531,3 +2531,18 @@ function TimeKamKon()
 end]]
 
 ----------------------------------------------------- Rob Mini Bank -----------------------------------------------------
+
+-- Calculate the actual ground height on the client and let the server place the bomb.
+addEvent("Inventory:CalculateBombGround",true)
+addEventHandler("Inventory:CalculateBombGround",root,function(itemSlot)
+	if not isElement(localPlayer) or isPedInVehicle(localPlayer) then return end
+	local px,py,pz = getElementPosition(localPlayer)
+	local rotation = getPedRotation(localPlayer)
+	local bombX = px - math.sin(math.rad(rotation)) * 1.5
+	local bombY = py + math.cos(math.rad(rotation)) * 1.5
+	local groundZ = getGroundPosition(bombX,bombY,pz + 5)
+	if type(groundZ) ~= "number" or math.abs(groundZ - pz) > 8 then
+		groundZ = pz
+	end
+	triggerServerEvent("Inventory:PlaceBomb",localPlayer,tonumber(itemSlot),bombX,bombY,groundZ)
+end)

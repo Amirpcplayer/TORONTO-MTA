@@ -580,47 +580,44 @@ Gens = {
 
 
 addEvent("RequestSellGens",true)
-addEventHandler("RequestSellGens",getRootElement(),function(_,ItemSlot)
+addEventHandler("RequestSellGens",root,function(_,ItemSlot)
 	local thePlayer = client
 	if not isElement(thePlayer) or source ~= thePlayer or getElementData(thePlayer,"loggedIn") ~= true or not Inv[thePlayer] then return end
+
 	local ItemID,ItemAmount = GetPlayerSlotInfo(thePlayer,ItemSlot)
-	if Gens[tonumber(ItemID)] and tonumber(ItemAmount) > 0 then
-			if not isPedInVehicle(thePlayer) then
-				if isPedOnGround(thePlayer) then
-					if not useObject[thePlayer] and not useTimer[thePlayer] then
-						if getDistanceBetweenPoints3D(Vector3(getElementPosition(thePlayer)),2535.654296875,-2103.6337890625,13.584868431091) <= 10 then
-								local gheymat = Gens[tonumber(ItemID)][2]
-								local price = math.floor(gheymat * ItemAmount)
-							
-								givePlayerMoney(thePlayer,tonumber(price))
-							
-								TakePlayerItem(thePlayer,ItemSlot,ItemAmount)
-							
-								sendPlayerMessage("[Semsari]:#FFFFFF Shoma #00FF00"..ItemAmount.." Adad "..Gens[tonumber(ItemID)][1].."#FFFFFF Be Gheymate #00FF00$"..convertNumber(price).."#FFFFFF Forookhtid!",thePlayer)
-								if tonumber(accSys:GetPlayerData(thePlayer,"pEpic")) >= 1 then
-									givePlayerMoney(thePlayer,(tonumber(price) * 2)/100)
-									
-									sendPlayerMessage("#00FF00[VIP-Account]:#FFFFFF Extra Money: #00FF00$"..(tonumber(price) * 2)/100 .."",thePlayer)
-								end								
-							else
-								sendPlayerMessage("#fc3600[Error]:#FFFFFF Baraye Foroosh Bayad Dar Semsari Bashid!",thePlayer)
-							end
-						end
-					end
-				else
-					sendPlayerMessage("#ff0000[Error]:#FFFFFF Baraye Inkar Bayad Rooye Zamin Bashid!",thePlayer)
-				end
-			else
-				sendPlayerMessage("#ff0000[Error]:#FFFFFF Baraye In Kar Bayad Az Khodro Piade Shavid!",thePlayer)
-			end
-		else
-			RemovePlayerItem(thePlayer,ItemSlot)
-		end
-	else
+	ItemID,ItemAmount = tonumber(ItemID) or 0,tonumber(ItemAmount) or 0
+	local itemInfo = Gens[ItemID]
+	if not itemInfo or ItemAmount <= 0 then
 		ReLoadInventoryForPlayer(thePlayer)
+		return
+	end
+
+	if isPedInVehicle(thePlayer) then
+		sendPlayerMessage("#ff0000[Error]:#FFFFFF Baraye In Kar Bayad Az Khodro Piade Shavid!",thePlayer)
+		return
+	end
+	if not isPedOnGround(thePlayer) then
+		sendPlayerMessage("#ff0000[Error]:#FFFFFF Baraye Inkar Bayad Rooye Zamin Bashid!",thePlayer)
+		return
+	end
+	if useObject[thePlayer] or useTimer[thePlayer] then return end
+	if getDistanceBetweenPoints3D(Vector3(getElementPosition(thePlayer)),2535.654296875,-2103.6337890625,13.584868431091) > 10 then
+		sendPlayerMessage("#fc3600[Error]:#FFFFFF Baraye Foroosh Bayad Dar Semsari Bashid!",thePlayer)
+		return
+	end
+
+	local price = math.floor(itemInfo[2] * ItemAmount)
+	givePlayerMoney(thePlayer,price)
+	TakePlayerItem(thePlayer,ItemSlot,ItemAmount)
+	sendPlayerMessage("[Semsari]:#FFFFFF Shoma #00FF00"..ItemAmount.." Adad "..itemInfo[1].."#FFFFFF Be Gheymate #00FF00$"..convertNumber(price).."#FFFFFF Forookhtid!",thePlayer)
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pEpic")) or 0) >= 1 then
+		local bonus = math.floor(price * 0.02)
+		if bonus > 0 then
+			givePlayerMoney(thePlayer,bonus)
+			sendPlayerMessage("#00FF00[VIP-Account]:#FFFFFF Extra Money: #00FF00$"..convertNumber(bonus),thePlayer)
+		end
 	end
 end)
-
 
 fishes = {
 	[4] = {"Mahie Sefid",0.001,9500},
@@ -634,80 +631,75 @@ fishes = {
 }
 
 addEvent("RequestSellItem",true)
-addEventHandler("RequestSellItem",getRootElement(),function(_,ItemSlot)
+addEventHandler("RequestSellItem",root,function(_,ItemSlot)
 	local thePlayer = client
 	if not isElement(thePlayer) or source ~= thePlayer or getElementData(thePlayer,"loggedIn") ~= true or not Inv[thePlayer] then return end
+
 	local ItemID,ItemAmount = GetPlayerSlotInfo(thePlayer,ItemSlot)
-	if fishes[tonumber(ItemID)] and tonumber(ItemAmount) > 0 then
-			if not isPedInVehicle(thePlayer) then
-				if isPedOnGround(thePlayer) then
-					if not useObject[thePlayer] and not useTimer[thePlayer] then
-						if getDistanceBetweenPoints3D(Vector3(getElementPosition(thePlayer)),2463.7717285156,-2115.2680664063,14.76406288147) <= 10 then
-								local gheymat = fishes[tonumber(ItemID)][3]
-								local price = math.floor(gheymat * ItemAmount)
-							
-								givePlayerMoney(thePlayer,tonumber(price))
-							
-								TakePlayerItem(thePlayer,ItemSlot,ItemAmount)
-							
-								sendPlayerMessage("[Ghasab]:#FFFFFF Shoma #00FF00"..ItemAmount.." Adad "..fishes[tonumber(ItemID)][1].."#FFFFFF Be Gheymate #00FF00$"..convertNumber(price).."#FFFFFF Forookhtid!",thePlayer)
-								if tonumber(accSys:GetPlayerData(thePlayer,"pEpic")) >= 1 then
-									givePlayerMoney(thePlayer,(tonumber(price) * 2)/100)
-									
-									sendPlayerMessage("#00FF00[VIP-Account]:#FFFFFF Extra Money: #00FF00$"..(tonumber(price) * 2)/100 .."",thePlayer)
-								end								
-							else
-								sendPlayerMessage("#fc3600[Error]:#FFFFFF Baraye Foroosh Bayad Dar Ghasabi Bashid!",thePlayer)
-							end
-						end
-					end
-				else
-					sendPlayerMessage("#ff0000[Error]:#FFFFFF Bayad Rooye Zamin Bashid!",thePlayer)
-				end
-			else
-				sendPlayerMessage("#ff0000[Error]:#FFFFFF Az Khodro Piade Shavid!",thePlayer)
-			end
-		else
-			RemovePlayerItem(thePlayer,ItemSlot)
-		end
-	else
+	ItemID,ItemAmount = tonumber(ItemID) or 0,tonumber(ItemAmount) or 0
+	local itemInfo = fishes[ItemID]
+	if not itemInfo or ItemAmount <= 0 then
 		ReLoadInventoryForPlayer(thePlayer)
+		return
+	end
+
+	if isPedInVehicle(thePlayer) then
+		sendPlayerMessage("#ff0000[Error]:#FFFFFF Az Khodro Piade Shavid!",thePlayer)
+		return
+	end
+	if not isPedOnGround(thePlayer) then
+		sendPlayerMessage("#ff0000[Error]:#FFFFFF Bayad Rooye Zamin Bashid!",thePlayer)
+		return
+	end
+	if useObject[thePlayer] or useTimer[thePlayer] then return end
+	if getDistanceBetweenPoints3D(Vector3(getElementPosition(thePlayer)),2463.7717285156,-2115.2680664063,14.76406288147) > 10 then
+		sendPlayerMessage("#fc3600[Error]:#FFFFFF Baraye Foroosh Bayad Dar Ghasabi Bashid!",thePlayer)
+		return
+	end
+
+	local price = math.floor(itemInfo[3] * ItemAmount)
+	givePlayerMoney(thePlayer,price)
+	TakePlayerItem(thePlayer,ItemSlot,ItemAmount)
+	sendPlayerMessage("[Ghasab]:#FFFFFF Shoma #00FF00"..ItemAmount.." Adad "..itemInfo[1].."#FFFFFF Be Gheymate #00FF00$"..convertNumber(price).."#FFFFFF Forookhtid!",thePlayer)
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pEpic")) or 0) >= 1 then
+		local bonus = math.floor(price * 0.02)
+		if bonus > 0 then
+			givePlayerMoney(thePlayer,bonus)
+			sendPlayerMessage("#00FF00[VIP-Account]:#FFFFFF Extra Money: #00FF00$"..convertNumber(bonus),thePlayer)
+		end
 	end
 end)
 
+
 addEvent("RequestUseItem",true)
-addEventHandler("RequestUseItem",getRootElement(),function(_,ItemSlot)
+addEventHandler("RequestUseItem",root,function(_,ItemSlot)
 	local thePlayer = client
 	if not isElement(thePlayer) or source ~= thePlayer or getElementData(thePlayer,"loggedIn") ~= true or not Inv[thePlayer] then return end
-	local ItemID,ItemAmount = GetPlayerSlotInfo(thePlayer,ItemSlot)
-	if tonumber(ItemID) >= 1 then
-		if tonumber(ItemAmount) >= 1 then
-			--if not isPedInVehicle(thePlayer) then
-				--if isPedOnGround(thePlayer) then
-					if not useObject[thePlayer] and not useTimer[thePlayer] then
-						if tonumber(ItemID) >= 1 then -- Random Box
-							
-							local temp = createElement("CustomItem")
-							elementID[temp] = tonumber(ItemID)
-							
-							triggerEvent("onItemUse",temp,thePlayer,ItemID,ItemSlot)
-							
-							elementID[temp] = nil
-							destroyElement(temp)
-						end
-					end
-				--else
-					--sendPlayerMessage("#ff0000[Error]:#FFFFFF Bayad Rooye Zamin Bashid!",thePlayer)
-				--end
-			--else
-				--sendPlayerMessage("#ff0000[Error]:#FFFFFF Az Khodro Piade Shavid!",thePlayer)
-			--end
-		else
-			RemovePlayerItem(thePlayer,ItemSlot)
-		end
-	else
+
+	ItemSlot = tonumber(ItemSlot)
+	if not ItemSlot or ItemSlot < 1 or ItemSlot > 21 then
 		ReLoadInventoryForPlayer(thePlayer)
+		return
 	end
+
+	local ItemID,ItemAmount = GetPlayerSlotInfo(thePlayer,ItemSlot)
+	ItemID,ItemAmount = tonumber(ItemID) or 0,tonumber(ItemAmount) or 0
+	if ItemID < 1 or ItemAmount < 1 or not ItemsTable[ItemID] then
+		ReLoadInventoryForPlayer(thePlayer)
+		return
+	end
+
+	if useObject[thePlayer] or useTimer[thePlayer] then
+		sendPlayerMessage("#ff0000[Error]:#FFFFFF Lotfan Ta Etmam Estefade Az Item Ghabli Sabr Konid.",thePlayer)
+		return
+	end
+
+	local temp = createElement("CustomItem")
+	if not temp then return end
+	elementID[temp] = ItemID
+	triggerEvent("onItemUse",temp,thePlayer,ItemID,ItemSlot)
+	elementID[temp] = nil
+	if isElement(temp) then destroyElement(temp) end
 end)
 
 function convertNumber( number )  

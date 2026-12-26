@@ -800,6 +800,10 @@ addCommandHandler("duty",function(player)
 			takeWeapon(player,42)
 		end
 		local restoreSkin = tonumber(accSys:GetPlayerData(player,"pSkin")) or dutyOriginalSkin[player] or getElementModel(player) or 0
+		if factionID == 5 and type(getICARespawnSkin) == "function" then
+			local icaSkin = tonumber(getICARespawnSkin(player))
+			if icaSkin and icaSkin > 0 then restoreSkin = icaSkin end
+		end
 		dutyOriginalSkin[player] = nil
 		playDutyChangeAnimation(player,function(p)
 			if restoreSkin > 0 then setElementModel(p,restoreSkin) end

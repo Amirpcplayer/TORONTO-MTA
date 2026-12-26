@@ -50,6 +50,7 @@
 	<export function="setFactionData" type="server"/>
 	<export function="UnjailPlayer" type="server"/>
 	<export function="getPlayerDutyStatus" type="server"/>
+	<export function="getICARespawnSkin" type="server"/>
 	
 	
 	

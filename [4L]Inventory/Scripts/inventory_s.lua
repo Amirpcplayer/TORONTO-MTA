@@ -481,6 +481,71 @@ end
 
 elementID = {}
 
+local pendingInventoryBombs = {}
+
+addEvent("Inventory:PlaceBomb",true)
+addEventHandler("Inventory:PlaceBomb",root,function(itemSlot,bombX,bombY,groundZ)
+	local thePlayer = client
+	if not isElement(thePlayer) or source ~= thePlayer or getElementData(thePlayer,"loggedIn") ~= true then return end
+
+	local pending = pendingInventoryBombs[thePlayer]
+	if not pending then return end
+	pendingInventoryBombs[thePlayer] = nil
+	if getTickCount() - pending.tick > 5000 then return end
+
+	itemSlot = tonumber(itemSlot)
+	bombX,bombY,groundZ = tonumber(bombX),tonumber(bombY),tonumber(groundZ)
+	if not itemSlot or itemSlot ~= pending.slot or not bombX or not bombY or not groundZ then return end
+	if bombX ~= bombX or bombY ~= bombY or groundZ ~= groundZ then return end
+	if math.abs(bombX) > 20000 or math.abs(bombY) > 20000 or math.abs(groundZ) > 20000 then return end
+	if isPedInVehicle(thePlayer) then return end
+
+	local itemID,itemAmount = GetPlayerSlotInfo(thePlayer,itemSlot)
+	if tonumber(itemID) ~= 61 or (tonumber(itemAmount) or 0) < 1 then
+		ReLoadInventoryForPlayer(thePlayer)
+		return
+	end
+
+	local px,py,pz = getElementPosition(thePlayer)
+	local rotation = getPedRotation(thePlayer)
+	local expectedX = px - math.sin(math.rad(rotation)) * 1.5
+	local expectedY = py + math.cos(math.rad(rotation)) * 1.5
+	if getDistanceBetweenPoints2D(expectedX,expectedY,bombX,bombY) > 2.5 or math.abs(groundZ - pz) > 8 then
+		return
+	end
+
+	local bombObject = createObject(1654,expectedX,expectedY,groundZ - 0.12,0,0,rotation)
+	if not isElement(bombObject) then
+		sendPlayerMessage("#ff0000[Error]:#ffffff Gharar dadan bomb momken nist.",thePlayer)
+		return
+	end
+
+	setElementInterior(bombObject,getElementInterior(thePlayer))
+	setElementDimension(bombObject,getElementDimension(thePlayer))
+	setElementFrozen(bombObject,true)
+	if not TakePlayerItem(thePlayer,itemSlot,1) then
+		destroyElement(bombObject)
+		return
+	end
+
+	sendPlayerMessage("#ff9900[BOMB]:#ffffff Bomb gharar gereft! 3 sanie ta enfejar.",thePlayer)
+	local explosionX,explosionY,explosionZ = expectedX,expectedY,groundZ
+	local bombInterior,bombDimension = getElementInterior(thePlayer),getElementDimension(thePlayer)
+	setTimer(function()
+		if isElement(bombObject) then destroyElement(bombObject) end
+		local creator = isElement(thePlayer) and thePlayer or nil
+		if creator then
+			createExplosion(explosionX,explosionY,explosionZ,2,creator)
+		else
+			createExplosion(explosionX,explosionY,explosionZ,2)
+		end
+	end,3000,1)
+end)
+
+addEventHandler("onPlayerQuit",root,function()
+	pendingInventoryBombs[source] = nil
+end)
+
 addEvent("onItemUse",false)
 
 addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,SlotID)
@@ -2072,54 +2137,18 @@ addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,slot)
         triggerClientEvent("UseItem:Jashn", thePlayer,thePlayer)
 	end 
 	if usedItemID == 61 then
-		-- Plant the dynamite on the ground in front of the player.
 		if isPedInVehicle(thePlayer) then
 			sendPlayerMessage("#ff0000[Error]:#ffffff Baraye estefade az bomb bayad az khodro piade shavid.",thePlayer)
 			return
 		end
-
-		local px,py,pz = getElementPosition(thePlayer)
-		local rotation = getPedRotation(thePlayer)
-		local bombX = px - math.sin(math.rad(rotation)) * 1.5
-		local bombY = py + math.cos(math.rad(rotation)) * 1.5
-		-- Find the floor with a server-side raycast (getGroundPosition is client-side).
-		local hitGround,_,_,groundZ = processLineOfSight(
-			bombX,bombY,pz + 1,
-			bombX,bombY,pz - 10,
-			true,true,true,true,true,false,false,false,thePlayer
-		)
-		if not hitGround or not groundZ then
-			groundZ = pz - 0.9
-		end
-
-		local bombObject = createObject(1654,bombX,bombY,groundZ - 0.12,0,0,rotation)
-		if not isElement(bombObject) then
-			sendPlayerMessage("#ff0000[Error]:#ffffff Gharar dadan bomb momken nist.",thePlayer)
+		if pendingInventoryBombs[thePlayer] then
 			return
 		end
 
-		setElementInterior(bombObject,getElementInterior(thePlayer))
-		setElementDimension(bombObject,getElementDimension(thePlayer))
-		setElementFrozen(bombObject,true)
-
-		if not TakePlayerItem(thePlayer,slot,1) then
-			destroyElement(bombObject)
-			return
-		end
-
-		sendPlayerMessage("#ff9900[BOMB]:#ffffff Bomb gharar gereft! 3 sanie ta enfejar.",thePlayer)
-		local explosionX,explosionY,explosionZ = bombX,bombY,groundZ
-		setTimer(function()
-			if isElement(bombObject) then
-				destroyElement(bombObject)
-			end
-			local creator = isElement(thePlayer) and thePlayer or nil
-			if creator then
-				createExplosion(explosionX,explosionY,explosionZ,2,creator)
-			else
-				createExplosion(explosionX,explosionY,explosionZ,2)
-			end
-		end,3000,1)
+		-- Ground height is calculated client-side, then validated by the server.
+		pendingInventoryBombs[thePlayer] = { slot = tonumber(slot), tick = getTickCount() }
+		triggerClientEvent(thePlayer,"Inventory:CalculateBombGround",resourceRoot,tonumber(slot))
+		return
 	end 		
 	if elementID[source] == 29 then
 		TakePlayerItem(thePlayer,slot,1)

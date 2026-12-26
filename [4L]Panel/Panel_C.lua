@@ -135,6 +135,10 @@ addEventHandler("f1:action", root, function(action)
     local eventName = serverActions[action]
     if eventName then
         triggerServerEvent(eventName, localPlayer)
+        if action == "Civilian" or action == "Faction" or action == "House"
+            or action == "SpeakerMonth" or action == "SpeakerYear" then
+            closePanel()
+        end
     else
         outputDebugString("[4L]Panel: blocked unknown CEF action: " .. action, 2)
     end
@@ -169,7 +173,11 @@ addEventHandler("onColorPickerOK2", root, function(element, hex)
     triggerServerEvent("setColorName", localPlayer, hex)
 end)
 
+local lastToggle = 0
 bindKey("F1", "down", function()
+    local now = getTickCount()
+    if now - lastToggle < 350 then return end
+    lastToggle = now
     if panelOpen then
         closePanel()
     else

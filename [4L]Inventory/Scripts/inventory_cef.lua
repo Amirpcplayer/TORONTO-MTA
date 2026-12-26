@@ -37,9 +37,18 @@ local function updateInventoryUI(data)
 end
 
 addEvent("ShowInventoryForPlayer", true)
-addEventHandler("ShowInventoryForPlayer", localPlayer, function(thePlayer, inventoryData, showMode)
-	if thePlayer ~= localPlayer or not inventoryData or not inventoryData[thePlayer] then return end
-	updateInventoryUI(inventoryData[thePlayer])
+addEventHandler("ShowInventoryForPlayer", localPlayer, function(thePlayer, inventoryData, showMode, directInventory)
+	if thePlayer ~= localPlayer then return end
+	-- The direct array is sent separately because element-keyed tables are not reliable in CEF event payloads.
+	local playerInventory = directInventory
+	if type(playerInventory) ~= "table" and type(inventoryData) == "table" then
+		playerInventory = inventoryData[thePlayer] or inventoryData
+	end
+	if type(playerInventory) ~= "table" then
+		outputDebugString("[4L]Inventory CEF: invalid inventory payload received.", 2)
+		return
+	end
+	updateInventoryUI(playerInventory)
 	if showMode ~= 1 then
 		inventoryOpen = true
 		guiSetVisible(browserGUI, true)

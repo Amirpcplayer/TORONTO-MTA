@@ -4017,18 +4017,18 @@ local function getICAStealthSkin(accountID)
 	return skin > 0 and skin or nil
 end
 
-addEventHandler("onPlayerSpawn",root,function()
-	local player = source
-	setTimer(function(p)
-		if isElement(p) and getElementData(p,"loggedIn") == true
-			and tonumber(accSys:GetPlayerData(p,"pFaction")) == 5
-			and not getPlayerDutyStatus(p) then
-			local accountID = tonumber(accSys:GetPlayerData(p,"pID"))
-			local stealthSkin = accountID and getICAStealthSkin(accountID)
-			if stealthSkin then setElementModel(p,stealthSkin) end
-		end
-	end,2800,1,player)
-end)
+-- Called by Core before spawnPlayer so ICA members never appear in their old skin first.
+function getICARespawnSkin(player)
+	if not isElement(player) or getElementType(player) ~= "player"
+		or getElementData(player,"loggedIn") ~= true
+		or tonumber(accSys:GetPlayerData(player,"pFaction")) ~= 5
+		or getPlayerDutyStatus(player) then
+		return false
+	end
+	local accountID = tonumber(accSys:GetPlayerData(player,"pID"))
+	return accountID and getICAStealthSkin(accountID) or false
+end
+
 local function isICAPlayer(player)
 	return isElement(player)
 		and getElementType(player) == "player"
@@ -4169,7 +4169,7 @@ addEventHandler("onElementDataChange",root,function(dataName,oldValue,newValue)
 					local tag = getICATagDisplay(accountID)
 					setElementData(p,"ICA:Tag",tag,true)
 					local stealthSkin = getICAStealthSkin(accountID)
-					if stealthSkin and not getPlayerDutyStatus(p) then setElementModel(p,stealthSkin) end
+					if stealthSkin then setElementData(p,"ICA:StealthSkin",stealthSkin,true) end
 				end
 			end
 		end,1200,1,player)
@@ -4212,8 +4212,9 @@ addCommandHandler("lebas", function(player, cmd, slotArg)
 
     setElementData(player, "ICA:StealthSkin", model, true)
 
-    -- Apply ICA skin only while on duty.
-    if getPlayerDutyStatus(player) then
+    -- The selected stealth outfit is active while off duty.
+    -- Core also reads this saved selection before spawning the player.
+    if not getPlayerDutyStatus(player) then
         setElementModel(player, model)
     end
 

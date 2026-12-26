@@ -6,8 +6,9 @@ function setAvatar(model){
  avatar.onerror=()=>{
   avatar.onerror=null;
   avatar.src="http://mta/ID/Files/Avatars/None.png";
-  callLua("f1:browserDebug","avatar image failed for model "+id);
+  callLua("f1:browserDebug","avatar image failed for model "+id+"; fallback=ID/Files/Avatars/None.png");
  };
+ avatar.onload=()=>callLua("f1:browserDebug","avatar image loaded: "+id+".png");
  if(!Number.isInteger(id)||id<0||id>312){
   avatar.src="http://mta/ID/Files/Avatars/None.png";
   callLua("f1:browserDebug","invalid avatar model received: "+String(model));
@@ -16,13 +17,22 @@ function setAvatar(model){
  avatar.src="http://mta/ID/Files/Avatars/"+id+".png";
 }
 window.setF1Data=data=>{
- if(!Array.isArray(data)||data.length<15){
-  callLua("f1:browserDebug","setF1Data rejected payload; array="+Array.isArray(data)+", length="+(data?.length??"nil"));
+ // MTA toJSON may expose numeric Lua table keys as an object in some payload shapes.
+ // Accept both a normal JSON array (0-based in JS) and a 1-based numeric-key object.
+ let values;
+ if(Array.isArray(data)){
+  values=data;
+ }else if(data&&typeof data==="object"){
+  const zeroBased=Object.prototype.hasOwnProperty.call(data,"0");
+  values=Array.from({length:15},(_,i)=>data[zeroBased?String(i):String(i+1)]);
+ }else{
+  values=null;
+ }
+ if(!values||values.length<15){
+  callLua("f1:browserDebug","setF1Data rejected payload; type="+typeof data+", array="+Array.isArray(data)+", length="+(values?.length??"nil"));
   return;
  }
- const values=[
-  data[0],data[1],data[2],data[3],data[4],data[5],data[6],data[7],data[8],data[9],data[10],data[11],data[12],data[13],data[14]
- ];
+ values=values.slice(0,15);
  const ids=["playerName","playerId",null,"statMoney","statBank","statGold","statLevel","statFaction","statFP","statMember","statSpawn","statRespect","statPhone","statCars","statWarns"];
  let rendered=0;
  values.forEach((value,index)=>{

@@ -299,7 +299,7 @@ function TestColorName(root)
     if not isElement(root) or getElementType(root) ~= "player" then return end
     local coloresh = getElementData(root, "colornamep")
     if coloresh and coloresh ~= false then
-        outputChatBox(tostring(coloresh)..getPlayerName(root)..": #ffffffSalam Man Dar Hale Entekhab Rangi Nickname Hastam!", root, 255, 255, 255, true)
+        outputChatBox(tostring(coloresh)..getPlayerName(root)..": #ffffffColor Name Test <3", root, 255, 255, 255, true)
     end
 end
 addCommandHandler("testcolorname", TestColorName)

@@ -1,6 +1,9 @@
 <meta>
     <script src="Panel_S.lua" type="server" cache="false" />
     <script src="Panel_C.lua" type="client" cache="false" />
+    <file src="F1/index.html" type="client" />
+    <file src="F1/style.css" type="client" />
+    <file src="F1/app.js" type="client" />
     <file src="Imgs/BG.png" type="client" />
     <file src="Imgs/profile.png" type="client" />
     <file src="Imgs/Info_Stats.png" type="client" />

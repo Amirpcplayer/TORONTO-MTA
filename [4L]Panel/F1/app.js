@@ -15,7 +15,6 @@ function setAvatar(model){
  }
  avatar.src="http://mta/ID/Files/Avatars/"+id+".png";
 }
-const f1Fields=["playerName","playerId","avatar","statMoney","statBank","statGold","statLevel","statFaction","statFP","statMember","statSpawn","statRespect","statPhone","statCars","statWarns"];
 window.setF1Data=data=>{
  if(!Array.isArray(data)||data.length<15){
   callLua("f1:browserDebug","setF1Data rejected payload; array="+Array.isArray(data)+", length="+(data?.length??"nil"));

@@ -324,30 +324,34 @@ end)
 items = {}
 
 function LoadPlayerInventory(thePlayer,InvTable)
+	if not InvTable or not InvTable[thePlayer] then return false end
 	for i=1,21 do
 		if Slot[i] then
-			guiStaticImageLoadImage(Slot[i], "Items/"..InvTable[thePlayer][i]["Item"]..".png")
+			local slotData = InvTable[thePlayer][i] or {}
+			local itemID = tonumber(slotData.Item) or 0
+			local amount = tonumber(slotData.Amount) or 0
+			if amount <= 0 then itemID,amount = 0,0 end
+
+			items[i] = itemID
+			guiStaticImageLoadImage(Slot[i],"Items/"..itemID..".png")
+			guiSetPosition(Slot[i],0.05,0.05,true)
+			guiSetSize(Slot[i],0.9,0.9,true)
 			guiSetProperty(Slot[i],"AlwaysOnTop","True")
-			items[i] = InvTable[thePlayer][i]["Item"]
-			if tonumber(InvTable[thePlayer][i]["Item"]) >= 1 then
-				guiSetPosition(Slot[i],0.05,0.05,true)
-				guiSetSize(Slot[i],0.9,0.9,true)
-			end
-			
-			for i=1,21 do
-				if Amounts[i] then
-					guiSetProperty(Amounts[i],"Visible","False")
-					if InvTable[thePlayer][i]["Item"] >= 1 then
-						guiSetProperty(Amounts[i],"Visible","True")
-						guiSetText(Amounts[i],InvTable[thePlayer][i]["Amount"])
-					end
+			guiSetVisible(Slot[i],true)
+
+			if Amounts[i] then
+				guiSetProperty(Amounts[i],"Visible",amount > 0 and "True" or "False")
+				if amount > 0 then
+					guiSetText(Amounts[i],tostring(amount))
+				else
+					guiSetText(Amounts[i],"")
 				end
 			end
-			
-			ClientTable = InvTable
-			TPlayer = thePlayer
 		end
 	end
+	ClientTable = InvTable
+	TPlayer = thePlayer
+	return true
 end
 
 Gens = {
@@ -409,20 +413,23 @@ end)
 
 
 bindKey("mouse1","down",function()
-	if occupiedGUI then
-		if occupiedSlot then
-			if tonumber(occupiedSlot) >= 1 then
-				if tonumber(items[occupiedSlot]) >= 1 then
-					guiSetProperty(Slot[occupiedSlot],"Visible","False")
-					
-					Slot[occupiedSlot] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.06, 0.1, "Items/"..tostring(items[occupiedSlot])..".png", true)
-					attachedGUI = Slot[occupiedSlot]
-					guiSetProperty(Slot[occupiedSlot],"AlwaysOnTop","True")
+	if not attachedGUI and occupiedSlot and tonumber(occupiedSlot) and tonumber(occupiedSlot) >= 1 then
+		local slotID = tonumber(occupiedSlot)
+		if tonumber(items[slotID]) and tonumber(items[slotID]) > 0 and guiGetProperty(InventoryBG,"Visible") == "True" then
+			local cursorX,cursorY = getCursorPosition()
+			if cursorX and cursorY then
+				guiSetVisible(Slot[slotID],false)
+				attachedGUI = guiCreateStaticImage(cursorX*sx-30,cursorY*sy-30,60,70,"Items/"..tostring(items[slotID])..".png",false)
+				if attachedGUI then
+					guiSetProperty(attachedGUI,"AlwaysOnTop","True")
+				else
+					guiSetVisible(Slot[slotID],true)
 				end
 			end
 		end
 	end
 end)
+
 local x,y = guiGetScreenSize()
 bindKey("F2","down",function()
 	if not spamtimer[getLocalPlayer()] then
@@ -469,219 +476,58 @@ bindKey("F2","down",function()
 end)
 
 function bekanAzJa()
-	if occupiedGUI and attachedGUI then
-		occupiedGUI = nil
+	if attachedGUI and isElement(attachedGUI) then
+		destroyElement(attachedGUI)
 	end
-	if attachedGUI and isElement(attachedGUI) then guiSetVisible(attachedGUI,false) end
+	attachedGUI = nil
+	if occupiedSlot and Slot[occupiedSlot] and isElement(Slot[occupiedSlot]) then
+		guiSetVisible(Slot[occupiedSlot],true)
+	end
+	occupiedGUI = nil
+	occupiedSlot = nil
 end
 
 
 bindKey("mouse1","up",function()
-	if occupiedGUI then
-		if attachedGUI then
-			local xxx,yyy = guiGetPosition(Slot[occupiedSlot],true)
-			guiSetProperty(Slot[occupiedSlot],"Visible","False")
-			if xxx >= 0.21 and xxx <= 0.24 and yyy >= 0.49 and yyy <= 0.58 then
-				occupiedSlot2 = 1
-				if tonumber(items[occupiedSlot2]) == 0 then
-					attachedGUI = nil
-					guiSetProperty(Slot[occupiedSlot2],"Visible","False")
-					items[occupiedSlot2] = items[occupiedSlot]
-					items[occupiedSlot] = 0
-					Slot[occupiedSlot] = guiCreateStaticImage(0.05, 0.05, 0.9, 0.9, "Items/0.png", true,SlotBG[occupiedSlot])
-					Slot[occupiedSlot2] = guiCreateStaticImage(0.05, 0.05, 0.9, 0.9, "Items/"..tostring(items[occupiedSlot])..".png", true,SlotBG[occupiedSlot2])
-					
-					ClientTable[TPlayer][occupiedSlot2]["Item"] = ClientTable[TPlayer][occupiedSlot]["Item"]
-					ClientTable[TPlayer][occupiedSlot2]["Amount"] = ClientTable[TPlayer][occupiedSlot]["Amount"]
-					
-					ClientTable[TPlayer][occupiedSlot]["Item"] = 0
-					ClientTable[TPlayer][occupiedSlot]["Amount"] = 0
-					
-					LoadPlayerInventory(TPlayer,ClientTable)
-					
-					triggerServerEvent("updateInventorySlot",getLocalPlayer(),getLocalPlayer(),occupiedSlot,occupiedSlot2,items[occupiedSlot],items[occupiedSlot2])
-					
-					guiSetProperty(Slot[occupiedSlot2],"AlwaysOnTop","True")		
-				else
-					attachedGUI = nil
-					occupiedSlot2 = 0
-					Slot[occupiedSlot] = guiCreateStaticImage(0.05, 0.05, 0.9, 0.9, "Items/"..tostring(items[occupiedSlot])..".png", true,SlotBG[occupiedSlot])
-					bekanAzJa()
-				end
-			elseif xxx >= 0.29 and xxx <= 0.33 and yyy >= 0.49 and yyy <= 0.58 then
-				occupiedSlot2 = 2
-				if tonumber(items[occupiedSlot2]) == 0 then
-					attachedGUI = nil
-					guiSetProperty(Slot[occupiedSlot2],"Visible","False")
-					items[occupiedSlot2] = items[occupiedSlot]
-					items[occupiedSlot] = 0
-					Slot[occupiedSlot] = guiCreateStaticImage(0.05, 0.05, 0.9, 0.9, "Items/0.png", true,SlotBG[occupiedSlot])
-					Slot[occupiedSlot2] = guiCreateStaticImage(0.05, 0.05, 0.9, 0.9, "Items/"..tostring(items[occupiedSlot])..".png", true,SlotBG[occupiedSlot2])
-					
-					ClientTable[TPlayer][occupiedSlot2]["Item"] = ClientTable[TPlayer][occupiedSlot]["Item"]
-					ClientTable[TPlayer][occupiedSlot2]["Amount"] = ClientTable[TPlayer][occupiedSlot]["Amount"]
-					
-					ClientTable[TPlayer][occupiedSlot]["Item"] = 0
-					ClientTable[TPlayer][occupiedSlot]["Amount"] = 0
-					
-					LoadPlayerInventory(TPlayer,ClientTable)
-					
-					triggerServerEvent("updateInventorySlot",getLocalPlayer(),getLocalPlayer(),occupiedSlot,occupiedSlot2,items[occupiedSlot],items[occupiedSlot2])
-					
-					guiSetProperty(Slot[occupiedSlot2],"AlwaysOnTop","True")		
-					
-				else
-					attachedGUI = nil
-					occupiedSlot2 = 0
-					Slot[occupiedSlot] = guiCreateStaticImage(0.05, 0.05, 0.9, 0.9, "Items/"..tostring(items[occupiedSlot])..".png", true,SlotBG[occupiedSlot])
-					bekanAzJa()
-				end
-			elseif xxx >= 0.37 and xxx <= 0.41 and yyy >= 0.49 and yyy <= 0.58 then
-				occupiedSlot2 = 3
-				if tonumber(items[occupiedSlot2]) == 0 then
-					attachedGUI = nil
-					guiSetProperty(Slot[occupiedSlot2],"Visible","False")
-					items[occupiedSlot2] = items[occupiedSlot]
-					items[occupiedSlot] = 0
-					Slot[occupiedSlot] = guiCreateStaticImage(0.05, 0.05, 0.9, 0.9, "Items/0.png", true,SlotBG[occupiedSlot])
-					Slot[occupiedSlot2] = guiCreateStaticImage(0.05, 0.05, 0.9, 0.9, "Items/"..tostring(items[occupiedSlot])..".png", true,SlotBG[occupiedSlot2])
-					
-					ClientTable[TPlayer][occupiedSlot2]["Item"] = ClientTable[TPlayer][occupiedSlot]["Item"]
-					ClientTable[TPlayer][occupiedSlot2]["Amount"] = ClientTable[TPlayer][occupiedSlot]["Amount"]
-					
-					ClientTable[TPlayer][occupiedSlot]["Item"] = 0
-					ClientTable[TPlayer][occupiedSlot]["Amount"] = 0
-					
-					LoadPlayerInventory(TPlayer,ClientTable)
-					
-					triggerServerEvent("updateInventorySlot",getLocalPlayer(),getLocalPlayer(),occupiedSlot,occupiedSlot2,items[occupiedSlot],items[occupiedSlot2])
-					
-					guiSetProperty(Slot[occupiedSlot2],"AlwaysOnTop","True")		
-				else
-					attachedGUI = nil
-					occupiedSlot2 = 0
-					Slot[occupiedSlot] = guiCreateStaticImage(0.05, 0.05, 0.9, 0.9, "Items/"..tostring(items[occupiedSlot])..".png", true,SlotBG[occupiedSlot])
-					bekanAzJa()
-				end
-			elseif xxx >= 0.46 and xxx <= 0.49 and yyy >= 0.49 and yyy <= 0.58 then
-				occupiedSlot2 = 4
-				if tonumber(items[occupiedSlot2]) == 0 then
-					attachedGUI = nil
-					guiSetProperty(Slot[occupiedSlot2],"Visible","False")
-					items[occupiedSlot2] = items[occupiedSlot]
-					items[occupiedSlot] = 0
-					Slot[occupiedSlot] = guiCreateStaticImage(0.05, 0.05, 0.9, 0.9, "Items/0.png", true,SlotBG[occupiedSlot])
-					Slot[occupiedSlot2] = guiCreateStaticImage(0.05, 0.05, 0.9, 0.9, "Items/"..tostring(items[occupiedSlot])..".png", true,SlotBG[occupiedSlot2])
-					
-					ClientTable[TPlayer][occupiedSlot2]["Item"] = ClientTable[TPlayer][occupiedSlot]["Item"]
-					ClientTable[TPlayer][occupiedSlot2]["Amount"] = ClientTable[TPlayer][occupiedSlot]["Amount"]
-					
-					ClientTable[TPlayer][occupiedSlot]["Item"] = 0
-					ClientTable[TPlayer][occupiedSlot]["Amount"] = 0
-					
-					LoadPlayerInventory(TPlayer,ClientTable)
-					
-					triggerServerEvent("updateInventorySlot",getLocalPlayer(),getLocalPlayer(),occupiedSlot,occupiedSlot2,items[occupiedSlot],items[occupiedSlot2])
-					
-					guiSetProperty(Slot[occupiedSlot2],"AlwaysOnTop","True")	
-				else
-					attachedGUI = nil
-					occupiedSlot2 = 0
-					Slot[occupiedSlot] = guiCreateStaticImage(0.05, 0.05, 0.9, 0.9, "Items/"..tostring(items[occupiedSlot])..".png", true,SlotBG[occupiedSlot])
-					bekanAzJa()
-				end
-			elseif xxx >= 0.54 and xxx <= 0.58 and yyy >= 0.49 and yyy <= 0.58 then
-				occupiedSlot2 = 5
-				if tonumber(items[occupiedSlot2]) == 0 then
-					attachedGUI = nil
-					guiSetProperty(Slot[occupiedSlot2],"Visible","False")
-					items[occupiedSlot2] = items[occupiedSlot]
-					items[occupiedSlot] = 0
-					Slot[occupiedSlot] = guiCreateStaticImage(0.05, 0.05, 0.9, 0.9, "Items/0.png", true,SlotBG[occupiedSlot])
-					Slot[occupiedSlot2] = guiCreateStaticImage(0.05, 0.05, 0.9, 0.9, "Items/"..tostring(items[occupiedSlot])..".png", true,SlotBG[occupiedSlot2])
-					
-					ClientTable[TPlayer][occupiedSlot2]["Item"] = ClientTable[TPlayer][occupiedSlot]["Item"]
-					ClientTable[TPlayer][occupiedSlot2]["Amount"] = ClientTable[TPlayer][occupiedSlot]["Amount"]
-					
-					ClientTable[TPlayer][occupiedSlot]["Item"] = 0
-					ClientTable[TPlayer][occupiedSlot]["Amount"] = 0
-					
-					LoadPlayerInventory(TPlayer,ClientTable)
-					triggerServerEvent("updateInventorySlot",getLocalPlayer(),getLocalPlayer(),occupiedSlot,occupiedSlot2,items[occupiedSlot],items[occupiedSlot2])
-					
-					guiSetProperty(Slot[occupiedSlot2],"AlwaysOnTop","True")	
-				else
-					attachedGUI = nil
-					occupiedSlot2 = 0
-					Slot[occupiedSlot] = guiCreateStaticImage(0.05, 0.05, 0.9, 0.9, "Items/"..tostring(items[occupiedSlot])..".png", true,SlotBG[occupiedSlot])
-					bekanAzJa()
-				end
-			elseif xxx >= 0.62 and xxx <= 0.66 and yyy >= 0.49 and yyy <= 0.58 then
-				occupiedSlot2 = 6
-				if tonumber(items[occupiedSlot2]) == 0 then
-					attachedGUI = nil
-					guiSetProperty(Slot[occupiedSlot2],"Visible","False")
-					items[occupiedSlot2] = items[occupiedSlot]
-					items[occupiedSlot] = 0
-					Slot[occupiedSlot] = guiCreateStaticImage(0.05, 0.05, 0.9, 0.9, "Items/0.png", true,SlotBG[occupiedSlot])
-					Slot[occupiedSlot2] = guiCreateStaticImage(0.05, 0.05, 0.9, 0.9, "Items/"..tostring(items[occupiedSlot])..".png", true,SlotBG[occupiedSlot2])
-					
-					ClientTable[TPlayer][occupiedSlot2]["Item"] = ClientTable[TPlayer][occupiedSlot]["Item"]
-					ClientTable[TPlayer][occupiedSlot2]["Amount"] = ClientTable[TPlayer][occupiedSlot]["Amount"]
-					
-					ClientTable[TPlayer][occupiedSlot]["Item"] = 0
-					ClientTable[TPlayer][occupiedSlot]["Amount"] = 0
-					
-					LoadPlayerInventory(TPlayer,ClientTable)
-					
-					triggerServerEvent("updateInventorySlot",getLocalPlayer(),getLocalPlayer(),occupiedSlot,occupiedSlot2,items[occupiedSlot],items[occupiedSlot2])
-					
-					guiSetProperty(Slot[occupiedSlot2],"AlwaysOnTop","True")	
-				else
-					attachedGUI = nil
-					occupiedSlot2 = 0
-					Slot[occupiedSlot] = guiCreateStaticImage(0.05, 0.05, 0.9, 0.9, "Items/"..tostring(items[occupiedSlot])..".png", true,SlotBG[occupiedSlot])
-					bekanAzJa()
-				end
-			elseif xxx >= 0.71 and xxx <= 0.75 and yyy >= 0.49 and yyy <= 0.58 then
-				occupiedSlot2 = 7
-				if tonumber(items[occupiedSlot2]) == 0 then
-					attachedGUI = nil
-					guiSetProperty(Slot[occupiedSlot2],"Visible","False")
-					items[occupiedSlot2] = items[occupiedSlot]
-					items[occupiedSlot] = 0
-					Slot[occupiedSlot] = guiCreateStaticImage(0.05, 0.05, 0.9, 0.9, "Items/0.png", true,SlotBG[occupiedSlot])
-					Slot[occupiedSlot2] = guiCreateStaticImage(0.05, 0.05, 0.9, 0.9, "Items/"..tostring(items[occupiedSlot])..".png", true,SlotBG[occupiedSlot2])
-					
-					ClientTable[TPlayer][occupiedSlot2]["Item"] = ClientTable[TPlayer][occupiedSlot]["Item"]
-					ClientTable[TPlayer][occupiedSlot2]["Amount"] = ClientTable[TPlayer][occupiedSlot]["Amount"]
-					
-					ClientTable[TPlayer][occupiedSlot]["Item"] = 0
-					ClientTable[TPlayer][occupiedSlot]["Amount"] = 0
-					
-					LoadPlayerInventory(TPlayer,ClientTable)
-					
-					triggerServerEvent("updateInventorySlot",getLocalPlayer(),getLocalPlayer(),occupiedSlot,occupiedSlot2,items[occupiedSlot],items[occupiedSlot2])
-					
-					guiSetProperty(Slot[occupiedSlot2],"AlwaysOnTop","True")	
-				else
-					attachedGUI = nil
-					occupiedSlot2 = 0
-					Slot[occupiedSlot] = guiCreateStaticImage(0.05, 0.05, 0.9, 0.9, "Items/"..tostring(items[occupiedSlot])..".png", true,SlotBG[occupiedSlot])
-					bekanAzJa()
-				end
-			else
-				Slot[occupiedSlot] = guiCreateStaticImage(0.05, 0.05, 0.9, 0.9, "Items/"..tostring(items[occupiedSlot])..".png", true,SlotBG[occupiedSlot])
-				bekanAzJa()
-				occupiedSlot2 = 0
-				attachedGUI = nil
-				occupiedGUI = nil
-				occupiedSlot = 0
+	if not attachedGUI or not occupiedSlot then return end
+
+	local sourceSlot = tonumber(occupiedSlot)
+	local destinationSlot = nil
+	local cursorX,cursorY = getCursorPosition()
+
+	if cursorX and cursorY and sourceSlot and sourceSlot >= 1 and sourceSlot <= 21 then
+		local mouseX,mouseY = cursorX*sx,cursorY*sy
+		local panelX,panelY = guiGetPosition(InventoryBG,false)
+
+		for i=1,21 do
+			local slotX,slotY = guiGetPosition(SlotBG[i],false)
+			local slotW,slotH = guiGetSize(SlotBG[i],false)
+			local left,top = panelX+slotX,panelY+slotY
+			if mouseX >= left and mouseX <= left+slotW and mouseY >= top and mouseY <= top+slotH then
+				destinationSlot = i
+				break
 			end
-			bekanAzJa()
-			RefreshPanel()
 		end
 	end
+
+	local canMove = destinationSlot
+		and destinationSlot ~= sourceSlot
+		and tonumber(items[destinationSlot]) == 0
+
+	if canMove then
+		-- The server owns the inventory state and saves the move to MySQL.
+		triggerServerEvent("updateInventorySlot",localPlayer,sourceSlot,destinationSlot)
+	else
+		guiSetVisible(Slot[sourceSlot],true)
+	end
+
+	if attachedGUI and isElement(attachedGUI) then
+		destroyElement(attachedGUI)
+	end
+	attachedGUI = nil
+	occupiedGUI = nil
+	occupiedSlot = nil
+	occupiedSlot2 = nil
 end)
 
 LastColor = 0
@@ -2363,7 +2209,7 @@ function Sik(button ,press)
 					end,42000,1)
 
 				elseif tomarkerhastsh22 == true and Box22 == false then 
-					triggerServerEvent("Give2", getLocalPlayer(), getLocalPlayer() )
+					triggerServerEvent("Give22", getLocalPlayer(), getLocalPlayer() )
 					Box22 = true 
 					setTimer(function()
 				
@@ -2418,7 +2264,7 @@ function Sik(button ,press)
 						Box28 = false
 					end,42000,1)
 
-				elseif tomarkerhastsh29 == true and Box2 == false then 
+				elseif tomarkerhastsh29 == true and Box29 == false then 
 					triggerServerEvent("Give29", getLocalPlayer(), getLocalPlayer() )
 					Box29 = true 
 					setTimer(function()
@@ -2435,7 +2281,7 @@ function Sik(button ,press)
 					end,42000,1)
 
 				elseif tomarkerhastsh31 == true and Box31 == false then 
-					triggerServerEvent("Give2", getLocalPlayer(), getLocalPlayer() )
+					triggerServerEvent("Give31", getLocalPlayer(), getLocalPlayer() )
 					Box31 = true 
 					setTimer(function()
 				
@@ -2575,7 +2421,7 @@ function Sik(button ,press)
 					Box48 = true 
 					setTimer(function()
 				
-						Box448 = false
+						Box48 = false
 					end,42000,1)
 
 				elseif tomarkerhastsh49 == true and Box49 == false then 
@@ -2591,7 +2437,7 @@ function Sik(button ,press)
 					Box50 = true 
 					setTimer(function()
 				
-						Box450 = false
+						Box50 = false
 					end,42000,1)
 
 				elseif tomarkerhastsh51 == true and Box51 == false then 

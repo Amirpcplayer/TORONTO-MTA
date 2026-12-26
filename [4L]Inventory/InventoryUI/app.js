@@ -3,6 +3,7 @@ const actions = document.getElementById("actions");
 const primary = document.getElementById("primary");
 let inventory = [];
 let selected = 0;
+let draggedSlot = 0;
 
 function imagePath(id) {
     return "http://mta/local/Items/" + id + (id === 39 || id === 42 ? ".PNG" : ".png");
@@ -82,6 +83,7 @@ window.setInventory = function(data) {
         cell.dataset.slot = String(i);
 
         if (filled) {
+            cell.draggable = true;
             const img = document.createElement("img");
             img.src = imagePath(id);
             img.alt = "Item " + id;
@@ -102,7 +104,41 @@ window.setInventory = function(data) {
             cell.appendChild(count);
 
             cell.addEventListener("click", () => selectSlot(i));
+            cell.addEventListener("dragstart", event => {
+                if (!filled) { event.preventDefault(); return; }
+                draggedSlot = i;
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData("text/plain", String(i));
+                cell.classList.add("dragging");
+            });
         }
+
+        cell.addEventListener("dragover", event => {
+            if (draggedSlot && draggedSlot !== i) {
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "move";
+                cell.classList.add("drag-target");
+            }
+        });
+        cell.addEventListener("dragleave", () => cell.classList.remove("drag-target"));
+        cell.addEventListener("drop", event => {
+            event.preventDefault();
+            cell.classList.remove("drag-target");
+            const from = draggedSlot || Number(event.dataTransfer.getData("text/plain"));
+            if (from && from !== i) {
+                notifyMTA("inventory:move", from, i);
+                selected = 0;
+                actions.classList.add("hidden");
+                document.querySelectorAll(".slot").forEach(el => el.classList.remove("selected"));
+            }
+            draggedSlot = 0;
+        });
+        cell.addEventListener("dragend", () => {
+            draggedSlot = 0;
+            document.querySelectorAll(".slot").forEach(el => {
+                el.classList.remove("dragging", "drag-target");
+            });
+        });
 
         slotsRoot.appendChild(cell);
     }

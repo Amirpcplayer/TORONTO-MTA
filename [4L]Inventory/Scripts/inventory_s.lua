@@ -2039,15 +2039,15 @@ addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,slot)
 	end 
 		if elementID[source] == 57 then
 		TakePlayerItem(thePlayer,slot,1)
-        exports["[4L]staff"]:CreateCrClient( thePlayer , 2 )
+        exports["[4L]Staff"]:CreateCrClient( thePlayer , 2 )
 	end 
 		if elementID[source] == 58 then
 		TakePlayerItem(thePlayer,slot,1)
-        exports["[4L]staff"]:CreateCrClient( thePlayer , 3 )
+        exports["[4L]Staff"]:CreateCrClient( thePlayer , 3 )
 	end 
 		if elementID[source] == 59 then
 		TakePlayerItem(thePlayer,slot,1)
-        exports["[4L]staff"]:CreateCrClient( thePlayer , 4 )
+        exports["[4L]Staff"]:CreateCrClient( thePlayer , 4 )
 	end 
 	if elementID[source] == 60 then
 		TakePlayerItem(thePlayer,slot,1)
@@ -3873,7 +3873,7 @@ function Give2F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -3923,7 +3923,7 @@ function Give3F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -3973,7 +3973,7 @@ function Give4F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -4024,7 +4024,7 @@ function Give5F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -4074,7 +4074,7 @@ function Give6F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -4124,7 +4124,7 @@ function Give7F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -4174,7 +4174,7 @@ function Give8F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -4226,7 +4226,7 @@ function Give9F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -4276,7 +4276,7 @@ function Give10F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -4326,7 +4326,7 @@ function Give11F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -4376,7 +4376,7 @@ function Give12F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -4428,7 +4428,7 @@ function Give13F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -4478,7 +4478,7 @@ function Give14F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -4528,7 +4528,7 @@ function Give15F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -4578,7 +4578,7 @@ function Give16F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -4630,7 +4630,7 @@ function Give17F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -4680,7 +4680,7 @@ function Give18F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -4730,7 +4730,7 @@ function Give19F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -4780,7 +4780,7 @@ function Give20F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -4832,7 +4832,7 @@ function Give21F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -4882,7 +4882,7 @@ function Give22F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -4932,7 +4932,7 @@ function Give23F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -4982,7 +4982,7 @@ function Give24F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -5034,7 +5034,7 @@ function Give25F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -5084,7 +5084,7 @@ function Give26F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -5134,7 +5134,7 @@ function Give27F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -5185,7 +5185,7 @@ function Give28F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -5237,7 +5237,7 @@ function Give29F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -5287,7 +5287,7 @@ function Give30F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -5337,7 +5337,7 @@ function Give31F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -5387,7 +5387,7 @@ function Give32F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -5438,7 +5438,7 @@ function Give33F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -5488,7 +5488,7 @@ function Give34F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -5538,7 +5538,7 @@ function Give35F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -5588,7 +5588,7 @@ function Give36F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -5640,7 +5640,7 @@ function Give37F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -5690,7 +5690,7 @@ function Give38F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -5740,7 +5740,7 @@ function Give39F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -5790,7 +5790,7 @@ function Give40F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -5842,7 +5842,7 @@ function Give41F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -5892,7 +5892,7 @@ function Give42F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -5942,7 +5942,7 @@ function Give43F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -5992,7 +5992,7 @@ function Give44F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -6044,7 +6044,7 @@ function Give45F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -6094,7 +6094,7 @@ function Give46F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -6144,7 +6144,7 @@ function Give47F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -6194,7 +6194,7 @@ function Give48F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -6246,7 +6246,7 @@ function Give49F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -6296,7 +6296,7 @@ function Give50F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -6346,7 +6346,7 @@ function Give51F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)

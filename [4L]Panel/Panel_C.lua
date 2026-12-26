@@ -137,11 +137,17 @@ local function renderPanel()
         end
     end
 
-    -- Keep both navigation buttons visible on every page.
+end
+addEventHandler("onClientRender",root,renderPanel)
+
+-- Draw navigation buttons in a separate render handler so page content
+-- can never hide either button when switching between Shop and Settings.
+local function renderNavigationButtons()
+    if not opened then return end
     drawImage(assets.setting,UI.settingButton)
     drawImage(assets.back,UI.profileBack)
 end
-addEventHandler("onClientRender",root,renderPanel)
+addEventHandler("onClientRender",root,renderNavigationButtons)
 
 addEvent("SendDataToClientForStats",true)
 addEventHandler("SendDataToClientForStats",root,function(data)

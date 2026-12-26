@@ -126,7 +126,6 @@ local function renderPanel()
             dxDrawText(item.label,x,y,w,h,hovered and tocolor(90,205,255,255) or tocolor(255,255,255,245),
                 1.15,profileFont,"center","center",true,false,false,true)
         end
-        drawImage(assets.setting,UI.settingButton)
     else
         drawImage(assets.settingBg,UI.settingBg)
         for _,item in ipairs(UI.spawn) do
@@ -136,8 +135,11 @@ local function renderPanel()
             dxDrawText(item.label,x,y,w,h,hovered and tocolor(90,205,255,255) or tocolor(255,255,255,245),
                 1.15,profileFont,"center","center",true,false,false,true)
         end
-        drawImage(assets.back,UI.profileBack)
     end
+
+    -- Keep both navigation buttons visible on every page.
+    drawImage(assets.setting,UI.settingButton)
+    drawImage(assets.back,UI.profileBack)
 end
 addEventHandler("onClientRender",root,renderPanel)
 

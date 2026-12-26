@@ -62,7 +62,7 @@ addEventHandler("requestDataFromServer",root,function()
         return formatted
     end
 
-    local factionNames={[1]="PD",[2]="FBI",[3]="NG",[4]="Medic",[5]="ICA",[6]="Training",[7]="Khabar Negari",[9]="Mechanic"}
+    local factionNames={[1]="PD",[2]="FBI",[3]="NG",[4]="Medic",[5]="Civilian",[6]="Training",[7]="Khabar Negari",[9]="Mechanic"}
     local factionID=number("pFaction",0)
     local mafiaID=number("pMafia",0)
     local memberships={}

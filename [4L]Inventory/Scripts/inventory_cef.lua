@@ -191,7 +191,7 @@ end)
 -- CEF drag-and-drop: ask the server to move/swap the selected slots.
 addEvent("inventory:move", true)
 addEventHandler("inventory:move", root, function(previousSlot, nextSlot)
-    if not inventoryOpen or source ~= root then return end
+    if not inventoryOpen then return end
     previousSlot = tonumber(previousSlot)
     nextSlot = tonumber(nextSlot)
     if not previousSlot or not nextSlot or previousSlot < 1 or previousSlot > 30 or nextSlot < 1 or nextSlot > 30 then return end

@@ -5,39 +5,39 @@ local panel = { x=sx*0.10, y=sy*0.05, w=sx*0.80, h=sy*0.90 }
 -- Change these values to reposition/resize UI elements.
 local UI = {
     bg={x=0,y=0,w=1,h=1},
-    profile={x=0.035,y=0.035,w=0.10,h=0.15},
-    avatar={x=0.035,y=0.040,w=0.10,h=0.12},
+    profile={x=0.16,y=0.10,w=0.10,h=0.14},
+    avatar={x=0.16,y=0.10,w=0.10,h=0.15},
     statsBg={x=0.05,y=0.120,w=0.75,h=0.80},
     shopBg={x=0.03,y=0.120,w=0.90,h=0.80},
     settingBg={x=0.03,y=0.120,w=0.90,h=0.80},
-    settingButton={x=0.50,y=0.00,w=0.50,h=0.50},
-    profileBack={x=0.50,y=0.50,w=0.50,h=0.50},
+    settingButton={x=0.37,y=0.25,w=0.50,h=0.50},
+    profileBack={x=0.37,y=0.26,w=0.50,h=0.50},
     stats={
-        {label="Money",key="Money",x=0.055,y=0.285,w=0.25,h=0.043},
-        {label="Bank-Money",key="Bank-Money",x=0.055,y=0.342,w=0.25,h=0.043},
-        {label="Gold",key="Gold",x=0.055,y=0.399,w=0.25,h=0.043},
-        {label="Member-ShipDays",key="Member-ShipDays",x=0.055,y=0.456,w=0.25,h=0.043},
-        {label="Fac/Fam",key="Fac/Fam",x=0.055,y=0.513,w=0.25,h=0.043},
-        {label="Spawn",key="Spawn",x=0.055,y=0.570,w=0.25,h=0.043},
-        {label="Respect",key="Respect",x=0.055,y=0.627,w=0.25,h=0.043},
-        {label="Lvl",key="Lvl",x=0.055,y=0.684,w=0.25,h=0.043},
-        {label="Phone-Number",key="Phone-Number",x=0.055,y=0.741,w=0.25,h=0.043},
-        {label="Car-Slot",key="Car-Slot",x=0.055,y=0.798,w=0.25,h=0.043},
-        {label="Warns",key="Warns",x=0.055,y=0.855,w=0.25,h=0.043}
+        {label="Money",key="Money",x=0.15,y=0.729,w=0.25,h=0.043},
+        {label="Bank-Money",key="Bank-Money",x=0.15,y=0.790,w=0.25,h=0.043},
+        {label="Gold",key="Gold",x=0.15,y=0.851,w=0.25,h=0.043},
+        {label="Member-Ship",key="Member-ShipDays",x=0.15,y=0.911,w=0.25,h=0.043},
+        {label="Fac/Fam",key="Fac/Fam",x=0.15,y=0.972,w=0.25,h=0.043},
+        {label="Spawn",key="Spawn",x=0.15,y=1.033,w=0.25,h=0.043},
+        {label="Respect",key="Respect",x=0.15,y=1.094,w=0.25,h=0.043},
+        {label="Lvl",key="Lvl",x=0.15,y=1.155,w=0.25,h=0.043},
+        {label="Phone-Number",key="Phone-Number",x=0.15,y=1.216,w=0.25,h=0.043},
+        {label="Car-Slot",key="Car-Slot",x=0.15,y=1.277,w=0.25,h=0.043},
+        {label="Warns",key="Warns",x=0.15,y=1.338,w=0.25,h=0.043}
     },
     shop={
-        {id="CarSlot",label="Car-Slot",x=0.405,y=0.315,w=0.23,h=0.075},
-        {id="ChangeName",label="Change_Name",x=0.655,y=0.315,w=0.25,h=0.075},
-        {id="VIP30",label="VIP - 30Day",x=0.405,y=0.415,w=0.23,h=0.075},
-        {id="ColorName",label="Color-Name",x=0.655,y=0.415,w=0.25,h=0.075},
-        {id="ClearFP",label="ClearFP-30",x=0.405,y=0.515,w=0.23,h=0.075},
-        {id="SpeakerMonth",label="Speaker-30Day",x=0.655,y=0.515,w=0.25,h=0.075},
-        {id="SpeakerYear",label="Speaker-Life",x=0.53,y=0.615,w=0.23,h=0.075}
+        {id="CarSlot",label="Car-Slot",x=0.86,y=0.88,w=0.25,h=0.043},
+        {id="ChangeName",label="C-Name",x=1.11,y=0.88,w=0.25,h=0.043},
+        {id="VIP30",label="VIP30",x=1.33,y=0.88,w=0.25,h=0.043},
+        {id="ColorName",label="Color-Name",x=0.87,y=1.17,w=0.25,h=0.043},
+        {id="ClearFP",label="ClearFP-30",x=1.11,y=1.17,w=0.25,h=0.043},
+        {id="SpeakerMonth",label="Speaker-30Day",x=1.34,y=1.17,w=0.25,h=0.043},
+        {id="SpeakerYear",label="Speaker-Life",x=1.11,y=1.46,w=0.25,h=0.043}
     },
     spawn={
-        {id="Civilian",label="Civilian",x=0.405,y=0.39,w=0.23,h=0.09},
-        {id="Faction",label="Fac/Fam",x=0.655,y=0.39,w=0.23,h=0.09},
-        {id="House",label="House",x=0.53,y=0.53,w=0.23,h=0.09}
+        {id="Civilian",label="Civilian",x=0.81,y=0.95,w=0.25,h=0.043},
+        {id="Faction",label="Fac/Fam",x=1.10,y=0.95,w=0.25,h=0.043},
+        {id="House",label="House",x=1.38,y=0.95,w=0.25,h=0.043}
     }
 }
 local assets={

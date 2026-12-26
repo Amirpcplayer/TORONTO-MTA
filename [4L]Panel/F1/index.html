@@ -3,61 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=20261227a">
+<link rel="stylesheet" href="style.css?v=20261227b">
 </head>
 <body>
 <main id="f1" class="hidden">
   <header class="topbar">
-    <div class="brand"><span class="brand-mark">4L</span><div><b>CHARACTER</b><small>PLAYER PANEL</small></div></div>
-    <nav><button class="tab active" data-page="store">STORE</button><button class="tab" data-page="spawn">SPAWN</button></nav>
+    <div class="brand"><b>4L</b><span>PLAYER PANEL</span></div>
+    <nav>
+      <button class="tab active" data-page="overview">OVERVIEW</button>
+      <button class="tab" data-page="store">STORE</button>
+      <button class="tab" data-page="spawn">SPAWN</button>
+    </nav>
     <button id="close" aria-label="Close">×</button>
   </header>
+  <section class="playerbar">
+    <img id="avatar" alt="">
+    <div class="identity"><b id="playerName">Player</b><small id="playerId">ID —</small></div>
+    <span class="status"><i></i><span id="accountStatus">ONLINE</span></span>
+  </section>
   <section class="content">
-    <aside class="profile">
-      <div class="portrait"><img id="avatar" alt="Character"><span class="portrait-glow"></span></div>
-      <div class="player-name" id="playerName">Player</div>
-      <div class="player-id" id="playerId">ID —</div>
-      <div class="status"><i></i><span id="accountStatus">ONLINE</span></div>
-    </aside>
-    <section class="main">
-      <div class="section-head"><div><small id="eyebrow">YOUR ACCOUNT</small><h1 id="pageTitle">Overview</h1></div><span class="accent-line"></span></div>
-      <div id="overview" class="overview">
-        <div class="stats">
-          <article><small>MONEY</small><b id="statMoney">—</b></article>
-          <article><small>BANK</small><b id="statBank">—</b></article>
-          <article><small>GOLD</small><b id="statGold">—</b></article>
-          <article><small>LEVEL</small><b id="statLevel">—</b></article>
-          <article><small>FACTION</small><b id="statFaction">—</b></article>
-          <article><small>FACTION POINTS</small><b id="statFP">—</b></article>
-          <article><small>MEMBERSHIP</small><b id="statMember">—</b></article>
-          <article><small>SPAWN</small><b id="statSpawn">—</b></article>
-          <article><small>RESPECT</small><b id="statRespect">—</b></article>
-          <article><small>PHONE</small><b id="statPhone">—</b></article>
-          <article><small>CAR SLOTS</small><b id="statCars">—</b></article>
-          <article><small>WARNS</small><b id="statWarns">—</b></article>
-        </div>
+    <section id="overview" class="page overview">
+      <div class="page-title"><span>ACCOUNT</span><h1>Overview</h1></div>
+      <div class="stats">
+        <div><small>MONEY</small><b id="statMoney">—</b></div>
+        <div><small>BANK</small><b id="statBank">—</b></div>
+        <div><small>GOLD</small><b id="statGold">—</b></div>
+        <div><small>LEVEL</small><b id="statLevel">—</b></div>
+        <div><small>FACTION</small><b id="statFaction">—</b></div>
+        <div><small>FACTION POINTS</small><b id="statFP">—</b></div>
+        <div><small>MEMBERSHIP</small><b id="statMember">—</b></div>
+        <div><small>SPAWN</small><b id="statSpawn">—</b></div>
+        <div><small>RESPECT</small><b id="statRespect">—</b></div>
+        <div><small>PHONE</small><b id="statPhone">—</b></div>
+        <div><small>CAR SLOTS</small><b id="statCars">—</b></div>
+        <div><small>WARNS</small><b id="statWarns">—</b></div>
       </div>
-      <div id="storePage" class="page">
-        <div class="service-list">
-          <button class="service" data-action="CarSlot"><span class="service-icon">＋</span><span><b>Extra vehicle slot</b><small>Increase your vehicle capacity</small></span><i>›</i></button>
-          <button class="service" data-action="ChangeName"><span class="service-icon">Aa</span><span><b>Change name</b><small>Choose a new character name</small></span><i>›</i></button>
-          <button class="service" data-action="VIP30"><span class="service-icon">V</span><span><b>VIP membership</b><small>Activate 30 days VIP</small></span><i>›</i></button>
-          <button class="service" data-action="ColorName"><span class="service-icon">◈</span><span><b>Name color</b><small>Customize your nickname</small></span><i>›</i></button>
-          <button class="service" data-action="ClearFP"><span class="service-icon">−</span><span><b>Clear faction points</b><small>Remove up to 30 FP</small></span><i>›</i></button>
-          <button class="service" data-action="SpeakerMonth"><span class="service-icon">♫</span><span><b>Speaker · 30 days</b><small>Monthly subscription</small></span><i>›</i></button>
-          <button class="service" data-action="SpeakerYear"><span class="service-icon">♫</span><span><b>Speaker · 1 year</b><small>Yearly subscription</small></span><i>›</i></button>
-        </div>
+    </section>
+    <section id="storePage" class="page hidden">
+      <div class="page-title"><span>ACCOUNT SERVICES</span><h1>Store</h1></div>
+      <div class="service-list">
+        <button class="service" data-action="CarSlot"><b>Extra vehicle slot</b><span>Increase your vehicle capacity</span><i>›</i></button>
+        <button class="service" data-action="ChangeName"><b>Change name</b><span>Choose a new character name</span><i>›</i></button>
+        <button class="service" data-action="VIP30"><b>VIP membership</b><span>Activate 30 days VIP</span><i>›</i></button>
+        <button class="service" data-action="ColorName"><b>Name color</b><span>Customize your nickname</span><i>›</i></button>
+        <button class="service" data-action="ClearFP"><b>Clear faction points</b><span>Remove up to 30 FP</span><i>›</i></button>
+        <button class="service" data-action="SpeakerMonth"><b>Speaker · 30 days</b><span>Monthly subscription</span><i>›</i></button>
+        <button class="service" data-action="SpeakerYear"><b>Speaker · 1 year</b><span>Yearly subscription</span><i>›</i></button>
       </div>
-      <div id="spawnPage" class="page hidden">
-        <div class="spawn-list">
-          <button class="spawn-option" data-action="Civilian"><span>01</span><div><b>Civilian</b><small>Spawn at the civilian location</small></div><i>›</i></button>
-          <button class="spawn-option" data-action="Faction"><span>02</span><div><b>Faction</b><small>Spawn at your faction location</small></div><i>›</i></button>
-          <button class="spawn-option" data-action="House"><span>03</span><div><b>House</b><small>Spawn at your house</small></div><i>›</i></button>
-        </div>
+    </section>
+    <section id="spawnPage" class="page hidden">
+      <div class="page-title"><span>LOCATION</span><h1>Spawn</h1></div>
+      <div class="spawn-list">
+        <button class="spawn-option" data-action="Civilian"><b>Civilian</b><span>Spawn at the civilian location</span><i>›</i></button>
+        <button class="spawn-option" data-action="Faction"><b>Faction</b><span>Spawn at your faction location</span><i>›</i></button>
+        <button class="spawn-option" data-action="House"><b>House</b><span>Spawn at your house</span><i>›</i></button>
       </div>
     </section>
   </section>
-  <footer><span>4L ROLEPLAY</span><span>F1 · ESC TO CLOSE</span></footer>
+  <footer><span>4L ROLEPLAY</span><span>F1 / ESC — CLOSE</span></footer>
 </main>
 <div id="nameModal" class="modal hidden">
   <div class="dialog">
@@ -67,6 +70,6 @@
     <div class="dialog-actions"><button id="nameCheck">CHECK</button><button id="nameApply">CONFIRM · 500 GOLD</button></div>
   </div>
 </div>
-<script src="app.js?v=20261227a"></script>
+<script src="app.js?v=20261227b"></script>
 </body>
 </html>

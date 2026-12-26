@@ -61,7 +61,7 @@ local function bounds(r)
 end
 local function hit(r,mx,my)
     local x,y,w,h=bounds(r)
-    return mx>=x and mx<=x+w and my>=y and my<=y+h
+    return mx>=x and mx<x+w and my>=y and my<y+h
 end
 local function drawImage(path,r)
     local x,y,w,h=bounds(r)
@@ -209,12 +209,13 @@ addEventHandler("onClientClick",root,function(button,state,mx,my)
         return
     end
     if page=="shop" then
-        if hit(UI.settingButton,mx,my) then page="settings"; playSound("Sounds/Click.mp3"); return end
+        -- Give shop entries priority over navigation if their hit areas overlap.
         for _,item in ipairs(UI.shop) do
             if hit(item,mx,my) then chooseShop(item.id); playSound("Sounds/Click.mp3"); return end
         end
+        if hit(UI.settingButton,mx,my) then page="settings"; playSound("Sounds/Click.mp3"); return end
     else
-        if hit(UI.profileBack,mx,my) then page="shop"; playSound("Sounds/Click.mp3"); return end
+        -- Give spawn entries priority over the Back navigation area.
         for _,item in ipairs(UI.spawn) do
             if hit(item,mx,my) then
                 triggerServerEvent(item.id,localPlayer)
@@ -224,6 +225,7 @@ addEventHandler("onClientClick",root,function(button,state,mx,my)
                 return
             end
         end
+        if hit(UI.profileBack,mx,my) then page="shop"; playSound("Sounds/Click.mp3"); return end
     end
 end)
 

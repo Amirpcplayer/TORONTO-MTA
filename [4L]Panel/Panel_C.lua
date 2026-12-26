@@ -62,11 +62,35 @@ local function drawImage(path,r)
     local x,y,w,h=bounds(r)
     if fileExists(path) then dxDrawImage(x,y,w,h,path) end
 end
-local function avatarPath()
-    local model=tonumber(getElementModel(localPlayer)) or 0
-    local path=":ID/Files/Avatars/"..model..".png"
-    if fileExists(path) then return path end
-    return ":ID/Files/Avatars/0.png"
+-- Load the character portrait as a DX texture from the ID resource.
+-- dxDrawImage receives a material, not a repeatedly resolved file path.
+local avatarTextures = {}
+local currentAvatarModel
+
+local function getAvatarTexture()
+    local model = tonumber(getElementModel(localPlayer)) or 0
+    currentAvatarModel = model
+
+    if isElement(avatarTextures[model]) then
+        return avatarTextures[model]
+    end
+
+    local path = ":ID/Files/Avatars/" .. model .. ".png"
+    if not fileExists(path) then
+        path = ":ID/Files/Avatars/None.png"
+    end
+
+    if fileExists(path) then
+        local texture = dxCreateTexture(path, "argb", true, "clamp")
+        if texture then
+            avatarTextures[model] = texture
+            return texture
+        end
+        outputDebugString("[F1] Failed to create avatar texture: " .. path, 2)
+    else
+        outputDebugString("[F1] Avatar file not found in ID resource: " .. path, 2)
+    end
+    return false
 end
 local function drawLabel(label,value,r,hover)
     local x,y,w,h=bounds(r)
@@ -78,7 +102,11 @@ local function renderPanel()
     if not opened then return end
     drawImage(assets.bg,UI.bg)
     drawImage(assets.profile,UI.profile)
-    drawImage(avatarPath(),UI.avatar)
+    local avatarTexture = getAvatarTexture()
+    if avatarTexture then
+        local ax,ay,aw,ah = bounds(UI.avatar)
+        dxDrawImage(ax,ay,aw,ah,avatarTexture,0,0,0,tocolor(255,255,255,255),true)
+    end
     drawImage(assets.stats,UI.statsBg)
     for _,item in ipairs(UI.stats) do
         drawLabel(item.label,statsData[item.key],item,isCursorShowing() and (function()
@@ -200,4 +228,8 @@ addEventHandler("onClientKey",root,function(key,press)
 end)
 addEventHandler("onClientResourceStop",resourceRoot,function()
     if opened then showCursor(false); showChat(true); setPlayerHudComponentVisible("radar",true) end
+    for _, texture in pairs(avatarTextures) do
+        if isElement(texture) then destroyElement(texture) end
+    end
+    avatarTextures = {}
 end)

@@ -10,4 +10,5 @@
     <file src="Imgs/Profile_Back.png" type="client" />
     <file src="Sounds/Click.mp3" type="client" />
     <file src="Files/IranSans.ttf" type="client" />
+    <file src="Fonts/Bold.otf" type="client" />
 </meta>

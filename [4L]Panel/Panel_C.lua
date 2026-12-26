@@ -51,6 +51,9 @@ local statsData={}
 local colorPickerPending=false
 local nameWindow,nameEdit
 
+-- Custom font used by all DX-drawn text in the F1 profile panel.
+local profileFont = dxCreateFont("Fonts/Bold.otf", 14, false, "antialiased") or "default-bold"
+
 local function bounds(r)
     return panel.x+r.x*panel.w,panel.y+r.y*panel.h,r.w*panel.w,r.h*panel.h
 end
@@ -62,23 +65,51 @@ local function drawImage(path,r)
     local x,y,w,h=bounds(r)
     if fileExists(path) then dxDrawImage(x,y,w,h,path) end
 end
-local function avatarPath()
-    local model=tonumber(getElementModel(localPlayer)) or 0
-    local path=":ID/Files/Avatars/"..model..".png"
-    if fileExists(path) then return path end
-    return ":ID/Files/Avatars/0.png"
+-- Load the character portrait as a DX texture from the ID resource.
+-- dxDrawImage receives a material, not a repeatedly resolved file path.
+local avatarTextures = {}
+local currentAvatarModel
+
+local function getAvatarTexture()
+    local model = tonumber(getElementModel(localPlayer)) or 0
+    currentAvatarModel = model
+
+    if isElement(avatarTextures[model]) then
+        return avatarTextures[model]
+    end
+
+    local path = ":ID/Files/Avatars/" .. model .. ".png"
+    if not fileExists(path) then
+        path = ":ID/Files/Avatars/None.png"
+    end
+
+    if fileExists(path) then
+        local texture = dxCreateTexture(path, "argb", true, "clamp")
+        if texture then
+            avatarTextures[model] = texture
+            return texture
+        end
+        outputDebugString("[F1] Failed to create avatar texture: " .. path, 2)
+    else
+        outputDebugString("[F1] Avatar file not found in ID resource: " .. path, 2)
+    end
+    return false
 end
 local function drawLabel(label,value,r,hover)
     local x,y,w,h=bounds(r)
     dxDrawText(label..": "..tostring(value or "-"),x+5,y,w-10,h,
         hover and tocolor(90,205,255,255) or tocolor(255,255,255,245),
-        1.05,"default-bold","left","center",true,false,false,true)
+        1.05,profileFont,"left","center",true,false,false,true)
 end
 local function renderPanel()
     if not opened then return end
     drawImage(assets.bg,UI.bg)
     drawImage(assets.profile,UI.profile)
-    drawImage(avatarPath(),UI.avatar)
+    local avatarTexture = getAvatarTexture()
+    if avatarTexture then
+        local ax,ay,aw,ah = bounds(UI.avatar)
+        dxDrawImage(ax,ay,aw,ah,avatarTexture,0,0,0,tocolor(255,255,255,255),true)
+    end
     drawImage(assets.stats,UI.statsBg)
     for _,item in ipairs(UI.stats) do
         drawLabel(item.label,statsData[item.key],item,isCursorShowing() and (function()
@@ -93,7 +124,7 @@ local function renderPanel()
             local cx,cy=getCursorPosition()
             local hovered=isCursorShowing() and cx and hit(item,cx*sx,cy*sy)
             dxDrawText(item.label,x,y,w,h,hovered and tocolor(90,205,255,255) or tocolor(255,255,255,245),
-                1.15,"default-bold","center","center",true,false,false,true)
+                1.15,profileFont,"center","center",true,false,false,true)
         end
         drawImage(assets.setting,UI.settingButton)
     else
@@ -103,7 +134,7 @@ local function renderPanel()
             local cx,cy=getCursorPosition()
             local hovered=isCursorShowing() and cx and hit(item,cx*sx,cy*sy)
             dxDrawText(item.label,x,y,w,h,hovered and tocolor(90,205,255,255) or tocolor(255,255,255,245),
-                1.15,"default-bold","center","center",true,false,false,true)
+                1.15,profileFont,"center","center",true,false,false,true)
         end
         drawImage(assets.back,UI.profileBack)
     end
@@ -200,4 +231,8 @@ addEventHandler("onClientKey",root,function(key,press)
 end)
 addEventHandler("onClientResourceStop",resourceRoot,function()
     if opened then showCursor(false); showChat(true); setPlayerHudComponentVisible("radar",true) end
+    for _, texture in pairs(avatarTextures) do
+        if isElement(texture) then destroyElement(texture) end
+    end
+    avatarTextures = {}
 end)

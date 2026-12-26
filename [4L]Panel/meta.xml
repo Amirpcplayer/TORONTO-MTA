@@ -1,5 +1,9 @@
 <meta>
     <info author="4L" name="4L Player Panel" type="script" version="2.1.0" />
+
+    <!-- Required resources: account data and profile avatar files. -->
+    <include resource="[4L]Accounts" />
+    <include resource="ID" />
     <script src="Panel_S.lua" type="server" cache="false" />
     <script src="Panel_C.lua" type="client" cache="false" />
 

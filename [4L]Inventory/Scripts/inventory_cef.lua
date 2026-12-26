@@ -6,24 +6,62 @@ local inventoryOpen = false
 local pendingInventory = nil
 local inventoryCache = {}
 local openTimer = nil
+local browserRetryTimer = nil
 
 guiSetVisible(browserGUI, false)
+
+local function pushInventoryToBrowser(attempt)
+	attempt = tonumber(attempt) or 1
+	if not inventoryBrowser or not isElement(inventoryBrowser) then
+		outputDebugString("[4L]Inventory CEF: browser element is missing.", 1)
+		return false
+	end
+	if not browserReady then
+		if attempt < 30 then
+			if isTimer(browserRetryTimer) then killTimer(browserRetryTimer) end
+			browserRetryTimer = setTimer(function() pushInventoryToBrowser(attempt + 1) end, 250, 1)
+		end
+		return false
+	end
+	if type(pendingInventory) ~= "table" then return true end
+	local payload = toJSON(pendingInventory)
+	if not payload then
+		outputDebugString("[4L]Inventory CEF: could not JSON encode inventory.", 1)
+		return false
+	end
+	local ok = executeBrowserJavascript(inventoryBrowser, "if(typeof window.setInventory === 'function'){window.setInventory("..payload..");true;}else{false;}")
+	if ok then
+		outputDebugString("[4L]Inventory CEF: inventory payload sent to browser.", 3)
+		pendingInventory = nil
+		return true
+	end
+	outputDebugString("[4L]Inventory CEF: JavaScript execution failed (attempt "..attempt..").", 2)
+	if attempt < 30 then
+		if isTimer(browserRetryTimer) then killTimer(browserRetryTimer) end
+		browserRetryTimer = setTimer(function() pushInventoryToBrowser(attempt + 1) end, 250, 1)
+	end
+	return false
+end
+
 if inventoryBrowser then
 	addEventHandler("onClientBrowserCreated", inventoryBrowser, function()
-		loadBrowserURL(source, "http://mta/local/InventoryUI/index.html")
+		outputDebugString("[4L]Inventory CEF: browser created; loading inventory page.", 3)
 		setBrowserProperty(source, "transparency", true)
+		loadBrowserURL(source, "http://mta/local/InventoryUI/index.html")
 	end)
 	addEventHandler("onClientBrowserDocumentReady", inventoryBrowser, function()
 		browserReady = true
-		if pendingInventory then
-			local ok = executeBrowserJavascript(inventoryBrowser, "setInventory("..toJSON(pendingInventory)..")")
-			if ok then
-				pendingInventory = nil
-			else
-				outputDebugString("[4L]Inventory CEF: browser rejected queued inventory data.", 1)
-			end
-		end
+		outputDebugString("[4L]Inventory CEF: inventory page is ready.", 3)
+		pushInventoryToBrowser(1)
 	end)
+	addEventHandler("onClientBrowserFailed", inventoryBrowser, function(url)
+		outputDebugString("[4L]Inventory CEF: page load failed: "..tostring(url), 1)
+	end)
+	addEventHandler("onClientBrowserConsole", inventoryBrowser, function(message, sourceURL, line)
+		outputDebugString("[4L]Inventory CEF JS: "..tostring(message).." ("..tostring(sourceURL)..":"..tostring(line)..")", 2)
+	end)
+else
+	outputDebugString("[4L]Inventory CEF: guiCreateBrowser failed.", 1)
 end
 
 local function updateInventoryUI(data)
@@ -42,15 +80,8 @@ local function updateInventoryUI(data)
 		if slots[i].Item > 0 then occupied = occupied + 1 end
 	end
 	outputDebugString("[4L]Inventory CEF: received "..occupied.." occupied slots.", 3)
-	if browserReady and inventoryBrowser then
-		local ok = executeBrowserJavascript(inventoryBrowser, "setInventory("..toJSON(slots)..")")
-		if not ok then
-			pendingInventory = slots
-			outputDebugString("[4L]Inventory CEF: failed to pass data to browser; queued for retry.", 1)
-		end
-	else
-		pendingInventory = slots
-	end
+	pendingInventory = slots
+	pushInventoryToBrowser(1)
 end
 
 addEvent("ShowInventoryForPlayer", true)
@@ -65,6 +96,7 @@ addEventHandler("ShowInventoryForPlayer", localPlayer, function(inventoryData, s
 		outputDebugString("[4L]Inventory CEF: invalid inventory payload received.", 2)
 		return
 	end
+	outputDebugString("[4L]Inventory CEF: ShowInventoryForPlayer event received; mode="..tostring(showMode), 3)
 	updateInventoryUI(playerInventory)
 	if showMode ~= 1 then
 		inventoryOpen = true

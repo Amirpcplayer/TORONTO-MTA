@@ -63,6 +63,16 @@ local function hit(r,mx,my)
     local x,y,w,h=bounds(r)
     return mx>=x and mx<x+w and my>=y and my<y+h
 end
+
+-- Navigation artwork is intentionally large; use a smaller centered hitbox
+-- so transparent parts of the images do not intercept Shop/Spawn clicks.
+local function hitNavigation(r,mx,my)
+    local x,y,w,h=bounds(r)
+    local hitW,hitH=w*0.25,h*0.25
+    x=x+(w-hitW)/2
+    y=y+(h-hitH)/2
+    return mx>=x and mx<x+hitW and my>=y and my<y+hitH
+end
 local function drawImage(path,r)
     local x,y,w,h=bounds(r)
     if fileExists(path) then dxDrawImage(x,y,w,h,path) end
@@ -213,7 +223,7 @@ addEventHandler("onClientClick",root,function(button,state,mx,my)
         for _,item in ipairs(UI.shop) do
             if hit(item,mx,my) then chooseShop(item.id); playSound("Sounds/Click.mp3"); return end
         end
-        if hit(UI.settingButton,mx,my) then page="settings"; playSound("Sounds/Click.mp3"); return end
+        if hitNavigation(UI.settingButton,mx,my) then page="settings"; playSound("Sounds/Click.mp3"); return end
     else
         -- Give spawn entries priority over the Back navigation area.
         for _,item in ipairs(UI.spawn) do
@@ -225,7 +235,7 @@ addEventHandler("onClientClick",root,function(button,state,mx,my)
                 return
             end
         end
-        if hit(UI.profileBack,mx,my) then page="shop"; playSound("Sounds/Click.mp3"); return end
+        if hitNavigation(UI.profileBack,mx,my) then page="shop"; playSound("Sounds/Click.mp3"); return end
     end
 end)
 

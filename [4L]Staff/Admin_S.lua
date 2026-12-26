@@ -2367,6 +2367,31 @@ locations["gotoba"] = {"Khone Ali Va Boni",-1510.041015625,890.1240234375,7.1875
 locations["gotop"] = {"Parkour",1123.8642578125,1022.5107421875,11,0,0,0}
 
 
+-- /gotos: list every predefined teleport command and its destination.
+addCommandHandler("gotos", function(thePlayer)
+	if not isElement(thePlayer) then return end
+
+	local adminRank = tonumber(accSys:GetPlayerData(thePlayer, "pAdmin")) or 0
+	local hosterRank = tonumber(accSys:GetPlayerData(thePlayer, "pHoster")) or 0
+	if adminRank < 1 and hosterRank < 2 then
+		sendPlayerMessage("#ff0000[Error]:#ffffff Shoma Dastresi Be In Dastoor Nadarid!", thePlayer, 255, 255, 255, true)
+		return
+	end
+
+	local commandNames = {}
+	for commandName in pairs(locations) do
+		table.insert(commandNames, commandName)
+	end
+	table.sort(commandNames)
+
+	sendPlayerMessage("#00cf00[Teleport]:#ffffff List of available locations (" .. #commandNames .. "):", thePlayer, 255, 255, 255, true)
+	for _, commandName in ipairs(commandNames) do
+		local locationName = locations[commandName][1]
+		outputChatBox("#00cf00/" .. commandName .. " #ffffff- " .. tostring(locationName), thePlayer, 255, 255, 255, true)
+	end
+end, false, false)
+
+
 addEventHandler("onPlayerCommand",root,function(CMD)
 	if locations[string.lower(CMD)] then
 		if tonumber(accSys:GetPlayerData(source,"pAdmin")) >= 1 or tonumber(accSys:GetPlayerData(source,"pHoster")) >= 2 then

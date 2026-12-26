@@ -16,6 +16,7 @@ function convertNumber( number )
 end
 
 isEvent = false
+setElementData(root,"Mafia:PublicEventActive",false,false)
 EventName = false
 EventType = false
 EventPrize = false
@@ -151,6 +152,7 @@ addEventHandler("onPlayerQuit",getRootElement(),function(quitType)
 	if isEvent == true then
 		if EventOrganizer == source then
 			isEvent = false
+			setElementData(root,"Mafia:PublicEventActive",false,false)
 			EventName = false
 			EventPrize = false
 			EventDesc = false
@@ -197,6 +199,7 @@ if accSys:GetPlayerData(thePlayer,"pAdmin") >= 1 then
 					local EOrg = PendingEvents[ID].Organizer
 					-- Setting
 					isEvent = true
+					setElementData(root,"Mafia:PublicEventActive",true,false)
 					EventName = EName
 					EventPrize = EPrize
 					EventDesc = EDesc
@@ -818,3 +821,5 @@ addCommandHandler("eventhelp",function(thePlayer,cmd,...)
 		end
 end)
 -----------------------
+addEventHandler("onResourceStart",resourceRoot,function() setElementData(root,"Mafia:PublicEventActive",isEvent == true,false) end)
+addEventHandler("onResourceStop",resourceRoot,function() setElementData(root,"Mafia:PublicEventActive",false,false) end)

@@ -2108,9 +2108,12 @@ addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,slot)
 	elseif elementID[source] == 64 then
 		addPermanentGun(thePlayer,5,slot)
 	end
-	if elementID[source] >= 50 and elementID[source] <=55 then 
-	createNewDrugerAndMatBox(thePlayer,elementID[source])
-	TakePlayerItem( thePlayer ,slot,1)
+	if elementID[source] >= 50 and elementID[source] <=55 then
+		if createNewDrugerAndMatBox(thePlayer,elementID[source]) then
+			TakePlayerItem(thePlayer,slot,1)
+		else
+			sendPlayerMessage("#ff0000[Error]:#FFFFFF Sakhte Box Momken Nashod; Item Shoma Hafez Shod.",thePlayer)
+		end
 	end
 	end)
 addEventHandler("onPlayerSpawn",root,function()

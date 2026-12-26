@@ -1,151 +1,182 @@
-local screenW, screenH = guiGetScreenSize()
+local displayWidth, displayHeight = guiGetScreenSize();
 
-local notificationQueue = {}
-local activeNotification = nil
-local MAX_QUEUE = 6
+local notificationData = {}
 
-local notificationFont = dxCreateFont("files/fonts/roboto.ttf", 16, false) or "default-bold"
-local iconsFont = dxCreateFont("files/fonts/icons.ttf", 18, false) or "default-bold"
+-- Prevent the same notification from being displayed twice when multiple
+-- callers trigger the same message almost simultaneously.
+local lastNotificationText = nil
+local lastNotificationType = nil
+local lastNotificationTick = 0
+local DUPLICATE_WINDOW = 900
 
-local STYLE = {
-    width = math.min(520, screenW * 0.62),
-    height = 58,
-    topY = 24,
-    enterTime = 420,
-    exitTime = 320,
-    displayTime = 3000,
-    background = {17, 20, 27, 225},
-    border = {255, 255, 255, 24}
-}
 
-local TYPES = {
-    success = { color = {70, 205, 125}, icon = "" },
-    error   = { color = {235, 85, 85},  icon = "" },
-    warning = { color = {235, 180, 65}, icon = "" },
-    info    = { color = {75, 165, 245}, icon = "" }
-}
+nowEasing = "Linear"
 
-local function clamp(value, minimum, maximum)
-    return math.max(minimum, math.min(maximum, value))
+local notificationFont = dxCreateFont('files/fonts/roboto.ttf', 16 * 2, false);
+local iconsFont = dxCreateFont('files/fonts/icons.ttf', 12 * 2, false);
+
+addEventHandler('onClientRender', root,
+	function()
+		for k, v in pairs(notificationData) do
+			if (v.State == 'fadeIn') then
+				local alphaProgress = (getTickCount() - v.AlphaTick) / 650;
+				local alphaAnimation = interpolateBetween(0, 0, 0, 255, 0, 0, alphaProgress, nowEasing);
+				
+				if (alphaAnimation) then
+					v.Alpha = alphaAnimation;
+				else
+					v.Alpha = 255;
+				end
+				
+				if (alphaProgress > 1) then
+					v.Tick = getTickCount();
+					v.State = 'openTile';
+				end
+			elseif (v.State == 'fadeOut') then
+				local alphaProgress = (getTickCount() - v.AlphaTick) / 650;
+				local alphaAnimation = interpolateBetween(255, 0, 0, 0, 0, 0, alphaProgress, nowEasing);
+				
+				if (alphaAnimation) then
+					v.Alpha = alphaAnimation;
+				else
+					v.Alpha = 0;
+				end
+				
+				if (alphaProgress > 1) then
+					notificationData = {};
+				end
+			elseif (v.State == 'openTile') then
+				local tileProgress = (getTickCount() - v.Tick) / 350;
+				local tilePosition = interpolateBetween(v.StartX, 0, 0, v.EndX, 0, 0, tileProgress, nowEasing);
+				local tileWidth = interpolateBetween(0, 0, 0, v.Width, 0, 0, tileProgress, nowEasing);
+				
+				if (tilePosition and tileWidth) then
+					v.CurrentX = tilePosition;
+					v.CurrentWidth = tileWidth;
+				else
+					v.CurrentX = v.EndX;
+					v.CurrentWidth = v.Width;
+				end
+				
+				if (tileProgress > 1) then
+					v.State = 'fixTile';
+					
+					setTimer(function()
+						v.Tick = getTickCount();
+						v.State = 'closeTile';
+					end, string.len(v.Text) * 45 + 1000, 1);
+				end
+			elseif (v.State == 'closeTile') then
+				local tileProgress = (getTickCount() - v.Tick) / 350;
+				local tilePosition = interpolateBetween(v.EndX, 0, 0, v.StartX, 0, 0, tileProgress, nowEasing);
+				local tileWidth = interpolateBetween(v.Width, 0, 0, 0, 0, 0, tileProgress, nowEasing);
+				
+				if (tilePosition and tileWidth) then
+					v.CurrentX = tilePosition;
+					v.CurrentWidth = tileWidth;
+				else
+					v.CurrentX = v.StartX;
+					v.CurrentWidth = 0;
+				end
+				
+				if (tileProgress > 1) then
+					v.AlphaTick = getTickCount();
+					v.State = 'fadeOut';
+				end
+			elseif (v.State == 'fixTile') then
+				v.Alpha = 255;
+				v.CurrentX = v.EndX;
+				v.CurrentWidth = v.Width;
+			end
+			
+			roundedRectangle(v.CurrentX, 20, 25 + v.CurrentWidth, 25, tocolor(5, 5, 5, 150 * v.Alpha / 255), _, true);
+			dxDrawRectangle(v.CurrentX, 20, 25, 25, tocolor(5, 5, 5, 255 * v.Alpha / 255), true);
+			
+			if (v.Alpha == 255) then
+				dxDrawText(v.Text, v.CurrentX + 25 + 10, 20, v.CurrentX + 25 + 10 + v.CurrentWidth - 20, 20 + 25, tocolor(240, 240, 240, 255), 0.40, notificationFont, 'center', 'center', true, false, true);
+			end
+			
+			if (v.Type == 'error') then
+				dxDrawText('', v.CurrentX + 5, 20, v.CurrentX + 5 + 25 - 10, 20 + 25, tocolor(215, 90, 90, v.Alpha), 0.50, iconsFont, 'center', 'center', false, false, true);
+			elseif (v.Type == 'warning') then
+				dxDrawText('', v.CurrentX + 5, 20, v.CurrentX + 5 + 25 - 10, 20 + 25, tocolor(220, 180, 80, v.Alpha), 0.50, iconsFont, 'center', 'center', false, false, true);
+			elseif (v.Type == 'info') then
+				dxDrawText('', v.CurrentX + 5, 20, v.CurrentX + 5 + 25 - 10, 20 + 25, tocolor(85, 180, 245, v.Alpha), 0.50, iconsFont, 'center', 'center', false, false, true);
+			elseif (v.Type == 'success') then
+				dxDrawText('', v.CurrentX + 5, 20, v.CurrentX + 5 + 25 - 10, 20 + 25, tocolor(80, 205, 105, v.Alpha), 0.50, iconsFont, 'center', 'center', false, false, true);
+			end
+		end
+	end
+)
+
+addEvent('addNotification', true);
+function addNotification(text, type)
+	if (text and type) then
+		local now = getTickCount()
+		local notificationType = type or 'info'
+
+		if lastNotificationText == text
+		and lastNotificationType == notificationType
+		and now - lastNotificationTick <= DUPLICATE_WINDOW then
+			return false
+		end
+
+		lastNotificationText = text
+		lastNotificationType = notificationType
+		lastNotificationTick = now
+
+		if (notificationData ~= nil) then
+			table.remove(notificationData, #notificationData);
+		end
+		
+		table.insert(notificationData,
+			{
+				StartX = (displayWidth / 2) - (25 / 2),
+				EndX = (displayWidth / 2) - ((dxGetTextWidth(text, 0.40, notificationFont) + 20 + 25) / 2),
+				Text = text,
+				Width = dxGetTextWidth(text, 0.40, notificationFont) + 20,
+				Alpha = 0,
+				State = 'fadeIn',
+				Tick = 0,
+				AlphaTick = getTickCount(),
+				CurrentX = (displayWidth / 2) - (25 / 2),
+				CurrentWidth = 0,
+				Type = type or 'info'
+			}
+		);
+		
+		--playSoundFrontEnd(11);
+	end
+end
+addEventHandler('addNotification', root, addNotification);
+
+function roundedRectangle(x, y, w, h, borderColor, bgColor, postGUI)
+	if (x and y and w and h) then
+		if (not borderColor) then
+			borderColor = tocolor(0, 0, 0, 200);
+		end
+		
+		if (not bgColor) then
+			bgColor = borderColor;
+		end
+		
+		--> Background
+		dxDrawRectangle(x, y, w, h, bgColor, postGUI);
+		
+		--> Border
+		dxDrawRectangle(x + 2, y - 1, w - 4, 1, borderColor, postGUI); -- top
+		dxDrawRectangle(x + 2, y + h, w - 4, 1, borderColor, postGUI); -- bottom
+		dxDrawRectangle(x - 1, y + 2, 1, h - 4, borderColor, postGUI); -- left
+		dxDrawRectangle(x + w, y + 2, 1, h - 4, borderColor, postGUI); -- right
+	end
 end
 
-local function easeOutCubic(value)
-    value = clamp(value, 0, 1)
-    return 1 - ((1 - value) ^ 3)
-end
-
-local function beginNextNotification()
-    if activeNotification or #notificationQueue == 0 then
-        return
-    end
-
-    activeNotification = table.remove(notificationQueue, 1)
-    activeNotification.startedAt = getTickCount()
-    activeNotification.state = "enter"
-end
-
-local function addNotification(text, notificationType)
-    if type(text) ~= "string" or text == "" then
-        return false
-    end
-
-    local kind = TYPES[notificationType] and notificationType or "info"
-    local measuredWidth = dxGetTextWidth(text, 1, notificationFont)
-    local toastWidth = clamp(measuredWidth + 105, 260, STYLE.width)
-
-    -- Keep the queue bounded so a burst of server messages cannot fill memory.
-    if #notificationQueue >= MAX_QUEUE then
-        table.remove(notificationQueue, 1)
-    end
-
-    table.insert(notificationQueue, {
-        text = text,
-        type = kind,
-        width = toastWidth
-    })
-
-    beginNextNotification()
-    return true
-end
-
-addEvent("addNotification", true)
-addEventHandler("addNotification", root, addNotification)
-
-addEventHandler("onClientRender", root, function()
-    beginNextNotification()
-    if not activeNotification then
-        return
-    end
-
-    local now = getTickCount()
-    local n = activeNotification
-    local elapsed = now - n.startedAt
-    local progress = 0
-    local y = STYLE.topY
-    local alpha = 255
-
-    if n.state == "enter" then
-        progress = easeOutCubic(elapsed / STYLE.enterTime)
-        y = -STYLE.height + (STYLE.topY + STYLE.height) * progress
-        if elapsed >= STYLE.enterTime then
-            n.state = "show"
-            n.startedAt = now
-        end
-    elseif n.state == "show" then
-        y = STYLE.topY
-        if elapsed >= STYLE.displayTime then
-            n.state = "exit"
-            n.startedAt = now
-        end
-    elseif n.state == "exit" then
-        progress = easeOutCubic(elapsed / STYLE.exitTime)
-        y = STYLE.topY - (STYLE.topY + STYLE.height) * progress
-        alpha = 255 * (1 - progress)
-        if elapsed >= STYLE.exitTime then
-            activeNotification = nil
-            beginNextNotification()
-            return
-        end
-    end
-
-    local width = n.width
-    local x = (screenW - width) / 2
-    local h = STYLE.height
-    local color = TYPES[n.type].color
-    local bg = STYLE.background
-    local fade = alpha / 255
-
-    -- Dark translucent glass-style card with a subtle outline and accent.
-    dxDrawRectangle(x, y, width, h, tocolor(bg[1], bg[2], bg[3], bg[4] * fade), true)
-    dxDrawRectangle(x, y, width, 1, tocolor(255, 255, 255, STYLE.border[4] * fade), true)
-    dxDrawRectangle(x, y, 4, h, tocolor(color[1], color[2], color[3], 255 * fade), true)
-
-    -- Icon tile and message.
-    dxDrawRectangle(x + 13, y + 10, 38, 38, tocolor(color[1], color[2], color[3], 30 * fade), true)
-    dxDrawText(TYPES[n.type].icon, x + 13, y + 9, x + 51, y + 48,
-        tocolor(color[1], color[2], color[3], 255 * fade), 1, iconsFont,
-        "center", "center", false, false, true)
-    dxDrawText(n.text, x + 64, y + 5, x + width - 14, y + h - 7,
-        tocolor(245, 247, 250, 255 * fade), 1, notificationFont,
-        "left", "center", true, true, true)
-
-    -- Remaining-time progress indicator.
-    local barWidth = width - 8
-    local remaining = 1
-    if n.state == "show" then
-        remaining = 1 - clamp(elapsed / STYLE.displayTime, 0, 1)
-    elseif n.state == "enter" then
-        remaining = 1
-    end
-    dxDrawRectangle(x + 4, y + h - 3, barWidth, 2, tocolor(255, 255, 255, 35 * fade), true)
-    dxDrawRectangle(x + 4, y + h - 3, barWidth * remaining, 2,
-        tocolor(color[1], color[2], color[3], 230 * fade), true)
-end)
 
 function beep(thePlayer)
-    if thePlayer == localPlayer then
-        playSound("beep.mp3", false)
-    end
+	if ( thePlayer == getLocalPlayer() ) then
+		playSound("beep.mp3",false)
+		--playSound3D("beep.mp3",-2242.4899902344,2032.3327636719,2, true)
+	end
 end
-addEvent("beep", true)
+addEvent("beep",true)
 addEventHandler("beep", root, beep)

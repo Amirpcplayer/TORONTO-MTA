@@ -284,25 +284,26 @@ addEventHandler("updateInventorySlot",root,function(previousSlot,nextSlot)
 	local toItem = tonumber(Inv[thePlayer][nextSlot].Item) or 0
 	local toAmount = tonumber(Inv[thePlayer][nextSlot].Amount) or 0
 
-	-- Only move into an empty slot; stacking/merging is intentionally unchanged.
-	if fromItem <= 0 or fromAmount <= 0 or toItem ~= 0 or toAmount ~= 0 then
+	-- Swap the two slots (including moving an item into an empty slot).
+	if fromItem <= 0 or fromAmount <= 0 then
 		ReLoadInventoryForPlayer(thePlayer)
 		return
 	end
 
+	Inv[thePlayer][previousSlot].Item = toItem
+	Inv[thePlayer][previousSlot].Amount = toAmount
 	Inv[thePlayer][nextSlot].Item = fromItem
 	Inv[thePlayer][nextSlot].Amount = fromAmount
-	Inv[thePlayer][previousSlot].Item = 0
-	Inv[thePlayer][previousSlot].Amount = 0
 
 	local ownerID = accSys:GetPlayerData(thePlayer,"pID")
-	local query = "UPDATE inventory SET Item"..previousSlot.." = 0, Amount"..previousSlot.." = 0, Item"..nextSlot.." = ?, Amount"..nextSlot.." = ? WHERE InvOwner = ?"
-	if not dbExec(accSys:getMySQLC(),query,fromItem,fromAmount,ownerID) then
+	local query = "UPDATE inventory SET Item"..previousSlot.." = ?, Amount"..previousSlot.." = ?, Item"..nextSlot.." = ?, Amount"..nextSlot.." = ? WHERE InvOwner = ?"
+	if not dbExec(accSys:getMySQLC(),query,toItem,toAmount,fromItem,fromAmount,ownerID) then
 		-- Restore the in-memory state if the database update fails.
 		Inv[thePlayer][previousSlot].Item = fromItem
 		Inv[thePlayer][previousSlot].Amount = fromAmount
 		Inv[thePlayer][nextSlot].Item = toItem
 		Inv[thePlayer][nextSlot].Amount = toAmount
+		outputDebugString("[4L]Inventory: failed to save slot swap for "..getPlayerName(thePlayer), 1)
 	end
 	ReLoadInventoryForPlayer(thePlayer)
 end)

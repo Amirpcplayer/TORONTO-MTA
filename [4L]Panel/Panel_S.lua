@@ -80,18 +80,17 @@ addEventHandler("requestDataFromServer",root,function()
     local spawnNames={[0]="Civilian",[1]="Fac/Fam",[2]="House"}
     local epic=number("pEpic",0)
 
-    -- The saved account skin is authoritative; use the live model only as a last resort.
+    -- Prefer the model actually applied to the player; saved account skins are pre-spawn fallbacks.
     local personalSkin=tonumber(readAccount("pSkin"))
     local factionSkin=tonumber(readAccount("pFactionSkin"))
     local activeSkin=tonumber(getElementModel(player)) or 0
     local savedSkin
-    if factionID>0 and factionSkin and factionSkin>=1 and factionSkin<=312 then
+    if activeSkin>=1 and activeSkin<=312 then
+        savedSkin=activeSkin
+    elseif factionID>0 and factionSkin and factionSkin>=1 and factionSkin<=312 then
         savedSkin=factionSkin
     elseif personalSkin and personalSkin>=1 and personalSkin<=312 then
         savedSkin=personalSkin
-    elseif activeSkin>=1 and activeSkin<=312 then
-        -- A zero/empty saved pSkin must not hide the model currently applied by Core/Faction.
-        savedSkin=activeSkin
     else
         savedSkin=0
     end

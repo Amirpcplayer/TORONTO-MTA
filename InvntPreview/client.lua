@@ -3,11 +3,13 @@ local browser
 local isOpen = false
 local browserReady = false
 local browserFailed = false
+local openRequested = false
 
 local function setInventoryVisible(state)
     isOpen = state and true or false
+    openRequested = isOpen
     showCursor(isOpen)
-    if isElement(browser) then
+    if isElement(browser) and browserReady then
         setBrowserRenderingPaused(browser, not isOpen)
         if isOpen then
             focusBrowser(browser)
@@ -16,53 +18,65 @@ local function setInventoryVisible(state)
 end
 
 addEventHandler("onClientResourceStart", resourceRoot, function()
-    -- Local mode is required for MTA local files and Lua/JavaScript events.
+    outputChatBox("#65DDB4[Inventory] #FFFFFFInvntPreview started. Loading panel...", 255, 255, 255, true)
+
     browser = createBrowser(screenW, screenH, true, true)
     if not browser then
-        outputChatBox("#E45D70[Inventory] #FFFFFFCEF browser could not be created.", 255, 255, 255, true)
+        browserFailed = true
+        outputChatBox("#E45D70[Inventory] #FFFFFFCEF browser sakhte nashod.", 255, 255, 255, true)
         return
     end
 
     addEventHandler("onClientBrowserCreated", browser, function()
-        local ok = loadBrowserURL(source, "http://mta/local/index.html")
+        local ok = loadBrowserURL(browser, "http://mta/local/index.html")
         if not ok then
             browserFailed = true
-            outputChatBox("#E45D70[Inventory] #FFFFFFCould not load local index.html.", 255, 255, 255, true)
+            outputChatBox("#E45D70[Inventory] #FFFFFFLoad kardan index.html movafagh nabood.", 255, 255, 255, true)
         end
     end)
 
     addEventHandler("onClientBrowserDocumentReady", browser, function()
         browserReady = true
         browserFailed = false
-        setBrowserRenderingPaused(source, not isOpen)
-        outputChatBox("#65DDB4[Inventory] #FFFFFFPreview loaded. Use /invnt to open it.", 255, 255, 255, true)
+        setBrowserRenderingPaused(browser, not openRequested)
+        outputChatBox("#65DDB4[Inventory] #FFFFFFPanel amade ast. /invnt", 255, 255, 255, true)
+        if openRequested then
+            isOpen = true
+            showCursor(true)
+            focusBrowser(browser)
+        end
     end)
 
     addEventHandler("onClientBrowserLoadingFailed", browser, function(url, errorCode)
         browserFailed = true
-        outputChatBox("#E45D70[Inventory] #FFFFFFBrowser load failed: "..tostring(errorCode).." ("..tostring(url)..")", 255, 255, 255, true)
+        outputChatBox("#E45D70[Inventory] #FFFFFFLoad panel fail shod. Code: "..tostring(errorCode).." URL: "..tostring(url), 255, 255, 255, true)
     end)
 end)
 
 addCommandHandler("invnt", function()
     if not isElement(browser) then
-        outputChatBox("#E45D70[Inventory] #FFFFFFBrowser is not initialized. Check whether InvntPreview is started.", 255, 255, 255, true)
+        outputChatBox("#E45D70[Inventory] #FFFFFFBrowser sakhte nashode. Check kon resource start shode bashe.", 255, 255, 255, true)
         return
     end
-    if not browserReady then
-        outputChatBox("#E4B85D[Inventory] #FFFFFFPreview is still loading. Wait a few seconds and try again.", 255, 255, 255, true)
-        return
-    end
+
     if browserFailed then
-        outputChatBox("#E45D70[Inventory] #FFFFFFPreview failed to load. Check debugscript 3.", 255, 255, 255, true)
+        outputChatBox("#E45D70[Inventory] #FFFFFFPanel load nashod. debugscript 3 ro check kon.", 255, 255, 255, true)
         return
     end
+
+    if not browserReady then
+        openRequested = true
+        isOpen = true
+        showCursor(true)
+        outputChatBox("#E4B85D[Inventory] #FFFFFFPanel dar hale load ast; ba amade shodan khodkar baz mishe.", 255, 255, 255, true)
+        return
+    end
+
     setInventoryVisible(not isOpen)
 end)
 
--- Forward mouse movement and clicks to the CEF browser texture.
 addEventHandler("onClientCursorMove", root, function()
-    if not isOpen or not isElement(browser) then return end
+    if not isOpen or not browserReady or not isElement(browser) then return end
     local x, y = getCursorPosition()
     if x and y then
         injectBrowserMouseMove(browser, x * screenW, y * screenH)
@@ -70,7 +84,7 @@ addEventHandler("onClientCursorMove", root, function()
 end)
 
 addEventHandler("onClientClick", root, function(button, state)
-    if not isOpen or not isElement(browser) then return end
+    if not isOpen or not browserReady or not isElement(browser) then return end
     if button == "left" or button == "right" or button == "middle" then
         if state == "down" then
             injectBrowserMouseDown(browser, button)
@@ -92,7 +106,7 @@ bindKey("escape", "down", function()
 end)
 
 addEventHandler("onClientRender", root, function()
-    if isOpen and isElement(browser) then
+    if isOpen and browserReady and isElement(browser) then
         dxDrawImage(0, 0, screenW, screenH, browser, 0, 0, 0, tocolor(255, 255, 255, 255), true)
     end
 end)

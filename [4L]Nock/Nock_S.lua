@@ -37,8 +37,7 @@ local function isFactionPlayerOnDuty(player)
 end
 
 local function isMafiaEventActive()
-	-- Shared flags are set by the Mafia truck and AirDrop resources.
-	-- The ship event can use Mafia:ShipActive through the same shared flag.
+	-- Shared flags are maintained by the Mafia material, truck, capture, airplane and public event resources.
 	return getElementData(root,"Mafia:TruckActive") == true
 		or getElementData(root,"Mafia:AirDropActive") == true
 		or getElementData(root,"Mafia:CaptureActive") == true

@@ -2146,6 +2146,7 @@ function createNewDrugerAndMatBox(Player,ItemID)
 end
 
 function repairClickedVehicle(button,state,player)
+	if button ~= "left" or state ~= "down" then return end
 	if not isElement(source) or getElementModel(source) ~= 1271 then return end
 	if not isElement(player) or getElementType(player) ~= "player" then return end
 

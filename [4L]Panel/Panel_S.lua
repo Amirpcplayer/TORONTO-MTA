@@ -474,40 +474,58 @@ addEventHandler("onResourceStart",getRootElement(),function()
 	end
 end)
 
-addEvent("SpeakerMonth",true)
-addEventHandler("SpeakerMonth",getRootElement(),function()
-    local thePlayer=client
-    if not isElement(thePlayer) then return end
-    local speakerDays=tonumber(accSys:GetPlayerData(thePlayer,"pSpeaker")) or 0
-    if speakerDays > 0 then
-        exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Yek Speaker Darid!","error")
+-- Speaker subscription purchases: expiration is persisted as a Unix timestamp.
+local function buySpeakerSubscription(player, days, price)
+    if not isElement(player) or getElementType(player) ~= "player" then return end
+    if getElementData(player, "loggedIn") ~= true then return end
+
+    local expiryValue = accSys:GetPlayerData(player, "pSpeakerExpire")
+    local legacyValue = accSys:GetPlayerData(player, "pSpeaker")
+    local goldValue = accSys:GetPlayerData(player, "pGold")
+    if expiryValue == false or legacyValue == false or goldValue == false then
+        exports["[4L]Notification"]:addNotification(player, "Speaker system database setup is incomplete. Please contact an administrator.","error")
+        outputDebugString("[4L]Panel] pSpeakerExpire/pSpeaker/pGold column is missing from accounts table.", 1)
         return
     end
-    local gold=tonumber(accSys:GetPlayerData(thePlayer,"pGold")) or 0
-    if gold >= 5000 then
-        accSys:SetPlayerData(thePlayer,"pGold",gold-5000)
-        accSys:SetPlayerData(thePlayer,"pSpeaker",30)
-        exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Ba Movafaghiat Speaker 30 Rooze Kharidari Kardid","success")
-    else
-        exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Baraye Kharid Speaker Be 5000 Gold Niyaz Darid!","error")
+
+    local now = os.time()
+    if (tonumber(expiryValue) or 0) > now then
+        exports["[4L]Notification"]:addNotification(player, "Shoma Hanooz Speaker Faal Darid!","error")
+        return
     end
+
+    local gold = tonumber(goldValue) or 0
+    if gold < price then
+        exports["[4L]Notification"]:addNotification(player, "Shoma Baraye Kharid Speaker Be "..tostring(price).." Gold Niyaz Darid!","error")
+        return
+    end
+
+    local newExpiry = now + (days * 24 * 60 * 60)
+    if not accSys:SetPlayerData(player, "pSpeakerExpire", newExpiry) then
+        exports["[4L]Notification"]:addNotification(player, "Kharid Speaker Anjam Nashod. Database ra Check Konid!","error")
+        return
+    end
+    if not accSys:SetPlayerData(player, "pSpeaker", days) then
+        accSys:SetPlayerData(player, "pSpeakerExpire", 0)
+        exports["[4L]Notification"]:addNotification(player, "Kharid Speaker Anjam Nashod. Database ra Check Konid!","error")
+        return
+    end
+    if not accSys:SetPlayerData(player, "pGold", gold - price) then
+        accSys:SetPlayerData(player, "pSpeakerExpire", 0)
+        accSys:SetPlayerData(player, "pSpeaker", 0)
+        exports["[4L]Notification"]:addNotification(player, "Kharid Speaker Anjam Nashod. Database ra Check Konid!","error")
+        return
+    end
+
+    exports["[4L]Notification"]:addNotification(player, "Speaker "..days.." Rooze Ba Movafaghiat Kharidari Shod!","success")
+end
+
+addEvent("SpeakerMonth", true)
+addEventHandler("SpeakerMonth", root, function()
+    buySpeakerSubscription(client, 30, 5000)
 end)
 
-addEvent("SpeakerYear",true)
-addEventHandler("SpeakerYear",getRootElement(),function()
-    local thePlayer=client
-    if not isElement(thePlayer) then return end
-    local speakerDays=tonumber(accSys:GetPlayerData(thePlayer,"pSpeaker")) or 0
-    if speakerDays > 0 then
-        exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Yek Speaker Darid!","error")
-        return
-    end
-    local gold=tonumber(accSys:GetPlayerData(thePlayer,"pGold")) or 0
-    if gold >= 35000 then
-        accSys:SetPlayerData(thePlayer,"pGold",gold-35000)
-        accSys:SetPlayerData(thePlayer,"pSpeaker",365)
-        exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Ba Movafaghiat Speaker 365 Rooze Kharidari Kardid","success")
-    else
-        exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Baraye Kharid Speaker Be 35000 Gold Niyaz Darid!","error")
-    end
+addEvent("SpeakerYear", true)
+addEventHandler("SpeakerYear", root, function()
+    buySpeakerSubscription(client, 365, 35000)
 end)

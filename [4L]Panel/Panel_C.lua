@@ -244,7 +244,7 @@ local function chooseShop(id)
     elseif id=="SpeakerYear" then triggerServerEvent("SpeakerYear",localPlayer) end
 end
 addEventHandler("onClientClick",root,function(button,state,mx,my)
-    if not opened or button~="left" or state~="down" then return end
+    if (not opened and not nameDialogOpen) or button~="left" or state~="down" then return end
     if nameDialogOpen then
         local x,y=nameDialog.x,nameDialog.y
         if mx>=x+16 and mx<=x+134 and my>=y+135 and my<=y+176 then

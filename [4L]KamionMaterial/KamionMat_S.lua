@@ -73,6 +73,7 @@ SpawnLoc = {
 }
 
 function SpawnBedeKamion (thePlayer,cmd,times,scores)
+	setElementData(root,"Mafia:TruckActive",true,false)
 	local times = 0.1
 	local scores = 10
 	if times and scores  then
@@ -103,6 +104,8 @@ function SpawnBedeKamion (thePlayer,cmd,times,scores)
 				destroyElement(VanBlip)
 				destroyElement(TahvilVanGang)
 				destroyElement(TahvilVanGangBlip)
+				IsCreate2 = false
+				setElementData(root,"Mafia:TruckActive",false,false)
 			end,3200000,1)
 			function OftadToAb (thePlayer)
 				if IsCreate2 == true and isElement(Van) and getElementType(Van) == "vehicle" then
@@ -111,6 +114,8 @@ function SpawnBedeKamion (thePlayer,cmd,times,scores)
 						destroyElement(VanBlip)
 						destroyElement(TahvilVanGang)
 						destroyElement(TahvilVanGangBlip)
+						IsCreate2 = false
+						setElementData(root,"Mafia:TruckActive",false,false)
 						SendMafia("#ff0000[Kamion-Alarm] #ffffffKamion Hamele Material Daroon Ab Oftad, Yek Kamion Digar Spawn Mishavad!")
 						SpawnBedeKamion()
 					end
@@ -267,6 +272,7 @@ function PutBesheKamion(thePlayer)
 		destroyElement(TahvilVanGang)
 		destroyElement(TahvilVanGangBlip)
 		IsCreate2 = false
+		setElementData(root,"Mafia:TruckActive",false,false)
 		SendMafia("#ff0000[Kamion-Alarm] #ffffffMafia #ff0000"..NameMafia.."#ffffff Van Ra Tahvil Dad Va Meghdar : #ff0000"..randommat.." #ffffffMaterial Va Meghdar : #ff0000"..scoreGets[1].." #ffffff Score Daryaft Kard.")
 	end 
 end
@@ -288,3 +294,5 @@ addEventHandler("onPlayerWasted",root,function ()
 		end
 	end
 end)
+addEventHandler("onResourceStart",resourceRoot,function() setElementData(root,"Mafia:TruckActive",false,false) end)
+addEventHandler("onResourceStop",resourceRoot,function() setElementData(root,"Mafia:TruckActive",false,false) end)

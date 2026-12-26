@@ -257,50 +257,39 @@ guiSetProperty(ActionsBG,"Visible","False")
 spamtimer = {}
 
 
-addEventHandler("onClientMouseEnter", getRootElement(), function()
-	if IsSlot[source] then
-		if SlotBack[source] then
-			guiStaticImageLoadImage(SlotBack[source], "assets/Green.png")
-			guiStaticImageLoadImage(source, getInventoryItemImage(items[IsSlot[source]]))
-			if not attachedGUI then
-				occupiedSlot = tonumber(IsSlot[source])
-				occupiedGUI = source
-				--outputChatBox("Slot: "..occupiedSlot.."")
-			end
-		else
-			guiStaticImageLoadImage(source, "assets/Green.png")
-			guiStaticImageLoadImage(BackSlot[source], getInventoryItemImage(items[IsSlot[source]]))
-			occupiedGUI = BackSlot[source]
-			if not attachedGUI then
-				occupiedSlot = tonumber(IsSlot[source])
-				occupiedGUI = source
-				--outputChatBox("Slot: "..occupiedSlot.."")
-			end
-		end
+-- Keep item icons untouched while highlighting only the slot background.
+local function getInventorySlotFromElement(element)
+	return IsSlot[element] and tonumber(IsSlot[element]) or nil
+end
+
+addEventHandler("onClientMouseEnter", root, function()
+	local slotID = getInventorySlotFromElement(source)
+	if not slotID then return end
+	local background = SlotBG[slotID]
+	if isElement(background) then
+		guiStaticImageLoadImage(background, "assets/Green.png")
+	end
+	if not attachedGUI then
+		occupiedSlot = slotID
+		occupiedGUI = background
 	end
 end)
-	
-addEventHandler("onClientMouseLeave", getRootElement(), function()
-	if IsSlot[source] then
-		if SlotBack[source] then
-			guiStaticImageLoadImage(SlotBack[source], "assets/Item.png")
-			guiStaticImageLoadImage(source, getInventoryItemImage(items[IsSlot[source]]))
-			if not attachedGUI then
-				occupiedGUI = nil
-			end
-			--occupiedSlot = nil
-		else
-			guiStaticImageLoadImage(source, "assets/Item.png")
-			guiStaticImageLoadImage(BackSlot[source], getInventoryItemImage(items[IsSlot[source]]))
-			if not attachedGUI then
-				occupiedGUI = nil
-			end
-			--occupiedSlot = nil
+
+addEventHandler("onClientMouseLeave", root, function()
+	local slotID = getInventorySlotFromElement(source)
+	if slotID then
+		local background = SlotBG[slotID]
+		if isElement(background) then
+			guiStaticImageLoadImage(background, "assets/Item.png")
+		end
+		if not attachedGUI and occupiedSlot == slotID then
+			occupiedGUI = nil
+			occupiedSlot = nil
 		end
 	end
-	
+
 	if source == InventoryBG then
-		guiSetProperty(ActionsBG,"Visible","False")
+		guiSetProperty(ActionsBG, "Visible", "False")
 	end
 end)
 

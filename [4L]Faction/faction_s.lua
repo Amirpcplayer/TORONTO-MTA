@@ -2824,33 +2824,31 @@ jailTimes = {
 
 
 function SetPlayerDataOffline(IDPlayer,data,value)
-	local data = tostring(data)
-	local myQH = dbQuery(accSys:getMySQLC(), "UPDATE `accounts` SET `"..data.."` = '"..value.."' WHERE `pID` = '"..IDPlayer.."'")
-	if myQH then
-		dbFree(myQH)
-		return true
-	else
+	data = tostring(data or "")
+	IDPlayer = tonumber(IDPlayer)
+	if not IDPlayer or not data:match("^[%w_]+$") or not accSys:getMySQLC() then
 		return false
+	end
+	return dbExec(accSys:getMySQLC(),
+		"UPDATE `accounts` SET `" .. data .. "` = ? WHERE `pID` = ?",
+		value, IDPlayer)
+end
+
+function GetPlayerDataOffline(pID,data)
+	pID = tonumber(pID)
+	data = tostring(data or "")
+	if not pID or not data:match("^[%w_]+$") or not accSys:getMySQLC() then
+		return false
+	end
+	local query = dbQuery(accSys:getMySQLC(),"SELECT * FROM `accounts` WHERE `pID` = ? LIMIT 1",pID)
+	if not query then return false end
+	local result = dbPoll(query,500)
+	if result and result[1] and result[1][data] ~= nil then
+		return result[1][data]
 	end
 	return false
 end
 
-function GetPlayerDataOffline(pID,data)
-	local data = tostring(data)
-	local CheckQuery = dbQuery(accSys:getMySQLC(), "SELECT * FROM accounts;" )
-	local result, numrows = dbPoll(CheckQuery, 500)
-	if (result and numrows > 0) then
-		for index, row in pairs(result) do
-			if tonumber(row["pID"]) == tonumber(pID) then
-				if row[data] then
-					return row[data]
-				end
-			end
-		end
-	end
-	dbFree(CheckQuery)
-	return false
-end
 
 function JailPlayer(thePlayer,Jail,style,JailTime,Wanted,Message)
 	if thePlayer and isElement(thePlayer) and getElementType(thePlayer) == "player" and Jail and style then

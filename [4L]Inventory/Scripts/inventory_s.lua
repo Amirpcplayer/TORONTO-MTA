@@ -97,50 +97,54 @@ ItemsTable = {
 
 
 Inv = {}
+
+local function loadInventoryForPlayer(thePlayer)
+	if not isElement(thePlayer) then return end
+	local ownerID = accSys:GetPlayerData(thePlayer,"pID")
+	if not ownerID then return end
+
+	dbQuery(function(queryHandle, player)
+		local result = dbPoll(queryHandle, 0)
+		if not isElement(player) then return end
+
+		Inv[player] = {}
+		for i=1,21 do
+			Inv[player][i] = { Item = 0, Amount = 0 }
+		end
+
+		if type(result) == "table" and result[1] then
+			local row = result[1]
+			for i=1,21 do
+				Inv[player][i].Item = tonumber(row["Item"..i]) or 0
+				Inv[player][i].Amount = tonumber(row["Amount"..i]) or 0
+				if Inv[player][i].Amount <= 0 then
+					Inv[player][i].Item = 0
+					Inv[player][i].Amount = 0
+				end
+			end
+		end
+	end, {thePlayer}, accSys:getMySQLC(),
+		"SELECT * FROM inventory WHERE `InvOwner` = ?", ownerID)
+end
+
 function inventoryStart()
 	for _,thePlayer in pairs(getElementsByType("player")) do
-		if getElementData(thePlayer,"loggedIn") then
-			dbQuery(function(Query,ppl)
-				local result = dbPoll(Query,0)
-				Inv[ppl] = {}
-				for i=1,21 do
-					Inv[ppl][i] = {}
-					Inv[ppl][i]["Item"] = {}
-					Inv[ppl][i]["Amount"] = {}
-				end
-				for index, row in pairs(result) do
-					for i=1,21 do
-						Inv[ppl][i]["Item"] = row["Item"..i..""]
-						Inv[ppl][i]["Amount"] = row["Amount"..i..""]
-					end
-				end
-			end,{thePlayer},accSys:getMySQLC(),"SELECT * FROM inventory WHERE `InvOwner` = ?",accSys:GetPlayerData(thePlayer,"pID"))
+		if getElementData(thePlayer,"loggedIn") == true then
+			loadInventoryForPlayer(thePlayer)
 		end
 	end
 end
-inventoryStart()
 
 addEventHandler("onPlayerLoggedIn",root,function()
-	local thePlayer = source
-	dbQuery(function(Query,ppl)
-		local result = dbPoll(Query,0)
-		Inv[ppl] = {}
-		for i=1,21 do
-			Inv[ppl][i] = {}
-			Inv[ppl][i]["Item"] = {}
-			Inv[ppl][i]["Amount"] = {}
-		end
-		for index, row in pairs(result) do
-			for i=1,21 do
-				Inv[ppl][i]["Item"] = row["Item"..i..""]
-				Inv[ppl][i]["Amount"] = row["Amount"..i..""]
-			end
-		end
-	end,{thePlayer},accSys:getMySQLC(),"SELECT * FROM inventory WHERE `InvOwner` = ?",accSys:GetPlayerData(thePlayer,"pID"))
+	loadInventoryForPlayer(source)
 end)
 
+inventoryStart()
+
 addEvent("RequestShowInventory",true)
-addEventHandler("RequestShowInventory",getRootElement(),function(thePlayer)
+addEventHandler("RequestShowInventory",getRootElement(),function()
+	local thePlayer = client
+	if not isElement(thePlayer) or source ~= thePlayer then return end
 	if not InvTimer[thePlayer] then
 		if getElementData(thePlayer,"loggedIn") == true and Inv[thePlayer] then
 			InvTimer[thePlayer] = setTimer(function(thePlayer)
@@ -156,8 +160,11 @@ addEventHandler("RequestShowInventory",getRootElement(),function(thePlayer)
 end)
 
 addEvent("BazKonPanelInv",true)
-addEventHandler("BazKonPanelInv",getRootElement(),function(thePlayer)
-	triggerClientEvent("OpenInv",root,root)
+addEventHandler("BazKonPanelInv",getRootElement(),function()
+	local thePlayer = client
+	if isElement(thePlayer) and source == thePlayer then
+		triggerClientEvent(thePlayer,"OpenInv",thePlayer)
+	end
 end)
 
 function ReLoadInventoryForPlayer(thePlayer)
@@ -167,78 +174,139 @@ function ReLoadInventoryForPlayer(thePlayer)
 end
 
 
-addEvent("updateInventorySlot",true) 
-addEventHandler("updateInventorySlot",getRootElement(),function(thePlayer,PreviousSlot,NextSlot,PreviousItem,NextItem) -- ArLixx Editaion
-	iprint(thePlayer,PreviousSlot,NextSlot,PreviousItem,NextItem)
-	-- local InventoryQuery = dbQuery(accSys:getMySQLC(), "SELECT * FROM inventory WHERE `InvOwner` = ?",accSys:GetPlayerData(thePlayer,"pID") )
-	-- local result, numrows = dbPoll(InventoryQuery, dbpTime)
-	-- if (result and numrows > 0) then
-	-- 	for index, row in pairs(result) do
-	-- 		local secQuery = dbQuery(accSys:getMySQLC(), "UPDATE `inventory` SET `Item"..tostring(PreviousSlot).."` = '0', `Item"..tostring(NextSlot).."` = '"..NextItem.."' WHERE `InvOwner` = '"..accSys:GetPlayerData(thePlayer,"pID").."'")
-	-- 		local SyncAmounts = dbQuery(accSys:getMySQLC(), "UPDATE `inventory` SET `Amount"..tostring(PreviousSlot).."` = '0', `Amount"..tostring(NextSlot).."` = '"..row["Amount"..PreviousSlot].."' WHERE `InvOwner` = '"..accSys:GetPlayerData(thePlayer,"pID").."'")
-			
-	-- 		dbFree(SyncAmounts)
-	-- 		dbFree(secQuery)
-	-- 	end
-	-- end
-	-- dbFree(InventoryQuery)
-	-- ReLoadInventoryForPlayer(thePlayer)
+addEvent("updateInventorySlot",true)
+addEventHandler("updateInventorySlot",root,function(previousSlot,nextSlot)
+	local thePlayer = client
+	if not isElement(thePlayer) or source ~= thePlayer or getElementData(thePlayer,"loggedIn") ~= true or not Inv[thePlayer] then return end
+
+	previousSlot = tonumber(previousSlot)
+	nextSlot = tonumber(nextSlot)
+	if not previousSlot or not nextSlot or previousSlot < 1 or previousSlot > 21 or nextSlot < 1 or nextSlot > 21 or previousSlot == nextSlot then
+		ReLoadInventoryForPlayer(thePlayer)
+		return
+	end
+
+	local fromItem = tonumber(Inv[thePlayer][previousSlot].Item) or 0
+	local fromAmount = tonumber(Inv[thePlayer][previousSlot].Amount) or 0
+	local toItem = tonumber(Inv[thePlayer][nextSlot].Item) or 0
+	local toAmount = tonumber(Inv[thePlayer][nextSlot].Amount) or 0
+
+	-- Only move into an empty slot; stacking/merging is intentionally unchanged.
+	if fromItem <= 0 or fromAmount <= 0 or toItem ~= 0 or toAmount ~= 0 then
+		ReLoadInventoryForPlayer(thePlayer)
+		return
+	end
+
+	Inv[thePlayer][nextSlot].Item = fromItem
+	Inv[thePlayer][nextSlot].Amount = fromAmount
+	Inv[thePlayer][previousSlot].Item = 0
+	Inv[thePlayer][previousSlot].Amount = 0
+
+	local ownerID = accSys:GetPlayerData(thePlayer,"pID")
+	local query = "UPDATE inventory SET Item"..previousSlot.." = 0, Amount"..previousSlot.." = 0, Item"..nextSlot.." = ?, Amount"..nextSlot.." = ? WHERE InvOwner = ?"
+	if not dbExec(accSys:getMySQLC(),query,fromItem,fromAmount,ownerID) then
+		-- Restore the in-memory state if the database update fails.
+		Inv[thePlayer][previousSlot].Item = fromItem
+		Inv[thePlayer][previousSlot].Amount = fromAmount
+		Inv[thePlayer][nextSlot].Item = toItem
+		Inv[thePlayer][nextSlot].Amount = toAmount
+	end
+	ReLoadInventoryForPlayer(thePlayer)
 end)
 
-function TakePlayerItem(thePlayer,ItemSlot,Amounts) -- ArLixx Editaion
-	Inv[thePlayer][ItemSlot].Amount = Inv[thePlayer][ItemSlot].Amount - Amounts
+function TakePlayerItem(thePlayer,ItemSlot,Amounts)
+	if not isElement(thePlayer) or not Inv[thePlayer] then return false end
+	ItemSlot = tonumber(ItemSlot)
+	Amounts = tonumber(Amounts)
+	if not ItemSlot or ItemSlot < 1 or ItemSlot > 21 or not Amounts or Amounts <= 0 then return false end
+
+	local currentAmount = tonumber(Inv[thePlayer][ItemSlot].Amount) or 0
+	if currentAmount <= 0 then return false end
+	local takeAmount = math.min(currentAmount,math.floor(Amounts))
+	Inv[thePlayer][ItemSlot].Amount = currentAmount - takeAmount
 	if Inv[thePlayer][ItemSlot].Amount <= 0 then
 		Inv[thePlayer][ItemSlot].Item = 0
 		Inv[thePlayer][ItemSlot].Amount = 0
 	end
-	dbExec(accSys:getMySQLC(),"UPDATE inventory SET `Item"..tostring(ItemSlot).."` = ?, `Amount"..tostring(ItemSlot).."` = ? WHERE InvOwner = ?",Inv[thePlayer][ItemSlot].Item,Inv[thePlayer][ItemSlot].Amount,accSys:GetPlayerData(thePlayer,"pID"))
-	ReLoadInventoryForPlayer(thePlayer)
-end
-
-function GetPlayerSlotInfo(thePlayer,ItemSlot) -- ArLixx Editaion
-	return Inv[thePlayer][ItemSlot].Item , Inv[thePlayer][ItemSlot].Amount 
-end
-
-function RemovePlayerItem(thePlayer,ItemSlot) -- ArLixx Editaion
-	Inv[thePlayer][ItemSlot].Item = 0
-	Inv[thePlayer][ItemSlot].Amount = 0
-	dbExec(accSys:getMySQLC(),"UPDATE inventory SET `Item"..tostring(ItemSlot).."` = 0, `Amount"..tostring(ItemSlot).."` = 0 WHERE InvOwner = ?",accSys:GetPlayerData(thePlayer,"pID"))
+	dbExec(accSys:getMySQLC(),"UPDATE inventory SET Item"..ItemSlot.." = ?, Amount"..ItemSlot.." = ? WHERE InvOwner = ?",
+		Inv[thePlayer][ItemSlot].Item,Inv[thePlayer][ItemSlot].Amount,accSys:GetPlayerData(thePlayer,"pID"))
 	ReLoadInventoryForPlayer(thePlayer)
 	return true
 end
 
+function GetPlayerSlotInfo(thePlayer,ItemSlot)
+	if not isElement(thePlayer) or not Inv[thePlayer] then return 0,0 end
+	ItemSlot = tonumber(ItemSlot)
+	if not ItemSlot or ItemSlot < 1 or ItemSlot > 21 then return 0,0 end
+	return tonumber(Inv[thePlayer][ItemSlot].Item) or 0, tonumber(Inv[thePlayer][ItemSlot].Amount) or 0
+end
 
-function GivePlayerItem(thePlayer,ItemID,Amounts,ItemSlot) -- ArLixx Editaion
+function RemovePlayerItem(thePlayer,ItemSlot)
+	if not isElement(thePlayer) or not Inv[thePlayer] then return false end
+	ItemSlot = tonumber(ItemSlot)
+	if not ItemSlot or ItemSlot < 1 or ItemSlot > 21 then return false end
+	Inv[thePlayer][ItemSlot].Item = 0
+	Inv[thePlayer][ItemSlot].Amount = 0
+	dbExec(accSys:getMySQLC(),"UPDATE inventory SET Item"..ItemSlot.." = 0, Amount"..ItemSlot.." = 0 WHERE InvOwner = ?",
+		accSys:GetPlayerData(thePlayer,"pID"))
+	ReLoadInventoryForPlayer(thePlayer)
+	return true
+end
+
+function GivePlayerItem(thePlayer,ItemID,Amounts,ItemSlot)
+	if not isElement(thePlayer) or not Inv[thePlayer] then return false end
+	ItemID = tonumber(ItemID)
+	Amounts = tonumber(Amounts)
+	if not ItemID or ItemID < 1 or not ItemsTable[ItemID] or not Amounts or Amounts <= 0 then return false end
+	Amounts = math.floor(Amounts)
+
+	ItemSlot = tonumber(ItemSlot) or GetPlayerFreeSlot(thePlayer,ItemID)
+	if not ItemSlot or ItemSlot < 1 or ItemSlot > 21 then return false end
+
+	-- Stack into an existing copy first.
 	for slot,data in pairs(Inv[thePlayer]) do
-		if data.Item == ItemID then
-			data.Amount = data.Amount + Amounts
-			dbExec(accSys:getMySQLC(),"UPDATE inventory SET `Amount"..tostring(slot).."` = ? WHERE InvOwner = ?",data.Amount,accSys:GetPlayerData(thePlayer,"pID"))
+		if (tonumber(data.Item) or 0) == ItemID then
+			data.Amount = (tonumber(data.Amount) or 0) + Amounts
+			dbExec(accSys:getMySQLC(),"UPDATE inventory SET Amount"..slot.." = ? WHERE InvOwner = ?",
+				data.Amount,accSys:GetPlayerData(thePlayer,"pID"))
 			ReLoadInventoryForPlayer(thePlayer)
 			return true
 		end
 	end
+
+	if (tonumber(Inv[thePlayer][ItemSlot].Item) or 0) ~= 0 then
+		ItemSlot = GetPlayerFreeSlot(thePlayer,ItemID)
+		if not ItemSlot or ItemSlot < 1 then return false end
+	end
 	Inv[thePlayer][ItemSlot].Item = ItemID
-	Inv[thePlayer][ItemSlot].Amount = Inv[thePlayer][ItemSlot].Amount + Amounts
-	dbExec(accSys:getMySQLC(),"UPDATE inventory SET `Amount"..tostring(ItemSlot).."` = ?, `Item"..tostring(ItemSlot).."`= ? WHERE InvOwner = ?",Inv[thePlayer][ItemSlot].Amount,ItemID,accSys:GetPlayerData(thePlayer,"pID"))
+	Inv[thePlayer][ItemSlot].Amount = Amounts
+	dbExec(accSys:getMySQLC(),"UPDATE inventory SET Amount"..ItemSlot.." = ?, Item"..ItemSlot.." = ? WHERE InvOwner = ?",
+		Amounts,ItemID,accSys:GetPlayerData(thePlayer,"pID"))
 	ReLoadInventoryForPlayer(thePlayer)
 	return true
 end
 
-function GetPlayerFreeSlot(thePlayer,itemID) -- ArLixx Editaion
+function GetPlayerFreeSlot(thePlayer,itemID)
+	if not isElement(thePlayer) or not Inv[thePlayer] then return 0 end
+	itemID = tonumber(itemID)
+	if itemID then
+		for slot,data in pairs(Inv[thePlayer]) do
+			if (tonumber(data.Item) or 0) == itemID and (tonumber(data.Amount) or 0) > 0 then
+				return slot
+			end
+		end
+	end
 	for slot,data in pairs(Inv[thePlayer]) do
-		if data.Item == 0 then
-			return slot
-		elseif data.Item == itemID then
+		if (tonumber(data.Item) or 0) == 0 or (tonumber(data.Amount) or 0) <= 0 then
 			return slot
 		end
 	end
 	return 0
 end
 
-
 function isPlayerHaveThisItem(thePlayer,itemID)  -- ArLixx Editaion
-	for slot,data in pairs(Inv[thePlayer]) do
-		if data.Item == itemID and data.Amount > 0 then
+	for slot,data in pairs(Inv[thePlayer] or {}) do
+		if tonumber(data.Item) == tonumber(itemID) and (tonumber(data.Amount) or 0) > 0 then
 			return true
 		end
 	end
@@ -246,8 +314,8 @@ function isPlayerHaveThisItem(thePlayer,itemID)  -- ArLixx Editaion
 end
 
 function getPlayerItemSlotInfo(thePlayer,itemID) -- ArLixx Editaion
-	for slot,data in pairs(Inv[thePlayer]) do
-		if data.Item == itemID then
+	for slot,data in pairs(Inv[thePlayer] or {}) do
+		if tonumber(data.Item) == tonumber(itemID) then
 			return slot,data.Amount
 		end
 	end
@@ -255,8 +323,8 @@ function getPlayerItemSlotInfo(thePlayer,itemID) -- ArLixx Editaion
 end
 
 function GetPlayerItemSlot(thePlayer,Item) -- ArLixx Editaion
-	for slot,data in pairs(Inv[thePlayer]) do
-		if data.Item == Item then
+	for slot,data in pairs(Inv[thePlayer] or {}) do
+		if tonumber(data.Item) == tonumber(Item) then
 			return slot,data.Amount
 		end
 	end
@@ -265,7 +333,9 @@ end
 
 
 addEvent("RequestDropItem",true)
-addEventHandler("RequestDropItem",getRootElement(),function(thePlayer,ItemSlot)
+addEventHandler("RequestDropItem",getRootElement(),function(_,ItemSlot)
+	local thePlayer = client
+	if not isElement(thePlayer) or source ~= thePlayer or getElementData(thePlayer,"loggedIn") ~= true or not Inv[thePlayer] then return end
 	local ItemID,ItemAmount = GetPlayerSlotInfo(thePlayer,ItemSlot)
 	if tonumber(ItemID) >= 1 then
 		if tonumber(ItemAmount) >= 1 then
@@ -297,7 +367,9 @@ addEventHandler("RequestDropItem",getRootElement(),function(thePlayer,ItemSlot)
 end)
 
 addEvent("RequestDeleteItem",true)
-addEventHandler("RequestDeleteItem",getRootElement(),function(thePlayer,ItemSlot)
+addEventHandler("RequestDeleteItem",getRootElement(),function(_,ItemSlot)
+	local thePlayer = client
+	if not isElement(thePlayer) or source ~= thePlayer or getElementData(thePlayer,"loggedIn") ~= true or not Inv[thePlayer] then return end
 	local ItemID,ItemAmount = GetPlayerSlotInfo(thePlayer,ItemSlot)
 	if tonumber(ItemID) >= 1 then
 		if tonumber(ItemAmount) >= 1 then
@@ -413,7 +485,7 @@ end
 
 elementID = {}
 
-addEvent("onItemUse",true)
+addEvent("onItemUse",false)
 
 addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,SlotID)
 	if elementID[source] == 15 then
@@ -508,15 +580,15 @@ Gens = {
 
 
 addEvent("RequestSellGens",true)
-addEventHandler("RequestSellGens",getRootElement(),function(thePlayer,ItemSlot)
+addEventHandler("RequestSellGens",getRootElement(),function(_,ItemSlot)
+	local thePlayer = client
+	if not isElement(thePlayer) or source ~= thePlayer or getElementData(thePlayer,"loggedIn") ~= true or not Inv[thePlayer] then return end
 	local ItemID,ItemAmount = GetPlayerSlotInfo(thePlayer,ItemSlot)
-	if tonumber(ItemID) >= 1 then
-		if tonumber(ItemAmount) >= 1 then
+	if Gens[tonumber(ItemID)] and tonumber(ItemAmount) > 0 then
 			if not isPedInVehicle(thePlayer) then
 				if isPedOnGround(thePlayer) then
 					if not useObject[thePlayer] and not useTimer[thePlayer] then
-						if tonumber(ItemID) >= 1 then
-							if getDistanceBetweenPoints3D(Vector3(getElementPosition(thePlayer)),2535.654296875,-2103.6337890625,13.584868431091) <= 10 then
+						if getDistanceBetweenPoints3D(Vector3(getElementPosition(thePlayer)),2535.654296875,-2103.6337890625,13.584868431091) <= 10 then
 								local gheymat = Gens[tonumber(ItemID)][2]
 								local price = math.floor(gheymat * ItemAmount)
 							
@@ -562,15 +634,15 @@ fishes = {
 }
 
 addEvent("RequestSellItem",true)
-addEventHandler("RequestSellItem",getRootElement(),function(thePlayer,ItemSlot)
+addEventHandler("RequestSellItem",getRootElement(),function(_,ItemSlot)
+	local thePlayer = client
+	if not isElement(thePlayer) or source ~= thePlayer or getElementData(thePlayer,"loggedIn") ~= true or not Inv[thePlayer] then return end
 	local ItemID,ItemAmount = GetPlayerSlotInfo(thePlayer,ItemSlot)
-	if tonumber(ItemID) >= 1 then
-		if tonumber(ItemAmount) >= 1 then
+	if fishes[tonumber(ItemID)] and tonumber(ItemAmount) > 0 then
 			if not isPedInVehicle(thePlayer) then
 				if isPedOnGround(thePlayer) then
 					if not useObject[thePlayer] and not useTimer[thePlayer] then
-						if tonumber(ItemID) >= 1 then
-							if getDistanceBetweenPoints3D(Vector3(getElementPosition(thePlayer)),2463.7717285156,-2115.2680664063,14.76406288147) <= 10 then
+						if getDistanceBetweenPoints3D(Vector3(getElementPosition(thePlayer)),2463.7717285156,-2115.2680664063,14.76406288147) <= 10 then
 								local gheymat = fishes[tonumber(ItemID)][3]
 								local price = math.floor(gheymat * ItemAmount)
 							
@@ -604,7 +676,9 @@ addEventHandler("RequestSellItem",getRootElement(),function(thePlayer,ItemSlot)
 end)
 
 addEvent("RequestUseItem",true)
-addEventHandler("RequestUseItem",getRootElement(),function(thePlayer,ItemSlot)
+addEventHandler("RequestUseItem",getRootElement(),function(_,ItemSlot)
+	local thePlayer = client
+	if not isElement(thePlayer) or source ~= thePlayer or getElementData(thePlayer,"loggedIn") ~= true or not Inv[thePlayer] then return end
 	local ItemID,ItemAmount = GetPlayerSlotInfo(thePlayer,ItemSlot)
 	if tonumber(ItemID) >= 1 then
 		if tonumber(ItemAmount) >= 1 then
@@ -1969,7 +2043,7 @@ addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,slot)
 	end
 	if elementID[source] == 56 then
 		TakePlayerItem(thePlayer,slot,1)
-        exports["[4L]staff"]:CreateCrClient( thePlayer , 1 )
+        exports["[4L]Staff"]:CreateCrClient( thePlayer , 1 )
 	end 
 		if elementID[source] == 57 then
 		TakePlayerItem(thePlayer,slot,1)
@@ -3740,7 +3814,7 @@ function Give1F(thePlayer)
     if Shift == false then
         
 		--outputChatBox("#a5acefShoma Yek Shey'e Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-        destroyElement(pObject1)
+        if pObject1 and isElement(pObject1) then destroyElement(pObject1) ; pObject1 = nil end
         Shift = true
 		local RandomItem = math.random(39,49)
 		local FreeSlot = GetPlayerFreeSlot(thePlayer,1)
@@ -3757,7 +3831,7 @@ function Give1F(thePlayer)
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Shamshir)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 42 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Einak)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
-			elseif RnadomItem == 43 then
+			elseif RandomItem == 43 then
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Spray)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
 			elseif RandomItem == 44 then 
 				outputChatBox("#FFDD00Shoma Yek#2e82b2 ((Khodkar)) #FFDD00Az Zire Ab Peyda Kardid",thePlayer,255,255,255,true)
@@ -3877,7 +3951,7 @@ function Give3F(thePlayer)
 		else
 			sendPlayerMessage("#FF0000[Error]:#FFFFFF Shoma Slot Kafi Dar Inventory Nadarid!",thePlayer)
 		end
-        destroyElement(pObject3)
+        if pObject3 and isElement(pObject3) then destroyElement(pObject3) ; pObject3 = nil end
         Shift3 = true
     end
     if Shift3 == true then 
@@ -4847,7 +4921,7 @@ function Give22F(thePlayer)
     end
 end
 addEvent("Give22", true)
-addEventHandler("Give22", root, Give2F)
+addEventHandler("Give22", root, Give22F)
 
 function Give23F(thePlayer)
     if Shift23 == false then

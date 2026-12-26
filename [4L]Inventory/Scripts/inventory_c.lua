@@ -2762,9 +2762,22 @@ syncInventoryBrowserData = function()
 		if amount <= 0 then itemID, amount = 0, 0 end
 		payload[#payload + 1] = { slot = slot, id = itemID, amount = amount }
 	end
-	executeBrowserJavascript(inventoryBrowser, "InventoryUI.setItems("..toJSON(payload)..");")
+	local encoded = toJSON(payload)
+	if not encoded then
+		outputDebugString("[4L Inventory] Could not encode inventory data for CEF.", 2)
+		return false
+	end
+	executeBrowserJavascript(inventoryBrowser, "if(window.InventoryUI){InventoryUI.setItems("..encoded..");}else if(window.mta&&mta.triggerEvent){mta.triggerEvent(\"InventoryUI:debug\",\"InventoryUI object missing\");}")
 	return true
 end
+
+
+addEvent("InventoryUI:debug", true)
+addEventHandler("InventoryUI:debug", root, function(message)
+	if source == inventoryBrowser then
+		outputDebugString("[4L Inventory CEF] "..tostring(message), 2)
+	end
+end)
 
 addEvent("InventoryUI:action", true)
 addEventHandler("InventoryUI:action", root, function(action, slot)

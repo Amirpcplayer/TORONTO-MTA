@@ -306,6 +306,9 @@ end)
 
 items = {}
 
+local inventoryBrowser, inventoryBrowserReady = nil, false
+local syncInventoryBrowserData
+
 local function getInventoryItemImage(itemID)
 	itemID = tonumber(itemID) or 0
 	if itemID == 39 or itemID == 42 then
@@ -342,6 +345,7 @@ function LoadPlayerInventory(thePlayer,InvTable)
 	end
 	ClientTable = InvTable
 	TPlayer = thePlayer
+	if syncInventoryBrowserData then syncInventoryBrowserData() end
 	return true
 end
 
@@ -440,7 +444,16 @@ local function setInventoryPanelOpen(state)
 		playOpenInv()
 		triggerServerEvent("RequestShowInventory",localPlayer,localPlayer)
 		triggerServerEvent("BazKonPanelInv",localPlayer,localPlayer)
+		if inventoryBrowserReady and inventoryBrowser then
+			setBrowserRenderingPaused(inventoryBrowser,false)
+			executeBrowserJavascript(inventoryBrowser,"InventoryUI.setVisible(true);")
+			syncInventoryBrowserData()
+		end
 	else
+		if inventoryBrowserReady and inventoryBrowser then
+			executeBrowserJavascript(inventoryBrowser,"InventoryUI.setVisible(false);")
+			setBrowserRenderingPaused(inventoryBrowser,true)
+		end
 		showCursor(false)
 		setElementData(localPlayer,"disAll",false)
 		showChat(true)
@@ -2604,7 +2617,7 @@ local function dxRunInventoryAction(action)
 end
 
 addEventHandler("onClientRender",root,function()
-	if not dxInventoryOpen then return end
+	if not dxInventoryOpen or inventoryBrowserReady then return end
 	local sw,sh,px,py = dxGetLayout()
 	local mx,my = -1,-1
 	if isCursorShowing() then
@@ -2656,7 +2669,7 @@ addEventHandler("onClientRender",root,function()
 end)
 
 addEventHandler("onClientClick",root,function(button,state,cx,cy)
-	if not dxInventoryOpen or button~="left" or state~="down" then return end
+	if not dxInventoryOpen or inventoryBrowserReady or button~="left" or state~="down" then return end
 	local sw,sh,px,py=dxGetLayout()
 	if dxInside(px+dxPanel.w-48,py+12,38,38,cx,cy) then
 		setInventoryPanelOpen(false)
@@ -2683,4 +2696,103 @@ addEventHandler("onClientClick",root,function(button,state,cx,cy)
 		end
 	end
 	dxInventoryMenuSlot=nil
+end)
+
+
+-- Modern HTML/CSS/JavaScript inventory powered by MTA's local CEF browser.
+-- The Lua inventory/server events remain authoritative; CEF is presentation only.
+inventoryBrowser = createBrowser(sx, sy, true, true)
+if inventoryBrowser then
+	addEventHandler("onClientBrowserCreated", inventoryBrowser, function()
+		loadBrowserURL(source, "http://mta/local/InventoryUI/index.html")
+	end)
+
+	addEventHandler("onClientBrowserDocumentReady", inventoryBrowser, function()
+		inventoryBrowserReady = true
+		if dxInventoryOpen then
+			setBrowserRenderingPaused(inventoryBrowser, false)
+			executeBrowserJavascript(inventoryBrowser, "InventoryUI.setVisible(true);")
+			if syncInventoryBrowserData then syncInventoryBrowserData() end
+		else
+			setBrowserRenderingPaused(inventoryBrowser, true)
+		end
+	end)
+
+	addEventHandler("onClientBrowserLoadingFailed", inventoryBrowser, function(url, errorCode, errorDescription)
+		inventoryBrowserReady = false
+		outputDebugString("[4L Inventory] CEF UI failed to load: "..tostring(errorDescription or errorCode), 2)
+	end)
+
+	addEventHandler("onClientRender", root, function()
+		if dxInventoryOpen and inventoryBrowserReady and isElement(inventoryBrowser) then
+			dxDrawImage(0, 0, sx, sy, inventoryBrowser, 0, 0, 0, tocolor(255,255,255,255), true)
+		end
+	end)
+
+	addEventHandler("onClientCursorMove", root, function(_, _, absoluteX, absoluteY)
+		if dxInventoryOpen and inventoryBrowserReady and isCursorShowing() then
+			injectBrowserMouseMove(inventoryBrowser, absoluteX, absoluteY)
+		end
+	end)
+
+	addEventHandler("onClientClick", root, function(button, state, absoluteX, absoluteY)
+		if not dxInventoryOpen or not inventoryBrowserReady then return end
+		if button == "left" or button == "right" or button == "middle" then
+			injectBrowserMouseMove(inventoryBrowser, absoluteX, absoluteY)
+			if state == "down" then
+				injectBrowserMouseDown(inventoryBrowser, button)
+			elseif state == "up" then
+				injectBrowserMouseUp(inventoryBrowser, button)
+			end
+		end
+	end)
+else
+	outputDebugString("[4L Inventory] CEF browser could not be created; DX fallback will be used.", 2)
+end
+
+syncInventoryBrowserData = function()
+	if not inventoryBrowserReady or not isElement(inventoryBrowser) or not ClientTable or not TPlayer then return false end
+	local playerItems = ClientTable[TPlayer]
+	if not playerItems then return false end
+	local payload = {}
+	for slot = 1, 21 do
+		local data = playerItems[slot] or {}
+		local itemID = tonumber(data.Item) or 0
+		local amount = tonumber(data.Amount) or 0
+		if amount <= 0 then itemID, amount = 0, 0 end
+		payload[#payload + 1] = { slot = slot, id = itemID, amount = amount }
+	end
+	executeBrowserJavascript(inventoryBrowser, "InventoryUI.setItems("..toJSON(payload)..");")
+	return true
+end
+
+addEvent("InventoryUI:action", true)
+addEventHandler("InventoryUI:action", root, function(action, slot)
+	if source ~= inventoryBrowser or not dxInventoryOpen then return end
+	slot = tonumber(slot)
+	if not slot or slot < 1 or slot > 21 then return end
+	local itemID = tonumber(items[slot]) or 0
+	local amount = ClientTable and TPlayer and ClientTable[TPlayer] and ClientTable[TPlayer][slot] and tonumber(ClientTable[TPlayer][slot].Amount) or 0
+	if itemID <= 0 or amount <= 0 then return end
+
+	if action == "drop" then
+		triggerServerEvent("RequestDropItem", localPlayer, localPlayer, slot)
+	elseif action == "delete" then
+		triggerServerEvent("RequestDeleteItem", localPlayer, localPlayer, slot)
+	elseif action == "use" then
+		if (fishes and fishes[itemID]) or itemID == 11 then
+			triggerServerEvent("RequestSellItem", localPlayer, localPlayer, slot)
+		elseif Gens and Gens[itemID] then
+			triggerServerEvent("RequestSellGens", localPlayer, localPlayer, slot)
+		else
+			triggerServerEvent("RequestUseItem", localPlayer, localPlayer, slot)
+		end
+	end
+end)
+
+addEvent("InventoryUI:close", true)
+addEventHandler("InventoryUI:close", root, function()
+	if source == inventoryBrowser and dxInventoryOpen then
+		setInventoryPanelOpen(false)
+	end
 end)

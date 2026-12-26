@@ -190,7 +190,7 @@ addEventHandler("RequestShowInventory",getRootElement(),function()
 			end,4000,1,thePlayer)
 			local SendTBL = {}
 			SendTBL[thePlayer] = Inv[thePlayer]
-			triggerClientEvent("ShowInventoryForPlayer",thePlayer,thePlayer,SendTBL)
+			triggerClientEvent("ShowInventoryForPlayer",thePlayer,thePlayer,SendTBL,nil,Inv[thePlayer])
 		end
 	else
 		notfSys:addNotification(thePlayer,"Lotfan Spam Nakonid!","warning")
@@ -208,7 +208,7 @@ end)
 function ReLoadInventoryForPlayer(thePlayer)
 	local SendTBL = {}
 	SendTBL[thePlayer] = Inv[thePlayer]
-	triggerClientEvent("ShowInventoryForPlayer",thePlayer,thePlayer,SendTBL,1)
+	triggerClientEvent("ShowInventoryForPlayer",thePlayer,thePlayer,SendTBL,1,Inv[thePlayer])
 end
 
 

@@ -614,6 +614,33 @@ FactionLocations = {
 {2519.060546875,-1677.2691650391,1019.98797607422,180,0,3}, -- 15
 }
 
+local function getSpawnSkin(thePlayer)
+	local factionID = tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0
+	local skin
+
+	if factionID == 5 then
+		local factionResource = getResourceFromName("[4L]Faction")
+		if factionResource and getResourceState(factionResource) == "running" then
+			local ok, selectedSkin = pcall(function()
+				return exports["[4L]Faction"]:getICARespawnSkin(thePlayer)
+			end)
+			if ok then skin = tonumber(selectedSkin) end
+		end
+	end
+
+	if not skin or skin < 0 or skin > 312 then
+		if factionID >= 1 then
+			skin = tonumber(accSys:GetPlayerData(thePlayer,"pFactionSkin"))
+		end
+		if not skin or skin < 0 or skin > 312 then
+			skin = tonumber(accSys:GetPlayerData(thePlayer,"pSkin"))
+		end
+	end
+
+	if skin and skin >= 0 and skin <= 312 then return skin end
+	return nil
+end
+
 
 function SpawnThatPlayer(thePlayer)
 	if tonumber(accSys:GetPlayerData(thePlayer,"pJail")) >= 1 then
@@ -629,12 +656,13 @@ function SpawnThatPlayer(thePlayer)
 		return
 	end
 	if getElementDimension(thePlayer) ~= 65000 then
-		local mySpawn = accSys:GetPlayerData(thePlayer,"pSpawn")
+		local mySpawn = tonumber(accSys:GetPlayerData(thePlayer,"pSpawn")) or 0
+		local spawnSkin = getSpawnSkin(thePlayer)
 		spawned[thePlayer] = false
 		if mySpawn == 0 then
 			local randomX = math.random(1186,1189)
 			local x,y,z = randomX,-1323.845703125,13.559085845947
-			spawnPlayer(thePlayer,x,y,z)
+			spawnPlayer(thePlayer,x,y,z,270,spawnSkin,0,0)
 			setElementRotation(thePlayer,0,0,270,"default",true)
 			setElementInterior(thePlayer,0)
 			setElementDimension(thePlayer,0)
@@ -643,7 +671,7 @@ function SpawnThatPlayer(thePlayer)
 			spawned[thePlayer] = true
 		elseif mySpawn == 2 then
 			if tonumber(accSys:GetPlayerData(thePlayer,"pRented")) == 5 then
-				spawnPlayer(thePlayer, 2227.4375,-1150.384765625,1025.796875)
+				spawnPlayer(thePlayer,2227.4375,-1150.384765625,1025.796875,0,spawnSkin,15,0)
 				setElementInterior ( thePlayer, 15 )
 				setElementDimension ( thePlayer, 0 )
 				setElementAlpha(thePlayer,255)
@@ -658,7 +686,7 @@ function SpawnThatPlayer(thePlayer)
 						if tostring(row["OWNER"]) == getPlayerName(thePlayer) or tonumber(accSys:GetPlayerData(thePlayer,"pRented")) == tonumber(row["ID"]) then
 							local id = row['ID']
 							local int, x, y, z = row['INTERIOR'], row['INTX'], row['INTY'], row['INTZ']
-							spawnPlayer(thePlayer, x, y, z)
+							spawnPlayer(thePlayer,x,y,z,0,spawnSkin,tonumber(int) or 0,tonumber(id) or 0)
 							setElementInterior ( thePlayer, int )
 							setElementDimension ( thePlayer, id )
 							setElementAlpha(thePlayer,255)
@@ -671,9 +699,10 @@ function SpawnThatPlayer(thePlayer)
 				dbFree(query)
 			end
 		elseif mySpawn == 1 then -- factions
-			local faction = accSys:GetPlayerData(thePlayer,"pFaction")
+			local faction = tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0
 			if FactionLocations[faction] then
-				spawnPlayer(thePlayer,FactionLocations[faction][1],FactionLocations[faction][2],FactionLocations[faction][3])
+				spawnPlayer(thePlayer,FactionLocations[faction][1],FactionLocations[faction][2],FactionLocations[faction][3],
+					FactionLocations[faction][4],spawnSkin,FactionLocations[faction][6],FactionLocations[faction][5])
 				setElementRotation(thePlayer,0,0,FactionLocations[faction][4],"default",true)
 				setElementInterior(thePlayer,FactionLocations[faction][6])
 				setElementDimension(thePlayer,FactionLocations[faction][5])
@@ -685,7 +714,7 @@ function SpawnThatPlayer(thePlayer)
 		if spawned[thePlayer] == false then
 			local randomX = math.random(1516,1522)
 			local x,y,z = 1284.7275390625,-1329.3115234375,13.545751571655
-			spawnPlayer(thePlayer,x,y,z)
+			spawnPlayer(thePlayer,x,y,z,90,spawnSkin,0,0)
 			setElementRotation(thePlayer,0,0,90,"default",true)
 			setElementInterior(thePlayer,0)
 			setElementDimension(thePlayer,0)
@@ -695,13 +724,7 @@ function SpawnThatPlayer(thePlayer)
 			spawned[thePlayer] = true
 		end
 		
-		if spawned[thePlayer] == true then
-			if tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) >= 1 then
-				setElementModel(thePlayer,accSys:GetPlayerData(thePlayer,"pFactionSkin"))
-			else
-				setElementModel(thePlayer,accSys:GetPlayerData(thePlayer,"pSkin"))
-			end
-		end
+		-- Skin is passed to spawnPlayer above, preventing a visible default-skin flash.
 		
 		setCameraTarget(thePlayer,thePlayer)
 		

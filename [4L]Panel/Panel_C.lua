@@ -205,6 +205,7 @@ local function closeNameDialog()
     nameDialogOpen=false
     if isElement(nameEdit) then destroyElement(nameEdit) end
     nameEdit=nil
+    showCursor(false)
 end
 
 addEvent("CloseNameDialog",true)
@@ -298,7 +299,13 @@ local function toggleF1()
         setElementData(localPlayer,"disAll",false); showChat(true); setPlayerHudComponentVisible("radar",true)
     end
 end
-bindKey("F1","down",toggleF1)
+bindKey("F1","down",function()
+    if nameDialogOpen then
+        closeNameDialog()
+    else
+        toggleF1()
+    end
+end)
 addEventHandler("onClientKey",root,function(key,press)
     if press and key=="escape" then
         if nameDialogOpen then

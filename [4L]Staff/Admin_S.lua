@@ -3336,36 +3336,67 @@ end)
 
 
 
--- Command/chat anti-spam: allow normal repeated commands and block only extreme bursts.
-local commandRate = {}
-local COMMAND_WINDOW_MS = 1500
-local COMMAND_LIMIT = 12
+-- Chat anti-spam: commands are never counted or blocked.
+-- Five chat messages within one second mute non-admin players for ten minutes.
+local chatRate = {}
+local CHAT_WINDOW_MS = 1000
+local CHAT_LIMIT = 5
+local CHAT_MUTE_MS = 10 * 60 * 1000
+local chatMuteTimers = {}
 
-local function AntiSpam()
+local function AntiSpamChat()
 	local player = source
 	if not isElement(player) then return end
 
+	local adminRank = tonumber(accSys:GetPlayerData(player, "pAdmin")) or 0
+	if adminRank >= 1 then
+		chatRate[player] = nil
+		return
+	end
+
+	if isPlayerMuted(player) then
+		cancelEvent()
+		return
+	end
+
 	local now = getTickCount()
-	local entry = commandRate[player]
-	if not entry or now - entry.startedAt > COMMAND_WINDOW_MS then
-		commandRate[player] = { startedAt = now, count = 1 }
+	local entry = chatRate[player]
+	if not entry or now - entry.startedAt >= CHAT_WINDOW_MS then
+		chatRate[player] = { startedAt = now, count = 1 }
 		return
 	end
 
 	entry.count = entry.count + 1
-	if entry.count > COMMAND_LIMIT then
-		if SpamLogs == true then
-			exports["[4L]Log"]:newLogSpam("Command", "Player "..getPlayerName(player).." exceeded the command/chat rate limit.")
-		end
+	if entry.count >= CHAT_LIMIT then
+		chatRate[player] = nil
 		cancelEvent()
+		setPlayerMuted(player, true)
+
+		if isTimer(chatMuteTimers[player]) then
+			killTimer(chatMuteTimers[player])
+		end
+		chatMuteTimers[player] = setTimer(function(target)
+			if isElement(target) then
+				setPlayerMuted(target, false)
+			end
+			chatMuteTimers[target] = nil
+		end, CHAT_MUTE_MS, 1, player)
+
+		outputChatBox("#ff0000[Anti-Spam]:#ffffff Be Dalile ersal 5 payam dar 1 sanie, shoma baraye 10 daghighe mute shodid.", player, 255, 255, 255, true)
+		if SpamLogs == true then
+			exports["[4L]Log"]:newLogSpam("Chat", "Player "..getPlayerName(player).." was muted for 10 minutes for chat flooding.")
+		end
 	end
 end
 
-addEventHandler("onPlayerCommand", root, AntiSpam)
-addEventHandler("onPlayerChat", root, AntiSpam)
+addEventHandler("onPlayerChat", root, AntiSpamChat)
 
 addEventHandler("onPlayerQuit", root, function()
-	commandRate[source] = nil
+	chatRate[source] = nil
+	if isTimer(chatMuteTimers[source]) then
+		killTimer(chatMuteTimers[source])
+	end
+	chatMuteTimers[source] = nil
 end)
 
 function setsvslot ( thePlayer, command, Number )

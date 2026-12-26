@@ -148,7 +148,7 @@ local function sendInventoryToPlayer(thePlayer)
 	InvTimer[thePlayer] = setTimer(function(player)
 		InvTimer[player] = nil
 	end,4000,1,thePlayer)
-	triggerClientEvent("ShowInventoryForPlayer",thePlayer,thePlayer,Inv[thePlayer],nil,Inv[thePlayer])
+	triggerClientEvent(thePlayer,"ShowInventoryForPlayer",thePlayer,Inv[thePlayer],nil,Inv[thePlayer])
 	return true
 end
 
@@ -263,7 +263,7 @@ end)
 function ReLoadInventoryForPlayer(thePlayer)
 	local SendTBL = {}
 	SendTBL[thePlayer] = Inv[thePlayer]
-	triggerClientEvent("ShowInventoryForPlayer",thePlayer,thePlayer,SendTBL,1,Inv[thePlayer])
+	triggerClientEvent(thePlayer,"ShowInventoryForPlayer",thePlayer,Inv[thePlayer],1,Inv[thePlayer])
 end
 
 

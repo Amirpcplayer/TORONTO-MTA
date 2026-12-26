@@ -294,13 +294,16 @@ addEventHandler("ColorName",getRootElement(),function()
 			end
 			--exports["[4L]Gold-System"]:takePlayerGold(client,500)
 		   exports["[4L]Notification"]:addNotification(client, "Rang Mored Nazar Kod Ra Entekhab Konid!" , 'success')
-			function TestColorName (root,hex)
-	     if getElementData(root,"colornamep") ~= false then
-		 local coloresh = getElementData(root,"colornamep")
-		outputChatBox(""..coloresh..""..getPlayerName(root)..": #ffffffSalam Man Dar Hale Entekhabe Esm Hastam!", root, 255, 255, 255, true)
-	end
+			-- Test Color Name: register the command once, outside the ColorName event.
+function TestColorName(root)
+    if not isElement(root) or getElementType(root) ~= "player" then return end
+    local coloresh = getElementData(root, "colornamep")
+    if coloresh and coloresh ~= false then
+        outputChatBox(tostring(coloresh)..getPlayerName(root)..": #ffffffSalam Man Dar Hale Entekhab Rangi Nickname Hastam!", root, 255, 255, 255, true)
+    end
 end
 addCommandHandler("testcolorname", TestColorName)
+
 -- Set Color Name
 function setNahayColorName(root,hex)
 	if getElementData(root,"colornamep") ~= false then

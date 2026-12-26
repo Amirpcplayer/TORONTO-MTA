@@ -1,6 +1,7 @@
 <meta>
 	<script src="Scripts/inventory_s.lua" type="server" cache="false"/>
 	<script src="Scripts/inventory_c.lua" type="client" cache="false"/>
+	<script src="Scripts/inventory_cef.lua" type="client" cache="false"/>
 	<script src="Scripts/skin.lua" type="client" cache="false"/>
 	
 	<file src="finder/finder.png" />
@@ -151,4 +152,7 @@
 	<export function="GetPlayerItemSlot" type="server" />
 	<export function="ReLoadInventoryForPlayer" type="server" />
 
+	<file src="InventoryUI/index.html"/>
+	<file src="InventoryUI/style.css"/>
+	<file src="InventoryUI/app.js"/>
 </meta>

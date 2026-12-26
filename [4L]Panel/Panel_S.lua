@@ -218,6 +218,10 @@ end)
 addEvent("RequestChangeName",true)
 addEventHandler("RequestChangeName", root,
 function ( NewName )
+	if type(NewName) ~= "string" or #NewName < 3 or #NewName > 22 or not NewName:match("^[%w#@%.%-%_]+$") then
+        exports["[4L]Notification"]:addNotification(client, "* Name is invalid! *", "error")
+        return
+    end
 	pGold = exports["[4L]Gold-System"]:getPlayerGold(client)
 	if pGold < 500 then
 		exports["[4L]Notification"]:addNotification(client, "Shoma Baraye inkar Be "..(500-tonumber(pGold)).." Gold Digar Niyaz Darid! " , 'error')

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4L Inventory</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="scene" class="scene">
+  <div class="backdrop"></div>
+  <main class="inventory" role="application" aria-label="Inventory">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark"><span></span><span></span><span></span></div>
+        <div><div class="eyebrow">4L ROLEPLAY / PLAYER SYSTEM</div><h1>INVENTORY<span>.</span></h1></div>
+      </div>
+      <div class="top-meta"><div class="online-dot"></div><span>PERSONAL STORAGE</span><kbd>F2</kbd><button class="close" id="close" aria-label="Close">×</button></div>
+    </header>
+    <section class="summary">
+      <div><div class="section-kicker">YOUR ITEMS</div><div class="summary-title">Everything you carry<span class="accent">.</span></div></div>
+      <div class="stat"><strong id="used">0</strong><span> / 21 SLOTS USED</span></div>
+    </section>
+    <div class="workspace">
+      <section class="inventory-area">
+        <div class="grid-head"><span>ITEM STORAGE</span><span>SELECT AN ITEM TO MANAGE</span></div>
+        <div id="grid" class="grid"></div>
+        <div class="grid-foot"><span><i class="legend-dot filled"></i> Occupied</span><span><i class="legend-dot empty"></i> Empty slot</span><span class="hint">CLICK TO SELECT</span></div>
+      </section>
+      <aside class="details" id="details">
+        <div class="detail-top"><span class="section-kicker">ITEM DETAILS</span><span class="detail-index" id="detail-index">— / 21</span></div>
+        <div class="item-preview" id="preview"><div class="preview-ring"></div><div class="preview-placeholder">＋</div></div>
+        <div class="item-name" id="item-name">Select an item</div>
+        <div class="item-sub" id="item-sub">Choose any occupied slot to see its details.</div>
+        <div class="detail-stats">
+          <div><span>QUANTITY</span><strong id="item-amount">—</strong></div>
+          <div><span>ITEM ID</span><strong id="item-id">—</strong></div>
+        </div>
+        <div class="actions-label">AVAILABLE ACTIONS</div>
+        <div class="actions">
+          <button class="action use" id="use" disabled><span class="action-icon">↗</span><span><b>USE ITEM</b><small>Use or sell this item</small></span><span class="action-arrow">›</span></button>
+          <button class="action drop" id="drop" disabled><span class="action-icon">↓</span><span><b>DROP ITEM</b><small>Put it on the ground</small></span><span class="action-arrow">›</span></button>
+          <button class="action delete" id="delete" disabled><span class="action-icon">⌫</span><span><b>DELETE ITEM</b><small>Permanently remove it</small></span><span class="action-arrow">›</span></button>
+        </div>
+        <div class="safe-note"><span>◆</span> Your inventory is synced with the server.</div>
+      </aside>
+    </div>
+    <footer><span>4L <b>ROLEPLAY</b></span><span>SECURE INVENTORY INTERFACE <i></i></span><span>ESC TO CLOSE</span></footer>
+  </main>
+  <div class="toast" id="toast"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

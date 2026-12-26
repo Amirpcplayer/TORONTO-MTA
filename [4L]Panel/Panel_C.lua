@@ -23,7 +23,8 @@ local UI = {
         {label="Lvl",key="Lvl",x=0.15,y=1.155,w=0.25,h=0.043},
         {label="Phone-Number",key="Phone-Number",x=0.15,y=1.216,w=0.25,h=0.043},
         {label="Car-Slot",key="Car-Slot",x=0.15,y=1.277,w=0.25,h=0.043},
-        {label="Warns",key="Warns",x=0.15,y=1.338,w=0.25,h=0.043}
+        {label="Warns",key="Warns",x=0.15,y=1.338,w=0.25,h=0.043},
+        {label="FP",key="FP",x=0.15,y=1.399,w=0.25,h=0.043}
     },
     shop={
         {id="CarSlot",label="Car-Slot",x=0.86,y=0.88,w=0.25,h=0.043},
@@ -50,7 +51,7 @@ local page="shop"
 local statsData={}
 local colorPickerPending=false
 local nameDialogOpen=false
-local nameDialog={x=(sx-500)/2,y=(sy-210)/2,w=500,h=210}
+local nameDialog={x=(sx-440)/2,y=(sy-185)/2,w=440,h=185}
 local nameEdit
 
 -- Custom font used by all DX-drawn text in the F1 profile panel.
@@ -171,11 +172,13 @@ local function renderPanel()
         end
     end
 
-    if nameDialogOpen then
-        dxDrawImage(nameDialog.x,nameDialog.y,nameDialog.w,nameDialog.h,"Imgs/CName.png")
-    end
 end
 addEventHandler("onClientRender",root,renderPanel)
+
+local function renderNameDialog()
+    if nameDialogOpen then dxDrawImage(nameDialog.x,nameDialog.y,nameDialog.w,nameDialog.h,"Imgs/CName.png") end
+end
+addEventHandler("onClientRender",root,renderNameDialog)
 
 -- Draw navigation buttons in a separate render handler so page content
 -- can never hide either button when switching between Shop and Settings.
@@ -203,10 +206,26 @@ local function closeNameDialog()
     if isElement(nameEdit) then destroyElement(nameEdit) end
     nameEdit=nil
 end
+
+addEvent("CloseNameDialog",true)
+addEventHandler("CloseNameDialog",root,function()
+    closeNameDialog()
+    showCursor(false)
+end)
+local function closeF1ForExternalPanel()
+    opened=false
+    setElementData(localPlayer,"disAll",false)
+    showChat(true)
+    setPlayerHudComponentVisible("radar",true)
+    showCursor(false)
+end
+
 local function openNameDialog()
+    closeF1ForExternalPanel()
     closeNameDialog()
     nameDialogOpen=true
-    nameEdit=guiCreateEdit(nameDialog.x+20,nameDialog.y+99,460,38,"",false)
+    showCursor(true)
+    nameEdit=guiCreateEdit(nameDialog.x+18,nameDialog.y+87,404,34,"",false)
     guiEditSetMaxLength(nameEdit,22)
     guiBringToFront(nameEdit)
     guiSetInputMode("no_binds_when_editing")
@@ -217,6 +236,7 @@ local function chooseShop(id)
     elseif id=="ChangeName" then openNameDialog()
     elseif id=="VIP30" then triggerServerEvent("VIP30",localPlayer)
     elseif id=="ColorName" then
+        closeF1ForExternalPanel()
         triggerServerEvent("ColorName",localPlayer)
         if exports["[4L]Cpicker2"] then exports["[4L]Cpicker2"]:openPicker(localPlayer,"#ffffff","Change Color Name") end
     elseif id=="ClearFP" then triggerServerEvent("ClearFP",localPlayer)
@@ -227,15 +247,15 @@ addEventHandler("onClientClick",root,function(button,state,mx,my)
     if not opened or button~="left" or state~="down" then return end
     if nameDialogOpen then
         local x,y=nameDialog.x,nameDialog.y
-        if mx>=x+18 and mx<=x+152 and my>=y+153 and my<=y+200 then
+        if mx>=x+16 and mx<=x+134 and my>=y+135 and my<=y+176 then
             local value=guiGetText(nameEdit)
             if validName(value) then triggerServerEvent("RequestChangeName",localPlayer,value)
             else exports["[4L]Notification"]:addNotification("* Name is invalid! *","error") end
-        elseif mx>=x+159 and mx<=x+296 and my>=y+153 and my<=y+200 then
+        elseif mx>=x+140 and mx<=x+260 and my>=y+135 and my<=y+176 then
             local value=guiGetText(nameEdit)
             if validName(value) then triggerServerEvent("RequestCheckName",localPlayer,value)
             else exports["[4L]Notification"]:addNotification("* Name is invalid! *","error") end
-        elseif mx>=x+456 and mx<=x+500 and my>=y+176 and my<=y+210 then
+        elseif mx>=x+401 and mx<=x+440 and my>=y+155 and my<=y+185 then
             closeNameDialog()
         end
         return
@@ -280,10 +300,15 @@ local function toggleF1()
 end
 bindKey("F1","down",toggleF1)
 addEventHandler("onClientKey",root,function(key,press)
-    if opened and press and key=="escape" then
-        if nameDialogOpen then closeNameDialog()
-        else toggleF1() end
-        cancelEvent()
+    if press and key=="escape" then
+        if nameDialogOpen then
+            closeNameDialog()
+            showCursor(false)
+            cancelEvent()
+        elseif opened then
+            toggleF1()
+            cancelEvent()
+        end
     end
 end)
 addEventHandler("onClientResourceStop",resourceRoot,function()

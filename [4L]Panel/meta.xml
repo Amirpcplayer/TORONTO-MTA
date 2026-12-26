@@ -10,7 +10,6 @@
 
     <!-- Legacy assets kept for existing related resources and compatibility -->
     <file src="Imgs/ChangeName.png" type="client" />
-    <file src="Imgs/Civilian.png" type="client" />
     <file src="Imgs/ClearFP.png" type="client" />
     <file src="Imgs/ClickNext.png" type="client" />
     <file src="Imgs/ClickBack.png" type="client" />

@@ -418,6 +418,7 @@ SpawnAirDrop = {
 }
 
 MatAir = 0
+local activeMaterialAirDrop = nil
 
 function SpawnBedeAirDrop()
 	local airDropToken = {}
@@ -437,6 +438,7 @@ function SpawnBedeAirDrop()
 		setTimer( function ()
 		moveObject(khodeair,2000,XAir,YAir,ZAir+2,0,0,0,easing)
 		end, 3600, 1)
+		local airDropExpiryTimer
 		addEventHandler("onElementClicked",getRootElement(),function ( button, state, player )
 			if accSys:GetPlayerData(player,"pMafia") >= 1 then
 				if source == khodeair then
@@ -470,7 +472,7 @@ function SpawnBedeAirDrop()
 				end
 			end
 		end)
-		local airDropExpiryTimer = setTimer(function()
+		airDropExpiryTimer = setTimer(function()
 			if isElement(khodeair) then destroyElement(khodeair) end
 			if isElement(ARBlip) then destroyElement(ARBlip) end
 			if activeMaterialAirDrop == airDropToken then setElementData(root,"Mafia:MaterialAirDropActive",false,false) end

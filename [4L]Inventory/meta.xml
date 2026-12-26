@@ -2,6 +2,10 @@
 	<script src="Scripts/inventory_s.lua" type="server" cache="false"/>
 	<script src="Scripts/inventory_c.lua" type="client" cache="false"/>
 	<script src="Scripts/skin.lua" type="client" cache="false"/>
+
+	<file src="InventoryUI/index.html"/>
+	<file src="InventoryUI/style.css"/>
+	<file src="InventoryUI/app.js"/>
 	
 	<file src="finder/finder.png" />
 	<file src="finder/finder.ttf"></file>

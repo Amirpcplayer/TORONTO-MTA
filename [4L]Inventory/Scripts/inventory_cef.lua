@@ -4,6 +4,7 @@ local inventoryBrowser = guiGetBrowser(browserGUI)
 local browserReady = false
 local inventoryOpen = false
 local pendingInventory = nil
+local inventoryCache = {}
 local openTimer = nil
 
 guiSetVisible(browserGUI, false)
@@ -27,6 +28,7 @@ local function updateInventoryUI(data)
 		local item = data and data[i] or {}
 		slots[i] = { Item = tonumber(item.Item) or 0, Amount = tonumber(item.Amount) or 0 }
 	end
+	inventoryCache = slots
 	if browserReady and inventoryBrowser then
 		executeBrowserJavascript(inventoryBrowser, "setInventory("..toJSON(slots)..")")
 	else
@@ -64,25 +66,20 @@ addEventHandler("inventory:action", root, function(action, slot)
 	if not inventoryOpen then return end
 	slot = tonumber(slot)
 	if not slot or slot < 1 or slot > 30 then return end
-	local itemData = pendingInventory and pendingInventory[slot] or nil
+	local itemData = inventoryCache[slot]
+	local itemID = itemData and tonumber(itemData.Item) or 0
 	if action == "drop" then
 		triggerServerEvent("RequestDropItem", localPlayer, localPlayer, slot)
 	elseif action == "delete" then
 		triggerServerEvent("RequestDeleteItem", localPlayer, localPlayer, slot)
 	elseif action == "primary" then
-		-- The authoritative server inventory refresh supplies the item ID.
-		triggerServerEvent("RequestUseOrSellInventoryItem", localPlayer, slot)
-	end
-end)
-
-addEvent("inventory:executePrimary", true)
-addEventHandler("inventory:executePrimary", root, function(action, slot)
-	if action == "sell-fish" then
-		triggerServerEvent("RequestSellItem", localPlayer, localPlayer, slot)
-	elseif action == "sell-goods" then
-		triggerServerEvent("RequestSellGens", localPlayer, localPlayer, slot)
-	else
-		triggerServerEvent("RequestUseItem", localPlayer, localPlayer, slot)
+		if itemID == 11 or itemID == 4 or (itemID >= 30 and itemID <= 36) then
+			triggerServerEvent("RequestSellItem", localPlayer, localPlayer, slot)
+		elseif itemID >= 39 and itemID <= 49 then
+			triggerServerEvent("RequestSellGens", localPlayer, localPlayer, slot)
+		else
+			triggerServerEvent("RequestUseItem", localPlayer, localPlayer, slot)
+		end
 	end
 end)
 

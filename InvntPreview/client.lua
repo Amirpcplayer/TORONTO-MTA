@@ -105,8 +105,10 @@ bindKey("escape", "down", function()
     end
 end)
 
+-- Browser ro dar har frame draw mikonim ta CEF render beshe;
+-- namayesh panel faghat be isOpen vabaste ast, na browserReady.
 addEventHandler("onClientRender", root, function()
-    if isOpen and browserReady and isElement(browser) then
+    if isOpen and isElement(browser) then
         dxDrawImage(0, 0, screenW, screenH, browser, 0, 0, 0, tocolor(255, 255, 255, 255), true)
     end
 end)

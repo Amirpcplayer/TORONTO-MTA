@@ -43,6 +43,21 @@ local function pushInventoryToBrowser(attempt)
 	return false
 end
 
+addEvent("inventory:cefReady", true)
+addEventHandler("inventory:cefReady", root, function()
+    if source ~= root then
+        -- CEF local events may use root as their source.
+    end
+    browserReady = true
+    outputDebugString("[4L]Inventory CEF: app.js handshake received.", 3)
+    pushInventoryToBrowser(1)
+end)
+
+addEvent("inventory:cefRendered", true)
+addEventHandler("inventory:cefRendered", root, function(occupied)
+    outputDebugString("[4L]Inventory CEF: JavaScript rendered "..tostring(occupied).." occupied slots.", 3)
+end)
+
 if inventoryBrowser then
 	addEventHandler("onClientBrowserCreated", inventoryBrowser, function()
 		outputDebugString("[4L]Inventory CEF: browser created; loading inventory page.", 3)

@@ -287,19 +287,8 @@ end)
 
 addEvent("ShowInventoryForPlayer",true)
 addEventHandler("ShowInventoryForPlayer",getLocalPlayer(),function(thePlayer,InventoryData,ShowMode)
-	if ( thePlayer == getLocalPlayer() ) then
-		if ShowMode == 1 then
-			LoadPlayerInventory(thePlayer,InventoryData)
-		else
-			guiSetProperty(InventoryBG,"Visible","True")
-			guiSetProperty(BgUp,"Visible","True")
-			guiSetProperty(BB,"Visible","True")
-			guiSetVisible(BB,true)
-			showCursor(true)
-			LoadPlayerInventory(thePlayer,InventoryData)
-		end
-		RefreshPanel()
-	end
+	if thePlayer ~= getLocalPlayer() then return end
+	LoadPlayerInventory(thePlayer,InventoryData)
 end)
 
 items = {}
@@ -419,105 +408,7 @@ bindKey("mouse1","down",function()
 	end
 end)
 
-local x,y = guiGetScreenSize()
-bindKey("F2","down",function()
-	if not spamtimer[getLocalPlayer()] then
-		if guiGetProperty(InventoryBG,"Visible") == "False" and guiGetProperty(BgUp,"Visible") == "False" then
-			spamtimer[getLocalPlayer()] = setTimer(function()
-				spamtimer[getLocalPlayer()] = nil
-			end,1500,1)
-			triggerServerEvent("RequestShowInventory",getLocalPlayer(),getLocalPlayer())
-			triggerServerEvent("BazKonPanelInv",getLocalPlayer(),getLocalPlayer())
-			--local ThisShe = exports.blur_box:createBlurBox(0,0,x,y,255,255,255,255,false)
-			occupiedGUI = nil
-			occupiedSlot = nil
-			attachedGUI = nil
-			playOpenInv()
-			setElementData(getLocalPlayer(),"disAll",true)
-			showChat(not getElementData(getLocalPlayer(),"disAll"))
-			if getElementData(getLocalPlayer(),"disAll") == false then
-				setPlayerHudComponentVisible("radar", true)
-			else
-				setPlayerHudComponentVisible("radar", false)
-			end
-		else
-			spamtimer[getLocalPlayer()] = setTimer(function()
-				spamtimer[getLocalPlayer()] = nil
-			end,1500,1)
-			setElementData(getLocalPlayer(),"disAll",false)
-			showChat(not getElementData(getLocalPlayer(),"disAll"))
-			if getElementData(getLocalPlayer(),"disAll") == false then
-				setPlayerHudComponentVisible("radar", true)
-			else
-				setPlayerHudComponentVisible("radar", false)
-			end
-			
-			showCursor(false)
-			guiSetProperty(InventoryBG,"Visible","False")
-			guiSetProperty(BgUp,"Visible","False")
-			guiSetVisible(BB,false)
-			--exports.blur_box:destroyBlurBox(ThisShe)
-			if occupiedGUI and attachedGUI then
-				bekanAzJa()
-			end
-		end
-	end
-end)
-
-function bekanAzJa()
-	if attachedGUI and isElement(attachedGUI) then
-		destroyElement(attachedGUI)
-	end
-	attachedGUI = nil
-	if occupiedSlot and Slot[occupiedSlot] and isElement(Slot[occupiedSlot]) then
-		guiSetVisible(Slot[occupiedSlot],true)
-	end
-	occupiedGUI = nil
-	occupiedSlot = nil
-end
-
-
-bindKey("mouse1","up",function()
-	if not attachedGUI or not occupiedSlot then return end
-
-	local sourceSlot = tonumber(occupiedSlot)
-	local destinationSlot = nil
-	local cursorX,cursorY = getCursorPosition()
-
-	if cursorX and cursorY and sourceSlot and sourceSlot >= 1 and sourceSlot <= 21 then
-		local mouseX,mouseY = cursorX*sx,cursorY*sy
-		local panelX,panelY = guiGetPosition(InventoryBG,false)
-
-		for i=1,21 do
-			local slotX,slotY = guiGetPosition(SlotBG[i],false)
-			local slotW,slotH = guiGetSize(SlotBG[i],false)
-			local left,top = panelX+slotX,panelY+slotY
-			if mouseX >= left and mouseX <= left+slotW and mouseY >= top and mouseY <= top+slotH then
-				destinationSlot = i
-				break
-			end
-		end
-	end
-
-	local canMove = destinationSlot
-		and destinationSlot ~= sourceSlot
-		and tonumber(items[destinationSlot]) == 0
-
-	if canMove then
-		-- The server owns the inventory state and saves the move to MySQL.
-		triggerServerEvent("updateInventorySlot",localPlayer,sourceSlot,destinationSlot)
-	else
-		guiSetVisible(Slot[sourceSlot],true)
-	end
-
-	if attachedGUI and isElement(attachedGUI) then
-		destroyElement(attachedGUI)
-	end
-	attachedGUI = nil
-	occupiedGUI = nil
-	occupiedSlot = nil
-	occupiedSlot2 = nil
-end)
+-- Inventory controls are handled by the CEF interface.
 
 LastColor = 0
 

@@ -41,6 +41,7 @@ local function isMafiaEventActive()
 	-- The ship event can use Mafia:ShipActive through the same shared flag.
 	return getElementData(root,"Mafia:TruckActive") == true
 		or getElementData(root,"Mafia:AirDropActive") == true
+		or getElementData(root,"Mafia:CaptureActive") == true
 		or getElementData(root,"Mafia:ShipActive") == true
 		or getElementData(root,"Mafia:EventActive") == true
 end

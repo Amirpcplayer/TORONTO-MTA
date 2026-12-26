@@ -7,9 +7,10 @@ local TimerTime = {}
 local Prog = {}
 
 addEvent("Mord",true)
-addEventHandler("Mord",getLocalPlayer(),function(p,pl)
+addEventHandler("Mord",getLocalPlayer(),function(p,pl,duration)
+	TimerTime[pl] = math.max(1,tonumber(duration) or 600)
 	BG[pl] = guiCreateStaticImage((screenW-400)/2,(screenH-1000)/2,400,55, "Files/Box.png", false)
-	Timer[pl] = guiCreateLabel(0.025,0.15,1,0.5,"600 Sanie Ta ReSpawn Shodan",true,BG[pl])
+	Timer[pl] = guiCreateLabel(0.025,0.15,1,0.5,tostring(TimerTime[pl]).." Sanie Ta ReSpawn Shodan",true,BG[pl])
 	TimerM[pl] = guiCreateLabel(0.025,0.5,1,0.5,"Baraye Darkhast Medic Az /medic Estefade Konid",true,BG[pl])
 	guiLabelSetHorizontalAlign(Timer[pl],"center")
 	guiLabelSetHorizontalAlign(TimerM[pl],"center")

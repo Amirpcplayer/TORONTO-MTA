@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=20261227b">
+<link rel="stylesheet" href="style.css?v=20261227c">
 </head>
 <body>
 <main id="f1" class="hidden">
@@ -28,7 +28,7 @@
         <div><small>MONEY</small><b id="statMoney">—</b></div>
         <div><small>BANK</small><b id="statBank">—</b></div>
         <div><small>GOLD</small><b id="statGold">—</b></div>
-        <div><small>LEVEL</small><b id="statLevel">—</b></div>
+        <div><small>LEVEL</small><b id="statLevel">—</b><button id="buyLevel" class="mini-action">BUY LEVEL</button></div>
         <div><small>FACTION</small><b id="statFaction">—</b></div>
         <div><small>FACTION POINTS</small><b id="statFP">—</b></div>
         <div><small>MEMBERSHIP</small><b id="statMember">—</b></div>
@@ -42,21 +42,22 @@
     <section id="storePage" class="page hidden">
       <div class="page-title"><span>ACCOUNT SERVICES</span><h1>Store</h1></div>
       <div class="service-list">
-        <button class="service" data-action="CarSlot"><b>Extra vehicle slot</b><span>Increase your vehicle capacity</span><i>›</i></button>
-        <button class="service" data-action="ChangeName"><b>Change name</b><span>Choose a new character name</span><i>›</i></button>
-        <button class="service" data-action="VIP30"><b>VIP membership</b><span>Activate 30 days VIP</span><i>›</i></button>
-        <button class="service" data-action="ColorName"><b>Name color</b><span>Customize your nickname</span><i>›</i></button>
-        <button class="service" data-action="ClearFP"><b>Clear faction points</b><span>Remove up to 30 FP</span><i>›</i></button>
-        <button class="service" data-action="SpeakerMonth"><b>Speaker · 30 days</b><span>Monthly subscription</span><i>›</i></button>
-        <button class="service" data-action="SpeakerYear"><b>Speaker · 1 year</b><span>Yearly subscription</span><i>›</i></button>
+        <button class="service" data-action="CarSlot"><b>Extra vehicle slot</b><span>1,600 Gold</span><i>›</i></button>
+        <button class="service" data-action="ChangeName"><b>Change name</b><span>500 Gold · Choose a new character name</span><i>›</i></button>
+        <button class="service" data-action="VIP7"><b>VIP membership · 7 days</b><span>500 Gold</span><i>›</i></button>
+        <button class="service" data-action="VIP30"><b>VIP membership · 30 days</b><span>1,200 Gold</span><i>›</i></button>
+        <button class="service" data-action="ColorName"><b>Name color</b><span>500 Gold · Customize your nickname</span><i>›</i></button>
+        <button class="service" data-action="ClearFP"><b>Clear faction points</b><span>400 Gold · Up to 30 FP</span><i>›</i></button>
+        <button class="service" data-action="SpeakerMonth"><b>Speaker · 30 days</b><span>5,000 Gold</span><i>›</i></button>
+        <button class="service" data-action="SpeakerYear"><b>Speaker · 1 year</b><span>35,000 Gold</span><i>›</i></button>
       </div>
     </section>
     <section id="spawnPage" class="page hidden">
       <div class="page-title"><span>LOCATION</span><h1>Spawn</h1></div>
       <div class="spawn-list">
-        <button class="spawn-option" data-action="Civilian"><b>Civilian</b><span>Spawn at the civilian location</span><i>›</i></button>
-        <button class="spawn-option" data-action="Faction"><b>Faction</b><span>Spawn at your faction location</span><i>›</i></button>
-        <button class="spawn-option" data-action="House"><b>House</b><span>Spawn at your house</span><i>›</i></button>
+        <button class="spawn-option" data-action="Civilian"><b>Civilian</b><span>Set your spawn to the civilian location</span><i>›</i></button>
+        <button class="spawn-option" data-action="Faction"><b>Faction</b><span>Set your spawn to your faction location</span><i>›</i></button>
+        <button class="spawn-option" data-action="House"><b>House</b><span>Set your spawn to your house</span><i>›</i></button>
       </div>
     </section>
   </section>
@@ -65,11 +66,12 @@
 <div id="nameModal" class="modal hidden">
   <div class="dialog">
     <div class="dialog-head"><b>CHANGE NAME</b><button id="nameClose">×</button></div>
-    <p>Enter your new character name.</p>
-    <input id="nameInput" maxlength="22" placeholder="New character name">
+    <p>Enter your new character name (3–22 characters).</p>
+    <input id="nameInput" maxlength="22" placeholder="New character name" autocomplete="off">
+    <small id="nameError" class="name-error"></small>
     <div class="dialog-actions"><button id="nameCheck">CHECK</button><button id="nameApply">CONFIRM · 500 GOLD</button></div>
   </div>
 </div>
-<script src="app.js?v=20261227b"></script>
+<script src="app.js?v=20261227c"></script>
 </body>
 </html>

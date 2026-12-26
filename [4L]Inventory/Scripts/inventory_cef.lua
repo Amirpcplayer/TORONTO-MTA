@@ -88,6 +88,7 @@ local function updateInventoryUI(data)
 		local amount = tonumber(item.Amount or item.amount or item[2]) or 0
 		if itemID <= 0 or amount <= 0 then itemID, amount = 0, 0 end
 		slots[i] = { Item = itemID, Amount = amount }
+		outputDebugString("[INV DEBUG] Slot "..i.." | Item="..tostring(itemID).." | Amount="..tostring(amount), 3)
 	end
 	inventoryCache = slots
 	local occupied = 0

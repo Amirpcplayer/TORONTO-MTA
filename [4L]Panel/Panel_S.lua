@@ -20,10 +20,14 @@ StatsData = {}
 addEvent("requestDataFromServer",true)
 addEventHandler("requestDataFromServer",root,function()
     local player=client
-    if not isElement(player) then return end
+    if not isElement(player) or getElementType(player)~="player" then return end
+    if getElementData(player,"loggedIn")~=true then
+        outputDebugString("[4L]Panel: stats request ignored; player is not logged in.",2)
+        return
+    end
     local function getData(key,default)
-        local value=accSys:GetPlayerData(player,key)
-        if value==nil or value==false then return default or "-" end
+        local ok,value=pcall(function() return accSys:GetPlayerData(player,key) end)
+        if not ok or value==nil or value==false then return default~=nil and default or "-" end
         return value
     end
     local function num(key) return tonumber(getData(key,0)) or 0 end
@@ -52,7 +56,14 @@ addEventHandler("requestDataFromServer",root,function()
     local needed=nextLevel>=20 and nextLevel*3 or nextLevel*2
     local spawns={[0]="Civilian",[1]="Fac/Fam",[2]="House"}
     local epic=num("pEpic")
+    local savedSkin = factionID>0 and num("pFactionSkin") or num("pSkin")
+    if savedSkin<1 or savedSkin>312 then
+        savedSkin=tonumber(getElementModel(player)) or 0
+    end
     local data={
+        ["PlayerName"]=getPlayerName(player),
+        ["PlayerID"]=tostring(getData("pID",getElementData(player,"ID") or "-")),
+        ["Skin"]=savedSkin,
         ["Money"]="$"..commas(getData("pMoney",0)),
         ["Bank-Money"]="$"..commas(getData("pBank",0)),
         ["Gold"]=commas(getData("pGold",0)),
@@ -66,6 +77,7 @@ addEventHandler("requestDataFromServer",root,function()
         ["Warns"]=tostring(getData("pWarns",0)).."/3",
         ["FP"]=tostring(math.max(0,num("pFactionPunish")))
     }
+    outputDebugString("[4L]Panel: sending F1 stats to "..getPlayerName(player).." (account ID "..tostring(data.PlayerID)..", skin "..tostring(data.Skin)..").",3)
     triggerClientEvent(player,"SendDataToClientForStats",player,data)
 end)
 
@@ -507,7 +519,7 @@ local function buySpeakerSubscription(player, days, price)
     local legacyValue = accSys:GetPlayerData(player, "pSpeaker")
     local goldValue = accSys:GetPlayerData(player, "pGold")
     if expiryValue == false or legacyValue == false or goldValue == false then
-        exports["[4L]Notification"]:addNotification(player, "Speaker system database setup is incomplete. Please contact an administrator.","error")
+        exports["[4L]Notification"]:addNotification(player, "Setup-e database-ye Speaker kamel nist. Lotfan be Admin etela bedid.","error")
         outputDebugString("[4L]Panel] pSpeakerExpire/pSpeaker/pGold column is missing from accounts table.", 1)
         return
     end
@@ -541,7 +553,7 @@ local function buySpeakerSubscription(player, days, price)
         return
     end
 
-    exports["[4L]Notification"]:addNotification(player, "Speaker "..days.." Rooze Ba Movafaghiat Kharidari Shod!","success")
+    exports["[4L]Notification"]:addNotification(player, "Shoma ba movafaghiat Speaker ro baraye "..days.." rooz kharidari kardid!","success")
 end
 
 addEvent("SpeakerMonth", true)

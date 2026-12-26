@@ -2071,10 +2071,51 @@ addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,slot)
 		TakePlayerItem(thePlayer,slot,1)
         triggerClientEvent("UseItem:Jashn", thePlayer,thePlayer)
 	end 
-	if elementID[source] == 61 then
-		TakePlayerItem(thePlayer,slot,1)
-        triggerClientEvent("UseItem:Bomb", thePlayer,thePlayer)
-		end 		
+	if usedItemID == 61 then
+		-- Plant the dynamite on the ground in front of the player.
+		if isPedInVehicle(thePlayer) then
+			sendPlayerMessage("#ff0000[Error]:#ffffff Baraye estefade az bomb bayad az khodro piade shavid.",thePlayer)
+			return
+		end
+
+		local px,py,pz = getElementPosition(thePlayer)
+		local rotation = getPedRotation(thePlayer)
+		local bombX = px - math.sin(math.rad(rotation)) * 1.5
+		local bombY = py + math.cos(math.rad(rotation)) * 1.5
+		local groundZ = getGroundPosition(bombX,bombY,pz + 1)
+		if not groundZ or groundZ <= 0 then
+			groundZ = pz - 1
+		end
+
+		local bombObject = createObject(1654,bombX,bombY,groundZ - 0.12,0,0,rotation)
+		if not isElement(bombObject) then
+			sendPlayerMessage("#ff0000[Error]:#ffffff Gharar dadan bomb momken nist.",thePlayer)
+			return
+		end
+
+		setElementInterior(bombObject,getElementInterior(thePlayer))
+		setElementDimension(bombObject,getElementDimension(thePlayer))
+		setElementFrozen(bombObject,true)
+
+		if not TakePlayerItem(thePlayer,slot,1) then
+			destroyElement(bombObject)
+			return
+		end
+
+		sendPlayerMessage("#ff9900[BOMB]:#ffffff Bomb gharar gereft! 3 sanie ta enfejar.",thePlayer)
+		local explosionX,explosionY,explosionZ = bombX,bombY,groundZ
+		setTimer(function()
+			if isElement(bombObject) then
+				destroyElement(bombObject)
+			end
+			local creator = isElement(thePlayer) and thePlayer or nil
+			if creator then
+				createExplosion(explosionX,explosionY,explosionZ,2,creator)
+			else
+				createExplosion(explosionX,explosionY,explosionZ,2)
+			end
+		end,3000,1)
+	end 		
 	if elementID[source] == 29 then
 		TakePlayerItem(thePlayer,slot,1)
 		giveWeapon(thePlayer,42,2000000,true)

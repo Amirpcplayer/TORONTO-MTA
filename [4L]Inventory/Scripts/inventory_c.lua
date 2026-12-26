@@ -291,10 +291,12 @@ addEventHandler("ShowInventoryForPlayer",getLocalPlayer(),function(thePlayer,Inv
 		if ShowMode == 1 then
 			LoadPlayerInventory(thePlayer,InventoryData)
 		else
-			guiSetProperty(InventoryBG,"Visible","True")
-			guiSetProperty(BgUp,"Visible","True")
-			guiSetProperty(BB,"Visible","True")
-			guiSetVisible(BB,true)
+			dxInventoryOpen = true
+			dxInventoryMenuSlot = nil
+			guiSetProperty(InventoryBG,"Visible","False")
+			guiSetProperty(BgUp,"Visible","False")
+			guiSetVisible(BB,false)
+			guiSetProperty(ActionsBG,"Visible","False")
 			showCursor(true)
 			LoadPlayerInventory(thePlayer,InventoryData)
 		end
@@ -420,47 +422,46 @@ bindKey("mouse1","down",function()
 end)
 
 local x,y = guiGetScreenSize()
+-- F2 toggles the DX inventory. The server remains the source of truth for item data.
+dxInventoryOpen = false
+dxInventoryMenuSlot = nil
+local function setInventoryPanelOpen(state)
+	dxInventoryOpen = state and true or false
+	dxInventoryMenuSlot = nil
+	guiSetProperty(InventoryBG,"Visible","False")
+	guiSetProperty(BgUp,"Visible","False")
+	guiSetVisible(BB,false)
+	guiSetProperty(ActionsBG,"Visible","False")
+	if dxInventoryOpen then
+		showCursor(true)
+		setElementData(localPlayer,"disAll",true)
+		showChat(false)
+		setPlayerHudComponentVisible("radar",false)
+		playOpenInv()
+		triggerServerEvent("RequestShowInventory",localPlayer,localPlayer)
+		triggerServerEvent("BazKonPanelInv",localPlayer,localPlayer)
+	else
+		showCursor(false)
+		setElementData(localPlayer,"disAll",false)
+		showChat(true)
+		setPlayerHudComponentVisible("radar",true)
+		if attachedGUI then bekanAzJa() end
+	end
+end
+
 bindKey("F2","down",function()
-	if not spamtimer[getLocalPlayer()] then
-		if guiGetProperty(InventoryBG,"Visible") == "False" and guiGetProperty(BgUp,"Visible") == "False" then
-			spamtimer[getLocalPlayer()] = setTimer(function()
-				spamtimer[getLocalPlayer()] = nil
-			end,1500,1)
-			triggerServerEvent("RequestShowInventory",getLocalPlayer(),getLocalPlayer())
-			triggerServerEvent("BazKonPanelInv",getLocalPlayer(),getLocalPlayer())
-			--local ThisShe = exports.blur_box:createBlurBox(0,0,x,y,255,255,255,255,false)
-			occupiedGUI = nil
-			occupiedSlot = nil
-			attachedGUI = nil
-			playOpenInv()
-			setElementData(getLocalPlayer(),"disAll",true)
-			showChat(not getElementData(getLocalPlayer(),"disAll"))
-			if getElementData(getLocalPlayer(),"disAll") == false then
-				setPlayerHudComponentVisible("radar", true)
-			else
-				setPlayerHudComponentVisible("radar", false)
-			end
-		else
-			spamtimer[getLocalPlayer()] = setTimer(function()
-				spamtimer[getLocalPlayer()] = nil
-			end,1500,1)
-			setElementData(getLocalPlayer(),"disAll",false)
-			showChat(not getElementData(getLocalPlayer(),"disAll"))
-			if getElementData(getLocalPlayer(),"disAll") == false then
-				setPlayerHudComponentVisible("radar", true)
-			else
-				setPlayerHudComponentVisible("radar", false)
-			end
-			
-			showCursor(false)
-			guiSetProperty(InventoryBG,"Visible","False")
-			guiSetProperty(BgUp,"Visible","False")
-			guiSetVisible(BB,false)
-			--exports.blur_box:destroyBlurBox(ThisShe)
-			if occupiedGUI and attachedGUI then
-				bekanAzJa()
-			end
-		end
+	if not spamtimer[localPlayer] then
+		spamtimer[localPlayer] = setTimer(function()
+			spamtimer[localPlayer] = nil
+		end,700,1)
+		setInventoryPanelOpen(not dxInventoryOpen)
+	end
+end)
+
+addEventHandler("onClientKey",root,function(button,press)
+	if button == "escape" and press and dxInventoryOpen then
+		cancelEvent()
+		setInventoryPanelOpen(false)
 	end
 end)
 
@@ -2545,4 +2546,141 @@ addEventHandler("Inventory:CalculateBombGround",root,function(itemSlot)
 		groundZ = pz
 	end
 	triggerServerEvent("Inventory:PlaceBomb",localPlayer,tonumber(itemSlot),bombX,bombY,groundZ)
+end)
+
+
+-- Modern DX inventory interface: compact item cubes with USE / DROP / DELETE actions.
+local dxPanel = { w = 790, h = 535 }
+local dxSlots = { cols = 7, rows = 3, size = 72, gap = 12 }
+local dxAction = { w = 142, h = 38, gap = 7 }
+local dxColors = {
+	panel = tocolor(13,16,24,248), panelTop = tocolor(23,29,42,255),
+	slot = tocolor(31,39,54,255), slotHover = tocolor(48,62,83,255),
+	border = tocolor(74,91,117,220), text = tocolor(240,244,250,255),
+	muted = tocolor(151,165,185,255), green = tocolor(35,145,103,245),
+	yellow = tocolor(173,125,35,245), red = tocolor(160,57,65,245)
+}
+local function dxInside(x,y,w,h,mx,my)
+	return mx >= x and mx <= x+w and my >= y and my <= y+h
+end
+local function dxGetLayout()
+	local sw,sh = guiGetScreenSize()
+	local px,py = (sw-dxPanel.w)/2,(sh-dxPanel.h)/2
+	local gridW = dxSlots.cols*dxSlots.size + (dxSlots.cols-1)*dxSlots.gap
+	local gx = px+(dxPanel.w-gridW)/2
+	local gy = py+116
+	return sw,sh,px,py,gx,gy
+end
+local function dxGetSlotRect(slot)
+	local _,_,_,_,gx,gy = dxGetLayout()
+	local index = slot-1
+	local col,row = index%dxSlots.cols,math.floor(index/dxSlots.cols)
+	return gx+col*(dxSlots.size+dxSlots.gap),gy+row*(dxSlots.size+dxSlots.gap),dxSlots.size,dxSlots.size
+end
+local function dxOpenActions(slot)
+	dxInventoryMenuSlot = slot
+end
+local function dxRunInventoryAction(action)
+	local slot = tonumber(dxInventoryMenuSlot)
+	if not slot or slot < 1 or slot > 21 or not tonumber(items[slot]) or tonumber(items[slot]) <= 0 then
+		dxInventoryMenuSlot = nil
+		return
+	end
+	local itemID = tonumber(items[slot])
+	if action == "drop" then
+		triggerServerEvent("RequestDropItem",localPlayer,localPlayer,slot)
+	elseif action == "delete" then
+		triggerServerEvent("RequestDeleteItem",localPlayer,localPlayer,slot)
+	elseif action == "use" then
+		if fishes and fishes[itemID] or itemID == 11 then
+			triggerServerEvent("RequestSellItem",localPlayer,localPlayer,slot)
+		elseif Gens and Gens[itemID] then
+			triggerServerEvent("RequestSellGens",localPlayer,localPlayer,slot)
+		else
+			triggerServerEvent("RequestUseItem",localPlayer,localPlayer,slot)
+		end
+	end
+	dxInventoryMenuSlot = nil
+end
+
+addEventHandler("onClientRender",root,function()
+	if not dxInventoryOpen then return end
+	local sw,sh,px,py = dxGetLayout()
+	local mx,my = -1,-1
+	if isCursorShowing() then
+		local cx,cy = getCursorPosition()
+		if cx and cy then mx,my = cx*sw,cy*sh end
+	end
+	dxDrawRectangle(0,0,sw,sh,tocolor(0,0,0,155),true)
+	dxDrawRectangle(px,py,dxPanel.w,dxPanel.h,dxColors.panel,true)
+	dxDrawRectangle(px,py,dxPanel.w,66,dxColors.panelTop,true)
+	dxDrawRectangle(px,py+64,dxPanel.w,2,tocolor(54,181,145,255),true)
+	dxDrawText("INVENTORY",px+28,py+14,px+260,py+52,dxColors.text,1.35,"default-bold","left","center",false,false,true)
+	dxDrawText("21 SLOTS  |  SELECT AN ITEM TO VIEW ACTIONS",px+28,py+75,px+dxPanel.w-25,py+100,dxColors.muted,0.9,"default","left","center",false,false,true)
+	local closeX,closeY=px+dxPanel.w-43,py+18
+	dxDrawRectangle(closeX,closeY,25,25,tocolor(135,49,59,230),true)
+	dxDrawText("X",closeX,closeY,closeX+25,closeY+25,dxColors.text,1,"default-bold","center","center",false,false,true)
+	for slot=1,21 do
+		local x,y,w,h=dxGetSlotRect(slot)
+		local id=tonumber(items[slot]) or 0
+		local amount=0
+		if ClientTable and TPlayer and ClientTable[TPlayer] and ClientTable[TPlayer][slot] then
+			amount=tonumber(ClientTable[TPlayer][slot].Amount) or 0
+		end
+		local hovered=dxInside(x,y,w,h,mx,my)
+		local selected=dxInventoryMenuSlot==slot
+		dxDrawRectangle(x,y,w,h,selected and tocolor(47,91,81,255) or (hovered and dxColors.slotHover or dxColors.slot),true)
+		dxDrawRectangle(x,y,w,2,selected and tocolor(72,215,166,255) or dxColors.border,true)
+		if id>0 and amount>0 then
+			local image=getInventoryItemImage(id)
+			dxDrawImage(x+12,y+9,w-24,h-24,image,0,0,0,tocolor(255,255,255,255),true)
+			dxDrawText(tostring(amount),x+4,y+h-21,x+w-5,y+h-4,dxColors.text,0.9,"default-bold","right","center",false,false,true)
+			dxDrawText("#"..tostring(id),x+5,y+4,x+w-5,y+17,dxColors.muted,0.72,"default","left","top",false,false,true)
+		else
+			dxDrawText("+",x,y+8,x+w,y+h-4,tocolor(77,91,111,170),1.5,"default","center","center",false,false,true)
+		end
+	end
+	if dxInventoryMenuSlot then
+		local ax,ay=dxGetSlotRect(dxInventoryMenuSlot)
+		local menuX=math.min(ax+dxSlots.size+10,px+dxPanel.w-dxAction.w-18)
+		local menuY=math.min(ay,py+dxPanel.h-(dxAction.h*3+dxAction.gap*2)-18)
+		local labels={{"USE",dxColors.green,"use"},{"DROP",dxColors.yellow,"drop"},{"DELETE",dxColors.red,"delete"}}
+		for i,entry in ipairs(labels) do
+			local y=menuY+(i-1)*(dxAction.h+dxAction.gap)
+			local color=dxInside(menuX,y,dxAction.w,dxAction.h,mx,my) and tocolor(255,255,255,245) or entry[2]
+			dxDrawRectangle(menuX,y,dxAction.w,dxAction.h,color,true)
+			dxDrawText(entry[1],menuX,y,menuX+dxAction.w,y+dxAction.h,tocolor(255,255,255,255),1,"default-bold","center","center",false,false,true)
+		end
+	end
+	dxDrawText("LEFT CLICK: SELECT   |   F2 / ESC: CLOSE",px+22,py+dxPanel.h-34,px+dxPanel.w-22,py+dxPanel.h-12,dxColors.muted,0.82,"default","center","center",false,false,true)
+end)
+
+addEventHandler("onClientClick",root,function(button,state,cx,cy)
+	if not dxInventoryOpen or button~="left" or state~="down" then return end
+	local sw,sh,px,py=dxGetLayout()
+	if dxInside(px+dxPanel.w-48,py+12,38,38,cx,cy) then
+		setInventoryPanelOpen(false)
+		return
+	end
+	if dxInventoryMenuSlot then
+		local ax,ay=dxGetSlotRect(dxInventoryMenuSlot)
+		local menuX=math.min(ax+dxSlots.size+10,px+dxPanel.w-dxAction.w-18)
+		local menuY=math.min(ay,py+dxPanel.h-(dxAction.h*3+dxAction.gap*2)-18)
+		local actions={"use","drop","delete"}
+		for i,action in ipairs(actions) do
+			local y=menuY+(i-1)*(dxAction.h+dxAction.gap)
+			if dxInside(menuX,y,dxAction.w,dxAction.h,cx,cy) then
+				dxRunInventoryAction(action)
+				return
+			end
+		end
+	end
+	for slot=1,21 do
+		local x,y,w,h=dxGetSlotRect(slot)
+		if dxInside(x,y,w,h,cx,cy) then
+			if (tonumber(items[slot]) or 0)>0 then dxOpenActions(slot) else dxInventoryMenuSlot=nil end
+			return
+		end
+	end
+	dxInventoryMenuSlot=nil
 end)

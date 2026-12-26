@@ -261,9 +261,9 @@ addEventHandler("BazKonPanelInv",getRootElement(),function()
 end)
 
 function ReLoadInventoryForPlayer(thePlayer)
-	local SendTBL = {}
-	SendTBL[thePlayer] = Inv[thePlayer]
+	if not isElement(thePlayer) or type(Inv[thePlayer]) ~= "table" then return false end
 	triggerClientEvent(thePlayer,"ShowInventoryForPlayer",thePlayer,Inv[thePlayer],1,Inv[thePlayer])
+	return true
 end
 
 

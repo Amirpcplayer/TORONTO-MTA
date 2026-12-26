@@ -18,7 +18,7 @@ defaultStart = {
 "[4L]DS","[4L]Event","[4L]Faction",
 "[4L]Faction-Manager","[4L]Gold-System","[4L]GPS",
 "[4L]Hd","[4L]Head","[4L]House",
-"[4L]Hud","[4L]Info","[4L]Inventory",
+"[4L]Hud","[4L]Info","ID","[4L]Inventory",
 "[4L]Job","[4L]KamionMaterial","[4L]License",
 "[4L]Link","[4L]LoadScreen","[4L]Log",
 "[4L]Mafia","[4L]Map","[4L]Material",

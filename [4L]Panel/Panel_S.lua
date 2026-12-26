@@ -63,7 +63,8 @@ addEventHandler("requestDataFromServer",root,function()
         ["Lvl"]=tostring(level),
         ["Phone-Number"]=tostring(getData("pNumber","-")),
         ["Car-Slot"]=tostring(getData("pCarSlot",0)),
-        ["Warns"]=tostring(getData("pWarns",0)).."/3"
+        ["Warns"]=tostring(getData("pWarns",0)).."/3",
+        ["FP"]=tostring(math.max(0,num("pFactionPunish")))
     }
     triggerClientEvent(player,"SendDataToClientForStats",player,data)
 end)
@@ -237,6 +238,7 @@ function ( NewName )
 			setPlayerName(client,NewName)
 			setPlayerNametagText(client,""..getPlayerName(client).."("..getElementData(client,"ID")..")")
 			exports["[4L]Notification"]:addNotification(client, "Shoma Ba Movafaghiat Name Khod Ra Be *"..NewName.."* Taghiir Dadid!" , 'success')
+            triggerClientEvent(client,"CloseNameDialog",client)
 		else
 			exports["[4L]Notification"]:addNotification(client, "*"..NewName.."* Dar Dastress Nist!" , 'error')
 		end
@@ -257,16 +259,22 @@ addEventHandler("VIP7",getRootElement(),function()
 end)
 
 addEvent("VIP30",true)
-addEventHandler("VIP30",getRootElement(),function()
+addEventHandler("VIP30",root,function()
     local thePlayer=client
-    if not isElement(thePlayer) then return end
-	if accSys:GetPlayerData(thePlayer,"pGold") >= 1200 then
-		accSys:SetPlayerData(thePlayer,"pGold",tonumber(accSys:GetPlayerData(thePlayer,"pGold"))-1200)
-		exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Ba Movafaghiat 30 Rooz VIP Kharidari Kardid","success")
-		accSys:SetPlayerData(thePlayer,"pEpic",tonumber(accSys:GetPlayerData(thePlayer,"pEpic"))+30)
-	else
-		exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Gold Kafi Nadarid!","error")
-	end
+    if not isElement(thePlayer) or getElementData(thePlayer,"loggedIn")~=true then return end
+    local currentDays=tonumber(accSys:GetPlayerData(thePlayer,"pEpic")) or 0
+    if currentDays>0 then
+        exports["[4L]Notification"]:addNotification(thePlayer,"VIP Shoma Hanooz Faal Ast! Ta Payan Moddat Nemitoonid Dobare Kharid Konid.","error")
+        return
+    end
+    local gold=tonumber(accSys:GetPlayerData(thePlayer,"pGold")) or 0
+    if gold<1200 then
+        exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Gold Kafi Nadarid!","error")
+        return
+    end
+    accSys:SetPlayerData(thePlayer,"pGold",gold-1200)
+    accSys:SetPlayerData(thePlayer,"pEpic",30)
+    exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Ba Movafaghiat 30 Rooz VIP Kharidari Kardid","success")
 end)
 
 addEvent("ColorName",true)
@@ -316,16 +324,23 @@ addEvent("setColorName",true)
 addEventHandler("setColorName", root, function(hex) setColorName(client,hex) end)
 
 addEvent("ClearFP",true)
-addEventHandler("ClearFP",getRootElement(),function()
+addEventHandler("ClearFP",root,function()
     local thePlayer=client
-    if not isElement(thePlayer) then return end
-	if accSys:GetPlayerData(thePlayer,"pGold") >= 400 then
-		accSys:SetPlayerData(thePlayer,"pGold",tonumber(accSys:GetPlayerData(thePlayer,"pGold"))-400)
-		exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Ba Movafaghiat 30 FP Khod Ra Pak Kardid","success")
-		accSys:SetPlayerData(thePlayer,"pFactionPunish",math.max(0,(tonumber(accSys:GetPlayerData(thePlayer,"pFactionPunish")) or 0)-30))
-	else
-		exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Gold Kafi Nadarid!","error")
-	end
+    if not isElement(thePlayer) or getElementData(thePlayer,"loggedIn")~=true then return end
+    local currentFP=math.max(0,tonumber(accSys:GetPlayerData(thePlayer,"pFactionPunish")) or 0)
+    local clearAmount=math.min(currentFP,30)
+    if clearAmount<=0 then
+        exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Hich FP Baraye Pak Kardan Nadarid!","info")
+        return
+    end
+    local gold=tonumber(accSys:GetPlayerData(thePlayer,"pGold")) or 0
+    if gold<400 then
+        exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Gold Kafi Nadarid!","error")
+        return
+    end
+    accSys:SetPlayerData(thePlayer,"pGold",gold-400)
+    accSys:SetPlayerData(thePlayer,"pFactionPunish",currentFP-clearAmount)
+    exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Ba Movafaghiat "..clearAmount.." FP Khod Ra Pak Kardid!","success")
 end)
 
 addEvent("Money",true)

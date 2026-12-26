@@ -3336,39 +3336,37 @@ end)
 
 
 
- local komutkontrol = {} 
-function AntiSpam ()
-	if isPlayerMuted ( source ) then 
-		cancelEvent()
+-- Command/chat anti-spam: allow normal repeated commands and block only extreme bursts.
+local commandRate = {}
+local COMMAND_WINDOW_MS = 1500
+local COMMAND_LIMIT = 12
+
+local function AntiSpam()
+	local player = source
+	if not isElement(player) then return end
+
+	local now = getTickCount()
+	local entry = commandRate[player]
+	if not entry or now - entry.startedAt > COMMAND_WINDOW_MS then
+		commandRate[player] = { startedAt = now, count = 1 }
+		return
 	end
-	if (not komutkontrol[source]) then
-		komutkontrol[source] = 1
-	elseif (komutkontrol[source] == 5) then
-		if not isPlayerMuted ( source ) then
-			if SpamLogs == true then
-				exports["[4L]Log"]:newLogSpam("Command","Player "..getPlayerName(source).." To 1 Sanie Az 5 Command Estefade Kard! ")
-			end
+
+	entry.count = entry.count + 1
+	if entry.count > COMMAND_LIMIT then
+		if SpamLogs == true then
+			exports["[4L]Log"]:newLogSpam("Command", "Player "..getPlayerName(player).." exceeded the command/chat rate limit.")
 		end
-		setPlayerMuted ( source , true )
 		cancelEvent()
-		setTimer(setPlayerMuted, 1500, 1, source, false)
-	else
-		komutkontrol[source] = komutkontrol[source] + 1
-		if not isPlayerMuted ( source ) then
-			if SpamLogs == true then
-				exports["[4L]Log"]:newLogSpam("Command","Player "..getPlayerName(source).." To 1 Sanie Az 2 Command Estefade Kard! ")
-			end
-		end
-		setPlayerMuted ( source , true )
-		cancelEvent()
-		setTimer(setPlayerMuted, 1500, 1, source, false)
 	end
 end
+
 addEventHandler("onPlayerCommand", root, AntiSpam)
 addEventHandler("onPlayerChat", root, AntiSpam)
-setTimer(function() komutkontrol = {} end, 1500, 0) 
 
-
+addEventHandler("onPlayerQuit", root, function()
+	commandRate[source] = nil
+end)
 
 function setsvslot ( thePlayer, command, Number )
     if tonumber(accSys:GetPlayerData(thePlayer, "pAdmin")) < 11 then

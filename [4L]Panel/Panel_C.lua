@@ -6,6 +6,7 @@ local browserReady = false
 local panelOpen = false
 local closeTimer
 local pendingStatsData
+local applyStatsToBrowser
 
 guiSetVisible(browserGUI, false)
 
@@ -66,6 +67,7 @@ end)
 
 addEventHandler("onClientBrowserDocumentReady", browser, function()
     browserReady = true
+    if pendingStatsData and applyStatsToBrowser then applyStatsToBrowser(pendingStatsData) end
     if panelOpen then
         guiSetVisible(browserGUI, true)
         runJS("window.openF1Animation()")
@@ -74,7 +76,7 @@ addEventHandler("onClientBrowserDocumentReady", browser, function()
     end
 end)
 
-local function applyStatsToBrowser(data)
+applyStatsToBrowser = function(data)
     if type(data) ~= "table" then
         outputDebugString("[4L]Panel: invalid F1 stats payload.", 2)
         return

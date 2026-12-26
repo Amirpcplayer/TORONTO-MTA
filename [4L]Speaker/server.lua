@@ -43,69 +43,107 @@ addEventHandler("BefroshSpeaker", root, BefroshSpeaker)]]
 -----------------------------------------------------
 
 speakerBox = { }
---[[addCommandHandler ( "speaker", function ( thePlayer  )
-	if accSys:GetPlayerData(thePlayer,"pSpeaker") >= 1 then
-		if ( isElement ( speakerBox [ thePlayer] ) ) then isSpeaker = true end
-		triggerClientEvent ( thePlayer, "onPlayerViewSpeakerManagment", thePlayer, isSpeaker )
-	else
-		outputChatBox("#ff0000[Tavajoh] Shoma Speaker Nadarid!",thePlayer,255,255,255,true)
-	end
-end )]]
+--[[-- Speaker subscription is mandatory for every player, including staff.
+-- pSpeakerExpire stores the Unix timestamp at which the subscription ends.
+local function hasActiveSpeakerSubscription(player, notify)
+    if not isElement(player) or getElementType(player) ~= "player" then return false end
+    local expiresAt = tonumber(accSys:GetPlayerData(player, "pSpeakerExpire")) or 0
+    if expiresAt > os.time() then return true end
 
-addCommandHandler ( "speaker", function ( thePlayer  )
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 1 or accSys:GetPlayerData(thePlayer,"pSpeaker") >= 1 then
-		if ( isElement ( speakerBox [ thePlayer] ) ) then isSpeaker = true end
-		triggerClientEvent ( thePlayer, "onPlayerViewSpeakerManagment", thePlayer, isSpeaker )
-	else
-		outputChatBox("#ff0000(Error): Shoma Speaker Nadarid!",thePlayer,255,255,255,true)
-	end
-end )
+    local legacyDays = tonumber(accSys:GetPlayerData(player, "pSpeaker")) or 0
+    if legacyDays > 0 then accSys:SetPlayerData(player, "pSpeaker", 0) end
 
-addEvent ( "onPlayerPlaceSpeakerBox", true )
-addEventHandler ( "onPlayerPlaceSpeakerBox", root, function ( url, isCar ) 
-	if ( url ) then
-		if ( isElement ( speakerBox [ source ] ) ) then
-			local x, y, z = getElementPosition ( speakerBox [ source ] ) 
-			print ( source, "#ff0000[Speaker] #ffffffHazf Shod!", 255, 0, 0 )
-			destroyElement ( speakerBox [ source ] )
-			removeEventHandler ( "onPlayerQuit", source, destroySpeakersOnPlayerQuit )
-		end
-		local x, y, z = getElementPosition ( source )
-		local rx, ry, rz = getElementRotation ( source )
-		local dimension,interior = getElementDimension(source),getElementInterior(source)
-		speakerBox [ source ] = createObject ( 2229, x-1000.0, y+2.5, z - 10, 0, 0, rx )
-		setElementDimension(speakerBox [ source ],dimension)
-		setElementInterior(speakerBox [ source ],interior)
-		print ( source, "#ff0000[Speaker] #ffb90aIjad Shode!", 0, 255, 0 )
-		addEventHandler ( "onPlayerQuit", source, destroySpeakersOnPlayerQuit )
-		triggerClientEvent ( root, "onPlayerStartSpeakerBoxSound", root, source, url, isCar,dimension )
-		if ( isCar ) then
-			local car = getPedOccupiedVehicle ( source )
-			attachElements ( speakerBox [ source ], car, -0.7, -1.5, -0.5, 0, 90, 0 )
-		end
-	end
-end )
+    if notify then
+        if expiresAt > 0 then
+            exports["[4L]Notification"]:addNotification(player, "Moddat Speaker Shoma Be Payan Resid!","error")
+        else
+            exports["[4L]Notification"]:addNotification(player, "Baraye Estefade Az Speaker Bayad Aval An Ra Kharidari Konid!","error")
+        end
+    end
+    return false
+end
 
-addEvent ( "onPlayerDestroySpeakerBox", true )
-addEventHandler ( "onPlayerDestroySpeakerBox", root, function ( )
-	if ( isElement ( speakerBox [ source ] ) ) then
-		destroyElement ( speakerBox [ source ] )
-		triggerClientEvent ( root, "onPlayerDestroySpeakerBox", root, source )
-		removeEventHandler ( "onPlayerQuit", source, destroySpeakersOnPlayerQuit )
-		print ( source, "#ff0000[Speaker] #ffffffHazf Shod", 255, 0, 0 )
-	else
-		print ( source, "#ff0000[Speaker] #ffffffGhablan Bardashte Shode!", 255, 255, 0 )
-	end
-end )
+local function removePlayerSpeaker(player, message)
+    if isElement(speakerBox[player]) then
+        destroyElement(speakerBox[player])
+        speakerBox[player] = nil
+        triggerClientEvent(root, "onPlayerDestroySpeakerBox", root, player)
+        if isElement(player) then
+            removeEventHandler("onPlayerQuit", player, destroySpeakersOnPlayerQuit)
+            if message then print(player, message, 255, 0, 0) end
+        end
+    end
+end
 
-addEvent ( "onPlayerChangeSpeakerBoxVolume", true ) 
-addEventHandler ( "onPlayerChangeSpeakerBoxVolume", root, function ( to )
-	triggerClientEvent ( root, "onPlayerChangeSpeakerBoxVolumeC", root, source, to )
-end )
+addCommandHandler("speaker", function(thePlayer)
+    if not hasActiveSpeakerSubscription(thePlayer, true) then return end
+    local isSpeaker = isElement(speakerBox[thePlayer]) and true or false
+    triggerClientEvent(thePlayer, "onPlayerViewSpeakerManagment", thePlayer, isSpeaker)
+end)
 
-function destroySpeakersOnPlayerQuit ( )
-	if ( isElement ( speakerBox [ source ] ) ) then
-		destroyElement ( speakerBox [ source ] )
-		triggerClientEvent ( root, "onPlayerDestroySpeakerBox", root, source )
-	end
+addEvent("onPlayerPlaceSpeakerBox", true)
+addEventHandler("onPlayerPlaceSpeakerBox", root, function(url, isCar)
+    local thePlayer = client
+    if not isElement(thePlayer) or not hasActiveSpeakerSubscription(thePlayer, true) then return end
+    if type(url) ~= "string" or url == "" or #url > 2048 then return end
+    if isCar ~= true and isCar ~= false then isCar = false end
+    if isCar and not isPedInVehicle(thePlayer) then
+        exports["[4L]Notification"]:addNotification(thePlayer, "Baraye Speaker Mashini Bayad Savar Khodro Bashid!","error")
+        return
+    end
+
+    removePlayerSpeaker(thePlayer, "#ff0000[Speaker] #ffffffHazf Shod!")
+    local x, y, z = getElementPosition(thePlayer)
+    local rx = select(1, getElementRotation(thePlayer))
+    local dimension, interior = getElementDimension(thePlayer), getElementInterior(thePlayer)
+    speakerBox[thePlayer] = createObject(2229, x-1000.0, y+2.5, z-10, 0, 0, rx)
+    if not isElement(speakerBox[thePlayer]) then speakerBox[thePlayer] = nil return end
+    setElementDimension(speakerBox[thePlayer], dimension)
+    setElementInterior(speakerBox[thePlayer], interior)
+    print(thePlayer, "#ff0000[Speaker] #ffb90aIjad Shode!", 0, 255, 0)
+    addEventHandler("onPlayerQuit", thePlayer, destroySpeakersOnPlayerQuit)
+    triggerClientEvent(root, "onPlayerStartSpeakerBoxSound", root, thePlayer, url, isCar, dimension)
+
+    if isCar then
+        local car = getPedOccupiedVehicle(thePlayer)
+        if isElement(car) then attachElements(speakerBox[thePlayer], car, -0.7, -1.5, -0.5, 0, 90, 0) end
+    end
+end)
+
+addEvent("onPlayerDestroySpeakerBox", true)
+addEventHandler("onPlayerDestroySpeakerBox", root, function()
+    local thePlayer = client
+    if not isElement(thePlayer) or not hasActiveSpeakerSubscription(thePlayer, true) then return end
+    if isElement(speakerBox[thePlayer]) then
+        removePlayerSpeaker(thePlayer, "#ff0000[Speaker] #ffffffHazf Shod")
+    else
+        print(thePlayer, "#ff0000[Speaker] #ffffffGhablan Bardashte Shode!", 255, 255, 0)
+    end
+end)
+
+addEvent("onPlayerChangeSpeakerBoxVolume", true)
+addEventHandler("onPlayerChangeSpeakerBoxVolume", root, function(to)
+    local thePlayer = client
+    if not isElement(thePlayer) or not hasActiveSpeakerSubscription(thePlayer, true) then return end
+    local volume = tonumber(to)
+    if not volume or volume < 0 or volume > 1 or not isElement(speakerBox[thePlayer]) then return end
+    triggerClientEvent(root, "onPlayerChangeSpeakerBoxVolumeC", root, thePlayer, volume)
+end)
+
+setTimer(function()
+    for player, object in pairs(speakerBox) do
+        if not isElement(player) or not isElement(object) then
+            speakerBox[player] = nil
+        elseif not hasActiveSpeakerSubscription(player, false) then
+            removePlayerSpeaker(player, "#ff0000[Speaker] #ffffffModdat kharid Speaker be payan resid.")
+        end
+    end
+end, 60000, 0)
+
+function destroySpeakersOnPlayerQuit()
+    if isElement(speakerBox[source]) then
+        destroyElement(speakerBox[source])
+        speakerBox[source] = nil
+        triggerClientEvent(root, "onPlayerDestroySpeakerBox", root, source)
+    end
 end

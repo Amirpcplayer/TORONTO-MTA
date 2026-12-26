@@ -118,7 +118,11 @@ end
 
 addEvent("SendDataToClientForStats", true)
 addEventHandler("SendDataToClientForStats", root, function(data)
-    outputDebugString("[4L]Panel: stats response received on client; payload=" .. (type(data) == "table" and tostring(#(data or {})) or tostring(type(data))), 3)
+    local count = 0
+    if type(data) == "table" then
+        for _ in pairs(data) do count = count + 1 end
+    end
+    outputDebugString("[4L]Panel: stats response received on client; type=" .. type(data) .. ", fields=" .. tostring(count), 3)
     applyStatsToBrowser(data)
 end)
 

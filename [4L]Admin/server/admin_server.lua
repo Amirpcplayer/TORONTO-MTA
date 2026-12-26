@@ -1084,12 +1084,17 @@ addEventHandler ( "aPlayer", _root, function ( player, action, data, additional,
 				local r = getPedRotation ( player )
 				local vx, vy, vz = getElementVelocity ( player )
 				vehicle = createVehicle ( data, x, y, z, 0, 0, r )
-				setElementDimension ( vehicle, getElementDimension ( player ) )
+				if isElement ( vehicle ) then
+					-- Mark vehicles created through the Admin Panel for /dav.
+					setElementData ( vehicle, "adminSpawnedVehicle", true, false )
+					setElementData ( vehicle, "adminVehicleSpawner", getPlayerName ( admin ), false )
+					setElementDimension ( vehicle, getElementDimension ( player ) )
 				setElementInterior ( vehicle, getElementInterior ( player ) )
-				warpPedIntoVehicle ( player, vehicle )
-				setElementVelocity ( vehicle, vx, vy, vz )
+					warpPedIntoVehicle ( player, vehicle )
+					setElementVelocity ( vehicle, vx, vy, vz )
+				end
 			end
-			mdata = getVehicleName ( vehicle )
+			if isElement ( vehicle ) then mdata = getVehicleName ( vehicle ) end
 		elseif ( action == "giveweapon" ) then
 			if ( giveWeapon ( player, data, additional, true ) ) then
 				mdata = getWeaponNameFromID ( data )

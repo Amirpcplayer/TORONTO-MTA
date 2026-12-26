@@ -90,11 +90,10 @@ addEventHandler("requestDataFromServer",root,function()
     elseif personalSkin and personalSkin>=1 and personalSkin<=312 then
         savedSkin=personalSkin
     elseif activeSkin>=1 and activeSkin<=312 then
+        -- A zero/empty saved pSkin must not hide the model currently applied by Core/Faction.
         savedSkin=activeSkin
-    elseif personalSkin==0 then
-        savedSkin=0
     else
-        savedSkin=activeSkin
+        savedSkin=0
     end
 
     local accountID=readAccount("pID")
@@ -578,7 +577,7 @@ local function buySpeakerSubscription(player, days, price)
     local legacyValue = accSys:GetPlayerData(player, "pSpeaker")
     local goldValue = accSys:GetPlayerData(player, "pGold")
     if expiryValue == false or legacyValue == false or goldValue == false then
-        exports["[4L]Notification"]:addNotification(player, "Setup-e database-ye Speaker kamel nist. Lotfan be Admin etela bedid.","error")
+        exports["[4L]Notification"]:addNotification(player, "Tanzimate database-ye Speaker kamel nist. Lotfan be Admin khabar bedid.","error")
         outputDebugString("[4L]Panel] pSpeakerExpire/pSpeaker/pGold column is missing from accounts table.", 1)
         return
     end
@@ -597,7 +596,7 @@ local function buySpeakerSubscription(player, days, price)
 
     local newExpiry = now + (days * 24 * 60 * 60)
     if not accSys:SetPlayerData(player, "pSpeakerExpire", newExpiry) then
-        exports["[4L]Notification"]:addNotification(player, "Kharid Speaker Anjam Nashod. Database ra Check Konid!","error")
+        exports["[4L]Notification"]:addNotification(player, "Kharid Speaker anjam nashod. Database ra barrasi konid!","error")
         return
     end
     if not accSys:SetPlayerData(player, "pSpeaker", days) then

@@ -54,8 +54,8 @@ local function updateInventoryUI(data)
 end
 
 addEvent("ShowInventoryForPlayer", true)
-addEventHandler("ShowInventoryForPlayer", localPlayer, function(thePlayer, inventoryData, showMode, directInventory)
-	if thePlayer ~= localPlayer then return end
+addEventHandler("ShowInventoryForPlayer", localPlayer, function(inventoryData, showMode, directInventory)
+	if source ~= localPlayer then return end
 	-- The direct array is sent separately because element-keyed tables are not reliable in CEF event payloads.
 	local playerInventory = directInventory
 	if type(playerInventory) ~= "table" and type(inventoryData) == "table" then

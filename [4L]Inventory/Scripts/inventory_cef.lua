@@ -24,12 +24,20 @@ local function pushInventoryToBrowser(attempt)
 		return false
 	end
 	if type(pendingInventory) ~= "table" then return true end
-	local payload = toJSON(pendingInventory)
-	if not payload then
-		outputDebugString("[4L]Inventory CEF: could not JSON encode inventory.", 1)
-		return false
+	-- Send a compact numeric array instead of serializing nested Lua tables.
+	-- This avoids MTA toJSON key/array-shape differences between Lua and CEF.
+	local jsSlots = {}
+	for i = 1, 30 do
+		local item = pendingInventory[i] or pendingInventory[tostring(i)] or {}
+		local itemID = tonumber(item.Item or item.item or item[1]) or 0
+		local amount = tonumber(item.Amount or item.amount or item[2]) or 0
+		if itemID <= 0 or amount <= 0 then itemID, amount = 0, 0 end
+		jsSlots[#jsSlots + 1] = "["..itemID..","..amount.."]"
 	end
-	local ok = executeBrowserJavascript(inventoryBrowser, "if(typeof window.setInventory === 'function'){window.setInventory("..payload..");true;}else{false;}")
+	local payload = "["..table.concat(jsSlots, ",").."]"
+	outputDebugString("[INV DEBUG] CEF numeric payload: "..payload, 3)
+	local ok = executeBrowserJavascript(inventoryBrowser,
+		"if(typeof window.setInventory === 'function'){window.setInventory("..payload..");true;}else{false;}")
 	if ok then
 		outputDebugString("[4L]Inventory CEF: inventory payload sent to browser.", 3)
 		pendingInventory = nil
@@ -56,6 +64,12 @@ end)
 addEvent("inventory:cefRendered", true)
 addEventHandler("inventory:cefRendered", root, function(occupied)
     outputDebugString("[4L]Inventory CEF: JavaScript rendered "..tostring(occupied).." occupied slots.", 3)
+end)
+
+addEvent("inventory:cefDebug", true)
+addEventHandler("inventory:cefDebug", root, function(rawData, occupied, firstSlots)
+	outputDebugString("[INV DEBUG] CEF received raw data: "..tostring(rawData), 3)
+	outputDebugString("[INV DEBUG] CEF parsed occupied="..tostring(occupied).." firstSlots="..tostring(firstSlots), 3)
 end)
 
 if inventoryBrowser then

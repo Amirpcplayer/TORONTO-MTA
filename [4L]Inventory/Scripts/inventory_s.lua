@@ -99,35 +99,42 @@ ItemsTable = {
 Inv = {}
 
 -- Ensure the database supports all 30 inventory slots.
-local function ensureInventoryColumns()
+local function ensureInventoryColumns(onReady)
 	local connection = accSys:getMySQLC()
-	if not connection then return false end
-	local queryHandle = dbQuery(connection, "SHOW COLUMNS FROM inventory")
-	local columns = dbPoll(queryHandle, -1)
-	if type(columns) ~= "table" then
-		outputDebugString("[4L]Inventory: Could not inspect inventory table columns.", 2)
+	if not connection then
+		outputDebugString("[4L]Inventory: MySQL connection unavailable during slot migration.", 1)
 		return false
 	end
-	local existing = {}
-	for _, column in ipairs(columns) do
-		existing[column.Field] = true
-	end
-	for i = 22, 30 do
-		if not existing["Item"..i] then
-			if not dbExec(connection, "ALTER TABLE inventory ADD COLUMN `Item"..i.."` INT NOT NULL DEFAULT 0") then
-				outputDebugString("[4L]Inventory: Failed adding Item"..i, 1)
+	local queryHandle = dbQuery(function(handle)
+		local columns = dbPoll(handle, 0)
+		if type(columns) ~= "table" then
+			outputDebugString("[4L]Inventory: Could not inspect inventory table columns.", 2)
+			return
+		end
+		local existing = {}
+		for _, column in ipairs(columns) do
+			existing[column.Field] = true
+		end
+		for i = 22, 30 do
+			if not existing["Item"..i] then
+				if not dbExec(connection, "ALTER TABLE inventory ADD COLUMN `Item"..i.."` INT NOT NULL DEFAULT 0") then
+					outputDebugString("[4L]Inventory: Failed adding Item"..i, 1)
+				end
+			end
+			if not existing["Amount"..i] then
+				if not dbExec(connection, "ALTER TABLE inventory ADD COLUMN `Amount"..i.."` INT NOT NULL DEFAULT 0") then
+					outputDebugString("[4L]Inventory: Failed adding Amount"..i, 1)
+				end
 			end
 		end
-		if not existing["Amount"..i] then
-			if not dbExec(connection, "ALTER TABLE inventory ADD COLUMN `Amount"..i.."` INT NOT NULL DEFAULT 0") then
-				outputDebugString("[4L]Inventory: Failed adding Amount"..i, 1)
-			end
-		end
+		if type(onReady) == "function" then onReady() end
+	end, connection, "SHOW COLUMNS FROM inventory")
+	if not queryHandle then
+		outputDebugString("[4L]Inventory: Failed to start slot migration query.", 1)
+		return false
 	end
 	return true
 end
-
-ensureInventoryColumns()
 
 local function loadInventoryForPlayer(thePlayer)
 	if not isElement(thePlayer) then return end
@@ -170,7 +177,7 @@ addEventHandler("onPlayerLoggedIn",root,function()
 	loadInventoryForPlayer(source)
 end)
 
-inventoryStart()
+ensureInventoryColumns(inventoryStart)
 
 addEvent("RequestShowInventory",true)
 addEventHandler("RequestShowInventory",getRootElement(),function()

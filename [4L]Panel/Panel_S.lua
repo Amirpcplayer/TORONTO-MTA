@@ -478,6 +478,11 @@ addEvent("SpeakerMonth",true)
 addEventHandler("SpeakerMonth",getRootElement(),function()
     local thePlayer=client
     if not isElement(thePlayer) then return end
+    local speakerDays=tonumber(accSys:GetPlayerData(thePlayer,"pSpeaker")) or 0
+    if speakerDays > 0 then
+        exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Yek Speaker Darid!","error")
+        return
+    end
     local gold=tonumber(accSys:GetPlayerData(thePlayer,"pGold")) or 0
     if gold >= 5000 then
         accSys:SetPlayerData(thePlayer,"pGold",gold-5000)
@@ -492,6 +497,11 @@ addEvent("SpeakerYear",true)
 addEventHandler("SpeakerYear",getRootElement(),function()
     local thePlayer=client
     if not isElement(thePlayer) then return end
+    local speakerDays=tonumber(accSys:GetPlayerData(thePlayer,"pSpeaker")) or 0
+    if speakerDays > 0 then
+        exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Yek Speaker Darid!","error")
+        return
+    end
     local gold=tonumber(accSys:GetPlayerData(thePlayer,"pGold")) or 0
     if gold >= 35000 then
         accSys:SetPlayerData(thePlayer,"pGold",gold-35000)

@@ -4,6 +4,9 @@ const primary = document.getElementById("primary");
 let inventory = [];
 let selected = 0;
 let draggedSlot = 0;
+let dragStarted = false;
+let dragStartX = 0;
+let dragStartY = 0;
 
 function imagePath(id) {
     return "http://mta/local/Items/" + id + (id === 39 || id === 42 ? ".PNG" : ".png");
@@ -103,42 +106,17 @@ window.setInventory = function(data) {
             count.textContent = String(amount);
             cell.appendChild(count);
 
-            cell.addEventListener("click", () => selectSlot(i));
-            cell.addEventListener("dragstart", event => {
-                if (!filled) { event.preventDefault(); return; }
+            cell.addEventListener("click", event => { if (dragStarted) { event.preventDefault(); return; } selectSlot(i); });
+            // Mouse-based dragging is more reliable in MTA embedded CEF than native HTML5 drop.
+            cell.addEventListener("mousedown", event => {
+                if (event.button !== 0 || !filled) return;
                 draggedSlot = i;
-                event.dataTransfer.effectAllowed = "move";
-                event.dataTransfer.setData("text/plain", String(i));
-                cell.classList.add("dragging");
+                dragStarted = false;
+                dragStartX = event.clientX;
+                dragStartY = event.clientY;
+                event.preventDefault();
             });
         }
-
-        cell.addEventListener("dragover", event => {
-            if (draggedSlot && draggedSlot !== i) {
-                event.preventDefault();
-                event.dataTransfer.dropEffect = "move";
-                cell.classList.add("drag-target");
-            }
-        });
-        cell.addEventListener("dragleave", () => cell.classList.remove("drag-target"));
-        cell.addEventListener("drop", event => {
-            event.preventDefault();
-            cell.classList.remove("drag-target");
-            const from = draggedSlot || Number(event.dataTransfer.getData("text/plain"));
-            if (from && from !== i) {
-                notifyMTA("inventory:move", from, i);
-                selected = 0;
-                actions.classList.add("hidden");
-                document.querySelectorAll(".slot").forEach(el => el.classList.remove("selected"));
-            }
-            draggedSlot = 0;
-        });
-        cell.addEventListener("dragend", () => {
-            draggedSlot = 0;
-            document.querySelectorAll(".slot").forEach(el => {
-                el.classList.remove("dragging", "drag-target");
-            });
-        });
 
         slotsRoot.appendChild(cell);
     }
@@ -147,6 +125,39 @@ window.setInventory = function(data) {
     notifyMTA("inventory:cefDebug", JSON.stringify(data), occupied, JSON.stringify(inventory.slice(0, 6)));
     notifyMTA("inventory:cefRendered", occupied);
 };
+
+document.addEventListener("mousemove", event => {
+    if (!draggedSlot) return;
+    const dx = event.clientX - dragStartX;
+    const dy = event.clientY - dragStartY;
+    if (!dragStarted && Math.hypot(dx, dy) < 5) return;
+    if (!dragStarted) {
+        dragStarted = true;
+        const sourceCell = document.querySelector(".slot[data-slot='" + draggedSlot + "']");
+        if (sourceCell) sourceCell.classList.add("dragging");
+    }
+    const target = document.elementFromPoint(event.clientX, event.clientY);
+    const targetCell = target && target.closest ? target.closest(".slot") : null;
+    document.querySelectorAll(".slot.drag-target").forEach(el => el.classList.remove("drag-target"));
+    if (targetCell && Number(targetCell.dataset.slot) !== draggedSlot) targetCell.classList.add("drag-target");
+});
+document.addEventListener("mouseup", event => {
+    if (!draggedSlot) return;
+    const from = draggedSlot;
+    const wasDragging = dragStarted;
+    const target = document.elementFromPoint(event.clientX, event.clientY);
+    const targetCell = target && target.closest ? target.closest(".slot") : null;
+    const to = targetCell ? Number(targetCell.dataset.slot) : 0;
+    draggedSlot = 0;
+    dragStarted = false;
+    document.querySelectorAll(".slot").forEach(el => el.classList.remove("dragging", "drag-target"));
+    if (wasDragging && to >= 1 && to <= 30 && from !== to) {
+        notifyMTA("inventory:move", from, to);
+        selected = 0;
+        actions.classList.add("hidden");
+        document.querySelectorAll(".slot").forEach(el => el.classList.remove("selected"));
+    }
+});
 
 function selectSlot(slot) {
     const values = readItem(inventory[slot - 1] ?? inventory[slot] ?? {});

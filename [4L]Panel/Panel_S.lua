@@ -1,8 +1,8 @@
 local accSys = exports["[4L]Accounts"]
 
 addEvent("[Stats]buyLevel",true)
-addEventHandler("[Stats]buyLevel",root,function(player)
-	executeCommandHandler("buylevel",player)
+addEventHandler("[Stats]buyLevel",root,function()
+    if isElement(client) then executeCommandHandler("buylevel",client) end
 end)
 
 function convertNumber( number )  
@@ -17,78 +17,61 @@ function convertNumber( number )
 end
 
 StatsData = {}
--- Skills page removed from the F1 panel.
 addEvent("requestDataFromServer",true)
-addEventHandler("requestDataFromServer",getRootElement(),function(thePlayer)
-	StatsData[thePlayer] = {}
-	for i=1,14 do
-		if StatsData[thePlayer][i] then
-			StatsData[thePlayer][i] = nil
-		end
-	end
-	
-	StatsData[thePlayer][1] = "FP"
-	-- Show current faction and/or mafia membership in the Fac/Fam field.
-	local factionNames = {
-		[1] = "PD",
-		[2] = "FBI",
-		[3] = "NG",
-		[4] = "Medic",
-		[5] = "ICA",
-		[6] = "Training",
-		[7] = "News",
-		[9] = "Mechanic"
-	}
-	local memberships = {}
-	local factionID = tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0
-	local mafiaID = tonumber(accSys:GetPlayerData(thePlayer,"pMafia")) or 0
-	if factionID > 0 and factionNames[factionID] then
-		table.insert(memberships, factionNames[factionID])
-	end
-	if mafiaID > 0 then
-		local mafiaQuery = dbQuery(accSys:getMySQLC(), "SELECT mName FROM mafia WHERE mID = '"..mafiaID.."' LIMIT 1")
-		local mafiaRows = mafiaQuery and dbPoll(mafiaQuery, 500)
-		if mafiaRows and mafiaRows[1] and mafiaRows[1].mName then
-			table.insert(memberships, tostring(mafiaRows[1].mName))
-		end
-		if mafiaQuery then dbFree(mafiaQuery) end
-	end
-	StatsData[thePlayer][2] = #memberships > 0 and table.concat(memberships, " / ") or "None"
-	StatsData[thePlayer][3] = accSys:GetPlayerData(thePlayer,"pID")
-	StatsData[thePlayer][4] = accSys:GetPlayerData(thePlayer,"pLevel")
-	
-	if accSys:GetPlayerData(thePlayer,"pEpic") == 0 then
-		StatsData[thePlayer][5] = "No"
-	else
-		StatsData[thePlayer][5] = accSys:GetPlayerData(thePlayer,"pEpic").." Days"
-	end
-	local spawnType = tonumber(accSys:GetPlayerData(thePlayer,"pSpawn")) or 0
-	local spawnNames = {
-		[0] = "Civilian",
-		[1] = "Fac/Fam",
-		[2] = "House"
-	}
-	StatsData[thePlayer][6] = spawnNames[spawnType] or "Civilian"
-	StatsData[thePlayer][7] = "$"..convertNumber(accSys:GetPlayerData(thePlayer,"pMoney"))
-	local NexLev = tonumber(accSys:GetPlayerData(thePlayer,"pLevel")) + 1
-	
-	if NexLev >= 20 then
-		StatsData[thePlayer][8] = ""..accSys:GetPlayerData(thePlayer,"pRespect").."/"..tonumber(NexLev) * tonumber(3)..""
-	else
-		StatsData[thePlayer][8] = ""..accSys:GetPlayerData(thePlayer,"pRespect").."/"..tonumber(NexLev) * tonumber(2)..""
-	end
-	StatsData[thePlayer][9] = accSys:GetPlayerData(thePlayer,"pPlayTime").." Hours"
-	StatsData[thePlayer][10] = accSys:GetPlayerData(thePlayer,"pNumber")
-	StatsData[thePlayer][11] = accSys:GetPlayerData(thePlayer,"pWarns").."/3"
-	StatsData[thePlayer][12] = accSys:GetPlayerData(thePlayer,"pGold")
-	StatsData[thePlayer][13] = accSys:GetPlayerData(thePlayer,"pBank")	
-	StatsData[thePlayer][14] = accSys:GetPlayerData(thePlayer,"pCarSlot")	
-	
-	triggerClientEvent("SendDataToClientForStats",thePlayer,thePlayer,StatsData)
-	end)
+addEventHandler("requestDataFromServer",root,function()
+    local player=client
+    if not isElement(player) then return end
+    local function getData(key,default)
+        local value=accSys:GetPlayerData(player,key)
+        if value==nil or value==false then return default or "-" end
+        return value
+    end
+    local function num(key) return tonumber(getData(key,0)) or 0 end
+    local function commas(value)
+        local s=tostring(value or 0)
+        while true do
+            local changed,count=string.gsub(s,"^(-?%d+)(%d%d%d)","%1,%2")
+            s=changed
+            if count==0 then break end
+        end
+        return s
+    end
+    local factionNames={[1]="PD",[2]="FBI",[3]="NG",[4]="Medic",[5]="ICA",[6]="Training",[7]="News",[9]="Mechanic"}
+    local memberships={}
+    local factionID=num("pFaction")
+    local mafiaID=num("pMafia")
+    if factionNames[factionID] then memberships[#memberships+1]=factionNames[factionID] end
+    if mafiaID>0 then
+        local query=dbQuery(accSys:getMySQLC(),"SELECT mName FROM mafia WHERE mID=? LIMIT 1",mafiaID)
+        local rows=query and dbPoll(query,500)
+        if rows and rows[1] and rows[1].mName then memberships[#memberships+1]=tostring(rows[1].mName) end
+        if query then dbFree(query) end
+    end
+    local level=num("pLevel")
+    local nextLevel=level+1
+    local needed=nextLevel>=20 and nextLevel*3 or nextLevel*2
+    local spawns={[0]="Civilian",[1]="Fac/Fam",[2]="House"}
+    local epic=num("pEpic")
+    local data={
+        ["Money"]="$"..commas(getData("pMoney",0)),
+        ["Bank-Money"]="$"..commas(getData("pBank",0)),
+        ["Gold"]=commas(getData("pGold",0)),
+        ["Member-ShipDays"]=epic>0 and (epic.." Days") or "No",
+        ["Fac/Fam"]=#memberships>0 and table.concat(memberships," / ") or "Civilian",
+        ["Spawn"]=spawns[num("pSpawn")] or "Civilian",
+        ["Respect"]=num("pRespect").."/"..needed,
+        ["Lvl"]=tostring(level),
+        ["Phone-Number"]=tostring(getData("pNumber","-")),
+        ["Car-Slot"]=tostring(getData("pCarSlot",0)),
+        ["Warns"]=tostring(getData("pWarns",0)).."/3"
+    }
+    triggerClientEvent(player,"SendDataToClientForStats",player,data)
+end)
 
 addEvent("CarSlot",true)
-addEventHandler("CarSlot",getRootElement(),function(thePlayer)
+addEventHandler("CarSlot",getRootElement(),function()
+    local thePlayer=client
+    if not isElement(thePlayer) then return end
 	if accSys:GetPlayerData(thePlayer,"pGold") >= 1600 then
 		accSys:SetPlayerData(thePlayer,"pGold",tonumber(accSys:GetPlayerData(thePlayer,"pGold"))-1600)
 		exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Ba Movafaghiat 1 Slot Car Kharidari Kardid","success")
@@ -219,6 +202,10 @@ end
 addEvent("RequestCheckName",true)
 addEventHandler("RequestCheckName", root,
 function ( NewName )
+	if type(NewName) ~= "string" or #NewName < 3 or #NewName > 22 or not NewName:match("^[%w#@%.%-%_]+$") then
+        exports["[4L]Notification"]:addNotification(client, "* Name is invalid! *", "error")
+        return
+    end
 	if NewName then
 		if IsNameAvailabe( NewName ) then
 			exports["[4L]Notification"]:addNotification(client, "*"..NewName.."* Motabar Ast!" , 'success')
@@ -231,6 +218,10 @@ end)
 addEvent("RequestChangeName",true)
 addEventHandler("RequestChangeName", root,
 function ( NewName )
+	if type(NewName) ~= "string" or #NewName < 3 or #NewName > 22 or not NewName:match("^[%w#@%.%-%_]+$") then
+        exports["[4L]Notification"]:addNotification(client, "* Name is invalid! *", "error")
+        return
+    end
 	pGold = exports["[4L]Gold-System"]:getPlayerGold(client)
 	if pGold < 500 then
 		exports["[4L]Notification"]:addNotification(client, "Shoma Baraye inkar Be "..(500-tonumber(pGold)).." Gold Digar Niyaz Darid! " , 'error')
@@ -253,7 +244,9 @@ function ( NewName )
 end)
 
 addEvent("VIP7",true)
-addEventHandler("VIP7",getRootElement(),function(thePlayer)
+addEventHandler("VIP7",getRootElement(),function()
+    local thePlayer=client
+    if not isElement(thePlayer) then return end
 	if accSys:GetPlayerData(thePlayer,"pGold") >= 500 then
 		accSys:SetPlayerData(thePlayer,"pGold",tonumber(accSys:GetPlayerData(thePlayer,"pGold"))-500)
 		exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Ba Movafaghiat 7 Rooz VIP Kharidari Kardid","success")
@@ -264,7 +257,9 @@ addEventHandler("VIP7",getRootElement(),function(thePlayer)
 end)
 
 addEvent("VIP30",true)
-addEventHandler("VIP30",getRootElement(),function(thePlayer)
+addEventHandler("VIP30",getRootElement(),function()
+    local thePlayer=client
+    if not isElement(thePlayer) then return end
 	if accSys:GetPlayerData(thePlayer,"pGold") >= 1200 then
 		accSys:SetPlayerData(thePlayer,"pGold",tonumber(accSys:GetPlayerData(thePlayer,"pGold"))-1200)
 		exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Ba Movafaghiat 30 Rooz VIP Kharidari Kardid","success")
@@ -275,7 +270,9 @@ addEventHandler("VIP30",getRootElement(),function(thePlayer)
 end)
 
 addEvent("ColorName",true)
-addEventHandler("ColorName",getRootElement(),function(thePlayer)
+addEventHandler("ColorName",getRootElement(),function()
+    local thePlayer=client
+    if not isElement(thePlayer) then return end
 	pGold = exports["[4L]Gold-System"]:getPlayerGold(client)
 	if pGold < 500 then
 				exports["[4L]Notification"]:addNotification(client, "Shoma Baraye inkar Be "..(500-tonumber(pGold)).." Gold Digar Niyaz Darid! " , 'error')
@@ -309,19 +306,23 @@ end
 addCommandHandler("setcolorname", setNahayColorName)
 end)
 function setColorName(root,hex)
+	root=client
+	if not isElement(root) then return end
 	setElementData(root,"colornamep",hex)
 	exports["[4L]Notification"]:addNotification(root, "Baraye Test Va Kharid Nahai Be Chat Deghat Konid." , 'info')
 	outputChatBox("#ffff00[Tavajoh]: #e9ffa2Range Esme Shoma Entekhab Shod Baraye Sabte Nahai Va Kharid Az Dastor #83f23f/setcolorname #e9ffa2Va Baraye Teste Rang Az Dastor #ebe63a/testcolorname #e9ffa2Estefade Konid.", root, 255, 255, 255, true)
 end
 addEvent("setColorName",true)
-addEventHandler("setColorName", root, setColorName)
+addEventHandler("setColorName", root, function(hex) setColorName(client,hex) end)
 
 addEvent("ClearFP",true)
-addEventHandler("ClearFP",getRootElement(),function(thePlayer)
+addEventHandler("ClearFP",getRootElement(),function()
+    local thePlayer=client
+    if not isElement(thePlayer) then return end
 	if accSys:GetPlayerData(thePlayer,"pGold") >= 400 then
 		accSys:SetPlayerData(thePlayer,"pGold",tonumber(accSys:GetPlayerData(thePlayer,"pGold"))-400)
-		exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Ba Movafaghiat 60 FP Khod Ra Pak Kardid","success")
-		accSys:SetPlayerData(thePlayer,"pFactionPunish",tonumber(accSys:GetPlayerData(thePlayer,"pFactionPunish"))-60)
+		exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Ba Movafaghiat 30 FP Khod Ra Pak Kardid","success")
+		accSys:SetPlayerData(thePlayer,"pFactionPunish",math.max(0,(tonumber(accSys:GetPlayerData(thePlayer,"pFactionPunish")) or 0)-30))
 	else
 		exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Gold Kafi Nadarid!","error")
 	end
@@ -339,17 +340,23 @@ addEventHandler("Money",getRootElement(),function(thePlayer)
 end)
 
 addEvent("House",true)
-addEventHandler("House",getRootElement(),function(thePlayer)
+addEventHandler("House",getRootElement(),function()
+    local thePlayer=client
+    if not isElement(thePlayer) then return end
 	accSys:SetPlayerData(thePlayer,"pSpawn",2)
 	exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Ba Spawn Khod Ra Be House Kardid","success")
 end)
 addEvent("Civilian",true)
-addEventHandler("Civilian",getRootElement(),function(thePlayer)
+addEventHandler("Civilian",getRootElement(),function()
+    local thePlayer=client
+    if not isElement(thePlayer) then return end
 	accSys:SetPlayerData(thePlayer,"pSpawn",0)
 	exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Ba Spawn Khod Ra Be Civilian Kardid","success")
 end)
 addEvent("Faction",true)
-addEventHandler("Faction",getRootElement(),function(thePlayer)
+addEventHandler("Faction",getRootElement(),function()
+    local thePlayer=client
+    if not isElement(thePlayer) then return end
 	accSys:SetPlayerData(thePlayer,"pSpawn",1)
 	exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Ba Spawn Khod Ra Be Faction Kardid","success")
 end)
@@ -468,7 +475,9 @@ addEventHandler("onResourceStart",getRootElement(),function()
 end)
 
 addEvent("SpeakerMonth",true)
-addEventHandler("SpeakerMonth",getRootElement(),function(thePlayer)
+addEventHandler("SpeakerMonth",getRootElement(),function()
+    local thePlayer=client
+    if not isElement(thePlayer) then return end
 	if accSys:GetPlayerData(thePlayer,"pGold") >= 5000 then
 		accSys:SetPlayerData(thePlayer,"pGold",tonumber(accSys:GetPlayerData(thePlayer,"pGold"))-5000)
 		accSys:SetPlayerData(thePlayer,"pSpeaker",30)
@@ -479,11 +488,13 @@ addEventHandler("SpeakerMonth",getRootElement(),function(thePlayer)
 end)
 
 addEvent("SpeakerYear",true)
-addEventHandler("SpeakerYear",getRootElement(),function(thePlayer)
+addEventHandler("SpeakerYear",getRootElement(),function()
+    local thePlayer=client
+    if not isElement(thePlayer) then return end
 	if accSys:GetPlayerData(thePlayer,"pGold") >= 35000 then
 		accSys:SetPlayerData(thePlayer,"pGold",tonumber(accSys:GetPlayerData(thePlayer,"pGold"))-35000)
 		accSys:SetPlayerData(thePlayer,"pSpeaker",365)
-		outputChatBox("#00ff00(Macket): #ffffffShoma Yek Speaker #00ff001 Sale #ffffffKharidid",thePlayer,255,255,255,true)
+		outputChatBox("#00ff00(Macket): #ffffffShoma Yek Speaker #00ff001 Sale (365 Rooz) #ffffffKharidid",thePlayer,255,255,255,true)
 	else
 		outputChatBox("#ff0000(Error): Shoma 5000 Gold Nadarid!",thePlayer,255,255,255,true)
 	end

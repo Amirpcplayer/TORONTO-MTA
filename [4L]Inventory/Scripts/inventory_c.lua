@@ -285,11 +285,7 @@ addEventHandler("onClientMouseLeave", root, function()
 	end
 end)
 
-addEvent("ShowInventoryForPlayer",true)
-addEventHandler("ShowInventoryForPlayer",getLocalPlayer(),function(thePlayer,InventoryData,ShowMode)
-	if thePlayer ~= getLocalPlayer() then return end
-	LoadPlayerInventory(thePlayer,InventoryData)
-end)
+-- Legacy GUI no longer consumes ShowInventoryForPlayer; inventory_cef.lua owns the CEF event.
 
 items = {}
 

@@ -59,7 +59,7 @@ addEventHandler("ShowInventoryForPlayer", localPlayer, function(inventoryData, s
 	-- The direct array is sent separately because element-keyed tables are not reliable in CEF event payloads.
 	local playerInventory = directInventory
 	if type(playerInventory) ~= "table" and type(inventoryData) == "table" then
-		playerInventory = inventoryData[thePlayer] or inventoryData[tostring(thePlayer)] or inventoryData
+		playerInventory = inventoryData[localPlayer] or inventoryData[tostring(localPlayer)] or inventoryData
 	end
 	if type(playerInventory) ~= "table" then
 		outputDebugString("[4L]Inventory CEF: invalid inventory payload received.", 2)

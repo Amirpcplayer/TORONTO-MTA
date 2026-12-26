@@ -698,8 +698,9 @@ addEventHandler("RequestSellItem",root,function(_,ItemSlot)
 
 	local ItemID,ItemAmount = GetPlayerSlotInfo(thePlayer,ItemSlot)
 	ItemID,ItemAmount = tonumber(ItemID) or 0,tonumber(ItemAmount) or 0
+	local isJewels = (ItemID == 11)
 	local itemInfo = fishes[ItemID]
-	if not itemInfo or ItemAmount <= 0 then
+	if (not isJewels and not itemInfo) or ItemAmount <= 0 then
 		ReLoadInventoryForPlayer(thePlayer)
 		return
 	end
@@ -713,15 +714,26 @@ addEventHandler("RequestSellItem",root,function(_,ItemSlot)
 		return
 	end
 	if useObject[thePlayer] or useTimer[thePlayer] then return end
-	if getDistanceBetweenPoints3D(Vector3(getElementPosition(thePlayer)),2463.7717285156,-2115.2680664063,14.76406288147) > 10 then
-		sendPlayerMessage("#fc3600[Error]:#FFFFFF Baraye Foroosh Bayad Dar Ghasabi Bashid!",thePlayer)
+	local saleX,saleY,saleZ = 2463.7717285156,-2115.2680664063,14.76406288147
+	if isJewels then
+		saleX,saleY,saleZ = 2535.2202,-2104.0886,13.5849
+	end
+	if getDistanceBetweenPoints3D(Vector3(getElementPosition(thePlayer)),saleX,saleY,saleZ) > 10 then
+		if isJewels then
+			sendPlayerMessage("#fc3600[Error]:#FFFFFF Baraye Foroosh Jewels Bayad Nazde Foroshgah Bashid!",thePlayer)
+		else
+			sendPlayerMessage("#fc3600[Error]:#FFFFFF Baraye Foroosh Bayad Dar Ghasabi Bashid!",thePlayer)
+		end
 		return
 	end
 
-	local price = math.floor(itemInfo[3] * ItemAmount)
+	local unitPrice = isJewels and 50000 or itemInfo[3]
+	local itemName = isJewels and "Jewels" or itemInfo[1]
+	local price = math.floor(unitPrice * ItemAmount)
 	givePlayerMoney(thePlayer,price)
 	TakePlayerItem(thePlayer,ItemSlot,ItemAmount)
-	sendPlayerMessage("[Ghasab]:#FFFFFF Shoma #00FF00"..ItemAmount.." Adad "..itemInfo[1].."#FFFFFF Be Gheymate #00FF00$"..convertNumber(price).."#FFFFFF Forookhtid!",thePlayer)
+	local sellerName = isJewels and "Jewels" or "Ghasab"
+	sendPlayerMessage("["..sellerName.."]:#FFFFFF Shoma #00FF00"..ItemAmount.." Adad "..itemName.."#FFFFFF Be Gheymate #00FF00$"..convertNumber(price).."#FFFFFF Forookhtid!",thePlayer)
 	if (tonumber(accSys:GetPlayerData(thePlayer,"pEpic")) or 0) >= 1 then
 		local bonus = math.floor(price * 0.02)
 		if bonus > 0 then

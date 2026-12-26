@@ -371,12 +371,8 @@ addEventHandler("RequestDeleteItem",getRootElement(),function(_,ItemSlot)
 	local thePlayer = client
 	if not isElement(thePlayer) or source ~= thePlayer or getElementData(thePlayer,"loggedIn") ~= true or not Inv[thePlayer] then return end
 	local ItemID,ItemAmount = GetPlayerSlotInfo(thePlayer,ItemSlot)
-	if tonumber(ItemID) >= 1 then
-		if tonumber(ItemAmount) >= 1 then
-			TakePlayerItem(thePlayer,ItemSlot,1)
-		else
-			RemovePlayerItem(thePlayer,ItemSlot)
-		end
+	if tonumber(ItemID) and tonumber(ItemID) > 0 and tonumber(ItemAmount) and tonumber(ItemAmount) > 0 then
+		RemovePlayerItem(thePlayer,ItemSlot)
 	else
 		ReLoadInventoryForPlayer(thePlayer)
 	end
@@ -686,6 +682,19 @@ addEventHandler("RequestUseItem",root,function(_,ItemSlot)
 	ItemID,ItemAmount = tonumber(ItemID) or 0,tonumber(ItemAmount) or 0
 	if ItemID < 1 or ItemAmount < 1 or not ItemsTable[ItemID] then
 		ReLoadInventoryForPlayer(thePlayer)
+		return
+	end
+
+	local usableItems = {
+		[1]=true,[3]=true,[5]=true,[6]=true,[7]=true,[8]=true,[9]=true,
+		[15]=true,[16]=true,[17]=true,[21]=true,[22]=true,[23]=true,
+		[24]=true,[25]=true,[26]=true,[29]=true,[37]=true,
+		[50]=true,[51]=true,[52]=true,[53]=true,[54]=true,[55]=true,
+		[56]=true,[57]=true,[58]=true,[59]=true,[60]=true,[61]=true,
+		[62]=true,[63]=true,[64]=true
+	}
+	if not usableItems[ItemID] then
+		sendPlayerMessage("#ff0000[Inventory]:#ffffff Baraye In Item Hanuz Amaliyat Use Tarif Nashode Ast.",thePlayer)
 		return
 	end
 
@@ -1915,8 +1924,7 @@ addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,slot)
 
 	if elementID[source] == 1 then
 		local hp = getElementHealth(thePlayer)
-		
-		setElementHealth(thePlayer,hp+50)
+		setElementHealth(thePlayer,math.min(100,hp+50))
 		
 		sendPlayerMessage("#00FF00* Shoma Az Bandage Estefade Kardid! +50 HP",thePlayer)
 		TakePlayerItem(thePlayer,slot,1)
@@ -1959,7 +1967,7 @@ addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,slot)
 	end
 	
 	if elementID[source] == 8 then
-		if tonumber(accSys:GetPlayerData(thePlayer,"pJail")) >= 1 then
+		if (tonumber(accSys:GetPlayerData(thePlayer,"pJail")) or 0) >= 1 then
 			exports["[4L]Faction"]:UnjailPlayer(thePlayer)
 			TakePlayerItem(thePlayer,slot,1)
 		else

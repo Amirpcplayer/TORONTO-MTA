@@ -7,6 +7,58 @@ let draggedSlot = 0;
 let dragStarted = false;
 let dragStartX = 0;
 let dragStartY = 0;
+let dragGhost = null;
+
+function removeDragGhost() {
+    if (!dragGhost) return;
+    const oldGhost = dragGhost;
+    dragGhost = null;
+    oldGhost.classList.remove("drag-ghost-visible");
+    setTimeout(() => oldGhost.remove(), 140);
+}
+
+function moveDragGhost(x, y) {
+    if (!dragGhost) return;
+    dragGhost.style.left = x + "px";
+    dragGhost.style.top = y + "px";
+}
+
+function createDragGhost(slot, x, y) {
+    const source = document.querySelector(".slot[data-slot='" + slot + "']");
+    if (!source) return;
+    removeDragGhost();
+    dragGhost = document.createElement("div");
+    dragGhost.className = "drag-ghost";
+    const icon = source.querySelector("img, .item-fallback");
+    if (icon) {
+        const clone = icon.cloneNode(true);
+        clone.classList.add("drag-ghost-icon");
+        dragGhost.appendChild(clone);
+    }
+    const amount = source.querySelector(".amount");
+    if (amount) {
+        const count = document.createElement("span");
+        count.className = "drag-ghost-amount";
+        count.textContent = amount.textContent;
+        dragGhost.appendChild(count);
+    }
+    document.body.appendChild(dragGhost);
+    moveDragGhost(x, y);
+    requestAnimationFrame(() => { if (dragGhost) dragGhost.classList.add("drag-ghost-visible"); });
+}
+
+window.inventoryOpenAnimation = function() {
+    const panel = document.getElementById("inventory");
+    panel.classList.remove("closing", "opening");
+    void panel.offsetWidth;
+    panel.classList.add("opening");
+};
+
+window.inventoryCloseAnimation = function() {
+    const panel = document.getElementById("inventory");
+    panel.classList.remove("opening");
+    panel.classList.add("closing");
+};
 
 function imagePath(id) {
     return "http://mta/local/Items/" + id + (id === 39 || id === 42 ? ".PNG" : ".png");
@@ -86,7 +138,6 @@ window.setInventory = function(data) {
         cell.dataset.slot = String(i);
 
         if (filled) {
-            cell.draggable = true;
             const img = document.createElement("img");
             img.src = imagePath(id);
             img.alt = "Item " + id;
@@ -135,7 +186,9 @@ document.addEventListener("mousemove", event => {
         dragStarted = true;
         const sourceCell = document.querySelector(".slot[data-slot='" + draggedSlot + "']");
         if (sourceCell) sourceCell.classList.add("dragging");
+        createDragGhost(draggedSlot, event.clientX, event.clientY);
     }
+    moveDragGhost(event.clientX, event.clientY);
     const target = document.elementFromPoint(event.clientX, event.clientY);
     const targetCell = target && target.closest ? target.closest(".slot") : null;
     document.querySelectorAll(".slot.drag-target").forEach(el => el.classList.remove("drag-target"));
@@ -151,6 +204,7 @@ document.addEventListener("mouseup", event => {
     draggedSlot = 0;
     dragStarted = false;
     document.querySelectorAll(".slot").forEach(el => el.classList.remove("dragging", "drag-target"));
+    removeDragGhost();
     if (wasDragging && to >= 1 && to <= 30 && from !== to) {
         notifyMTA("inventory:move", from, to);
         selected = 0;

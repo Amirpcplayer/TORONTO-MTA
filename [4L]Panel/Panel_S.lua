@@ -607,7 +607,7 @@ local function buySpeakerSubscription(player, days, price)
     if not accSys:SetPlayerData(player, "pGold", gold - price) then
         accSys:SetPlayerData(player, "pSpeakerExpire", 0)
         accSys:SetPlayerData(player, "pSpeaker", 0)
-        exports["[4L]Notification"]:addNotification(player, "Kharid Speaker Anjam Nashod. Database ra Check Konid!","error")
+        exports["[4L]Notification"]:addNotification(player, "Kharid Speaker anjam nashod. Database ra barrasi konid!","error")
         return
     end
 

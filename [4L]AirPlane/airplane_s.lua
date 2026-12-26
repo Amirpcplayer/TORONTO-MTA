@@ -19,6 +19,7 @@ MahdodeMat3 = 0
 MahdodeMat4 = 0
 
 function SpawnBedeAirPlane ()
+	setElementData(root,"Mafia:AirDropActive",true,false)
 	local BadaneAir = createObject(14553, 105.5, 2460.5, 66, 10, 0, 270)
 	moveObject(BadaneAir,3000,-305.5,2460.5,66,0,0,0,"InOutQuad")
 	setTimer(function()
@@ -110,6 +111,7 @@ function SpawnBedeAirPlane ()
 			destroyElement(Mat3)
 			destroyElement(Mat4)
 			destroyElement(BlipAirPlane)
+			setElementData(root,"Mafia:AirDropActive",false,false)
 			restartResource(getThisResource()) -- Reastart Resource
 			SendMafia("#FFFF00[AirPlane-Alarm] #ffffffAirPlane Pak Shod!")
 		end, 7100000, 1)
@@ -126,3 +128,5 @@ end)
 
 ---------- Code By Thunderking ----------
 ---------- Thunderking Always Is Here ----------
+addEventHandler("onResourceStart",resourceRoot,function() setElementData(root,"Mafia:AirDropActive",false,false) end)
+addEventHandler("onResourceStop",resourceRoot,function() setElementData(root,"Mafia:AirDropActive",false,false) end)

@@ -1,18 +1,34 @@
 <meta>
+	<!-- Scripts -->
     <script src="Panel_S.lua" type="server" cache="false" />
     <script src="Panel_C.lua" type="client" cache="false" />
-    <file src="F1/index.html" type="client" />
-    <file src="F1/style.css" type="client" />
-    <file src="F1/app.js" type="client" />
-    <file src="Imgs/BG.png" type="client" />
-    <file src="Imgs/profile.png" type="client" />
-    <file src="Imgs/Info_Stats.png" type="client" />
-    <file src="Imgs/F1_Shop.png" type="client" />
-    <file src="Imgs/Setting.png" type="client" />
-    <file src="Imgs/Setting_Panel.png" type="client" />
-    <file src="Imgs/Profile_Back.png" type="client" />
+	<!-- Imgs -->
+    <file src="Imgs/ChangeName.png" type="client" />
+    <file src="Imgs/Civilian.png" type="client" />
+    <file src="Imgs/ClearFP.png" type="client" />
+    <file src="Imgs/ClickNext.png" type="client" />
+    <file src="Imgs/ClickBack.png" type="client" />
     <file src="Imgs/CName.png" type="client" />
+    <file src="Imgs/ColorName.png" type="client" />
+    <file src="Imgs/F1-Settings.png" type="client" />
+    <file src="Imgs/F1-Shop.png" type="client" />
+    <file src="Imgs/F1-VIPShop.png" type="client" />
+    <file src="Imgs/F1-Status.png" type="client" />
+    <file src="Imgs/Faction.png" type="client" />
+    <file src="Imgs/House.png" type="client" />
+    <file src="Imgs/Money.png" type="client" />
+    <file src="Imgs/CarSlot.png" type="client" />
+    <file src="Imgs/VIP-7.png" type="client" />
+    <file src="Imgs/VIP-30.png" type="client" />
+    <file src="Imgs/Sniper.png" type="client" />
+    <file src="Imgs/Katana.png" type="client" />
+    <file src="Imgs/MoneyMaket.png" type="client" />
+    <file src="Imgs/Minigun.png" type="client" />
+    <file src="Imgs/SpeakerMonth.png" type="client" />
+    <file src="Imgs/SpeakerYear.png" type="client" />
+	<!-- Sounds -->
     <file src="Sounds/Click.mp3" type="client" />
+	<!-- Files -->
     <file src="Files/IranSans.ttf" type="client" />
-    <file src="Fonts/Bold.otf" type="client" />
+	<!-- Weapons -->
 </meta>

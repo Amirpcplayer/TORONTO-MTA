@@ -328,7 +328,7 @@ local function getInventoryItemImage(itemID)
 	if itemID == 39 or itemID == 42 then
 		return "Items/"..itemID..".PNG"
 	end
-	return getInventoryItemImage(itemID)
+	return "Items/"..itemID..".png"
 end
 
 function LoadPlayerInventory(thePlayer,InvTable)

@@ -64,6 +64,7 @@ addEventHandler("onResourceStart",getRootElement(),function()
 end)
 
 function CaptureStarted()
+	setElementData(root,"Mafia:CaptureActive",true,false)
 	CaptureCol[1] = createColRectangle(1862.1,-1252,195.3,110)
 	CaptureRadar[1] = createRadarArea(1862.1,-1252,195.3,110)
 	CaptureMarker[1] = createMarker(1969.85,-1195.5,24.75,"checkpoint",2,0,0,0,25)
@@ -220,6 +221,7 @@ end)
 
 addEvent("CaptureFinished",true)
 addEventHandler("CaptureFinished",getRootElement(),function()
+	setElementData(root,"Mafia:CaptureActive",false,false)
 	SendMafia("#ffff00(Capture-System): #ffffffCapture #ff0000Tamam #ffffffShod")
 	for index,allpl in ipairs(getElementsByType("player")) do
 		if IDMafia[allpl] >= 1 then
@@ -246,3 +248,5 @@ addEventHandler("CaptureFinished",getRootElement(),function()
 end)
 
 -- -- -- -- -- -- -- -- -- -- -- -- [Thunderking] -- -- -- -- -- -- -- -- -- -- -- --
+addEventHandler("onResourceStart",resourceRoot,function() setElementData(root,"Mafia:CaptureActive",false,false) end)
+addEventHandler("onResourceStop",resourceRoot,function() setElementData(root,"Mafia:CaptureActive",false,false) end)

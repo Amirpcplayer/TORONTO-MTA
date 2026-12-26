@@ -87,8 +87,12 @@ addEventHandler("requestDataFromServer",root,function()
     local savedSkin
     if factionID>0 and factionSkin and factionSkin>=1 and factionSkin<=312 then
         savedSkin=factionSkin
-    elseif personalSkin and personalSkin>=0 and personalSkin<=312 then
+    elseif personalSkin and personalSkin>=1 and personalSkin<=312 then
         savedSkin=personalSkin
+    elseif activeSkin>=1 and activeSkin<=312 then
+        savedSkin=activeSkin
+    elseif personalSkin==0 then
+        savedSkin=0
     else
         savedSkin=activeSkin
     end

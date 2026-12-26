@@ -5,6 +5,7 @@ local browser = guiGetBrowser(browserGUI)
 local browserReady = false
 local panelOpen = false
 local closeTimer
+local pendingStatsData
 
 guiSetVisible(browserGUI, false)
 
@@ -73,15 +74,23 @@ addEventHandler("onClientBrowserDocumentReady", browser, function()
     end
 end)
 
-addEvent("SendDataToClientForStats", true)
-addEventHandler("SendDataToClientForStats", localPlayer, function(data)
+local function applyStatsToBrowser(data)
     if type(data) ~= "table" then
         outputDebugString("[4L]Panel: invalid F1 stats payload.", 2)
         return
     end
-    if browserReady then
-        runJS("window.setF1Data(" .. toJSON(data) .. ")")
+    pendingStatsData = data
+    if browserReady and isElement(browser) then
+        local payload = toJSON(data)
+        if payload then
+            runJS("if (typeof window.setF1Data === 'function') { window.setF1Data(" .. payload .. "); }")
+        end
     end
+end
+
+addEvent("SendDataToClientForStats", true)
+addEventHandler("SendDataToClientForStats", root, function(data)
+    applyStatsToBrowser(data)
 end)
 
 addEvent("CloseNameDialog", true)
@@ -93,6 +102,7 @@ addEvent("f1:cefReady", true)
 addEventHandler("f1:cefReady", root, function()
     browserReady = true
     updateProfile()
+    if pendingStatsData then applyStatsToBrowser(pendingStatsData) end
     if panelOpen then
         guiSetVisible(browserGUI, true)
         runJS("window.openF1Animation()")

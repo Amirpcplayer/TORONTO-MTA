@@ -246,16 +246,22 @@ function ( NewName )
 end)
 
 addEvent("VIP7",true)
-addEventHandler("VIP7",getRootElement(),function()
+addEventHandler("VIP7",root,function()
     local thePlayer=client
-    if not isElement(thePlayer) then return end
-	if accSys:GetPlayerData(thePlayer,"pGold") >= 500 then
-		accSys:SetPlayerData(thePlayer,"pGold",tonumber(accSys:GetPlayerData(thePlayer,"pGold"))-500)
-		exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Ba Movafaghiat 7 Rooz VIP Kharidari Kardid","success")
-		accSys:SetPlayerData(thePlayer,"pEpic",tonumber(accSys:GetPlayerData(thePlayer,"pEpic"))+7)
-	else
-		exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Gold Kafi Nadarid!","error")
-	end
+    if not isElement(thePlayer) or getElementData(thePlayer,"loggedIn")~=true then return end
+    local currentDays=tonumber(accSys:GetPlayerData(thePlayer,"pEpic")) or 0
+    if currentDays>0 then
+        exports["[4L]Notification"]:addNotification(thePlayer,"VIP Shoma Hanooz Faal Ast! Ta Payan Moddat Nemitoonid Dobare Kharid Konid.","error")
+        return
+    end
+    local gold=tonumber(accSys:GetPlayerData(thePlayer,"pGold")) or 0
+    if gold<500 then
+        exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Gold Kafi Nadarid!","error")
+        return
+    end
+    accSys:SetPlayerData(thePlayer,"pGold",gold-500)
+    accSys:SetPlayerData(thePlayer,"pEpic",7)
+    exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Ba Movafaghiat 7 Rooz VIP Kharidari Kardid","success")
 end)
 
 addEvent("VIP30",true)

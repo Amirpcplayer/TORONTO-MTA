@@ -66,13 +66,35 @@ end
 
 -- Navigation artwork is intentionally large; use a smaller centered hitbox
 -- so transparent parts of the images do not intercept Shop/Spawn clicks.
-local function hitNavigation(r,mx,my)
-    local x,y,w,h=bounds(r)
-    local hitW,hitH=w*0.25,h*0.25
-    x=x+(w-hitW)/2
-    y=y+(h-hitH)/2
-    return mx>=x and mx<x+hitW and my>=y and my<y+hitH
+-- Click areas are normalized to the panel and aligned to the visible
+-- icons/options in the supplied 1650x929 screenshots. These are separate
+-- from the artwork layout so changing image sizes will not move the hit areas.
+local function hitPanelRect(mx,my,r)
+    local x=panel.x+r.x*panel.w
+    local y=panel.y+r.y*panel.h
+    local w=r.w*panel.w
+    local h=r.h*panel.h
+    return mx>=x and mx<x+w and my>=y and my<y+h
 end
+
+local CLICK = {
+    settingButton={x=0.830,y=0.337,w=0.050,h=0.075},
+    profileBack={x=0.830,y=0.444,w=0.050,h=0.078},
+    shop={
+        {id="CarSlot",x=0.455,y=0.375,w=0.080,h=0.110},
+        {id="ChangeName",x=0.585,y=0.375,w=0.080,h=0.110},
+        {id="VIP30",x=0.695,y=0.375,w=0.080,h=0.110},
+        {id="ColorName",x=0.470,y=0.525,w=0.105,h=0.105},
+        {id="ClearFP",x=0.585,y=0.525,w=0.080,h=0.105},
+        {id="SpeakerMonth",x=0.685,y=0.525,w=0.110,h=0.105},
+        {id="SpeakerYear",x=0.585,y=0.675,w=0.080,h=0.105}
+    },
+    spawn={
+        {id="Civilian",x=0.425,y=0.365,w=0.085,h=0.125},
+        {id="Faction",x=0.575,y=0.365,w=0.085,h=0.125},
+        {id="House",x=0.725,y=0.365,w=0.085,h=0.125}
+    }
+}
 local function drawImage(path,r)
     local x,y,w,h=bounds(r)
     if fileExists(path) then dxDrawImage(x,y,w,h,path) end
@@ -220,14 +242,14 @@ addEventHandler("onClientClick",root,function(button,state,mx,my)
     end
     if page=="shop" then
         -- Give shop entries priority over navigation if their hit areas overlap.
-        for _,item in ipairs(UI.shop) do
-            if hit(item,mx,my) then chooseShop(item.id); playSound("Sounds/Click.mp3"); return end
+        for _,item in ipairs(CLICK.shop) do
+            if hitPanelRect(mx,my,item) then chooseShop(item.id); playSound("Sounds/Click.mp3"); return end
         end
-        if hitNavigation(UI.settingButton,mx,my) then page="settings"; playSound("Sounds/Click.mp3"); return end
+        if hitPanelRect(mx,my,CLICK.settingButton) then page="settings"; playSound("Sounds/Click.mp3"); return end
     else
         -- Give spawn entries priority over the Back navigation area.
-        for _,item in ipairs(UI.spawn) do
-            if hit(item,mx,my) then
+        for _,item in ipairs(CLICK.spawn) do
+            if hitPanelRect(mx,my,item) then
                 triggerServerEvent(item.id,localPlayer)
                 opened=false; showCursor(false)
                 setElementData(localPlayer,"disAll",false); showChat(true); setPlayerHudComponentVisible("radar",true)
@@ -235,7 +257,7 @@ addEventHandler("onClientClick",root,function(button,state,mx,my)
                 return
             end
         end
-        if hitNavigation(UI.profileBack,mx,my) then page="shop"; playSound("Sounds/Click.mp3"); return end
+        if hitPanelRect(mx,my,CLICK.profileBack) then page="shop"; playSound("Sounds/Click.mp3"); return end
     end
 end)
 

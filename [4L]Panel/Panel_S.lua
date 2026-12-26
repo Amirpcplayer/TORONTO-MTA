@@ -478,24 +478,26 @@ addEvent("SpeakerMonth",true)
 addEventHandler("SpeakerMonth",getRootElement(),function()
     local thePlayer=client
     if not isElement(thePlayer) then return end
-	if accSys:GetPlayerData(thePlayer,"pGold") >= 5000 then
-		accSys:SetPlayerData(thePlayer,"pGold",tonumber(accSys:GetPlayerData(thePlayer,"pGold"))-5000)
-		accSys:SetPlayerData(thePlayer,"pSpeaker",30)
-		outputChatBox("#00ff00(Macket): #ffffffShoma Yek Speaker #00ff001 Mahe #ffffffKharidid",thePlayer,255,255,255,true)
-	else
-		outputChatBox("#ff0000(Error): Shoma 5000 Gold Nadarid!",thePlayer,255,255,255,true)
-	end
+    local gold=tonumber(accSys:GetPlayerData(thePlayer,"pGold")) or 0
+    if gold >= 5000 then
+        accSys:SetPlayerData(thePlayer,"pGold",gold-5000)
+        accSys:SetPlayerData(thePlayer,"pSpeaker",30)
+        exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Ba Movafaghiat Speaker 30 Rooze Kharidari Kardid","success")
+    else
+        exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Baraye Kharid Speaker Be 5000 Gold Niyaz Darid!","error")
+    end
 end)
 
 addEvent("SpeakerYear",true)
 addEventHandler("SpeakerYear",getRootElement(),function()
     local thePlayer=client
     if not isElement(thePlayer) then return end
-	if accSys:GetPlayerData(thePlayer,"pGold") >= 35000 then
-		accSys:SetPlayerData(thePlayer,"pGold",tonumber(accSys:GetPlayerData(thePlayer,"pGold"))-35000)
-		accSys:SetPlayerData(thePlayer,"pSpeaker",365)
-		outputChatBox("#00ff00(Macket): #ffffffShoma Yek Speaker #00ff001 Sale (365 Rooz) #ffffffKharidid",thePlayer,255,255,255,true)
-	else
-		outputChatBox("#ff0000(Error): Shoma 5000 Gold Nadarid!",thePlayer,255,255,255,true)
-	end
+    local gold=tonumber(accSys:GetPlayerData(thePlayer,"pGold")) or 0
+    if gold >= 35000 then
+        accSys:SetPlayerData(thePlayer,"pGold",gold-35000)
+        accSys:SetPlayerData(thePlayer,"pSpeaker",365)
+        exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Ba Movafaghiat Speaker 365 Rooze Kharidari Kardid","success")
+    else
+        exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Baraye Kharid Speaker Be 35000 Gold Niyaz Darid!","error")
+    end
 end)

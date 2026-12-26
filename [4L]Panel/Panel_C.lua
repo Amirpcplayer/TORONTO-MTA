@@ -124,8 +124,9 @@ applyStatsToBrowser = function(data)
 end
 
 addEvent("SendDataToClientForStats", true)
-addEventHandler("SendDataToClientForStats", root, function(data)
-    outputDebugString("[4L]Panel CLIENT: stats response received; type="..type(data)..", arrayFields="..tostring(type(data)=="table" and #data or 0),3)
+addEventHandler("SendDataToClientForStats", root, function(...)
+    local data = {...}
+    outputDebugString("[4L]Panel CLIENT: stats response received as positional values; fields="..tostring(#data),3)
     applyStatsToBrowser(data)
 end)
 

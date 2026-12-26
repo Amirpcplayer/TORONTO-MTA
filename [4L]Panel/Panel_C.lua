@@ -21,11 +21,9 @@ end
 
 local function updateProfile()
     if not browserReady then return end
-    local model = tonumber(getElementModel(localPlayer)) or 0
     local payload = {
         name = getPlayerName(localPlayer),
         id = getElementData(localPlayer, "ID") or "-",
-        model = model > 0 and model or nil,
         logged = getElementData(localPlayer, "loggedIn") == true
     }
     runJS("if (typeof window.setF1Profile === 'function') window.setF1Profile(" .. toJSON(payload) .. ")")
@@ -82,11 +80,21 @@ local function closePanel()
 end
 
 addEventHandler("onClientBrowserCreated", browser, function()
+    outputDebugString("[4L]Panel CLIENT: browser created; loading F1 page.",3)
     loadBrowserURL(source, "http://mta/local/F1/index.html")
+end)
+
+addEventHandler("onClientBrowserFailed",browser,function(url)
+    outputDebugString("[4L]Panel CLIENT: F1 page load failed: "..tostring(url),1)
+end)
+
+addEventHandler("onClientBrowserConsole",browser,function(message,sourceURL,line)
+    outputDebugString("[4L]Panel CEF JS: "..tostring(message).." ("..tostring(sourceURL)..":"..tostring(line)..")",2)
 end)
 
 addEventHandler("onClientBrowserDocumentReady", browser, function()
     browserReady = true
+    outputDebugString("[4L]Panel CLIENT: F1 document ready.",3)
     if pendingStatsData and applyStatsToBrowser then applyStatsToBrowser(pendingStatsData) end
     if panelOpen then
         guiSetVisible(browserGUI, true)
@@ -97,38 +105,38 @@ addEventHandler("onClientBrowserDocumentReady", browser, function()
 end)
 
 applyStatsToBrowser = function(data)
-    if type(data) ~= "table" then
-        outputDebugString("[4L]Panel: invalid F1 stats payload.", 2)
+    if type(data) ~= "table" or #data < 15 then
+        outputDebugString("[4L]Panel CLIENT: invalid F1 payload; type="..type(data)..", fields="..tostring(type(data)=="table" and #data or 0),2)
         return
     end
     pendingStatsData = data
     if browserReady and isElement(browser) then
         local payload = toJSON(data)
         if payload then
-            runJS("if (typeof window.setF1Data === 'function') window.setF1Data(" .. payload .. ");")
-            runJS("if (typeof window.setF1Profile === 'function') window.setF1Profile(" .. toJSON({
-                name = data.PlayerName or getPlayerName(localPlayer),
-                id = data.PlayerID or getElementData(localPlayer, "ID") or "-",
-                model = tonumber(data.Skin) or nil,
-                logged = true
-            }) .. ");")
+            local ok = runJS("if (typeof window.setF1Data === 'function') { window.setF1Data(" .. payload .. "); true; } else { false; }")
+            outputDebugString("[4L]Panel CLIENT: flat F1 payload forwarded to CEF; fields="..tostring(#data)..", jsCall="..tostring(ok),3)
+        else
+            outputDebugString("[4L]Panel CLIENT: toJSON failed for F1 payload.",1)
         end
+    else
+        outputDebugString("[4L]Panel CLIENT: browser not ready; F1 payload cached.",3)
     end
 end
 
 addEvent("SendDataToClientForStats", true)
 addEventHandler("SendDataToClientForStats", root, function(data)
-    local count = 0
-    if type(data) == "table" then
-        for _ in pairs(data) do count = count + 1 end
-    end
-    outputDebugString("[4L]Panel: stats response received on client; type=" .. type(data) .. ", fields=" .. tostring(count), 3)
+    outputDebugString("[4L]Panel CLIENT: stats response received; type="..type(data)..", arrayFields="..tostring(type(data)=="table" and #data or 0),3)
     applyStatsToBrowser(data)
 end)
 
 addEvent("f1:browserDebug", true)
 addEventHandler("f1:browserDebug", root, function(message)
-    outputDebugString("[4L]Panel CEF: " .. tostring(message), 3)
+    outputDebugString("[4L]Panel CEF: "..tostring(message),3)
+end)
+
+addEvent("f1:cefRendered",true)
+addEventHandler("f1:cefRendered",root,function(fields,skin)
+    outputDebugString("[4L]Panel CEF: rendered fields="..tostring(fields)..", avatarSkin="..tostring(skin),3)
 end)
 
 addEventHandler("onClientPlayerSpawn", localPlayer, function()

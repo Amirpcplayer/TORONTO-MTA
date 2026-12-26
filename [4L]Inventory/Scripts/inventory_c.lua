@@ -536,7 +536,9 @@ addEventHandler("onClientRender",root,function()
 	if attachedGUI then
 		if isCursorShowing() then
 			local x,y = getCursorPosition()
-			guiSetPosition(attachedGUI,x-0.05,y-0.05,true)
+			if x and y then
+				guiSetPosition(attachedGUI,x*sx-30,y*sy-30,false)
+			end
 		end
 	end
 	

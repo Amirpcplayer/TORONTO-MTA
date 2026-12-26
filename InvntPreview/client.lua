@@ -42,10 +42,6 @@ addEventHandler("onClientResourceStart", resourceRoot, function()
         browserFailed = true
         outputChatBox("#E45D70[Inventory] #FFFFFFBrowser load failed: "..tostring(errorCode).." ("..tostring(url)..")", 255, 255, 255, true)
     end)
-
-    addEventHandler("onClientBrowserConsoleMessage", browser, function(message)
-        outputDebugString("[InvntPreview CEF] "..tostring(message), 2)
-    end)
 end)
 
 addCommandHandler("invnt", function()

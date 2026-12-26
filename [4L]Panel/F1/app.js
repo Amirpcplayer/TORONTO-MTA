@@ -3,26 +3,41 @@ const root=$("f1"),modal=$("nameModal"),nameInput=$("nameInput"),nameError=$("na
 function callLua(name,...args){if(window.mta&&typeof window.mta.triggerEvent==="function")window.mta.triggerEvent(name,...args);}
 function setAvatar(model){
  const id=Number(model),avatar=$("avatar");
- avatar.onerror=()=>{avatar.onerror=null;avatar.src="http://mta/ID/Files/Avatars/None.png";};
- if(!Number.isInteger(id)||id<1||id>312){avatar.src="http://mta/ID/Files/Avatars/None.png";return;}
+ avatar.onerror=()=>{
+  avatar.onerror=null;
+  avatar.src="http://mta/ID/Files/Avatars/None.png";
+  callLua("f1:browserDebug","avatar image failed for model "+id);
+ };
+ if(!Number.isInteger(id)||id<0||id>312){
+  avatar.src="http://mta/ID/Files/Avatars/None.png";
+  callLua("f1:browserDebug","invalid avatar model received: "+String(model));
+  return;
+ }
  avatar.src="http://mta/ID/Files/Avatars/"+id+".png";
 }
+const f1Fields=["playerName","playerId","avatar","statMoney","statBank","statGold","statLevel","statFaction","statFP","statMember","statSpawn","statRespect","statPhone","statCars","statWarns"];
 window.setF1Data=data=>{
- if(!data||typeof data!=="object")return;
- const map={Money:"statMoney","Bank-Money":"statBank",Gold:"statGold",Lvl:"statLevel","Fac/Fam":"statFaction",FP:"statFP","Member-ShipDays":"statMember",Spawn:"statSpawn",Respect:"statRespect","Phone-Number":"statPhone","Car-Slot":"statCars",Warns:"statWarns"};
- Object.entries(map).forEach(([key,id])=>{
-  const node=$(id);
-  if(node&&data[key]!==undefined&&data[key]!==null)node.textContent=String(data[key]);
+ if(!Array.isArray(data)||data.length<15){
+  callLua("f1:browserDebug","setF1Data rejected payload; array="+Array.isArray(data)+", length="+(data?.length??"nil"));
+  return;
+ }
+ const values=[
+  data[0],data[1],data[2],data[3],data[4],data[5],data[6],data[7],data[8],data[9],data[10],data[11],data[12],data[13],data[14]
+ ];
+ const ids=["playerName","playerId",null,"statMoney","statBank","statGold","statLevel","statFaction","statFP","statMember","statSpawn","statRespect","statPhone","statCars","statWarns"];
+ let rendered=0;
+ values.forEach((value,index)=>{
+  if(value===undefined||value===null)return;
+  if(index===2){setAvatar(value);rendered++;return;}
+  const node=$(ids[index]);
+  if(node){node.textContent=String(value);rendered++;}
  });
- if(data.Skin!==undefined&&data.Skin!==null)setAvatar(data.Skin);
- if(data.PlayerName)$("playerName").textContent=String(data.PlayerName);
- if(data.PlayerID!==undefined&&data.PlayerID!==null)$("playerId").textContent=String(data.PlayerID);
- callLua("f1:browserDebug","setF1Data received; keys="+Object.keys(data).join(","));
+ callLua("f1:browserDebug","setF1Data received flat array; fields="+data.length+", rendered="+rendered+", skin="+String(data[2]));
+ callLua("f1:cefRendered",rendered,String(data[2]));
 };
 window.setF1Profile=data=>{
  $("playerName").textContent=data?.name||"—";
  $("playerId").textContent=data?.id??"—";
- if(Number(data?.model)>0)setAvatar(data.model);
 };
 window.openF1Animation=()=>{root.classList.remove("hidden","closing","opening");void root.offsetWidth;root.classList.add("opening");};
 window.closeF1Animation=()=>{root.classList.remove("opening");root.classList.add("closing");setTimeout(()=>root.classList.add("hidden"),190);};

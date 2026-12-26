@@ -7,6 +7,7 @@ local panelOpen = false
 local closeTimer
 local pendingStatsData
 local applyStatsToBrowser
+local statsRetryTimers = {}
 
 guiSetVisible(browserGUI, false)
 
@@ -20,13 +21,32 @@ end
 
 local function updateProfile()
     if not browserReady then return end
+    local model = tonumber(getElementModel(localPlayer)) or 0
     local payload = {
         name = getPlayerName(localPlayer),
         id = getElementData(localPlayer, "ID") or "-",
-        model = getElementModel(localPlayer),
+        model = model > 0 and model or nil,
         logged = getElementData(localPlayer, "loggedIn") == true
     }
-    runJS("window.setF1Profile(" .. toJSON(payload) .. ")")
+    runJS("if (typeof window.setF1Profile === 'function') window.setF1Profile(" .. toJSON(payload) .. ")")
+end
+
+local function requestStats()
+    if not isElement(localPlayer) then return end
+    triggerServerEvent("requestDataFromServer", localPlayer)
+end
+
+local function requestStatsWithRetry()
+    for _, timer in ipairs(statsRetryTimers) do
+        if isTimer(timer) then killTimer(timer) end
+    end
+    statsRetryTimers = {}
+    requestStats()
+    for _, delay in ipairs({500, 1400, 2800}) do
+        statsRetryTimers[#statsRetryTimers + 1] = setTimer(function()
+            if panelOpen then requestStats() end
+        end, delay, 1)
+    end
 end
 
 local function openPanel()
@@ -43,7 +63,7 @@ local function openPanel()
         runJS("window.openF1Animation()")
         updateProfile()
     end
-    triggerServerEvent("requestDataFromServer", localPlayer)
+    requestStatsWithRetry()
 end
 
 local function closePanel()
@@ -72,7 +92,7 @@ addEventHandler("onClientBrowserDocumentReady", browser, function()
         guiSetVisible(browserGUI, true)
         runJS("window.openF1Animation()")
         updateProfile()
-        triggerServerEvent("requestDataFromServer", localPlayer)
+        requestStatsWithRetry()
     end
 end)
 
@@ -85,14 +105,40 @@ applyStatsToBrowser = function(data)
     if browserReady and isElement(browser) then
         local payload = toJSON(data)
         if payload then
-            runJS("if (typeof window.setF1Data === 'function') { window.setF1Data(" .. payload .. "); }")
+            runJS("if (typeof window.setF1Data === 'function') window.setF1Data(" .. payload .. ");")
+            runJS("if (typeof window.setF1Profile === 'function') window.setF1Profile(" .. toJSON({
+                name = data.PlayerName or getPlayerName(localPlayer),
+                id = data.PlayerID or getElementData(localPlayer, "ID") or "-",
+                model = tonumber(data.Skin) or nil,
+                logged = true
+            }) .. ");")
         end
     end
 end
 
 addEvent("SendDataToClientForStats", true)
 addEventHandler("SendDataToClientForStats", root, function(data)
+    outputDebugString("[4L]Panel: stats response received on client; payload=" .. (type(data) == "table" and tostring(#(data or {})) or tostring(type(data))), 3)
     applyStatsToBrowser(data)
+end)
+
+addEvent("f1:browserDebug", true)
+addEventHandler("f1:browserDebug", root, function(message)
+    outputDebugString("[4L]Panel CEF: " .. tostring(message), 3)
+end)
+
+addEventHandler("onClientPlayerSpawn", localPlayer, function()
+    if panelOpen then
+        setTimer(requestStats, 500, 1)
+        setTimer(updateProfile, 700, 1)
+    end
+end)
+
+addEventHandler("onClientElementDataChange", localPlayer, function(dataName)
+    if dataName == "loggedIn" and getElementData(localPlayer, "loggedIn") == true then
+        setTimer(requestStats, 300, 1)
+        setTimer(updateProfile, 500, 1)
+    end
 end)
 
 addEvent("CloseNameDialog", true)
@@ -108,7 +154,7 @@ addEventHandler("f1:cefReady", root, function()
     if panelOpen then
         guiSetVisible(browserGUI, true)
         runJS("window.openF1Animation()")
-        triggerServerEvent("requestDataFromServer", localPlayer)
+        requestStatsWithRetry()
     end
 end)
 

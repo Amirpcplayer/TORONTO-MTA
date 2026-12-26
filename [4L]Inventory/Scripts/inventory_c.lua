@@ -262,30 +262,22 @@ local function getInventorySlotFromElement(element)
 	return IsSlot[element] and tonumber(IsSlot[element]) or nil
 end
 
+-- Track the hovered slot without replacing its background image.
+-- Swapping parent images on mouse enter can cover the child item icon in MTA GUI.
 addEventHandler("onClientMouseEnter", root, function()
 	local slotID = getInventorySlotFromElement(source)
 	if not slotID then return end
-	local background = SlotBG[slotID]
-	if isElement(background) then
-		guiStaticImageLoadImage(background, "assets/Green.png")
-	end
 	if not attachedGUI then
 		occupiedSlot = slotID
-		occupiedGUI = background
+		occupiedGUI = SlotBG[slotID]
 	end
 end)
 
 addEventHandler("onClientMouseLeave", root, function()
 	local slotID = getInventorySlotFromElement(source)
-	if slotID then
-		local background = SlotBG[slotID]
-		if isElement(background) then
-			guiStaticImageLoadImage(background, "assets/Item.png")
-		end
-		if not attachedGUI and occupiedSlot == slotID then
-			occupiedGUI = nil
-			occupiedSlot = nil
-		end
+	if slotID and not attachedGUI and occupiedSlot == slotID then
+		occupiedGUI = nil
+		occupiedSlot = nil
 	end
 
 	if source == InventoryBG then

@@ -56,10 +56,9 @@ addEventHandler("requestDataFromServer",root,function()
     local needed=nextLevel>=20 and nextLevel*3 or nextLevel*2
     local spawns={[0]="Civilian",[1]="Fac/Fam",[2]="House"}
     local epic=num("pEpic")
-    local savedSkin = factionID>0 and num("pFactionSkin") or num("pSkin")
-    if savedSkin<1 or savedSkin>312 then
-        savedSkin=tonumber(getElementModel(player)) or 0
-    end
+    local savedSkin = factionID>0 and num("pFactionSkin") or 0
+    if savedSkin<1 or savedSkin>312 then savedSkin=num("pSkin") end
+    if savedSkin<1 or savedSkin>312 then savedSkin=tonumber(getElementModel(player)) or 0 end
     local data={
         ["PlayerName"]=getPlayerName(player),
         ["PlayerID"]=tostring(getData("pID",getElementData(player,"ID") or "-")),

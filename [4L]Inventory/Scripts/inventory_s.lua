@@ -136,33 +136,83 @@ local function ensureInventoryColumns(onReady)
 	return true
 end
 
+local inventoryLoading = {}
+local pendingInventoryOpen = {}
+
+local function sendInventoryToPlayer(thePlayer)
+	if not isElement(thePlayer) or getElementData(thePlayer,"loggedIn") ~= true or type(Inv[thePlayer]) ~= "table" then return false end
+	if InvTimer[thePlayer] then
+		notfSys:addNotification(thePlayer,"Lotfan Spam Nakonid!","warning")
+		return false
+	end
+	InvTimer[thePlayer] = setTimer(function(player)
+		InvTimer[player] = nil
+	end,4000,1,thePlayer)
+	triggerClientEvent("ShowInventoryForPlayer",thePlayer,thePlayer,Inv[thePlayer],nil,Inv[thePlayer])
+	return true
+end
+
 local function loadInventoryForPlayer(thePlayer)
-	if not isElement(thePlayer) then return end
+	if not isElement(thePlayer) or getElementData(thePlayer,"loggedIn") ~= true then return false end
+	if inventoryLoading[thePlayer] then return true end
 	local ownerID = accSys:GetPlayerData(thePlayer,"pID")
-	if not ownerID then return end
+	if not ownerID then
+		outputDebugString("[4L]Inventory: pID unavailable while loading "..getPlayerName(thePlayer),2)
+		return false
+	end
+	local connection = accSys:getMySQLC()
+	if not connection then
+		outputDebugString("[4L]Inventory: MySQL connection unavailable while loading "..getPlayerName(thePlayer),1)
+		return false
+	end
 
-	dbQuery(function(queryHandle, player)
-		local result = dbPoll(queryHandle, 0)
+	inventoryLoading[thePlayer] = true
+	local query = dbQuery(function(queryHandle, player)
+		local result, numrows = dbPoll(queryHandle, 0)
+		inventoryLoading[player] = nil
 		if not isElement(player) then return end
-
-		Inv[player] = {}
-		for i=1,30 do
-			Inv[player][i] = { Item = 0, Amount = 0 }
+		if type(result) ~= "table" then
+			outputDebugString("[4L]Inventory: SELECT inventory failed for "..getPlayerName(player)..": "..tostring(numrows),1)
+			return
 		end
 
-		if type(result) == "table" and result[1] then
-			local row = result[1]
+		local row = result[1]
+		if not row then
+			outputDebugString("[4L]Inventory: no inventory row found for pID "..tostring(ownerID).."; creating an empty row.",2)
+			if not dbExec(connection,"INSERT IGNORE INTO inventory (InvOwner) VALUES (?)",ownerID) then
+				outputDebugString("[4L]Inventory: could not create inventory row for pID "..tostring(ownerID),1)
+				return
+			end
 			for i=1,30 do
-				Inv[player][i].Item = tonumber(row["Item"..i]) or 0
-				Inv[player][i].Amount = tonumber(row["Amount"..i]) or 0
-				if Inv[player][i].Amount <= 0 then
-					Inv[player][i].Item = 0
-					Inv[player][i].Amount = 0
-				end
+				Inv[player] = Inv[player] or {}
+				Inv[player][i] = {Item=0,Amount=0}
+			end
+		else
+			Inv[player] = {}
+			for i=1,30 do
+				local itemID = tonumber(row["Item"..i]) or 0
+				local amount = tonumber(row["Amount"..i]) or 0
+				if itemID <= 0 or amount <= 0 then itemID,amount = 0,0 end
+				Inv[player][i] = {Item=itemID,Amount=amount}
 			end
 		end
-	end, {thePlayer}, accSys:getMySQLC(),
-		"SELECT * FROM inventory WHERE `InvOwner` = ?", ownerID)
+
+		local found = 0
+		for i=1,30 do
+			if Inv[player][i].Item > 0 and Inv[player][i].Amount > 0 then found = found + 1 end
+		end
+		outputDebugString("[4L]Inventory: loaded "..found.." occupied slots for "..getPlayerName(player).." (pID "..tostring(ownerID)..").",3)
+		if pendingInventoryOpen[player] then
+			pendingInventoryOpen[player] = nil
+			sendInventoryToPlayer(player)
+		end
+	end, {thePlayer}, connection, "SELECT * FROM inventory WHERE `InvOwner` = ?", ownerID)
+	if not query then
+		inventoryLoading[thePlayer] = nil
+		outputDebugString("[4L]Inventory: failed to start SELECT query for "..getPlayerName(thePlayer),1)
+		return false
+	end
+	return true
 end
 
 function inventoryStart()
@@ -177,24 +227,29 @@ addEventHandler("onPlayerLoggedIn",root,function()
 	loadInventoryForPlayer(source)
 end)
 
+addEventHandler("onPlayerQuit",root,function()
+	inventoryLoading[source] = nil
+	pendingInventoryOpen[source] = nil
+	if isTimer(InvTimer[source]) then killTimer(InvTimer[source]) end
+	InvTimer[source] = nil
+end)
+
 ensureInventoryColumns(inventoryStart)
 
 addEvent("RequestShowInventory",true)
 addEventHandler("RequestShowInventory",getRootElement(),function()
 	local thePlayer = client
-	if not isElement(thePlayer) or source ~= thePlayer then return end
-	if not InvTimer[thePlayer] then
-		if getElementData(thePlayer,"loggedIn") == true and Inv[thePlayer] then
-			InvTimer[thePlayer] = setTimer(function(thePlayer)
-				InvTimer[thePlayer] = nil
-			end,4000,1,thePlayer)
-			local SendTBL = {}
-			SendTBL[thePlayer] = Inv[thePlayer]
-			triggerClientEvent("ShowInventoryForPlayer",thePlayer,thePlayer,SendTBL,nil,Inv[thePlayer])
-		end
-	else
+	if not isElement(thePlayer) or source ~= thePlayer or getElementData(thePlayer,"loggedIn") ~= true then return end
+	if InvTimer[thePlayer] then
 		notfSys:addNotification(thePlayer,"Lotfan Spam Nakonid!","warning")
+		return
 	end
+	if type(Inv[thePlayer]) ~= "table" then
+		pendingInventoryOpen[thePlayer] = true
+		loadInventoryForPlayer(thePlayer)
+		return
+	end
+	sendInventoryToPlayer(thePlayer)
 end)
 
 addEvent("BazKonPanelInv",true)

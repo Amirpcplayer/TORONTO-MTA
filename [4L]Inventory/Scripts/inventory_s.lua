@@ -1919,7 +1919,7 @@ setElementData(semsar,"PedGM",true)
 
 addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,slot)
 	if not isElement(thePlayer) or not Inv[thePlayer] then return end
-	local usedItemID = tonumber(elementID[source])
+	local usedItemID = tonumber(ItemID) or tonumber(elementID[source])
 	if not usedItemID then return end
 
 	if elementID[source] == 1 then
@@ -2082,9 +2082,14 @@ addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,slot)
 		local rotation = getPedRotation(thePlayer)
 		local bombX = px - math.sin(math.rad(rotation)) * 1.5
 		local bombY = py + math.cos(math.rad(rotation)) * 1.5
-		local groundZ = getGroundPosition(bombX,bombY,pz + 1)
-		if not groundZ or groundZ <= 0 then
-			groundZ = pz - 1
+		-- Find the floor with a server-side raycast (getGroundPosition is client-side).
+		local hitGround,_,_,groundZ = processLineOfSight(
+			bombX,bombY,pz + 1,
+			bombX,bombY,pz - 10,
+			true,true,true,true,true,false,false,false,thePlayer
+		)
+		if not hitGround or not groundZ then
+			groundZ = pz - 0.9
 		end
 
 		local bombObject = createObject(1654,bombX,bombY,groundZ - 0.12,0,0,rotation)

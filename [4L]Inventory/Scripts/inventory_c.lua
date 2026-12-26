@@ -421,7 +421,7 @@ end)
 
 
 bindKey("mouse1","down",function()
-	if not attachedGUI and occupiedSlot and tonumber(occupiedSlot) and tonumber(occupiedSlot) >= 1 then
+	if occupiedGUI and not attachedGUI and guiGetProperty(ActionsBG,"Visible") == "False" and occupiedSlot and tonumber(occupiedSlot) and tonumber(occupiedSlot) >= 1 then
 		local slotID = tonumber(occupiedSlot)
 		if tonumber(items[slotID]) and tonumber(items[slotID]) > 0 and guiGetProperty(InventoryBG,"Visible") == "True" then
 			local cursorX,cursorY = getCursorPosition()

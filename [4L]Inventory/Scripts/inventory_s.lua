@@ -2259,6 +2259,15 @@ addEventHandler ("onPlayerWeaponFire", root, function (weapon, endX, endY, endZ,
 				setElementData(thePlayer,"specialBullet",nil)
 			end
 		end
+		if getElementType(hit) == "player" and getElementData(thePlayer,"fireBullet") == true then
+			setPedOnFire(hit,true)
+			setElementData(thePlayer,"fireBullet",nil)
+			setTimer(function(target)
+				if isElement(target) and getElementType(target) == "player" then
+					setPedOnFire(target,false)
+				end
+			end,5000,1,hit)
+		end
 		if getElementType(hit) == "player" then
 			if getElementData(thePlayer,"poisonBullet") == true then
 				if poison[hit] then

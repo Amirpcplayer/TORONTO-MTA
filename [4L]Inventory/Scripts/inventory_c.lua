@@ -369,7 +369,7 @@ addEventHandler("onClientGUIClick",getRootElement(),function(button)
 					guiSetProperty(ActionsBG,"AlwaysOnTop","True")
 					ActionSlot = IsSlot[source]
 					guiSetText(UseItemx,"Use")
-					if fishes[ClientTable[TPlayer][tonumber(ActionSlot)]["Item"]] then
+					if fishes[ClientTable[TPlayer][tonumber(ActionSlot)]["Item"]] or tonumber(ClientTable[TPlayer][tonumber(ActionSlot)]["Item"]) == 11 then
 						guiSetText(UseItemx,"Sell")
 					elseif Gens[ClientTable[TPlayer][tonumber(ActionSlot)]["Item"]] then
 						guiSetText(UseItemx,"Forosh")

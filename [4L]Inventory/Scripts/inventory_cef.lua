@@ -44,6 +44,9 @@ addEventHandler("ShowInventoryForPlayer", localPlayer, function(thePlayer, inven
 		inventoryOpen = true
 		guiSetVisible(browserGUI, true)
 		showCursor(true)
+		setElementData(localPlayer, "disAll", true)
+		showChat(false)
+		setPlayerHudComponentVisible("radar", false)
 		guiBringToFront(browserGUI)
 	end
 end)
@@ -90,8 +93,5 @@ bindKey("F2", "down", function()
 		closeInventory()
 	else
 		triggerServerEvent("RequestShowInventory", localPlayer, localPlayer)
-		setElementData(localPlayer, "disAll", true)
-		showChat(false)
-		setPlayerHudComponentVisible("radar", false)
 	end
 end)

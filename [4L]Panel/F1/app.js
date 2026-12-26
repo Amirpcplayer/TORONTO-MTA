@@ -41,8 +41,8 @@ window.setF1Data=data=>{
   const node=$(ids[index]);
   if(node){node.textContent=String(value);rendered++;}
  });
- callLua("f1:browserDebug","setF1Data received flat array; fields="+data.length+", rendered="+rendered+", skin="+String(data[2]));
- callLua("f1:cefRendered",rendered,String(data[2]));
+ callLua("f1:browserDebug","setF1Data received profile payload; fields="+values.length+", rendered="+rendered+", skin="+String(values[2]));
+ callLua("f1:cefRendered",rendered,String(values[2]));
 };
 window.setF1Profile=data=>{
  $("playerName").textContent=data?.name||"—";

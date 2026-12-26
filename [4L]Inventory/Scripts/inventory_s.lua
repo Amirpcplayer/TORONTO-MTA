@@ -3993,7 +3993,7 @@ function Give4F(thePlayer)
 		else
 			sendPlayerMessage("#FF0000[Error]:#FFFFFF Shoma Slot Kafi Dar Inventory Nadarid!",thePlayer)
 		end
-        destroyElement(pObject4)
+        if pObject4 and isElement(pObject4) then destroyElement(pObject4) ; pObject4 = nil end
         Shift4 = true
     end
     if Shift4 == true then 
@@ -4044,7 +4044,7 @@ function Give5F(thePlayer)
 		else
 			sendPlayerMessage("#FF0000[Error]:#FFFFFF Shoma Slot Kafi Dar Inventory Nadarid!",thePlayer)
 		end
-        destroyElement(pObject5)
+        if pObject5 and isElement(pObject5) then destroyElement(pObject5) ; pObject5 = nil end
         Shift5 = true
     end
     if Shift5 == true then 
@@ -4094,7 +4094,7 @@ function Give6F(thePlayer)
 		else
 			sendPlayerMessage("#FF0000[Error]:#FFFFFF Shoma Slot Kafi Dar Inventory Nadarid!",thePlayer)
 		end
-        destroyElement(pObject6)
+        if pObject6 and isElement(pObject6) then destroyElement(pObject6) ; pObject6 = nil end
         Shift6 = true
     end
     if Shift6 == true then 
@@ -4144,7 +4144,7 @@ function Give7F(thePlayer)
 		else
 			sendPlayerMessage("#FF0000[Error]:#FFFFFF Shoma Slot Kafi Dar Inventory Nadarid!",thePlayer)
 		end
-        destroyElement(pObject7)
+        if pObject7 and isElement(pObject7) then destroyElement(pObject7) ; pObject7 = nil end
         Shift7 = true
     end
     if Shift7 == true then 
@@ -4194,7 +4194,7 @@ function Give8F(thePlayer)
 		else
 			sendPlayerMessage("#FF0000[Error]:#FFFFFF Shoma Slot Kafi Dar Inventory Nadarid!",thePlayer)
 		end
-        destroyElement(pObject8)
+        if pObject8 and isElement(pObject8) then destroyElement(pObject8) ; pObject8 = nil end
         Shift8 = true
     end
     if Shift8 == true then 
@@ -4246,7 +4246,7 @@ function Give9F(thePlayer)
 		else
 			sendPlayerMessage("#FF0000[Error]:#FFFFFF Shoma Slot Kafi Dar Inventory Nadarid!",thePlayer)
 		end
-        destroyElement(pObject9)
+        if pObject9 and isElement(pObject9) then destroyElement(pObject9) ; pObject9 = nil end
         Shift9 = true
     end
     if Shift9 == true then 
@@ -4296,7 +4296,7 @@ function Give10F(thePlayer)
 		else
 			sendPlayerMessage("#FF0000[Error]:#FFFFFF Shoma Slot Kafi Dar Inventory Nadarid!",thePlayer)
 		end
-        destroyElement(pObject10)
+        if pObject10 and isElement(pObject10) then destroyElement(pObject10) ; pObject10 = nil end
         Shift10 = true
     end
     if Shift10 == true then 
@@ -4346,7 +4346,7 @@ function Give11F(thePlayer)
 		else
 			sendPlayerMessage("#FF0000[Error]:#FFFFFF Shoma Slot Kafi Dar Inventory Nadarid!",thePlayer)
 		end
-        destroyElement(pObject11)
+        if pObject11 and isElement(pObject11) then destroyElement(pObject11) ; pObject11 = nil end
         Shift11 = true
     end
     if Shift11 == true then 
@@ -4448,7 +4448,7 @@ function Give13F(thePlayer)
 		else
 			sendPlayerMessage("#FF0000[Error]:#FFFFFF Shoma Slot Kafi Dar Inventory Nadarid!",thePlayer)
 		end
-        destroyElement(pObject13)
+        if pObject13 and isElement(pObject13) then destroyElement(pObject13) ; pObject13 = nil end
         Shift13 = true
     end
     if Shift13 == true then 
@@ -4498,7 +4498,7 @@ function Give14F(thePlayer)
 		else
 			sendPlayerMessage("#FF0000[Error]:#FFFFFF Shoma Slot Kafi Dar Inventory Nadarid!",thePlayer)
 		end
-        destroyElement(pObject14)
+        if pObject14 and isElement(pObject14) then destroyElement(pObject14) ; pObject14 = nil end
         Shift14 = true
     end
     if Shift14 == true then 
@@ -4548,7 +4548,7 @@ function Give15F(thePlayer)
 		else
 			sendPlayerMessage("#FF0000[Error]:#FFFFFF Shoma Slot Kafi Dar Inventory Nadarid!",thePlayer)
 		end
-        destroyElement(pObject15)
+        if pObject15 and isElement(pObject15) then destroyElement(pObject15) ; pObject15 = nil end
         Shift15 = true
     end
     if Shift15 == true then 
@@ -4598,7 +4598,7 @@ function Give16F(thePlayer)
 		else
 			sendPlayerMessage("#FF0000[Error]:#FFFFFF Shoma Slot Kafi Dar Inventory Nadarid!",thePlayer)
 		end
-        destroyElement(pObject16)
+        if pObject16 and isElement(pObject16) then destroyElement(pObject16) ; pObject16 = nil end
         Shift16 = true
     end
     if Shift16 == true then 
@@ -4650,7 +4650,7 @@ function Give17F(thePlayer)
 		else
 			sendPlayerMessage("#FF0000[Error]:#FFFFFF Shoma Slot Kafi Dar Inventory Nadarid!",thePlayer)
 		end
-        destroyElement(pObject17)
+        if pObject17 and isElement(pObject17) then destroyElement(pObject17) ; pObject17 = nil end
         Shift17 = true
     end
     if Shift17 == true then 
@@ -4700,7 +4700,7 @@ function Give18F(thePlayer)
 		else
 			sendPlayerMessage("#FF0000[Error]:#FFFFFF Shoma Slot Kafi Dar Inventory Nadarid!",thePlayer)
 		end
-        destroyElement(pObject18)
+        if pObject18 and isElement(pObject18) then destroyElement(pObject18) ; pObject18 = nil end
         Shift18 = true
     end
     if Shift18 == true then 
@@ -4750,7 +4750,7 @@ function Give19F(thePlayer)
 		else
 			sendPlayerMessage("#FF0000[Error]:#FFFFFF Shoma Slot Kafi Dar Inventory Nadarid!",thePlayer)
 		end
-        destroyElement(pObject19)
+        if pObject19 and isElement(pObject19) then destroyElement(pObject19) ; pObject19 = nil end
         Shift19 = true
     end
     if Shift19 == true then 

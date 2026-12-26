@@ -50,6 +50,15 @@ local function clearKnockTimer(player)
 	knockTimers[player] = nil
 end
 
+local function getPlayerSpawnSkin(player)
+	local factionID = tonumber(accSys:GetPlayerData(player,"pFaction")) or 0
+	local skinKey = factionID >= 1 and "pFactionSkin" or "pSkin"
+	local skin = tonumber(accSys:GetPlayerData(player,skinKey)) or 0
+	if skin <= 0 then skin = tonumber(accSys:GetPlayerData(player,"pSkin")) or 0 end
+	if skin <= 0 then skin = getElementModel(player) end
+	return skin
+end
+
 local function setNormalNametag(player)
 	local factionID = tonumber(accSys:GetPlayerData(player,"pFaction")) or 0
 	setPlayerNametagText(player,getPlayerName(player).."("..tostring(getElementData(player,"ID") or "?")..")")
@@ -91,8 +100,7 @@ local function startKnock(player,duration)
 	local x,y,z = getElementPosition(player)
 	local _,_,rotation = getElementRotation(player)
 	local factionID = tonumber(accSys:GetPlayerData(player,"pFaction")) or 0
-	local skin = tonumber(accSys:GetPlayerData(player,factionID >= 1 and "pFactionSkin" or "pSkin")) or getElementModel(player)
-	if skin <= 0 then skin = getElementModel(player) end
+	local skin = getPlayerSpawnSkin(player)
 	local interior,dimension,team = getElementInterior(player),getElementDimension(player),getPlayerTeam(player)
 
 	triggerClientEvent(player,"Mord",player,player,player,duration)
@@ -166,7 +174,7 @@ addEventHandler("onPlayerLoggedIn",root,function()
 			triggerClientEvent(p,"Mord",p,p,p,duration)
 			local x,y,z = 2002.6,-1445,13.5
 			fadeCamera(p,false,0.1)
-			spawnPlayer(p,x,y,z,135,tonumber(accSys:GetPlayerData(p,"pFactionSkin")) or tonumber(accSys:GetPlayerData(p,"pSkin")) or getElementModel(p),0,0)
+			spawnPlayer(p,x,y,z,135,getPlayerSpawnSkin(p),0,0)
 			setElementDimension(p,0)
 			setElementInterior(p,0)
 			setCameraTarget(p,p)
@@ -364,7 +372,7 @@ local function adminReviveCommand(admin, commandName, targetArg)
 	local interior = getElementInterior(target)
 	local dimension = getElementDimension(target)
 	local factionID = tonumber(accSys:GetPlayerData(target,"pFaction")) or 0
-	local skin = tonumber(accSys:GetPlayerData(target, factionID >= 1 and "pFactionSkin" or "pSkin")) or getElementModel(target)
+	local skin = getPlayerSpawnSkin(target)
 	local team = getPlayerTeam(target)
 
 	-- Restore the player in the same world location, immediately.
@@ -390,7 +398,7 @@ local function adminReviveCommand(admin, commandName, targetArg)
 		-- ICA member nametags are white in the current faction setup.
 		setPlayerNametagColor(target,255,255,255)
 	elseif Faction[factionID] then
-		setPlayerNametagColor(target,Faction[factionID][3],Faction[factionID][4],Faction[factionID][5])
+		setPlayerNametagColor(target,Faction[factionID][1],Faction[factionID][2],Faction[factionID][3])
 	end
 
 	triggerClientEvent(target,"ReviveShodCancelKon",target,target,target)

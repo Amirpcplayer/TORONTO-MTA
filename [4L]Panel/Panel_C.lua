@@ -49,7 +49,9 @@ local opened=false
 local page="shop"
 local statsData={}
 local colorPickerPending=false
-local nameWindow,nameEdit
+local nameDialogOpen=false
+local nameDialog={x=(sx-500)/2,y=(sy-210)/2,w=500,h=210}
+local nameEdit
 
 -- Custom font used by all DX-drawn text in the F1 profile panel.
 local profileFont = dxCreateFont("Fonts/Bold.otf", 14, false, "antialiased") or "default-bold"
@@ -137,6 +139,9 @@ local function renderPanel()
         end
     end
 
+    if nameDialogOpen then
+        dxDrawImage(nameDialog.x,nameDialog.y,nameDialog.w,nameDialog.h,"Imgs/CName.png")
+    end
 end
 addEventHandler("onClientRender",root,renderPanel)
 
@@ -161,23 +166,18 @@ local function validName(name)
     for c in name:gmatch(".") do if not allowedChars[c] then return false end end
     return true
 end
+local function closeNameDialog()
+    nameDialogOpen=false
+    if isElement(nameEdit) then destroyElement(nameEdit) end
+    nameEdit=nil
+end
 local function openNameDialog()
-    if isElement(nameWindow) then destroyElement(nameWindow) end
-    nameWindow=guiCreateWindow((sx-430)/2,(sy-190)/2,430,190,"Change Name",false)
-    guiWindowSetSizable(nameWindow,false)
-    nameEdit=guiCreateEdit(18,42,394,34,"",false,nameWindow)
-    local check=guiCreateButton(18,105,190,42,"Check Name",false,nameWindow)
-    local change=guiCreateButton(222,105,190,42,"Change Name",false,nameWindow)
-    addEventHandler("onClientGUIClick",check,function()
-        local value=guiGetText(nameEdit)
-        if validName(value) then triggerServerEvent("RequestCheckName",localPlayer,value)
-        else exports["[4L]Notification"]:addNotification("* Name is invalid! *","error") end
-    end,false)
-    addEventHandler("onClientGUIClick",change,function()
-        local value=guiGetText(nameEdit)
-        if validName(value) then triggerServerEvent("RequestChangeName",localPlayer,value)
-        else exports["[4L]Notification"]:addNotification("* Name is invalid! *","error") end
-    end,false)
+    closeNameDialog()
+    nameDialogOpen=true
+    nameEdit=guiCreateEdit(nameDialog.x+20,nameDialog.y+99,460,38,"",false)
+    guiEditSetMaxLength(nameEdit,22)
+    guiBringToFront(nameEdit)
+    guiSetInputMode("no_binds_when_editing")
 end
 
 local function chooseShop(id)
@@ -193,6 +193,21 @@ local function chooseShop(id)
 end
 addEventHandler("onClientClick",root,function(button,state,mx,my)
     if not opened or button~="left" or state~="down" then return end
+    if nameDialogOpen then
+        local x,y=nameDialog.x,nameDialog.y
+        if mx>=x+18 and mx<=x+152 and my>=y+153 and my<=y+200 then
+            local value=guiGetText(nameEdit)
+            if validName(value) then triggerServerEvent("RequestChangeName",localPlayer,value)
+            else exports["[4L]Notification"]:addNotification("* Name is invalid! *","error") end
+        elseif mx>=x+159 and mx<=x+296 and my>=y+153 and my<=y+200 then
+            local value=guiGetText(nameEdit)
+            if validName(value) then triggerServerEvent("RequestCheckName",localPlayer,value)
+            else exports["[4L]Notification"]:addNotification("* Name is invalid! *","error") end
+        elseif mx>=x+456 and mx<=x+500 and my>=y+176 and my<=y+210 then
+            closeNameDialog()
+        end
+        return
+    end
     if page=="shop" then
         if hit(UI.settingButton,mx,my) then page="settings"; playSound("Sounds/Click.mp3"); return end
         for _,item in ipairs(UI.shop) do
@@ -225,14 +240,14 @@ local function toggleF1()
         triggerServerEvent("requestDataFromServer",localPlayer)
         setElementData(localPlayer,"disAll",true); showChat(false); setPlayerHudComponentVisible("radar",false)
     else
-        if isElement(nameWindow) then destroyElement(nameWindow); nameWindow=nil end
+        closeNameDialog()
         setElementData(localPlayer,"disAll",false); showChat(true); setPlayerHudComponentVisible("radar",true)
     end
 end
 bindKey("F1","down",toggleF1)
 addEventHandler("onClientKey",root,function(key,press)
     if opened and press and key=="escape" then
-        if isElement(nameWindow) then destroyElement(nameWindow); nameWindow=nil
+        if nameDialogOpen then closeNameDialog()
         else toggleF1() end
         cancelEvent()
     end

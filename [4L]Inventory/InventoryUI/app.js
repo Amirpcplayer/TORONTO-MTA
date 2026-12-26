@@ -19,6 +19,7 @@ function notifyMTA(eventName, ...args) {
 }
 
 window.setInventory = function(data) {
+    console.log("[INV DEBUG] Raw CEF data:", JSON.stringify(data));
     inventory = Array.isArray(data)
         ? data
         : (data && typeof data === "object"
@@ -36,6 +37,7 @@ window.setInventory = function(data) {
         const id = Number(item.Item ?? item.item ?? item[1]) || 0;
         const amount = Number(item.Amount ?? item.amount ?? item[2]) || 0;
         const filled = id > 0 && amount > 0;
+        console.log("[INV DEBUG] Slot", i, "ID:", id, "Amount:", amount, "Filled:", filled);
         if (filled) occupied++;
 
         const cell = document.createElement("button");

@@ -1808,60 +1808,52 @@ addEventHandler("onResourceStart", getResourceRootElement(), function(rs)
 end)
 
 function findPlayer(gettedBy,partofname,optional)
-	if gettedBy and partofname then
-		matches = {} 
-	local player = getPlayerFromName ( tostring(partofname) )
-        if player then
-            return player
-        end
-		if partofname ~= "" then
-			if tonumber(partofname) then
-				for _,v in pairs(getElementsByType("player") ) do 
-					if not getElementData(v,"vanishmode") then
-						if getElementData(v,"loggedIn") == true and tonumber(getElementData(v,"ID")) == tonumber(partofname) then 
-							table.insert(matches,v) 
-						end 
-					end
-				end
-			elseif type(partofname) == "string" then
-				for _,v in pairs(getElementsByType("player") ) do 
-					if not getElementData(v,"vanishmode") then
-						if getElementData(v,"loggedIn") == true and string.find(string.lower(getPlayerName(v)),string.lower(partofname)) then 
-							table.insert(matches,v) 
-						end 
-					end
-				end 
+	if not isElement(gettedBy) or getElementType(gettedBy) ~= "player" or partofname == nil then
+		return false
+	end
+
+	local query = tostring(partofname)
+	if query == "" then return false end
+
+	local direct = getPlayerFromName(query)
+	if direct and isElement(direct)
+		and getElementData(direct,"loggedIn") == true
+		and not getElementData(direct,"vanishmode") then
+		return direct
+	end
+
+	local matches = {}
+	local numericID = tonumber(query)
+	local loweredQuery = string.lower(query)
+
+	for _,player in ipairs(getElementsByType("player")) do
+		if getElementData(player,"loggedIn") == true
+			and not getElementData(player,"vanishmode") then
+			local matched = false
+			if numericID then
+				matched = tonumber(getElementData(player,"ID")) == numericID
 			else
-				return false
+				matched = string.find(string.lower(getPlayerName(player)),loweredQuery,1,true) ~= nil
 			end
+			if matched then matches[#matches + 1] = player end
 		end
-		
-		if #matches > 0 then
-			if #matches > 10 then
-				if not optional then
-					sendPlayerMessage("ff0000Tedade Player Haye Peyda Shode Bishtar Az 10 ta Ast!",gettedBy,255,255,255,true)
-				end
-				return false
-			elseif #matches < 11 and #matches < 1 then
-				if not optional then
-					sendPlayerMessage("ff0000[Information]:#ffffff Tedad Player Haye Peyda Shode Ba In Esm:",gettedBy,255,255,255,true)
-					for i=1,#matches do
-						sendPlayerMessage("#00ff00["..i.."]:#ffffff Name: "..getPlayerName(matches[1]).."(ID: "..playerID[getPlayerFromName(getPlayerName(matches[1]))]..")",gettedBy,255,255,255,true)
-						
-						break;
-					end
-				end
-				return false
-			else  
-				return matches[1] 
-			end 
-		else
-			if not optional then
-				sendPlayerMessage("#ff0000In Player Dar Server Hozoor Nadarad!",gettedBy,255,255,255,true)
+	end
+
+	if #matches == 1 then
+		return matches[1]
+	elseif #matches > 1 then
+		if not optional then
+			sendPlayerMessage("#ff0000Chand player ba in esm peyda shod. Lotfan ID ya esm daghigh-tar vared konid:",gettedBy,255,255,255,true)
+			for index,player in ipairs(matches) do
+				local id = getElementData(player,"ID") or "?"
+				sendPlayerMessage("#00ff00["..index.."] #ffffff"..getPlayerName(player).." (ID: "..tostring(id)..")",gettedBy,255,255,255,true)
 			end
-			return false
 		end
 		return false
+	end
+
+	if not optional then
+		sendPlayerMessage("#ff0000In Player Dar Server Hozoor Nadarad!",gettedBy,255,255,255,true)
 	end
 	return false
 end

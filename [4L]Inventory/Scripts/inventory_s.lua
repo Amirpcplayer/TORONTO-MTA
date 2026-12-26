@@ -128,7 +128,7 @@ local function ensureInventoryColumns(onReady)
 			end
 		end
 		if type(onReady) == "function" then onReady() end
-	end, connection, "SHOW COLUMNS FROM inventory")
+	end, {}, connection, "SHOW COLUMNS FROM inventory")
 	if not queryHandle then
 		outputDebugString("[4L]Inventory: Failed to start slot migration query.", 1)
 		return false

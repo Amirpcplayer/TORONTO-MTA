@@ -10,8 +10,8 @@ local UI = {
     statsBg={x=0.035,y=0.255,w=0.30,h=0.68},
     shopBg={x=0.36,y=0.255,w=0.60,h=0.68},
     settingBg={x=0.36,y=0.255,w=0.60,h=0.68},
-    settingButton={x=0.84,y=0.055,w=0.105,h=0.075},
-    profileBack={x=0.84,y=0.145,w=0.105,h=0.075},
+    settingButton={x=0.50,y=0.00,w=0.50,h=0.50},
+    profileBack={x=0.50,y=0.50,w=0.50,h=0.50},
     stats={
         {label="Money",key="Money",x=0.055,y=0.285,w=0.25,h=0.043},
         {label="Bank-Money",key="Bank-Money",x=0.055,y=0.342,w=0.25,h=0.043},

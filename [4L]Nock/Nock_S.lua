@@ -240,39 +240,88 @@ addCommandHandler("revive",function(thePlayer,cmd,Name)
 	end
 end)
 
-addCommandHandler("arevive",function(thePlayer,cmd,target)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 1 then
-		if target then
-			taraf = exports["[4L]Core"]:findPlayer(thePlayer,target)
-			if taraf then
-				if getElementData(taraf,"inDie") == true then
-					local xp,yp,zp = getElementPosition(taraf)
-					setElementFrozen(taraf,false)
-					setElementData(taraf,"PedGM",false)
-					toggleAllControls(taraf,true)
-					spawnPlayer(taraf,xp,yp,zp)
-					setCameraTarget(taraf,taraf)
-					setPlayerNametagText(taraf,""..getPlayerName(taraf).."("..getElementData(taraf,"ID")..")")
-					if tonumber(accSys:GetPlayerData(taraf,"pFaction")) == 0 then
-						setPlayerNametagColor(taraf,255,255,255)
-					else
-						setPlayerNametagColor(taraf,Faction[tonumber(accSys:GetPlayerData(taraf,"pFaction"))][3],Faction[tonumber(accSys:GetPlayerData(taraf,"pFaction"))][4],Faction[tonumber(accSys:GetPlayerData(taraf,"pFaction"))][5])
-					end
-					setElementModel(taraf,accSys:GetPlayerData(taraf,"pSkin"))
-					if tonumber(accSys:GetPlayerData(taraf,"pFaction")) >= 1 then
-						setElementModel(taraf,accSys:GetPlayerData(taraf,"pFactionSkin"))
-					else
-						setElementModel(taraf,accSys:GetPlayerData(taraf,"pSkin"))
-					end
-					triggerClientEvent("ReviveShodCancelKon",taraf,taraf,taraf)
-					setElementData(taraf,"inDie",false)
-					outputChatBox("#ff0000(Medic): #ffffffShoma #c1c1c1"..getPlayerName(taraf).." #ffffffRa #00ff00Revive #ffffffKardid",thePlayer,255,255,255,true)
-				else
-					outputChatBox("#ff0000(Error): In Player Zende Ast",thePlayer,255,255,255,true)
+-- Admin instant revive. Supports /arev <ID> and the legacy /arevive alias.
+local function adminReviveCommand(admin, commandName, targetArg)
+	if not isElement(admin) or getElementType(admin) ~= "player" then return end
+	if getElementData(admin,"loggedIn") ~= true then return end
+
+	local adminRank = tonumber(accSys:GetPlayerData(admin,"pAdmin")) or 0
+	if adminRank < 1 then
+		outputChatBox("#ff0000[Error]:#ffffff Shoma dastresi estefade az in dastoor ra nadarid.",admin,255,255,255,true)
+		return
+	end
+
+	local target = false
+	if targetArg and tostring(targetArg) ~= "" then
+		local numericID = tonumber(targetArg)
+		if numericID then
+			for _, player in ipairs(getElementsByType("player")) do
+				if getElementData(player,"loggedIn") == true and tonumber(getElementData(player,"ID")) == numericID then
+					target = player
+					break
 				end
 			end
 		else
-			outputChatBox("Bezan: /"..cmd.." <ID/PartOfName>",thePlayer,255,255,255,true)
+			target = coreSys:findPlayer(admin,tostring(targetArg))
 		end
+	elseif getElementData(admin,"inDie") == true then
+		-- If the admin is knocked and omits the ID, revive themselves.
+		target = admin
+	else
+		outputChatBox("#ff0000[Syntax]:#ffffff /"..commandName.." <ID>",admin,255,255,255,true)
+		return
 	end
-end)
+
+	if not isElement(target) or getElementData(target,"loggedIn") ~= true then
+		outputChatBox("#ff0000[Error]:#ffffff Player peyda nashod.",admin,255,255,255,true)
+		return
+	end
+	if getElementData(target,"inDie") ~= true then
+		outputChatBox("#ff0000[Error]:#ffffff In player dar halate Nock nist.",admin,255,255,255,true)
+		return
+	end
+
+	local x,y,z = getElementPosition(target)
+	local _,_,rotation = getElementRotation(target)
+	local interior = getElementInterior(target)
+	local dimension = getElementDimension(target)
+	local factionID = tonumber(accSys:GetPlayerData(target,"pFaction")) or 0
+	local skin = tonumber(accSys:GetPlayerData(target, factionID >= 1 and "pFactionSkin" or "pSkin")) or getElementModel(target)
+	local team = getPlayerTeam(target)
+
+	-- Restore the player in the same world location, immediately.
+	spawnPlayer(target,x,y,z,rotation,skin,interior,dimension,team)
+	setElementInterior(target,interior)
+	setElementDimension(target,dimension)
+	setElementModel(target,skin)
+	setElementHealth(target,100)
+	setPedArmor(target,0)
+	setElementAlpha(target,255)
+	setElementFrozen(target,false)
+	setElementData(target,"PedGM",false)
+	setElementData(target,"inDie",false)
+	accSys:SetPlayerData(target,"pNock",0)
+	toggleAllControls(target,true)
+	setPedAnimation(target,false)
+	setCameraTarget(target,target)
+	setPlayerNametagText(target,getPlayerName(target).."("..tostring(getElementData(target,"ID") or "?")..")")
+
+	if factionID == 0 then
+		setPlayerNametagColor(target,255,255,255)
+	elseif factionID == 5 then
+		-- ICA member nametags are white in the current faction setup.
+		setPlayerNametagColor(target,255,255,255)
+	elseif Faction[factionID] then
+		setPlayerNametagColor(target,Faction[factionID][3],Faction[factionID][4],Faction[factionID][5])
+	end
+
+	triggerClientEvent(target,"ReviveShodCancelKon",target,target,target)
+	outputChatBox("#00ff00[Admin]:#ffffff "..getPlayerName(target).." revive shod.",admin,255,255,255,true)
+	if target ~= admin then
+		outputChatBox("#00ff00[Admin]:#ffffff Shoma tavasote "..getPlayerName(admin).." revive shodid.",target,255,255,255,true)
+	end
+	outputServerLog("[AREV] "..getPlayerName(admin).." revived "..getPlayerName(target)..".")
+end
+
+addCommandHandler("arev",adminReviveCommand,false,false)
+addCommandHandler("arevive",adminReviveCommand,false,false)

@@ -51,6 +51,9 @@ local statsData={}
 local colorPickerPending=false
 local nameWindow,nameEdit
 
+-- Custom font used by all DX-drawn text in the F1 profile panel.
+local profileFont = dxCreateFont("Fonts/Bold.otf", 14, false, "antialiased") or "default-bold"
+
 local function bounds(r)
     return panel.x+r.x*panel.w,panel.y+r.y*panel.h,r.w*panel.w,r.h*panel.h
 end
@@ -96,7 +99,7 @@ local function drawLabel(label,value,r,hover)
     local x,y,w,h=bounds(r)
     dxDrawText(label..": "..tostring(value or "-"),x+5,y,w-10,h,
         hover and tocolor(90,205,255,255) or tocolor(255,255,255,245),
-        1.05,"default-bold","left","center",true,false,false,true)
+        1.05,profileFont,"left","center",true,false,false,true)
 end
 local function renderPanel()
     if not opened then return end
@@ -121,7 +124,7 @@ local function renderPanel()
             local cx,cy=getCursorPosition()
             local hovered=isCursorShowing() and cx and hit(item,cx*sx,cy*sy)
             dxDrawText(item.label,x,y,w,h,hovered and tocolor(90,205,255,255) or tocolor(255,255,255,245),
-                1.15,"default-bold","center","center",true,false,false,true)
+                1.15,profileFont,"center","center",true,false,false,true)
         end
         drawImage(assets.setting,UI.settingButton)
     else
@@ -131,7 +134,7 @@ local function renderPanel()
             local cx,cy=getCursorPosition()
             local hovered=isCursorShowing() and cx and hit(item,cx*sx,cy*sy)
             dxDrawText(item.label,x,y,w,h,hovered and tocolor(90,205,255,255) or tocolor(255,255,255,245),
-                1.15,"default-bold","center","center",true,false,false,true)
+                1.15,profileFont,"center","center",true,false,false,true)
         end
         drawImage(assets.back,UI.profileBack)
     end

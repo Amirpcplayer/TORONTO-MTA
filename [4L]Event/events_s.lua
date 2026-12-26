@@ -295,6 +295,7 @@ function StopEVENT(thePlayer,cmd)
 	if isEvent then
 		if EventOrganizer == thePlayer or accSys:GetPlayerData(thePlayer,"pAdmin") >= 1 then
 			isEvent = false
+			setElementData(root,"Mafia:PublicEventActive",false,false)
 			EventName = false
 			EventPrize = false
 			EventDesc = false

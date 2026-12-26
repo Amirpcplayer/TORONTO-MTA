@@ -298,7 +298,7 @@ addCommandHandler("revive",function(thePlayer,cmd,Name)
 								if tonumber(accSys:GetPlayerData(getPlayerFromName(Name),"pFaction")) == 0 then
 									setPlayerNametagColor(getPlayerFromName(Name),255,255,255)
 								else
-									setPlayerNametagColor(getPlayerFromName(Name),Faction[tonumber(accSys:GetPlayerData(getPlayerFromName(Name),"pFaction"))][3],Faction[tonumber(accSys:GetPlayerData(getPlayerFromName(Name),"pFaction"))][4],Faction[tonumber(accSys:GetPlayerData(getPlayerFromName(Name),"pFaction"))][5])
+									setPlayerNametagColor(getPlayerFromName(Name),Faction[tonumber(accSys:GetPlayerData(getPlayerFromName(Name),"pFaction"))][1],Faction[tonumber(accSys:GetPlayerData(getPlayerFromName(Name),"pFaction"))][2],Faction[tonumber(accSys:GetPlayerData(getPlayerFromName(Name),"pFaction"))][3])
 								end
 								setElementModel(getPlayerFromName(Name),accSys:GetPlayerData(getPlayerFromName(Name),"pSkin"))
 								if tonumber(accSys:GetPlayerData(getPlayerFromName(Name),"pFaction")) >= 1 then

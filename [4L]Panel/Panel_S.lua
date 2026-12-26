@@ -20,30 +20,52 @@ StatsData = {}
 addEvent("requestDataFromServer",true)
 addEventHandler("requestDataFromServer",root,function()
     local player=client
-    if not isElement(player) or getElementType(player)~="player" then return end
-    if getElementData(player,"loggedIn")~=true then
-        outputDebugString("[4L]Panel: stats request ignored; player is not logged in.",2)
+    if not isElement(player) or getElementType(player)~="player" then
+        outputDebugString("[4L]Panel SERVER: invalid stats requester.",2)
         return
     end
-    local function getData(key,default)
-        local ok,value=pcall(function() return accSys:GetPlayerData(player,key) end)
-        if not ok or value==nil or value==false then return default~=nil and default or "-" end
+    if source~=player then
+        outputDebugString("[4L]Panel SERVER: rejected stats request with mismatched source from "..getPlayerName(player),2)
+        return
+    end
+    if getElementData(player,"loggedIn")~=true then
+        outputDebugString("[4L]Panel SERVER: stats request before login for "..getPlayerName(player),2)
+        return
+    end
+
+    local function readAccount(key)
+        local ok,value=pcall(function()
+            return accSys:GetPlayerData(player,key)
+        end)
+        if not ok then
+            outputDebugString("[4L]Panel SERVER: GetPlayerData error for "..key..": "..tostring(value),1)
+            return nil
+        end
+        if value==false or value==nil then
+            outputDebugString("[4L]Panel SERVER: account field unavailable: "..key.." for "..getPlayerName(player),2)
+            return nil
+        end
         return value
     end
-    local function num(key) return tonumber(getData(key,0)) or 0 end
+    local function number(key,default)
+        local value=tonumber(readAccount(key))
+        if value==nil then return default or 0 end
+        return value
+    end
     local function commas(value)
-        local s=tostring(value or 0)
+        local formatted=tostring(value or 0)
         while true do
-            local changed,count=string.gsub(s,"^(-?%d+)(%d%d%d)","%1,%2")
-            s=changed
+            local changed,count=string.gsub(formatted,"^(-?%d+)(%d%d%d)","%1,%2")
+            formatted=changed
             if count==0 then break end
         end
-        return s
+        return formatted
     end
+
     local factionNames={[1]="PD",[2]="FBI",[3]="NG",[4]="Medic",[5]="ICA",[6]="Training",[7]="News",[9]="Mechanic"}
+    local factionID=number("pFaction",0)
+    local mafiaID=number("pMafia",0)
     local memberships={}
-    local factionID=num("pFaction")
-    local mafiaID=num("pMafia")
     if factionNames[factionID] then memberships[#memberships+1]=factionNames[factionID] end
     if mafiaID>0 then
         local query=dbQuery(accSys:getMySQLC(),"SELECT mName FROM mafia WHERE mID=? LIMIT 1",mafiaID)
@@ -51,33 +73,67 @@ addEventHandler("requestDataFromServer",root,function()
         if rows and rows[1] and rows[1].mName then memberships[#memberships+1]=tostring(rows[1].mName) end
         if query then dbFree(query) end
     end
-    local level=num("pLevel")
+
+    local level=number("pLevel",0)
     local nextLevel=level+1
     local needed=nextLevel>=20 and nextLevel*3 or nextLevel*2
-    local spawns={[0]="Civilian",[1]="Fac/Fam",[2]="House"}
-    local epic=num("pEpic")
-    local savedSkin = factionID>0 and num("pFactionSkin") or 0
-    if savedSkin<1 or savedSkin>312 then savedSkin=num("pSkin") end
-    if savedSkin<1 or savedSkin>312 then savedSkin=tonumber(getElementModel(player)) or 0 end
-    local data={
-        ["PlayerName"]=getPlayerName(player),
-        ["PlayerID"]=tostring(getData("pID",getElementData(player,"ID") or "-")),
-        ["Skin"]=savedSkin,
-        ["Money"]="$"..commas(getData("pMoney",0)),
-        ["Bank-Money"]="$"..commas(getData("pBank",0)),
-        ["Gold"]=commas(getData("pGold",0)),
-        ["Member-ShipDays"]=epic>0 and (epic.." Days") or "No",
-        ["Fac/Fam"]=#memberships>0 and table.concat(memberships," / ") or "Civilian",
-        ["Spawn"]=spawns[num("pSpawn")] or "Civilian",
-        ["Respect"]=num("pRespect").."/"..needed,
-        ["Lvl"]=tostring(level),
-        ["Phone-Number"]=tostring(getData("pNumber","-")),
-        ["Car-Slot"]=tostring(getData("pCarSlot",0)),
-        ["Warns"]=tostring(getData("pWarns",0)).."/3",
-        ["FP"]=tostring(math.max(0,num("pFactionPunish")))
+    local spawnNames={[0]="Civilian",[1]="Fac/Fam",[2]="House"}
+    local epic=number("pEpic",0)
+
+    -- The saved account skin is authoritative; use the live model only as a last resort.
+    local personalSkin=tonumber(readAccount("pSkin"))
+    local factionSkin=tonumber(readAccount("pFactionSkin"))
+    local activeSkin=tonumber(getElementModel(player)) or 0
+    local savedSkin
+    if factionID>0 and factionSkin and factionSkin>=1 and factionSkin<=312 then
+        savedSkin=factionSkin
+    elseif personalSkin and personalSkin>=0 and personalSkin<=312 then
+        savedSkin=personalSkin
+    else
+        savedSkin=activeSkin
+    end
+
+    local accountID=readAccount("pID")
+    if accountID==nil then accountID=getElementData(player,"ID") or "-" end
+    local money="$"..commas(number("pMoney",0))
+    local bank="$"..commas(number("pBank",0))
+    local gold=commas(number("pGold",0))
+    local factionText=#memberships>0 and table.concat(memberships," / ") or "Civilian"
+    local spawnText=spawnNames[number("pSpawn",0)] or "Civilian"
+    local respect=number("pRespect",0).."/"..needed
+    local phone=tostring(readAccount("pNumber") or "-")
+    local carSlots=tostring(number("pCarSlot",0))
+    local warns=tostring(number("pWarns",0)).."/3"
+    local fp=tostring(math.max(0,number("pFactionPunish",0)))
+    local memberText=epic>0 and (epic.." Days") or "No"
+
+    -- Flat numeric array: mirrors the proven Inventory -> CEF transport format.
+    local payload={
+        getPlayerName(player),
+        tostring(accountID),
+        savedSkin,
+        money,
+        bank,
+        gold,
+        tostring(level),
+        factionText,
+        fp,
+        memberText,
+        spawnText,
+        respect,
+        phone,
+        carSlots,
+        warns
     }
-    outputDebugString("[4L]Panel: sending F1 stats to "..getPlayerName(player).." (account ID "..tostring(data.PlayerID)..", skin "..tostring(data.Skin)..").",3)
-    triggerClientEvent(player,"SendDataToClientForStats",player,data)
+
+    outputDebugString("[4L]Panel SERVER: F1 payload for "..getPlayerName(player)
+        .." | accountID="..tostring(accountID)
+        .." | pSkin="..tostring(personalSkin)
+        .." | pFactionSkin="..tostring(factionSkin)
+        .." | activeModel="..tostring(activeSkin)
+        .." | selectedSkin="..tostring(savedSkin)
+        .." | fields="..tostring(#payload),3)
+    triggerClientEvent(player,"SendDataToClientForStats",player,payload)
 end)
 
 addEvent("CarSlot",true)

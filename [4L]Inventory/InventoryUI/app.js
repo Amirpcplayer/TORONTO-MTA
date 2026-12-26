@@ -108,6 +108,7 @@ window.setInventory = function(data) {
     }
 
     console.log("[INV DEBUG] Final occupied slots:", occupied);
+    notifyMTA("inventory:cefDebug", JSON.stringify(data), occupied, JSON.stringify(inventory.slice(0, 6)));
     notifyMTA("inventory:cefRendered", occupied);
 };
 

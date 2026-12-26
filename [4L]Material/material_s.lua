@@ -81,6 +81,7 @@ SpawnKeshtiLoc = {
 	{2926,427,7.19}, -- Rosta 2 Biz
 }
 function SpawnBedeKeshti(thePlayer)
+	setElementData(root,"Mafia:ShipActive",true,false)
    --if accSys:GetPlayerData(thePlayer,"pAdmin") >= 13 then
         --if (thePlayer) then
 			local ShansKeshti = math.random(1,5)
@@ -374,6 +375,7 @@ function SpawnBedeKeshti(thePlayer)
 			destroyElement(kgate)
 			destroyElement(minimarker)
 			destroyElement(hackmarker)
+			setElementData(root,"Mafia:ShipActive",false,false)
 			restartResource(getThisResource()) -- Reastart Resource
 			SendMafia("#FFFF00[Keshti-Alarm] #ffffffKeshti Material Pak Shod!")
 			end, 7100000, 1)
@@ -418,6 +420,9 @@ SpawnAirDrop = {
 MatAir = 0
 
 function SpawnBedeAirDrop()
+	local airDropToken = {}
+	activeMaterialAirDrop = airDropToken
+	setElementData(root,"Mafia:MaterialAirDropActive",true,false)
 	local ShansAirDrop = math.random(1,10)
 	local XAir,YAir,ZAir = SpawnAirDrop[ShansAirDrop][1],SpawnAirDrop[ShansAirDrop][2],SpawnAirDrop[ShansAirDrop][3]
 	local ARBlip = createBlip (XAir,YAir,ZAir,39)--AirDrop Blip
@@ -425,6 +430,7 @@ function SpawnBedeAirDrop()
 	SendMafia("#FF0000[AirDrop-Alarm] #FFFFFFAirDrop Ta #ff00005 Daghighe #ffffffDigar Dar Makan Moshakhas Shode Spawn Khahad Shod!")
 	setTimer( function ()
 		local khodeair = createObject(2903,XAir,YAir,ZAir+100)
+		local collectedMaterials = 0
 		x,y,z = getElementPosition(khodeair)
 		triggerClientEvent("NoorAirDrop",root,root,x,y,z)
 		SendMafia("#FF0000[AirDrop-Alarm] #FFFFFFAirDrop Spawn Shod!")
@@ -439,16 +445,22 @@ function SpawnBedeAirDrop()
 						local x,y,z = getElementPosition(player)
 						local dis = getDistanceBetweenPoints3D(XAir,YAir,ZAir,x,y,z)
 						if dis <= 5 then
-							if MatAir == 50 then
-								destroyElement(khodeair)
-								destroyElement(khodenoor)
-								destroyElement(ARBlip)
+							if collectedMaterials >= 50 then
+								if isElement(khodeair) then destroyElement(khodeair) end
+								if isElement(ARBlip) then destroyElement(ARBlip) end
+								if activeMaterialAirDrop == airDropToken then setElementData(root,"Mafia:MaterialAirDropActive",false,false) end
 							else
 								if accSys:GetPlayerData(player,"bMats") <= 20000 then	
 									accSys:SetPlayerData(player,"kMats",tonumber(accSys:GetPlayerData(player,"kMats"))+1250)
 									accSys:SetPlayerData(player,"bMats",tonumber(accSys:GetPlayerData(player,"bMats"))+1250)
 									outputChatBox("#00ff00[Tavajoh]#ffffff: #ffffffShoma Ba #00ff00Movafaghiat #ffffff1250 #808080Material #ffffffAz In Baste Ra Bardashtid!",player,255,255,255,true)
-									MatAir = MatAir+1
+									collectedMaterials = collectedMaterials+1
+									if collectedMaterials >= 50 then
+										if isElement(khodeair) then destroyElement(khodeair) end
+										if isElement(ARBlip) then destroyElement(ARBlip) end
+										if isTimer(airDropExpiryTimer) then killTimer(airDropExpiryTimer) end
+										if activeMaterialAirDrop == airDropToken then setElementData(root,"Mafia:MaterialAirDropActive",false,false) end
+									end
 								else
 									outputChatBox("#ff0000[Tavajoh]#ffffff: Shoma Bishtar Az In #ff0000Nemitavanid #ffffffMaterial Haml Konid!",player,255,255,255,true)
 								end
@@ -458,6 +470,11 @@ function SpawnBedeAirDrop()
 				end
 			end
 		end)
+		local airDropExpiryTimer = setTimer(function()
+			if isElement(khodeair) then destroyElement(khodeair) end
+			if isElement(ARBlip) then destroyElement(ARBlip) end
+			if activeMaterialAirDrop == airDropToken then setElementData(root,"Mafia:MaterialAirDropActive",false,false) end
+		end,7100000,1)
 	end, 300000, 1)
 end
 addCommandHandler("spawnbedeairdrop",function(thePlayer)
@@ -619,3 +636,13 @@ end,false,false)
 
 ---------- Code By Thunderking ----------
 ---------- Thunderking Always Is Here ----------
+addEventHandler("onResourceStart",resourceRoot,function()
+	setElementData(root,"Mafia:ShipActive",false,false)
+	setElementData(root,"Mafia:MaterialAirDropActive",false,false)
+	activeMaterialAirDrop = nil
+end)
+addEventHandler("onResourceStop",resourceRoot,function()
+	setElementData(root,"Mafia:ShipActive",false,false)
+	setElementData(root,"Mafia:MaterialAirDropActive",false,false)
+	activeMaterialAirDrop = nil
+end)

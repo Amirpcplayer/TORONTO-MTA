@@ -36,9 +36,9 @@ defaultStart = {
 "[MR]Notification","[web]","",
 "AmooThunderking","AntiFlood","AntiLag",
 "ATM","bloom_shader","Bug",
-"vugghavasi","conguard","Dozdi",
-"Drive-By","GanG-1","GanG-2",
-"GanG-3","GanG-4","GanG-5",
+"bugghavasi","conguard","Dozdi",
+"Drive-By",
+
 "GarageM","GozareshBug","ipb",
 "mashrob","Mechanic","MiniMap",
 "parachute","Poop","Report",
@@ -55,7 +55,7 @@ defaultRestart = {
 "[4L]DS","[4L]Event","[4L]Faction",
 "[4L]Faction-Manager","[4L]Gold-System","[4L]GPS",
 "[4L]Hd","[4L]Head","[4L]House",
-"[4L]Hud","[4L]Info","[4L]Inventory",
+"[4L]Hud","[4L]Info","ID","[4L]Inventory",
 "[4L]Job","[4L]KamionMaterial","[4L]License",
 "[4L]Link","[4L]LoadScreen","[4L]Log",
 "[4L]Mafia","[4L]Map","[4L]Material",
@@ -74,8 +74,8 @@ defaultRestart = {
 "AmooThunderking","AntiFlood","AntiLag",
 "ATM","bloom_shader","Bug",
 "bugghavasi","conguard","Dozdi",
-"Drive-By","GanG-1","GanG-2",
-"GanG-3","GanG-4","GanG-5",
+"Drive-By",
+
 "GarageM","GozareshBug","ipb",
 "mashrob","Mechanic","MiniMap",
 "parachute","Poop","Report",
@@ -85,7 +85,7 @@ defaultRestart = {
 models = {
 "[4L]Vehicles","[4L]Skin","[4L]Wheels",
 "[4L]Weapon","[4L]Pickups",
-"[4L]Dance-Floor","[4L]GangSkin","DS",
+"[4L]Dance-Floor","DS",
 "FactionSkins",
 }
 

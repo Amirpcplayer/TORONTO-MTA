@@ -1879,9 +1879,13 @@ addCommandHandler("veh",function(thePlayer,cmd,vehID)
 				local x = x - math.sin ( math.rad ( r ) ) * 3.5
 				local y = y + math.cos ( math.rad ( r ) ) * 3.5
 				local NowCar = createVehicle(finalVeh,x,y,z)
-				setElementRotation(NowCar,0,0,r)
-				isAdminVehicle[NowCar] = true
-				warpPedIntoVehicle(thePlayer,NowCar,0)
+				if isElement(NowCar) then
+					setElementRotation(NowCar,0,0,r)
+					-- Mark only vehicles created by /veh so /dav can target them safely.
+					setElementData(NowCar,"vehCommandSpawned",true,false)
+					isAdminVehicle[NowCar] = true
+					warpPedIntoVehicle(thePlayer,NowCar,0)
+				end
 				sendAdminWarn("Admin #ffa700"..getPlayerName(thePlayer).."#ffffff Mashin ID #ffa700"..finalVeh.." #ffffffRa Spawn Dad.",accSys:GetPlayerData(thePlayer,"pAdmin"))
 				sendPlayerMessage("#00ff00[Vehicles]:#ffffff Shoma Yek Mashin Ba ID #00ff00"..finalVeh.."#ffffff Spawn Kardid!",thePlayer,255,255,255,true)
 			else

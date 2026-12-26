@@ -12,7 +12,7 @@ function render(){
  for(var i=0;i<21;i++){
   var it=items[i],slot=document.createElement("button");slot.type="button";slot.className="slot"+(it&&it.id>0&&it.amount>0?"":" empty")+(selected===i+1?" selected":"");slot.setAttribute("aria-label","Slot "+(i+1));
   var tag=document.createElement("span");tag.className="slot-id";tag.textContent=String(i+1).padStart(2,"0");slot.appendChild(tag);
-  if(it&&it.id>0&&it.amount>0){count++;var img=document.createElement("img");img.src=imagePath(it.id);img.alt="";img.onerror=function(){this.style.display="none";var fallback=document.createElement("span");fallback.className="slot-fallback";fallback.textContent="#"+it.id;slot.appendChild(fallback)};slot.appendChild(img);var qty=document.createElement("span");qty.className="slot-amount";qty.textContent=it.amount;slot.appendChild(qty)}
+  if(it&&it.id>0&&it.amount>0){count++;var img=document.createElement("img");img.src=imagePath(it.id);img.alt="";img.setAttribute("data-item-id",it.id);img.onerror=function(){this.style.display="none";var fallback=document.createElement("span");fallback.className="slot-fallback";fallback.textContent="#"+this.getAttribute("data-item-id");slot.appendChild(fallback)};slot.appendChild(img);var qty=document.createElement("span");qty.className="slot-amount";qty.textContent=it.amount;slot.appendChild(qty)}
   slot.addEventListener("click",(function(n){return function(){if(items[n-1]&&items[n-1].id>0&&items[n-1].amount>0){selected=n;render()}else{selected=0;render()}}})(i+1));
   grid.appendChild(slot);
  }

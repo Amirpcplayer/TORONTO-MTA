@@ -43,7 +43,7 @@ addEventHandler("BefroshSpeaker", root, BefroshSpeaker)]]
 -----------------------------------------------------
 
 speakerBox = { }
---[[-- Speaker subscription is mandatory for every player, including staff.
+-- Speaker subscription is mandatory for every player, including staff.
 -- pSpeakerExpire stores the Unix timestamp at which the subscription ends.
 local function hasActiveSpeakerSubscription(player, notify)
     if not isElement(player) or getElementType(player) ~= "player" then return false end

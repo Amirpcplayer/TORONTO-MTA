@@ -4,7 +4,6 @@
 	    <script src="client_blips.lua" type="client"></script>
         <script src="client_minimap.lua" type="client"></script>
 	    <file src="texreplace.fx"></file>
-	<file src="minimap_perspective.fx"></file>
 	    <file src="texture.fx"></file>
 	
 	<file src="blips/arrow.png"></file>
@@ -221,12 +220,15 @@
     <file src="sattelite/sattelite_11_11.png"></file>		
 	
 	<script src='Radar.lua' type='client' cache='false'/>
-	<script src='minimap_follow.lua' type='client' cache='false'/>
+	<script src='minimap_cef.lua' type='client' cache='false'/>
 	<script src='Radar_SideBar.lua' type='client' cache='false'/>
 	<script src='Blips.lua' type='server'/>
 	
 	<file src="SEGOEUI.ttf"/>
 	
+    <file src="ui/index.html"></file>
+    <file src="ui/style.css"></file>
+    <file src="ui/app.js"></file>
 	<file src="map.png"/>
 	<file src="px.png"/>
 	<file src="images/0.png"/>

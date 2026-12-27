@@ -23,14 +23,14 @@
   mapImage.onload = () => { mapReady = true; drawFrame(); };
   mapImage.onerror = () => { mapReady = false; };
 
-  // The player anchor is deliberately below the visual horizon, as in a
-  // modern driving-game minimap. All world objects share this same anchor.
+  // The geographic image, blips and player marker use one identical center anchor.
+  // The crop is shifted to keep the player at the lower-middle screen position.
   const offscreen = document.createElement("canvas");
   offscreen.width = 840;
   offscreen.height = 840;
   const mapCtx = offscreen.getContext("2d", { alpha: false });
   const anchorX = 420;
-  const anchorY = 500;
+  const anchorY = 420;
   // Overscan the map around the player so rotation never exposes empty corners.
   const BASE_SOURCE_RANGE = 1800;
 
@@ -119,7 +119,7 @@
     ctx.imageSmoothingQuality = "high";
     // The source crop starts at the top edge of the actual map artwork and
     // keeps the player anchor in the lower-middle part of the rectangle.
-    ctx.drawImage(offscreen, 200, 300, 440, 350, 0, 0, W, H);
+    ctx.drawImage(offscreen, 200, 220, 440, 350, 0, 0, W, H);
 
     const shade = ctx.createLinearGradient(0, 0, 0, H);
     shade.addColorStop(0, "rgba(3,9,16,.20)");

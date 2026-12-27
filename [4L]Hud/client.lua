@@ -43,7 +43,7 @@ local function collectHudData()
         logged = truthy(logged),
         disabled = truthy(disabled),
         name = cleanName(getPlayerName(localPlayer)),
-        id = tostring(getDataAny({"playerid", "ID", "id"}) or "-"),
+        id = tostring(getElementData(localPlayer, "ID") or getDataAny({"playerid", "id"}) or "-"),
         hidden = truthy(getDataAny({"ICA:hidden", "ica:hidden", "hiddenID"})),
         money = tonumber(getPlayerMoney(localPlayer)) or 0,
         ping = tonumber(getPlayerPing(localPlayer)) or 0,

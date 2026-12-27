@@ -7,7 +7,7 @@ local mapBrowser
 local browserReady = false
 local updateTimer
 local previousRadarVisible
-local MAP_UPDATE_MS = 250
+local MAP_UPDATE_MS = 33
 local OBJECT_REFRESH_MS = 1200
 local cachedBlips, cachedAreas = {}, {}
 local lastObjectRefresh = 0

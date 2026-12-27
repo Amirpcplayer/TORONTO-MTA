@@ -4403,17 +4403,7 @@ local function createICAFleet()
                 setElementData(vehicle,"ICA:Fleet",true,false)
                 setElementData(vehicle,"ICA:FleetModel",group.model,false)
                 setVehicleLocked(vehicle,false)
-                addEventHandler("onVehicleStartEnter",vehicle,function(player,seat)
-                    if getElementData(source,"ICA:Fleet") ~= true then return end
-                    if not isElement(player) or getElementType(player) ~= "player" then cancelEvent(); return end
-                    local allowed = getElementData(player,"loggedIn") == true
-                        and tonumber(accSys:GetPlayerData(player,"pFaction")) == 5
-                        and getPlayerDutyStatus(player) == true
-                    if not allowed then
-                        cancelEvent()
-                        sendPlayerMessage("#ff0000[ICA]:#FFFFFF Baraye estefade az khodro bayad ICA On Duty bashid.",player)
-                    end
-                end)
+                -- ICA access is enforced by the unified vehicle-entry handler below.
             end
         end
     end
@@ -4446,6 +4436,19 @@ end
 addEventHandler("onVehicleStartEnter", root, function(player, seat, jacked)
     if not isElement(player) or getElementType(player) ~= "player" then return end
     if getElementData(player, "loggedIn") ~= true then return end
+
+    -- ICA fleet vehicles are spawned dynamically and may not have an element ID.
+    if getElementData(source, "ICA:Fleet") == true then
+        local playerFactionID = tonumber(accSys:GetPlayerData(player, "pFaction")) or 0
+        if playerFactionID ~= 5 then
+            cancelEvent()
+            notifyVehicleAccessDenied(player, "In Mashin Motealegh Be 'ICA' Ast !")
+        elseif getPlayerDutyStatus(player) ~= true then
+            cancelEvent()
+            notifyVehicleAccessDenied(player, "Shoma Faction Duty Nistid !")
+        end
+        return
+    end
 
     -- Mafia vehicles store their owning mafia ID and display name on the vehicle.
     if getElementData(source, "MafiaVeh") == true then

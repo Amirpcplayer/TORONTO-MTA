@@ -355,17 +355,41 @@ function GetPlayerDataOffline(pID,data)
 	return false
 end
 
+-- Refresh a newly-added account column when a player was already logged in
+-- while a database migration was applied. Existing cached fields remain DB-free.
+local function refreshCachedAccountField(account, Data)
+	if type(account) ~= "table" or type(Data) ~= "string"
+		or not Data:match("^[%w_]+$") or not getMySQLC() then
+		return false
+	end
+	local accountID = tonumber(account["pID"])
+	if not accountID then return false end
+	local query = dbQuery(getMySQLC(),
+		"SELECT `" .. Data .. "` FROM `accounts` WHERE `pID` = ? LIMIT 1",
+		accountID)
+	if not query then return false end
+	local rows = dbPoll(query, 500)
+	if rows and rows[1] and rows[1][Data] ~= nil then
+		account[Data] = rows[1][Data]
+		return true
+	end
+	return false
+end
+
 function GetPlayerData(Player,Data)
 	if not Player or not isElement(Player) or getElementType(Player) ~= "player"
 		or getElementData(Player,"loggedIn") ~= true then
 		return false
 	end
+	Data = tostring(Data or "")
+	if not Data:match("^[%w_]+$") then return false end
 	local tempID = tonumber(playerID[Player])
 	local account = tempID and AccountsTable[tempID]
-	if account and account[Data] ~= nil then
-		return account[Data]
+	if not account then return false end
+	if account[Data] == nil and not refreshCachedAccountField(account, Data) then
+		return false
 	end
-	return false
+	return account[Data]
 end
 
 function SetPlayerData(Player,Data,Value)
@@ -378,7 +402,10 @@ function SetPlayerData(Player,Data,Value)
 
 	local tempID = tonumber(playerID[Player])
 	local account = tempID and AccountsTable[tempID]
-	if not account or account[Data] == nil then return false end
+	if not account then return false end
+	if account[Data] == nil and not refreshCachedAccountField(account, Data) then
+		return false
+	end
 
 	local accountID = tonumber(account["pID"])
 	if not accountID or not getMySQLC() then return false end

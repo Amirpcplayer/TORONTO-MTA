@@ -2,6 +2,9 @@ local accSys = exports["[4L]Accounts"]
 local adminSys = exports["[4L]Staff"]
 
 local pendingElevators = {}
+local markerLabels = {
+ [6]="PD", [7]="PD", [8]="PD", [9]="PD", [10]="PD", [11]="PD"
+}
 local elevatorLabels = {
  [1]="PD", [2]="FBI", [3]="NG", [4]="MEDIC", [5]="ICA",
  [6]="TRAINING", [7]="NEWS", [8]="CITY HALL", [9]="MECHANIC"
@@ -15,7 +18,7 @@ function Interior(hitElement,matchingDimension)
  local d={x=tonumber(getElementData(source,"X")),y=tonumber(getElementData(source,"Y")),z=tonumber(getElementData(source,"Z")),rx=tonumber(getElementData(source,"RotX")) or 0,ry=tonumber(getElementData(source,"RotY")) or 0,rz=tonumber(getElementData(source,"RotZ")) or 0,int=tonumber(getElementData(source,"Int")) or 0,dim=tonumber(getElementData(source,"Dim")) or 0,marker=source}
  if not d.x or not d.y or not d.z then return end
  pendingElevators[hitElement]=d
- local label=elevatorLabels[fac] or getElementData(source,"Biz:Name") or getElementData(source,"bName") or getElementData(source,"BusinessName") or "ELEVATOR"
+ local label=getElementData(source,"ElevatorLabel") or markerLabels[tonumber(getElementData(source,"Elevator:Index")) or -1] or elevatorLabels[fac] or getElementData(source,"Biz:Name") or getElementData(source,"bName") or getElementData(source,"BusinessName") or "ELEVATOR"
  triggerClientEvent(hitElement,"bizElevator:open",resourceRoot,tostring(label))
 end
 addEvent("bizElevator:enter",true)
@@ -30,7 +33,12 @@ addEventHandler("bizElevator:enter",resourceRoot,function()
   return
  end
  pendingElevators[p]=nil
- SendPlayerLocation(p,d.x,d.y,d.z,d.rx,d.ry,d.rz,d.int,d.dim)
+ -- Apply the destination directly; do not depend on a helper from another resource.
+ setElementInterior(p,d.int,d.x,d.y,d.z)
+ setElementDimension(p,d.dim)
+ setElementPosition(p,d.x,d.y,d.z)
+ setElementRotation(p,d.rx,d.ry,d.rz)
+ if isPedInVehicle(p) then removePedFromVehicle(p) end
 end)
 addEvent("bizElevator:cancel",true)
 addEventHandler("bizElevator:cancel",resourceRoot,function() if client then pendingElevators[client]=nil end end)
@@ -184,6 +192,8 @@ function CreateInteriors ()
 		setElementData(InteriorMarkers[i], "Int", InteriorsTable[i][12])
 		setElementData(InteriorMarkers[i], "Dim", InteriorsTable[i][13])
 		setElementData(InteriorMarkers[i], "Faction", InteriorsTable[i][14])
+        setElementData(InteriorMarkers[i], "Elevator:Index", i)
+        if markerLabels[i] then setElementData(InteriorMarkers[i], "ElevatorLabel", markerLabels[i]) end
 		addEventHandler("onMarkerHit", InteriorMarkers[i], Interior)
     end
 end

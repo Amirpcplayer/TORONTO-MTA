@@ -80,7 +80,7 @@ function ()
 		end
 
 		if not getElementData(getLocalPlayer(),"disAll") then
-        dxDrawText("#ffffffSaat:#ffffff "..hours.." : #ffffff"..minutes.." : #ffffff"..seconds,x5*22.5, y5*685, x5*0, y5*10,tocolor(73,208,141,255),0.5,newFont1,"left","top",false,false,false, true)
+		-- Saat göstergesi kaldırıldı.
 		--dxDrawText(""..RGBToHex(r,g,b).." " ..playerName.."#ffffff("..getElementData(localPlayer,"ID")..")",x5*25, y5*665, x5*1358, y5*40,tocolor(255,255,255,255),1.0,Iran,"left","top",false,false,false, true)
 		--PanelSetting = guiCreateStaticImage( x5*12, y5*667, 45, 45, "icon.png", false)
 		--Clickesh = guiCreateButton(x5*12, y5*667, 45, 45, "", false)

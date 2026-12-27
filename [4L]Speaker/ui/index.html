@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <main id="speaker" class="hidden">
@@ -17,7 +17,7 @@
       <input id="audioUrl" type="text" placeholder="Link-e mostaghim music ro vared kon..." autocomplete="off" spellcheck="false">
       <button id="preview" class="play" title="Play for yourself">▶</button>
     </div>
-    <p class="hint">Aval Play kon, age dorost bood Sakht ro bezan.</p>
+    <p class="hint">Play baraye check kardan-e music-e (ekhtiari).</p>
   </section>
   <div class="actions">
     <button id="create" class="create">Sakht</button>
@@ -26,9 +26,14 @@
   <section class="saved">
     <div class="saved-head"><span>LINK HAYE SAVE SHODE</span><button id="saveFavorite">+ Save Link</button></div>
     <div id="favorites" class="favorites"><div class="empty">Hich linki save nashode.</div></div>
+    <div id="favoritePager" class="favorite-pager hidden">
+      <button id="prevFavorites" aria-label="Previous page">‹</button>
+      <span id="favoritePageLabel">1 / 1</span>
+      <button id="nextFavorites" aria-label="Next page">›</button>
+    </div>
   </section>
   <div id="toast" class="toast"></div>
 </main>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

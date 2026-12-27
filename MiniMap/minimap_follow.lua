@@ -1,40 +1,45 @@
--- [4L] Follow Minimap
--- A north-up radar replacement is intentionally not used: the map follows the
--- player's heading, keeping the player marker centered like a top-down camera.
+-- [4L] Perspective Follow Minimap
+-- Pseudo-3D angled radar: the player stays near the lower center while the
+-- world rotates with the player's heading and narrows toward the horizon.
 
 local SCREEN_W, SCREEN_H = guiGetScreenSize()
-
 local MAP_FILE = "map.png"
 local PLAYER_ICON = "images/2.png"
+local SHADER_FILE = "minimap_perspective.fx"
 
 local MAP_WORLD_SIZE = 6000
-local MAP_HALF_WORLD = MAP_WORLD_SIZE / 2
+local RADAR_W, RADAR_H = 320, 190
+local RADAR_RANGE = 1600
+local MAP_SCALE = RADAR_W / RADAR_RANGE
+local PLAYER_ANCHOR_X = RADAR_W * 0.5
+local PLAYER_ANCHOR_Y = RADAR_H * 0.76
 
-local RADAR_SIZE = 224
-local RADAR_RANGE = 1120 -- visible world width/height in GTA units
-local MAP_SCALE = RADAR_SIZE / RADAR_RANGE
-
-local radarRT
+local radarRT, perspectiveShader
 local radarX, radarY
 local lastScreenW, lastScreenH
 
 local function createRadar()
-    if isElement(radarRT) then
-        destroyElement(radarRT)
-    end
-
-    radarRT = dxCreateRenderTarget(RADAR_SIZE, RADAR_SIZE, true)
+    if isElement(radarRT) then destroyElement(radarRT) end
+    radarRT = dxCreateRenderTarget(RADAR_W, RADAR_H, true)
     if not radarRT then
-        outputDebugString("[4L MiniMap] Failed to create minimap render target.", 1)
+        outputDebugString("[4L MiniMap] Failed to create perspective minimap render target.", 1)
         return false
     end
 
+    if isElement(perspectiveShader) then destroyElement(perspectiveShader) end
+    perspectiveShader = dxCreateShader(SHADER_FILE)
+    if not perspectiveShader then
+        outputDebugString("[4L MiniMap] Perspective shader could not be created; check shader support.", 2)
+        return false
+    end
+    dxSetShaderValue(perspectiveShader, "gTexture", radarRT)
+
     SCREEN_W, SCREEN_H = guiGetScreenSize()
     lastScreenW, lastScreenH = SCREEN_W, SCREEN_H
-
-    -- Keep it at the lower-left, just above the HUD clock.
+    local scale = math.min(SCREEN_W / 1600, SCREEN_H / 900)
+    local drawW, drawH = RADAR_W * scale, RADAR_H * scale
     radarX = math.floor(SCREEN_W * 0.022)
-    radarY = math.floor(SCREEN_H - RADAR_SIZE - math.max(48, SCREEN_H * 0.045))
+    radarY = math.floor(SCREEN_H - drawH - math.max(54, SCREEN_H * 0.055))
     return true
 end
 
@@ -46,36 +51,20 @@ end
 
 local function getRadarPoint(worldX, worldY, playerX, playerY, angle)
     local dx = (worldX - playerX) * MAP_SCALE
-    -- World Y grows south-to-north opposite to screen Y.
     local dy = -(worldY - playerY) * MAP_SCALE
     local rx, ry = rotatePoint(dx, dy, angle)
-    return RADAR_SIZE / 2 + rx, RADAR_SIZE / 2 + ry
+    return PLAYER_ANCHOR_X + rx, PLAYER_ANCHOR_Y + ry
 end
 
 local function drawMapTexture(playerX, playerY, angle)
-    -- map.png uses the same -3000..3000 world bounds as Radar.lua.
-    -- Rotate the whole map around the player's position, not around the map
-    -- image center, so the player remains exactly in the center of the radar.
     local imageSize = MAP_WORLD_SIZE * MAP_SCALE
-    local imageCenterOffsetX = -playerX * MAP_SCALE
-    local imageCenterOffsetY = playerY * MAP_SCALE
-    local rotatedX, rotatedY = rotatePoint(imageCenterOffsetX, imageCenterOffsetY, angle)
+    local offsetX, offsetY = rotatePoint(-playerX * MAP_SCALE, playerY * MAP_SCALE, angle)
+    local centerX = PLAYER_ANCHOR_X + offsetX
+    local centerY = PLAYER_ANCHOR_Y + offsetY
 
-    local imageCenterX = RADAR_SIZE / 2 + rotatedX
-    local imageCenterY = RADAR_SIZE / 2 + rotatedY
-
-    dxDrawImage(
-        imageCenterX - imageSize / 2,
-        imageCenterY - imageSize / 2,
-        imageSize,
-        imageSize,
-        MAP_FILE,
-        angle,
-        0,
-        0,
-        tocolor(255, 255, 255, 235),
-        false
-    )
+    dxDrawImage(centerX - imageSize / 2, centerY - imageSize / 2,
+        imageSize, imageSize, MAP_FILE, angle, 0, 0,
+        tocolor(225, 238, 245, 245), false)
 end
 
 local function drawRadarBlips(playerX, playerY, angle)
@@ -90,41 +79,30 @@ local function drawRadarBlips(playerX, playerY, angle)
 
             local bx, by = getElementPosition(blip)
             local px, py = getRadarPoint(bx, by, playerX, playerY, angle)
-
-            local icon = tonumber(getBlipIcon(blip)) or 0
-            local size = icon ~= 0 and 17 or math.max(5, (tonumber(getBlipSize(blip)) or 2) * 3.2)
-            local r, g, b, a = getBlipColor(blip)
-
-            if icon ~= 0 then
-                r, g, b = 255, 255, 255
+            if px > -24 and px < RADAR_W + 24 and py > -24 and py < RADAR_H + 24 then
+                local icon = tonumber(getBlipIcon(blip)) or 0
+                local size = icon ~= 0 and 17 or math.max(5, (tonumber(getBlipSize(blip)) or 2) * 3.2)
+                local r, g, b, a = getBlipColor(blip)
+                if icon ~= 0 then r, g, b = 255, 255, 255 end
+                dxDrawImage(px - size / 2, py - size / 2, size, size,
+                    "images/" .. tostring(icon) .. ".png", 0, 0, 0,
+                    tocolor(r or 255, g or 255, b or 255, a or 255), false)
             end
-
-            local texture = "images/" .. tostring(icon) .. ".png"
-            dxDrawImage(px - size / 2, py - size / 2, size, size, texture, 0, 0, 0,
-                tocolor(r or 255, g or 255, b or 255, a or 255), false)
         end
     end
 end
 
-local function drawPlayerMarker()
-    -- The map rotates with the player, so the marker itself stays pointing up.
-    local markerSize = 23
-    dxDrawImage(
-        RADAR_SIZE / 2 - markerSize / 2,
-        RADAR_SIZE / 2 - markerSize / 2,
-        markerSize,
-        markerSize,
-        PLAYER_ICON,
-        0,
-        0,
-        0,
-        tocolor(255, 255, 255, 255),
-        false
-    )
+local function drawPlayerMarker(x, y, w, h)
+    local scale = w / RADAR_W
+    local markerSize = math.max(19, 22 * scale)
+    dxDrawImage(x + w * 0.5 - markerSize * 0.5,
+        y + h * PLAYER_ANCHOR_Y / RADAR_H - markerSize * 0.5,
+        markerSize, markerSize, PLAYER_ICON, 0, 0, 0,
+        tocolor(255, 255, 255, 255), false)
 end
 
 local function renderFollowRadar()
-    if not isElement(radarRT) then
+    if not isElement(radarRT) or not isElement(perspectiveShader) then
         if not createRadar() then return end
     end
 
@@ -132,55 +110,48 @@ local function renderFollowRadar()
     if sw ~= lastScreenW or sh ~= lastScreenH then
         if not createRadar() then return end
     end
-
-    if isPlayerMapVisible and isPlayerMapVisible() then
-        return -- F11 fullscreen map owns the screen while it is open.
-    end
+    if isPlayerMapVisible and isPlayerMapVisible() then return end
+    if not isElement(localPlayer) or isPedDead(localPlayer) then return end
 
     local playerX, playerY = getElementPosition(localPlayer)
-    local heading = getPedRotation(localPlayer) or 0
-    local mapRotation = heading
+    local mapRotation = getPedRotation(localPlayer) or 0
 
     dxSetRenderTarget(radarRT, true)
     dxSetBlendMode("blend")
-
-    -- Subtle dark base behind map edges and missing map pixels.
-    dxDrawRectangle(0, 0, RADAR_SIZE, RADAR_SIZE, tocolor(5, 15, 25, 238), false)
-
+    dxDrawRectangle(0, 0, RADAR_W, RADAR_H, tocolor(4, 13, 22, 248), false)
     drawMapTexture(playerX, playerY, mapRotation)
     drawRadarBlips(playerX, playerY, mapRotation)
-    drawPlayerMarker()
-
     dxSetRenderTarget()
     dxSetBlendMode("blend")
 
-    -- Shadow, glass backing, map and thin cyan frame to match the [4L] HUD.
-    dxDrawRectangle(radarX - 5, radarY - 5, RADAR_SIZE + 10, RADAR_SIZE + 10,
-        tocolor(0, 0, 0, 115), false)
-    dxDrawRectangle(radarX - 3, radarY - 3, RADAR_SIZE + 6, RADAR_SIZE + 6,
-        tocolor(7, 22, 34, 235), false)
-    dxDrawImage(radarX, radarY, RADAR_SIZE, RADAR_SIZE, radarRT, 0, 0, 0,
+    local scale = math.min(sw / 1600, sh / 900)
+    local drawW, drawH = RADAR_W * scale, RADAR_H * scale
+    local frame = math.max(2, 2.5 * scale)
+
+    dxDrawRectangle(radarX - 7 * scale, radarY - 7 * scale,
+        drawW + 14 * scale, drawH + 14 * scale, tocolor(0, 0, 0, 125), false)
+    dxDrawRectangle(radarX - 4 * scale, radarY - 4 * scale,
+        drawW + 8 * scale, drawH + 8 * scale, tocolor(5, 18, 29, 238), false)
+    dxDrawImage(radarX, radarY, drawW, drawH, perspectiveShader, 0, 0, 0,
         tocolor(255, 255, 255, 255), false)
 
-    -- Two fine frame lines create the restrained cyan HUD edge.
-    dxDrawRectangle(radarX - 3, radarY - 3, RADAR_SIZE + 6, 1, tocolor(115, 228, 255, 185), false)
-    dxDrawRectangle(radarX - 3, radarY + RADAR_SIZE + 2, RADAR_SIZE + 6, 1, tocolor(39, 140, 183, 155), false)
-    dxDrawRectangle(radarX - 3, radarY - 3, 1, RADAR_SIZE + 6, tocolor(115, 228, 255, 115), false)
-    dxDrawRectangle(radarX + RADAR_SIZE + 2, radarY - 3, 1, RADAR_SIZE + 6, tocolor(115, 228, 255, 115), false)
+    drawPlayerMarker(radarX, radarY, drawW, drawH)
+
+    dxDrawRectangle(radarX - 4 * scale, radarY - 4 * scale,
+        drawW + 8 * scale, frame, tocolor(115, 228, 255, 195), false)
+    dxDrawRectangle(radarX - 4 * scale, radarY + drawH + 4 * scale - frame,
+        drawW + 8 * scale, frame, tocolor(39, 140, 183, 175), false)
+    dxDrawRectangle(radarX - 4 * scale, radarY - 4 * scale,
+        frame, drawH + 8 * scale, tocolor(115, 228, 255, 130), false)
+    dxDrawRectangle(radarX + drawW + 4 * scale - frame, radarY - 4 * scale,
+        frame, drawH + 8 * scale, tocolor(115, 228, 255, 130), false)
 end
 
-addEventHandler("onClientResourceStart", resourceRoot, function()
-    createRadar()
-end)
-
-addEventHandler("onClientRestore", root, function()
-    createRadar()
-end)
-
+addEventHandler("onClientResourceStart", resourceRoot, createRadar)
+addEventHandler("onClientRestore", root, createRadar)
 addEventHandler("onClientRender", root, renderFollowRadar)
 
 addEventHandler("onClientResourceStop", resourceRoot, function()
-    if isElement(radarRT) then
-        destroyElement(radarRT)
-    end
+    if isElement(radarRT) then destroyElement(radarRT) end
+    if isElement(perspectiveShader) then destroyElement(perspectiveShader) end
 end)

@@ -110,14 +110,16 @@ document.addEventListener("mousemove",e=>{
  if(!dragStarted){dragStarted=true;dragSourceElement=document.querySelector(".slot[data-slot='"+draggedSlot+"']");if(dragSourceElement)dragSourceElement.classList.add("dragging");createDragGhost(draggedSlot,e.clientX,e.clientY);}
  moveDragGhost(e.clientX,e.clientY);
  const hit=document.elementFromPoint(e.clientX,e.clientY),target=hit?.closest?.(".slot");
- document.querySelectorAll(".slot.drag-target").forEach(el=>el.classList.remove("drag-target"));
- if(target&&Number(target.dataset.slot)!==draggedSlot)target.classList.add("drag-target");
+ const nextTarget=target&&Number(target.dataset.slot)!==draggedSlot?target:null;
+ if(lastDragTarget!==nextTarget){if(lastDragTarget)lastDragTarget.classList.remove("drag-target");lastDragTarget=nextTarget;if(lastDragTarget)lastDragTarget.classList.add("drag-target");}
 });
 document.addEventListener("mouseup",e=>{
  if(!draggedSlot)return;
  const from=draggedSlot,wasDragging=dragStarted,hit=document.elementFromPoint(e.clientX,e.clientY),target=hit?.closest?.(".slot"),to=target?Number(target.dataset.slot):0;
  draggedSlot=0;dragStarted=false;
- document.querySelectorAll(".slot").forEach(el=>el.classList.remove("dragging","drag-target"));
+ if(dragSourceElement)dragSourceElement.classList.remove("dragging");
+ if(lastDragTarget)lastDragTarget.classList.remove("drag-target");
+ dragSourceElement=null;lastDragTarget=null;
  removeDragGhost();
  if(wasDragging){
   suppressClick=true;setTimeout(()=>{suppressClick=false;},80);

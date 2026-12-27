@@ -77,7 +77,6 @@ end
 local function closePanel()
     if not panelOpen then return end
     panelOpen = false
-    triggerEvent("onClientF1PanelVisibilityChange", root, false)
     runJS("window.closeF1Animation()")
     showCursor(false)
     setElementData(localPlayer, "disAll", false)
@@ -86,8 +85,12 @@ local function closePanel()
 
     if isTimer(closeTimer) then killTimer(closeTimer) end
     closeTimer = setTimer(function()
-        if not panelOpen then guiSetVisible(browserGUI, false) end
-    end, 210, 1)
+        if not panelOpen then
+            guiSetVisible(browserGUI, false)
+            -- Restore the minimap only after the F1 CEF surface is fully hidden.
+            triggerEvent("onClientF1PanelVisibilityChange", root, false)
+        end
+    end, 220, 1)
 end
 
 addEventHandler("onClientBrowserCreated", browser, function()

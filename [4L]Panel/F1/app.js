@@ -48,7 +48,7 @@ window.setF1Profile=data=>{
  $("playerName").textContent=data?.name||"—";
  $("playerId").textContent=data?.id??"—";
 };
-window.openF1Animation=()=>{root.classList.remove("hidden","closing","opening");void root.offsetWidth;root.classList.add("opening");};
+window.openF1Animation=()=>{setPage("profile");root.classList.remove("hidden","closing","opening");void root.offsetWidth;root.classList.add("opening");};
 window.closeF1Animation=()=>{root.classList.remove("opening");root.classList.add("closing");setTimeout(()=>root.classList.add("hidden"),190);};
 window.closeF1NameDialog=()=>modal.classList.add("hidden");
 function setPage(page){

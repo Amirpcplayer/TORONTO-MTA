@@ -261,7 +261,9 @@ function MakeTheLeaders(thePlayer,cmd,target,facid)
 					accSys:SetPlayerData(taraf,"pFactionSkin",skin)
 					
 					
-					setElementModel(taraf,accSys:GetPlayerData(taraf,"pFactionSkin"))
+					if getPlayerDutyStatus(taraf) then
+						setElementModel(taraf,accSys:GetPlayerData(taraf,"pFactionSkin"))
+					end
 					setPlayerNametagColor(taraf,x,y,z)
 					else
 						sendPlayerMessage("#ff0000[Error]:#FFFFFF In Player Fp Dare!",thePlayer)

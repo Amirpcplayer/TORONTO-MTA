@@ -21,7 +21,7 @@ local R,G,B,A      = 255,255,255,175
 local mapDrawColor = tocolor(R,G,B,A)
 local normalColor  = tocolor(255,255,255,255)
 
-local mapFile                           = "map.png"
+local mapFile                           = "images/RADAR.jpg"
 local topLeftWorldX,topLeftWorldY       = -3000,3000
 local lowerRightWorldX,lowerRightWorldY = 3000,-3000
 local mapWidth,mapHeight                = 6000,6000
@@ -282,7 +282,7 @@ function setPlayerMapImage(image,tLX,tLY,lRX,lRY)
 	elseif not image then
 		imageOwnerResource                = thisResource
 		
-		mapFile                           = "map.png"
+		mapFile                           = "images/RADAR.jpg"
 		topLeftWorldX,topLeftWorldY       = -3000,3000
 		lowerRightWorldX,lowerRightWorldY = 3000,-3000
 		mapWidth,mapHeight                = 6000,6000

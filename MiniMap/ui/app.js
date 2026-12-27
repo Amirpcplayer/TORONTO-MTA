@@ -34,12 +34,6 @@
   // Overscan the map around the player so rotation never exposes empty corners.
   const BASE_SOURCE_RANGE = 1800;
 
-  function rotate(x, y, degrees) {
-    const a = degrees * Math.PI / 180;
-    const c = Math.cos(a), s = Math.sin(a);
-    return { x: x * c - y * s, y: x * s + y * c };
-  }
-
   function worldToLocal(x, y, data) {
     const sourceRange = BASE_SOURCE_RANGE / Math.max(0.55, Math.min(2.2, Number(data.zoom) || 1));
     const scale = 840 / sourceRange;
@@ -143,9 +137,6 @@
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(facing * Math.PI / 180);
-    ctx.translate(-x, -y);
-    ctx.rotate(((latest && latest.rotation) || 0) * Math.PI / 180);
-    ctx.translate(-x, -y);
     ctx.shadowColor = "rgba(0,0,0,.9)";
     ctx.shadowBlur = 5;
     ctx.fillStyle = "#ffffff";

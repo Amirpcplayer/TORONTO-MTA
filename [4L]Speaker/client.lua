@@ -271,8 +271,8 @@ addEventHandler("speaker:volume", root, function(value)
 end)
 
 addEvent("speaker:favoritesRendered", true)
-addEventHandler("speaker:favoritesRendered", root, function(receivedCount, normalizedCount, renderedCount)
-    outputDebugString("[4L]Speaker DEBUG: CEF favorites rendered; received=" .. tostring(receivedCount) .. "; normalized=" .. tostring(normalizedCount) .. "; DOM=" .. tostring(renderedCount), 3)
+addEventHandler("speaker:favoritesRendered", root, function(receivedCount, normalizedCount, renderedCount, expectedFound)
+    outputDebugString("[4L]Speaker DEBUG: CEF favorites rendered; received=" .. tostring(receivedCount) .. "; normalized=" .. tostring(normalizedCount) .. "; DOM=" .. tostring(renderedCount) .. "; expectedFound=" .. tostring(expectedFound), 3)
 end)
 
 addEvent("4L:Speaker:favoriteAdd", true)
@@ -296,7 +296,12 @@ addEventHandler("4L:Speaker:favoriteAdd", root, function(rawText)
         if saved.text == value then
             local json = encodeFavorites(currentFavorites)
             if json then
-                runJS("window.setSpeakerFavorites("..json..",'In item ghablan save shode.')")
+                local encodedValue = toJSON(value)
+                if encodedValue then
+                    runJS("window.setSpeakerFavorites("..json..",'In item ghablan save shode.',"..encodedValue..")")
+                else
+                    runJS("window.speakerToast('Link JSON nashod.')")
+                end
             else
                 runJS("window.speakerToast('List-e save ha load nashod.')")
             end
@@ -327,7 +332,12 @@ addEventHandler("4L:Speaker:favoriteAdd", root, function(rawText)
     local json = encodeFavorites(updatedFavorites)
     outputDebugString("[4L]Speaker: favorite save verification; found=" .. tostring(savedFound) .. "; total=" .. tostring(#updatedFavorites) .. "; json=" .. tostring(json ~= nil), savedFound and 3 or 1)
     if savedFound and json then
-        runJS("window.setSpeakerFavorites("..json..",'Item save shod va be list ezafe shod.')")
+        local encodedValue = toJSON(value)
+        if encodedValue then
+            runJS("window.setSpeakerFavorites("..json..",'Item save shod va be list ezafe shod.',"..encodedValue..")")
+        else
+            runJS("window.speakerToast('Link JSON nashod.')")
+        end
     else
         runJS("window.speakerToast('Save anjam nashod. Console MTA ra check kon.')")
     end

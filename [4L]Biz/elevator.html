@@ -6,25 +6,26 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Tahoma,Arial,sans-serif;color:#f5f7fb}
 body{display:grid;place-items:center}
-.panel{width:560px;height:300px;position:relative;overflow:hidden;border:1px solid #ffffff20;border-radius:20px;background:linear-gradient(135deg,#172230,#090e16);box-shadow:0 20px 65px #000b;opacity:0;transform:translateY(22px) scale(.94);transition:opacity .24s ease,transform .28s cubic-bezier(.2,.8,.2,1)}
-body.show .panel{opacity:1;transform:translateY(0) scale(1)}
-body.leaving .panel{opacity:0;transform:translateY(15px) scale(.96)}
-.glow{position:absolute;width:260px;height:260px;border-radius:50%;background:#32a99a25;filter:blur(65px);top:-160px;left:-65px;pointer-events:none}
-.content{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px}
-.mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#38b6a4,#197c78);display:grid;place-items:center;font-size:23px;margin-bottom:16px;box-shadow:0 7px 22px #35b4a433}
-#title{font-size:25px;font-weight:800;letter-spacing:1.5px;color:#eaf8f6;margin:0 0 25px;text-shadow:0 2px 18px #3ab8a455;direction:ltr}
+.panel{width:500px;height:268px;position:relative;overflow:hidden;border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(135deg,#172230,#090e16);box-shadow:0 10px 28px #0009;opacity:0;transition:opacity .12s linear}
+body.show .panel{opacity:1}
+body.leaving .panel{opacity:0}
+.glow{position:absolute;width:150px;height:100px;border-radius:50%;background:#32a99a12;top:-75px;left:-35px;pointer-events:none}
+.content{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px}
+.mark{width:44px;height:44px;border-radius:13px;background:linear-gradient(145deg,#38b6a4,#197c78);display:grid;place-items:center;margin-bottom:12px;box-shadow:0 3px 9px #35b4a422}
+.mark svg{width:27px;height:27px;display:block}
+#title{font-size:23px;font-weight:800;letter-spacing:1.5px;color:#eaf8f6;margin:0 0 20px;text-shadow:0 1px 5px #3ab8a422;direction:ltr}
 .actions{display:flex;align-items:center;justify-content:center;gap:12px}
-button{height:46px;min-width:145px;border-radius:12px;font-family:Tahoma,Arial,sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:transform .18s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease,color .2s ease;outline:none}
+button{height:46px;min-width:145px;border-radius:12px;font-family:Tahoma,Arial,sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:background .12s linear,border-color .12s linear,color .12s linear,box-shadow .12s linear;outline:none}
 .primary{border:1px solid #70d8ca;background:linear-gradient(110deg,#83dfd0,#42b7a7);color:#071b1a;box-shadow:0 6px 20px #35b4a433}
-.primary:hover{transform:translateY(-2px) scale(1.035);background:linear-gradient(110deg,#b0fff2,#50dfcb);box-shadow:0 0 12px #58e3d2,0 0 30px #35d4c288,0 9px 25px #35b4a455}
+.primary:hover{background:linear-gradient(110deg,#b0fff2,#50dfcb);box-shadow:0 0 9px #58e3d2,0 0 15px #35d4c255}
 .secondary{border:1px solid #ffffff24;background:#ffffff0b;color:#b8c2ce}
-.secondary:hover{transform:translateY(-2px) scale(1.035);color:#fff;background:#ef45452b;border-color:#ff6969;box-shadow:0 0 12px #ff4545aa,0 0 28px #ff303066}
-button:active{transform:translateY(0) scale(.98)}
+.secondary:hover{color:#fff;background:#ef45452b;border-color:#ff6969;box-shadow:0 0 9px #ff454599,0 0 14px #ff303044}
+button:active{filter:brightness(1.08)}
 </style>
 </head>
 <body>
 <div class="panel"><div class="glow"></div><div class="content">
-<div class="mark">⇅</div>
+<div class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 2.8 27 7v8.2c0 7-4.8 11.6-11 14-6.2-2.4-11-7-11-14V7l11-4.2Z" stroke="#f1fffd" stroke-width="1.8" stroke-linejoin="round"/><path d="m16 8 1.8 4 4.3.5-3.2 2.9.9 4.2-3.8-2.1-3.8 2.1.9-4.2-3.2-2.9 4.3-.5L16 8Z" fill="#f1fffd"/></svg></div>
 <h1 id="title">PD</h1>
 <div class="actions">
 <button class="primary" onclick="enterElevator()">Vorod</button>
@@ -33,8 +34,8 @@ button:active{transform:translateY(0) scale(.98)}
 </div></div>
 <script>
 let closing=false;
-function showElevator(name){closing=false;document.body.classList.remove('leaving');document.getElementById('title').textContent=name||'ELEVATOR';requestAnimationFrame(()=>document.body.classList.add('show'))}
-function finishClose(action){if(closing)return;closing=true;document.body.classList.remove('show');document.body.classList.add('leaving');setTimeout(()=>{if(window.mta)mta.triggerEvent(action)},260)}
+function showElevator(name){closing=false;document.body.classList.remove('leaving');document.getElementById('title').textContent=name||'ELEVATOR';document.body.classList.add('show')}
+function finishClose(action){if(closing)return;closing=true;document.body.classList.remove('show');document.body.classList.add('leaving');setTimeout(()=>{if(window.mta&&typeof mta.triggerEvent==='function'){mta.triggerEvent(action)}},130)}
 function enterElevator(){finishClose('bizElevator:enter')}
 function closeElevator(){finishClose('bizElevator:cancel')}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();enterElevator()}if(e.key==='Escape'){e.preventDefault();closeElevator()}});

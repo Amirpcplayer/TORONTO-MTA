@@ -18,7 +18,7 @@ end
 
 addEventHandler("onClientResourceStart", resourceRoot, function()
 	for _, elementType in ipairs({"marker", "pickup"}) do
-		for _, element in ipairs(getElementsByType(elementType, root, true)) do
+		for _, element in ipairs(getElementsByType(elementType)) do
 			keepBusinessEntranceVisible(element)
 		end
 	end

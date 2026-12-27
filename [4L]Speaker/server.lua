@@ -97,10 +97,14 @@ addEventHandler("onPlayerPlaceSpeakerBox", root, function(url, isCar)
         triggerClientEvent(thePlayer, "speaker:result", resourceRoot, false, "Speaker subscription-et faal nist.")
         return
     end
-    if type(url) ~= "string" or url == "" or #url > 2048 then return end
+    if type(url) ~= "string" or url == "" or #url > 2048 then
+        triggerClientEvent(thePlayer, "speaker:result", resourceRoot, false, "Link-e music motabar nist.")
+        return
+    end
     if isCar ~= true and isCar ~= false then isCar = false end
     if isCar and not isPedInVehicle(thePlayer) then
         exports["[4L]Notification"]:addNotification(thePlayer, "Baraye Speaker Mashini Bayad Savar Khodro Bashid!","error")
+        triggerClientEvent(thePlayer, "speaker:result", resourceRoot, false, "Baraye Sakht-e Speaker Mashini bayad savar khodro bashi.")
         return
     end
 

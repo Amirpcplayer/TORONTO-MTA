@@ -114,7 +114,7 @@ local function createMapBrowser()
     screenW, screenH = guiGetScreenSize()
     browserReady = false
     if isElement(mapBrowser) then destroyElement(mapBrowser) end
-    mapBrowser = createBrowser(400, 250, true, true)
+    mapBrowser = createBrowser(440, 250, true, true)
     if not mapBrowser then
         outputDebugString("[4L MiniMap] CEF browser creation failed.", 1)
         return false
@@ -150,7 +150,7 @@ end)
 addEventHandler("onClientRender", root, function()
     if browserReady and isElement(mapBrowser) then
         local sw, sh = guiGetScreenSize()
-        dxDrawImage(20, sh - 270, 400, 250, mapBrowser, 0, 0, 0, tocolor(255, 255, 255, 255), true)
+        dxDrawImage(20, sh - 270, 440, 250, mapBrowser, 0, 0, 0, tocolor(255, 255, 255, 255), true)
     end
 end)
 

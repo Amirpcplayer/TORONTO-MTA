@@ -84,8 +84,11 @@
   <div class="dialog color-dialog">
     <div class="dialog-head"><b>NAME COLOR</b><button id="colorClose" aria-label="Close">×</button></div>
     <div class="color-preview-wrap"><div id="colorPreview" class="color-preview"></div><div><small>SELECTED COLOR</small><strong>YOUR NAME</strong></div></div>
-    <label class="color-picker-label" for="colorValue">COLOR PICKER</label>
-    <input id="colorValue" class="color-native-input" type="color" value="#ffffff">
+    <label class="color-picker-label">CHOOSE COLOR · DRAG TO ADJUST</label>
+    <div class="color-picker-board">
+      <div id="svPicker" class="sv-picker"><span id="svThumb" class="sv-thumb"></span></div>
+      <div id="huePicker" class="hue-picker"><span id="hueThumb" class="hue-thumb"></span></div>
+    </div>
     <label class="color-picker-label" for="colorHex">HEX CODE</label>
     <input id="colorHex" class="color-hex-input" type="text" maxlength="7" value="#FFFFFF" spellcheck="false">
     <div class="color-swatches">
@@ -96,6 +99,6 @@
   </div>
 </div>
 
-<script src="app.js?v=20261227colorui1"></script>
+<script src="app.js?v=20261227hsvpicker1"></script>
 </body>
 </html>

@@ -18,12 +18,28 @@ local function runJS(code)
     return false
 end
 
+local function ensureFavoritesFile()
+    if isElement(xmlFile) then return true end
+    xmlFile = xmlLoadFile("favourite.xml")
+    if not xmlFile then
+        xmlFile = xmlCreateFile("favourite.xml", "favourites")
+        if xmlFile then xmlSaveFile(xmlFile) end
+    end
+    if not isElement(xmlFile) then
+        outputDebugString("[4L]Speaker: could not load/create favourite.xml", 1)
+        return false
+    end
+    return true
+end
+
 local function getFavorites()
     local result = {}
-    if not xmlFile then return result end
+    if not ensureFavoritesFile() then return result end
     for _, node in ipairs(xmlNodeGetChildren(xmlFile) or {}) do
-        local value = xmlNodeGetAttribute(node, "ses3d")
-        if value and value ~= "" then result[#result+1] = value end
+        if xmlNodeGetName(node) == "ses3d" then
+            local value = xmlNodeGetAttribute(node, "ses3d")
+            if value and value ~= "" then result[#result+1] = value end
+        end
     end
     return result
 end
@@ -138,7 +154,7 @@ addEventHandler("speaker:create", root, function(url)
     if not panelOpen or type(url) ~= "string" or url == "" or #url > 2048 then return end
     if isElement(previewSound) then destroyElement(previewSound) end
     previewSound = nil
-    triggerServerEvent("onPlayerPlaceSpeakerBox", localPlayer, url, isPedInVehicle(localPlayer))
+    triggerServerEvent("4L:Speaker:create", localPlayer, url)
 end)
 
 addEvent("speaker:result", true)
@@ -166,19 +182,32 @@ end)
 
 addEvent("speaker:favoriteAdd", true)
 addEventHandler("speaker:favoriteAdd", root, function(url)
-    if not panelOpen or type(url) ~= "string" or url == "" or #url > 2048 or not xmlFile then return end
+    if not panelOpen or type(url) ~= "string" or url == "" or #url > 2048 then return end
+    if not ensureFavoritesFile() then
+        runJS("window.speakerToast('Save file baz nemishavad.')")
+        return
+    end
     for _, saved in ipairs(getFavorites()) do
         if saved == url then
-            runJS("window.speakerToast('This URL is already saved.')")
+            runJS("window.speakerToast('In link ghablan save shode.')")
             return
         end
     end
     local node = xmlCreateChild(xmlFile, "ses3d")
-    if not node then return end
+    if not node then
+        outputDebugString("[4L]Speaker: xmlCreateChild failed while saving favorite", 1)
+        runJS("window.speakerToast('Save link anjam nashod.')")
+        return
+    end
     xmlNodeSetAttribute(node, "ses3d", url)
-    xmlSaveFile(xmlFile)
+    if not xmlSaveFile(xmlFile) then
+        outputDebugString("[4L]Speaker: xmlSaveFile failed while saving favorite", 1)
+        xmlDestroyNode(node)
+        runJS("window.speakerToast('Zakhire link fail shod.')")
+        return
+    end
     pushFavorites()
-    runJS("window.speakerToast('URL saved to your library.')")
+    runJS("window.speakerToast('Link save shod.')")
 end)
 
 addEvent("speaker:favoriteDelete", true)
@@ -243,11 +272,7 @@ addEventHandler("onPlayerChangeSpeakerBoxVolumeC", root, function(who, value)
 end)
 
 addEventHandler("onClientResourceStart", resourceRoot, function()
-    xmlFile = xmlLoadFile("favourite.xml")
-    if not xmlFile then
-        xmlFile = xmlCreateFile("favourite.xml", "favourites")
-        if xmlFile then xmlSaveFile(xmlFile) end
-    end
+    ensureFavoritesFile()
 end)
 
 addEventHandler("onClientResourceStop", resourceRoot, function()

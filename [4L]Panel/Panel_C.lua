@@ -246,7 +246,9 @@ end)
 addEvent("f1:setColorName", true)
 addEventHandler("f1:setColorName", root, function(hex)
     if not panelOpen or type(hex) ~= "string" or not hex:match("^#%x%x%x%x%x%x$") then return end
+    -- Send the selected color first, then close the entire F1 so chat/gameplay are visible.
     triggerServerEvent("setColorName", localPlayer, hex)
+    closePanel()
 end)
 
 local lastToggle = 0

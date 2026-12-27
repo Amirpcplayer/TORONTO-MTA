@@ -126,3 +126,11 @@ body{pointer-events:none;-webkit-font-smoothing:antialiased;text-rendering:optim
 .weapon-row .ammo strong{font-size:14px;color:#effaff}
 .weapon-row .ammo span,.weapon-row .ammo b{font-size:11px}
 @media(max-width:700px){.weapon-image{width:86px;height:52px;flex-basis:86px}.weapon-fist{width:65px;height:52px}.weapon-fist svg{width:43px;height:43px}}
+
+/* Weapon art sits beside ammo; no fist/unarmed display */
+.weapon-row{display:flex;align-items:center;justify-content:flex-end;gap:14px;min-height:0;margin-top:12px;padding:8px 0 0;border:0;border-top:1px solid rgba(180,230,248,.22);background:transparent;box-shadow:none}
+.weapon-row.weapon-hidden{display:none}
+.weapon-row .ammo{order:1;margin:0;padding:0;display:flex;align-items:baseline;gap:4px}
+.weapon-row .weapon-image{order:2;width:150px;height:76px;flex:0 0 150px;display:flex;align-items:center;justify-content:center}
+.weapon-row .weapon-image img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.95)) drop-shadow(0 0 9px rgba(100,220,255,.32))}
+@media(max-width:700px){.weapon-row .weapon-image{width:126px;height:66px;flex-basis:126px}}

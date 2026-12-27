@@ -63,6 +63,21 @@ local function refreshMapObjects(dimension, interior)
     end
 end
 
+local function getCameraHeading()
+    local camX, camY, camZ, lookX, lookY, lookZ = getCameraMatrix()
+    if not camX or not lookX then
+        return getPedRotation(localPlayer) or 0
+    end
+
+    -- Convert the camera look vector to GTA heading (0 = north).
+    local dx, dy = lookX - camX, lookY - camY
+    if math.abs(dx) + math.abs(dy) < 0.0001 then
+        return getPedRotation(localPlayer) or 0
+    end
+    local heading = 90 - math.deg(math.atan2(dy, dx))
+    return (heading % 360 + 360) % 360
+end
+
 local function collectMapData()
     if not isElement(localPlayer) then return nil end
     local x, y, z = getElementPosition(localPlayer)
@@ -72,7 +87,7 @@ local function collectMapData()
 
     local payload = {
         visible = visible, x = x, y = y, z = z,
-        rotation = getPedRotation(localPlayer) or 0,
+        rotation = getCameraHeading(),
         dimension = dimension, interior = interior, range = 650,
         blips = {}, areas = {}
     }

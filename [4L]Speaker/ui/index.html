@@ -13,7 +13,7 @@
 <section class="main-card">
 <div class="section-title"><div><small>PLAYBACK</small><h2>Audio source</h2></div><span class="live-pill" id="livePill">READY</span></div>
 <label for="audioUrl">STREAM URL</label><div class="url-wrap"><span class="url-icon">↗</span><input id="audioUrl" type="text" placeholder="https://example.com/audio.mp3" autocomplete="off" spellcheck="false"><button id="clearUrl" title="Clear URL">×</button></div>
-<div class="controls"><button id="create" class="primary"><span>▶</span> CREATE SPEAKER</button><button id="stop" class="secondary"><span>■</span> STOP</button></div>
+<div class="controls"><button id="preview" class="secondary"><span>♫</span> PREVIEW</button><button id="stopPreview" class="secondary"><span>■</span> STOP PREVIEW</button><button id="create" class="primary" disabled><span>＋</span> CREATE SPEAKER</button><button id="stop" class="secondary"><span>■</span> STOP SPEAKER</button></div>
 <div class="volume-block"><div class="volume-head"><span>OUTPUT VOLUME</span><strong id="volumeValue">100%</strong></div><input id="volume" type="range" min="0" max="100" value="100"><div class="volume-labels"><span>0%</span><span>100%</span></div></div>
 <div class="section-title favorites-title"><div><small>YOUR LIBRARY</small><h2>Saved streams</h2></div><button id="saveFavorite" class="outline">＋ SAVE URL</button></div>
 <div id="favorites" class="favorites"><div class="empty">No saved streams yet. Add a URL to keep it here.</div></div>

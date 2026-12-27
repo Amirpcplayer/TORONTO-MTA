@@ -19,13 +19,13 @@ local function runJS(code)
 end
 
 local function ensureFavoritesFile()
-    if isElement(xmlFile) then return true end
+    if xmlFile then return true end
     xmlFile = xmlLoadFile("favourite.xml")
     if not xmlFile then
         xmlFile = xmlCreateFile("favourite.xml", "favourites")
         if xmlFile then xmlSaveFile(xmlFile) end
     end
-    if not isElement(xmlFile) then
+    if not xmlFile then
         outputDebugString("[4L]Speaker: could not load/create favourite.xml", 1)
         return false
     end

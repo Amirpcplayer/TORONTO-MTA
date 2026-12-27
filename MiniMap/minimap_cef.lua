@@ -72,7 +72,6 @@ end
 
 local function changeMinimapZoom(amount)
     minimapZoom = math.max(MIN_MINIMAP_ZOOM, math.min(MAX_MINIMAP_ZOOM, minimapZoom + amount))
-    outputChatBox("#55DDF5[MiniMap] #FFFFFFZoom: " .. math.floor(minimapZoom * 100 + 0.5) .. "%", 255, 255, 255, true)
 end
 
 local function zoomMinimapIn()

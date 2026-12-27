@@ -33,7 +33,7 @@
   const mapCtx = offscreen.getContext("2d", { alpha: false });
   const anchorX = 220;
   const anchorY = 310;
-  const viewRange = 400;
+  const viewRange = 650;
 
   function rotate(x, y, degrees) {
     const a = degrees * Math.PI / 180;
@@ -141,34 +141,21 @@
     }
   }
 
+  // GTA-style stable map projection: render one continuous image instead
+  // of independently resizing dozens of strips (which caused visible waves,
+  // gaps and triangular clipping while the camera rotated).
   function drawPerspective() {
     ctx.clearRect(0, 0, W, H);
-    const strips = 44;
-    const sourceTop = 14;
-    const sourceSpan = 390;
-    const stripH = H / strips;
-    let previousSourceY = sourceTop;
-
-    for (let i = 0; i < strips; i++) {
-      const t0 = i / strips;
-      const t1 = (i + 1) / strips;
-      const sourceY0 = sourceTop + Math.pow(t0, 1.65) * sourceSpan;
-      const sourceY1 = sourceTop + Math.pow(t1, 1.65) * sourceSpan;
-      const sy = Math.max(previousSourceY, sourceY0);
-      const sh = Math.max(1, sourceY1 - sy + 1);
-      const t = (i + .5) / strips;
-      const dw = W * (.42 + .58 * t);
-      ctx.drawImage(
-        offscreen, 0, sy, 440, sh,
-        (W - dw) / 2, i * stripH, dw, stripH + 1
-      );
-      previousSourceY = sourceY1;
-    }
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    // The source crop starts at the top edge of the actual map artwork and
+    // keeps the player anchor in the lower-middle part of the rectangle.
+    ctx.drawImage(offscreen, 0, 90, 440, 350, 0, 0, W, H);
 
     const shade = ctx.createLinearGradient(0, 0, 0, H);
-    shade.addColorStop(0, "rgba(3,9,16,.22)");
-    shade.addColorStop(.55, "rgba(4,12,20,.015)");
-    shade.addColorStop(1, "rgba(3,9,16,.20)");
+    shade.addColorStop(0, "rgba(3,9,16,.20)");
+    shade.addColorStop(.58, "rgba(4,12,20,.015)");
+    shade.addColorStop(1, "rgba(3,9,16,.18)");
     ctx.fillStyle = shade;
     ctx.fillRect(0, 0, W, H);
   }
@@ -177,7 +164,7 @@
     // The marker is composited AFTER perspective, so it stays crisp and
     // remains anchored at the same point while the map rotates underneath.
     const x = W / 2;
-    const y = 168;
+    const y = 124;
     ctx.save();
     ctx.shadowColor = "rgba(0,0,0,.9)";
     ctx.shadowBlur = 5;

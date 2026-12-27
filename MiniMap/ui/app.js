@@ -90,7 +90,7 @@
       );
       mapCtx.filter = "none";
       mapCtx.fillStyle = "rgba(8,18,29,.12)";
-      mapCtx.fillRect(0, 0, 440, 440);
+      mapCtx.fillRect(0, 0, 840, 840);
       mapCtx.restore();
     }
 

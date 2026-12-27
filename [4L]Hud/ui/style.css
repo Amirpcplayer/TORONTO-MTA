@@ -128,7 +128,7 @@ body{pointer-events:none;-webkit-font-smoothing:antialiased;text-rendering:optim
 @media(max-width:700px){.weapon-image{width:86px;height:52px;flex-basis:86px}.weapon-fist{width:65px;height:52px}.weapon-fist svg{width:43px;height:43px}}
 
 /* Weapon art sits beside ammo; no fist/unarmed display */
-.weapon-row{display:flex;align-items:center;justify-content:flex-end;gap:14px;min-height:0;margin-top:12px;padding:8px 0 0;border:0;border-top:1px solid rgba(180,230,248,.22);background:transparent;box-shadow:none}
+.weapon-row{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-height:0;margin-top:12px;padding:8px 0 0;border:0;border-top:1px solid rgba(180,230,248,.22);background:transparent;box-shadow:none}
 .weapon-row.weapon-hidden{display:none}
 .weapon-row .ammo{order:1;margin:0;padding:0;display:flex;align-items:baseline;gap:4px}
 .weapon-row .weapon-image{order:2;width:150px;height:76px;flex:0 0 150px;display:flex;align-items:center;justify-content:center}

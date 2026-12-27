@@ -30,7 +30,7 @@
   offscreen.height = 840;
   const mapCtx = offscreen.getContext("2d", { alpha: false });
   const anchorX = 420;
-  const anchorY = 520;
+  const anchorY = 500;
   // Overscan the map around the player so rotation never exposes empty corners.
   const sourceRange = 1800;
 

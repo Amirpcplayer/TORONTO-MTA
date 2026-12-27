@@ -24,18 +24,23 @@ function previewUrl(){
  previewSpecificUrl(url);
 }
 function setPreviewResult(ok,url,message){if(ok){previewedUrl=url;toast("Preview baraye khodet play shod.")}else{invalidatePreview();toast(message||"Play-e link momken nist. Link-e mostaghim music ro bezan.")}}
-function setFavorites(list){favorites=Array.isArray(list)?list:[];const maxPage=Math.max(0,Math.ceil(favorites.length/FAVORITES_PER_PAGE)-1);favoritePage=Math.min(favoritePage,maxPage);renderFavorites()}
+function normalizeFavorite(item,index){
+ if(typeof item==="string")return{id:"legacy_"+index,text:item};
+ if(item&&typeof item==="object")return{id:String(item.id??("legacy_"+index)),text:String(item.text??"")};
+ return{id:"legacy_"+index,text:""};
+}
+function setFavorites(list){favorites=(Array.isArray(list)?list:[]).map(normalizeFavorite).filter(item=>item.text!=="");const maxPage=Math.max(0,Math.ceil(favorites.length/FAVORITES_PER_PAGE)-1);favoritePage=Math.min(favoritePage,maxPage);renderFavorites()}
 function renderFavorites(){
  const host=$("favorites");host.replaceChildren();
  const totalPages=Math.max(1,Math.ceil(favorites.length/FAVORITES_PER_PAGE));
  if(!favorites.length){const e=document.createElement("div");e.className="empty";e.textContent="Hich linki save nashode.";host.append(e)}
  else{
   const start=favoritePage*FAVORITES_PER_PAGE;
-  favorites.slice(start,start+FAVORITES_PER_PAGE).forEach(url=>{
+  favorites.slice(start,start+FAVORITES_PER_PAGE).forEach(item=>{
    const row=document.createElement("div");row.className="favorite";
-   const play=document.createElement("button");play.className="play-fav";play.textContent="▶";play.title="Play";play.type="button";play.onclick=e=>{e.preventDefault();e.stopPropagation();previewSpecificUrl(url)};
-   const text=document.createElement("span");text.className="fav-url";text.textContent=url;text.title=url;text.onclick=()=>replaceInputWithFavorite(url);
-   const del=document.createElement("button");del.className="delete-fav";del.textContent="×";del.title="Hazf az saved links";del.type="button";del.onclick=e=>{e.preventDefault();e.stopPropagation();lua("4L:Speaker:favoriteDelete",url)};
+   const play=document.createElement("button");play.className="play-fav";play.textContent="▶";play.title="Play preview";play.type="button";play.onclick=e=>{e.preventDefault();e.stopPropagation();previewSpecificUrl(item.text)};
+   const text=document.createElement("span");text.className="fav-url";text.textContent=item.text;text.title=item.text;text.onclick=()=>replaceInputWithFavorite(item.text);
+   const del=document.createElement("button");del.className="delete-fav";del.textContent="×";del.title="Delete this saved card";del.type="button";del.onclick=e=>{e.preventDefault();e.stopPropagation();lua("4L:Speaker:favoriteDelete",item.id)};
    row.append(play,text,del);host.append(row);
   });
  }

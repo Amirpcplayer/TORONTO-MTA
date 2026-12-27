@@ -17,8 +17,14 @@ function setAvatar(model){
  avatar.src="http://mta/ID/Files/Avatars/"+id+".png";
 }
 window.setF1Data=data=>{
+ // MTA's toJSON() may wrap the serialized root table in a one-item array.
+ // Unwrap only that exact transport shape; preserve real arrays/invalid payloads.
+ if(Array.isArray(data)&&data.length===1&&data[0]&&typeof data[0]==="object"&&!Array.isArray(data[0])){
+  data=data[0];
+  callLua("f1:browserDebug","normalized MTA toJSON single-item root wrapper");
+ }
  if(!data||typeof data!=="object"||Array.isArray(data)){
-  callLua("f1:browserDebug","setF1Data rejected payload; expected named object");
+  callLua("f1:browserDebug","setF1Data rejected payload; expected named object; received "+(Array.isArray(data)?"array":typeof data));
   return;
  }
  const fields={

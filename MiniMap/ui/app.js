@@ -8,6 +8,7 @@
   const W = canvas.width, H = canvas.height;
 
   const mapImage = new Image();
+  // Use the real GTA world-map PNG as the ground texture (not a drawn placeholder).
   mapImage.src = "http://mta/local/map.png";
   let mapReady = false, latest = null;
   const samples = [];
@@ -24,7 +25,8 @@
   const offscreen = document.createElement("canvas");
   offscreen.width = 440; offscreen.height = 440;
   const mapCtx = offscreen.getContext("2d", { alpha: false });
-  const anchorX = 220, anchorY = 310, viewRange = 650;
+  // Tighter ground coverage: close enough to read multiple nearby streets.
+  const anchorX = 220, anchorY = 310, viewRange = 400;
 
   function rotate(x, y, degrees) {
     const a = degrees * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
@@ -90,15 +92,23 @@
 
   function drawPerspective() {
     ctx.clearRect(0, 0, W, H);
-    const strips = 18;
-    const sourceTop = 35, sourceSpan = 360;
+    const strips = 36;
+    const sourceTop = 14, sourceSpan = 390;
     const stripH = H / strips;
+    let previousSourceY = sourceTop;
     for (let i = 0; i < strips; i++) {
-      const t = i / (strips - 1);
-      const sy = sourceTop + t * sourceSpan;
-      const sh = sourceSpan / strips + 1;
-      const dw = W * (0.66 + 0.34 * t);
+      const t0 = i / strips;
+      const t1 = (i + 1) / strips;
+      // Non-linear sampling compresses the far streets and enlarges the
+      // foreground, like a low camera looking forward across the road.
+      const sourceY0 = sourceTop + Math.pow(t0, 1.65) * sourceSpan;
+      const sourceY1 = sourceTop + Math.pow(t1, 1.65) * sourceSpan;
+      const sy = Math.max(previousSourceY, sourceY0);
+      const sh = Math.max(1, sourceY1 - sy + 1);
+      const t = (i + 0.5) / strips;
+      const dw = W * (0.34 + 0.66 * t);
       ctx.drawImage(offscreen, 0, sy, 440, sh, (W - dw) / 2, i * stripH, dw, stripH + 1);
+      previousSourceY = sourceY1;
     }
     const shade = ctx.createLinearGradient(0, 0, 0, H);
     shade.addColorStop(0, "rgba(2,10,18,.30)");

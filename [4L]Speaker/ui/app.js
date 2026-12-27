@@ -26,6 +26,7 @@ function previewUrl(){
 function setPreviewResult(ok,url,message){if(ok){previewedUrl=url;toast("Preview baraye khodet play shod.")}else{invalidatePreview();toast(message||"Play-e link momken nist. Link-e mostaghim music ro bezan.")}}
 function normalizeFavorite(item,index){
  if(typeof item==="string")return{id:"legacy_"+index,text:item};
+ if(Array.isArray(item))return{id:String(item[0]??("legacy_"+index)),text:String(item[1]??"")};
  if(item&&typeof item==="object")return{id:String(item.id??("legacy_"+index)),text:String(item.text??"")};
  return{id:"legacy_"+index,text:""};
 }

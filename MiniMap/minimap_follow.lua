@@ -36,7 +36,7 @@ local function createRadar()
 
     SCREEN_W, SCREEN_H = guiGetScreenSize()
     lastScreenW, lastScreenH = SCREEN_W, SCREEN_H
-    local scale = math.min(SCREEN_W / 1600, SCREEN_H / 900)
+    local scale = math.min(1.15, SCREEN_W / 1600, SCREEN_H / 900)
     local drawW, drawH = RADAR_W * scale, RADAR_H * scale
     radarX = math.floor(SCREEN_W * 0.022)
     radarY = math.floor(SCREEN_H - drawH - math.max(54, SCREEN_H * 0.055))
@@ -124,7 +124,7 @@ local function renderFollowRadar()
     dxSetRenderTarget()
     dxSetBlendMode("blend")
 
-    local scale = math.min(sw / 1600, sh / 900)
+    local scale = math.min(1.15, sw / 1600, sh / 900)
     local drawW, drawH = RADAR_W * scale, RADAR_H * scale
     local frame = math.max(2, 2.5 * scale)
 

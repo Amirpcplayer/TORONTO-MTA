@@ -79,6 +79,23 @@
     <div class="dialog-actions"><button id="nameCheck">CHECK</button><button id="nameApply">CONFIRM · 500 GOLD</button></div>
   </div>
 </div>
-<script src="app.js?v=20261227slotcaricon1"></script>
+
+<div id="colorModal" class="modal hidden">
+  <div class="dialog color-dialog">
+    <div class="dialog-head"><b>NAME COLOR</b><button id="colorClose" aria-label="Close">×</button></div>
+    <div class="color-preview-wrap"><div id="colorPreview" class="color-preview"></div><div><small>SELECTED COLOR</small><strong>YOUR NAME</strong></div></div>
+    <label class="color-picker-label" for="colorValue">COLOR PICKER</label>
+    <input id="colorValue" class="color-native-input" type="color" value="#ffffff">
+    <label class="color-picker-label" for="colorHex">HEX CODE</label>
+    <input id="colorHex" class="color-hex-input" type="text" maxlength="7" value="#FFFFFF" spellcheck="false">
+    <div class="color-swatches">
+      <button type="button" data-color="#ffffff" aria-label="White"></button><button type="button" data-color="#ff4b55" aria-label="Red"></button><button type="button" data-color="#ff9d42" aria-label="Orange"></button><button type="button" data-color="#f4d35e" aria-label="Yellow"></button><button type="button" data-color="#65d66e" aria-label="Green"></button><button type="button" data-color="#45c7d9" aria-label="Cyan"></button><button type="button" data-color="#4d91ff" aria-label="Blue"></button><button type="button" data-color="#a77bff" aria-label="Purple"></button><button type="button" data-color="#ff78bd" aria-label="Pink"></button>
+    </div>
+    <div class="dialog-actions"><button id="colorCancel" type="button">CANCEL</button><button id="colorApply" type="button">SELECT COLOR</button></div>
+    <small class="color-note">After selecting, use /testcolorname to preview and /setcolorname to purchase.</small>
+  </div>
+</div>
+
+<script src="app.js?v=20261227colorui1"></script>
 </body>
 </html>

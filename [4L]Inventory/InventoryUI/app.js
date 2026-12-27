@@ -91,9 +91,11 @@ function updateInventorySlotView(i,item){
  const id=item.id>0&&item.amount>0?item.id:0;
  const amount=id?item.amount:0;
  if(state.id===id&&state.amount===amount)return;
+ const itemChanged=state.id!==id;
  state.id=id;state.amount=amount;
  cell.className="slot"+(id?"":" empty");
  if(!id){cell.replaceChildren();return;}
+ if(itemChanged)cell.replaceChildren();
  let img=cell.querySelector("img");
  let fallback=cell.querySelector(".item-fallback");
  if(!img&&!fallback){

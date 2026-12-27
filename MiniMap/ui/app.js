@@ -9,8 +9,9 @@
 
   const mapImage = new Image();
   // Use the real GTA world-map PNG as the ground texture (not a drawn placeholder).
-  mapImage.src = "http://mta/local/map.png";
+  mapImage.src = "http://mta/local/images/RADAR.jpg";
   let mapReady = false, latest = null;
+  const blipImages = new Map();
   const samples = [];
   let rafHandle = 0;
   let lastFrameTime = 0;
@@ -59,15 +60,6 @@
       mapCtx.fillStyle = "rgba(4,19,30,.25)";
       mapCtx.fillRect(0, 0, 440, 440);
       mapCtx.restore();
-    } else {
-      mapCtx.strokeStyle = "rgba(102,177,199,.22)";
-      mapCtx.lineWidth = 5;
-      for (let x = -700; x <= 700; x += 150) {
-        mapCtx.beginPath(); mapCtx.moveTo(anchorX + x, 0); mapCtx.lineTo(anchorX + x, 440); mapCtx.stroke();
-      }
-      for (let y = -700; y <= 700; y += 150) {
-        mapCtx.beginPath(); mapCtx.moveTo(0, anchorY + y); mapCtx.lineTo(440, anchorY + y); mapCtx.stroke();
-      }
     }
 
     for (const area of (data.areas || [])) {
@@ -82,11 +74,24 @@
 
     for (const blip of (data.blips || [])) {
       const p = worldToLocal(blip.x, blip.y, data);
-      if (p.x < -12 || p.x > 452 || p.y < -12 || p.y > 452) continue;
-      const radius = blip.icon && blip.icon !== 0 ? 6 : Math.max(3, Math.min(5, (blip.size || 2) * 1.5));
-      mapCtx.fillStyle = "rgba(" + blip.r + "," + blip.g + "," + blip.b + "," + Math.max(.5, (blip.a || 255) / 255) + ")";
-      mapCtx.beginPath(); mapCtx.arc(p.x, p.y, radius, 0, Math.PI * 2); mapCtx.fill();
-      mapCtx.strokeStyle = "rgba(4,15,24,.9)"; mapCtx.lineWidth = 1.5; mapCtx.stroke();
+      if (p.x < -16 || p.x > 456 || p.y < -16 || p.y > 456) continue;
+      const iconId = Number.isFinite(Number(blip.icon)) ? Math.max(0, Math.min(63, Number(blip.icon))) : 0;
+      let iconImage = blipImages.get(iconId);
+      if (!iconImage) {
+        iconImage = new Image();
+        iconImage.src = "http://mta/local/images/" + iconId + ".png";
+        blipImages.set(iconId, iconImage);
+      }
+      const size = iconId === 0 ? Math.max(7, Math.min(12, (blip.size || 2) * 4)) : 18;
+      if (iconImage.complete && iconImage.naturalWidth > 0) {
+        mapCtx.save();
+        mapCtx.globalAlpha = Math.max(.5, (blip.a || 255) / 255);
+        mapCtx.drawImage(iconImage, p.x - size / 2, p.y - size / 2, size, size);
+        mapCtx.restore();
+      } else {
+        mapCtx.fillStyle = "rgba(" + blip.r + "," + blip.g + "," + blip.b + ",.9)";
+        mapCtx.beginPath(); mapCtx.arc(p.x, p.y, size / 2, 0, Math.PI * 2); mapCtx.fill();
+      }
     }
   }
 

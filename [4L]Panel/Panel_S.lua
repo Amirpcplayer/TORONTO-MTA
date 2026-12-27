@@ -115,16 +115,19 @@ addEventHandler("requestDataFromServer",root,function()
     local warns=tostring(number("pWarns",0)).."/3"
     local fp=tostring(math.max(0,number("pFactionPunish",0)))
     local memberText=epic>0 and (epic.." Days") or "No"
+    local accountID=tostring(idCardData.id or readAccount("pID") or getElementData(player,"ID") or "-")
 
     -- Named payload: avoids positional argument / JSON array ambiguity between Lua and CEF.
     local payload={
-        name=getPlayerName(player),
-        id=tostring(accountID),
-        skin=tonumber(savedSkin) or 0,
+        name=tostring(idCardData.name or getPlayerName(player)),
+        id=accountID,
+        skin=tonumber(idCardData.skin) or tonumber(activeSkin) or 0,
+        registered=tostring(idCardData.registered or "-"),
+        gender=tostring(idCardData.gender or "Namaloom"),
         money=money,
         bank=bank,
         gold=gold,
-        level=tostring(level),
+        level=tostring(idCardData.level or level),
         faction=factionText,
         fp=fp,
         membership=memberText,
@@ -135,13 +138,12 @@ addEventHandler("requestDataFromServer",root,function()
         warns=warns
     }
 
-    outputDebugString("[4L]Panel SERVER: F1 payload for "..getPlayerName(player)
-        .." | accountID="..tostring(accountID)
-        .." | pSkin="..tostring(personalSkin)
-        .." | pFactionSkin="..tostring(factionSkin)
-        .." | activeModel="..tostring(activeSkin)
-        .." | selectedSkin="..tostring(savedSkin)
-        .." | fields=15",3)
+    outputDebugString("[4L]Panel SERVER: F1 payload from ID shared source for "..getPlayerName(player)
+        .." | accountID="..accountID
+        .." | skin="..tostring(payload.skin)
+        .." | registered="..tostring(payload.registered)
+        .." | gender="..tostring(payload.gender)
+        .." | fields=17",3)
     triggerClientEvent(player,"SendDataToClientForStats",player,payload)
     outputDebugString("[4L]Panel SERVER: sent named F1 payload to "..getPlayerName(player),3)
 end)

@@ -2058,20 +2058,7 @@ addCommandHandler("arv",function(thePlayer,cmd)
 	end
 end,false,false)
 
-addCommandHandler("adv",function(thePlayer,cmd)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 4 then
-		for index,allcars in ipairs(getElementsByType("vehicle")) do
-			if isAdminVehicle[allcars] then
-				if isVehicleEmpty(allcars) then
-					destroyElement(allcars)
-				end
-			end
-		end
-		sendAdminWarn("Admin #ffa700"..getPlayerName(thePlayer).."#FFFFFF Khodro Haye Admini ra #ff0000Destroy#FFFFFF Kard!",1)
-	else
-		OutPutChat("#ff0000[Error] Shoma Dastresi Be in CMD nadarid!",thePlayer,255,255,255,true)
-	end
-end,false,false)
+-- /adv vehicle cleanup handler removed; /adv is reserved for staff chat.
 
 addCommandHandler("dv",function(thePlayer,cmd)
 	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 1 then

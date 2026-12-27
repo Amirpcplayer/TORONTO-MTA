@@ -203,11 +203,7 @@ addEventHandler("f1:action", root, function(action)
 
     if action == "ColorName" then
         triggerServerEvent("ColorName", localPlayer)
-        if getResourceFromName("[4L]Cpicker2") and getResourceState(getResourceFromName("[4L]Cpicker2")) == "running" then
-            exports["[4L]Cpicker2"]:openPicker(localPlayer, "#ffffff", "Change Color Name")
-        else
-            outputDebugString("[4L]Panel: [4L]Cpicker2 resource is not running.", 2)
-        end
+        runJS("window.openColorNameDialog && window.openColorNameDialog()")
         return
     end
 
@@ -247,8 +243,9 @@ addEventHandler("f1:changeName", root, function(name)
     triggerServerEvent("RequestChangeName", localPlayer, name)
 end)
 
-addEventHandler("onColorPickerOK2", root, function(element, hex)
-    if not panelOpen or type(hex) ~= "string" then return end
+addEvent("f1:setColorName", true)
+addEventHandler("f1:setColorName", root, function(hex)
+    if not panelOpen or type(hex) ~= "string" or not hex:match("^#%x%x%x%x%x%x$") then return end
     triggerServerEvent("setColorName", localPlayer, hex)
 end)
 

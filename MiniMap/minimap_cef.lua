@@ -7,7 +7,11 @@ local mapBrowser
 local browserReady = false
 local updateTimer
 local previousRadarVisible
-local MAP_UPDATE_MS = 160
+local MAP_UPDATE_MS = 250
+local OBJECT_REFRESH_MS = 1200
+local cachedBlips, cachedAreas = {}, {}
+local lastObjectRefresh = 0
+local lastDimension, lastInterior
 
 local function encodePayload(payload)
     local encoded = toJSON(payload, true)
@@ -16,6 +20,47 @@ local function encodePayload(payload)
         encoded = encoded:sub(2, -2)
     end
     return encoded
+end
+
+local function refreshMapObjects(dimension, interior)
+    local now = getTickCount()
+    if now - lastObjectRefresh < OBJECT_REFRESH_MS
+        and dimension == lastDimension and interior == lastInterior then
+        return
+    end
+    lastObjectRefresh = now
+    lastDimension, lastInterior = dimension, interior
+    cachedBlips, cachedAreas = {}, {}
+
+    for _, blip in ipairs(getElementsByType("blip")) do
+        if isElement(blip)
+            and getElementDimension(blip) == dimension
+            and getElementInterior(blip) == interior
+            and not getElementData(blip, "DoNotDrawOnMaximap") then
+            local bx, by = getElementPosition(blip)
+            local r, g, b, a = getBlipColor(blip)
+            cachedBlips[#cachedBlips + 1] = {
+                x = bx, y = by, icon = tonumber(getBlipIcon(blip)) or 0,
+                size = tonumber(getBlipSize(blip)) or 2,
+                r = r or 255, g = g or 255, b = b or 255, a = a or 255
+            }
+        end
+    end
+
+    for _, area in ipairs(getElementsByType("radararea")) do
+        if isElement(area)
+            and getElementDimension(area) == dimension
+            and getElementInterior(area) == interior then
+            local ax, ay = getElementPosition(area)
+            local aw, ah = getRadarAreaSize(area)
+            local r, g, b, a = getRadarAreaColor(area)
+            cachedAreas[#cachedAreas + 1] = {
+                x = ax, y = ay, w = aw, h = ah,
+                r = r or 255, g = g or 80, b = b or 80, a = a or 100,
+                flash = isRadarAreaFlashing(area)
+            }
+        end
+    end
 end
 
 local function collectMapData()
@@ -32,36 +77,8 @@ local function collectMapData()
         blips = {}, areas = {}
     }
     if not visible then return payload end
-
-    for _, blip in ipairs(getElementsByType("blip")) do
-        if isElement(blip)
-            and getElementDimension(blip) == dimension
-            and getElementInterior(blip) == interior
-            and not getElementData(blip, "DoNotDrawOnMaximap") then
-            local bx, by, bz = getElementPosition(blip)
-            local r, g, b, a = getBlipColor(blip)
-            payload.blips[#payload.blips + 1] = {
-                x = bx, y = by, z = bz, icon = tonumber(getBlipIcon(blip)) or 0,
-                size = tonumber(getBlipSize(blip)) or 2,
-                r = r or 255, g = g or 255, b = b or 255, a = a or 255
-            }
-        end
-    end
-
-    for _, area in ipairs(getElementsByType("radararea")) do
-        if isElement(area)
-            and getElementDimension(area) == dimension
-            and getElementInterior(area) == interior then
-            local ax, ay = getElementPosition(area)
-            local aw, ah = getRadarAreaSize(area)
-            local r, g, b, a = getRadarAreaColor(area)
-            payload.areas[#payload.areas + 1] = {
-                x = ax, y = ay, w = aw, h = ah,
-                r = r or 255, g = g or 80, b = b or 80, a = a or 100,
-                flash = isRadarAreaFlashing(area)
-            }
-        end
-    end
+    refreshMapObjects(dimension, interior)
+    payload.blips, payload.areas = cachedBlips, cachedAreas
     return payload
 end
 
@@ -82,7 +99,7 @@ local function createMapBrowser()
     screenW, screenH = guiGetScreenSize()
     browserReady = false
     if isElement(mapBrowser) then destroyElement(mapBrowser) end
-    mapBrowser = createBrowser(420, 260, true, true)
+    mapBrowser = createBrowser(400, 250, true, true)
     if not mapBrowser then
         outputDebugString("[4L MiniMap] CEF browser creation failed.", 1)
         return false
@@ -118,7 +135,7 @@ end)
 addEventHandler("onClientRender", root, function()
     if browserReady and isElement(mapBrowser) then
         local sw, sh = guiGetScreenSize()
-        dxDrawImage(20, sh - 280, 420, 260, mapBrowser, 0, 0, 0, tocolor(255, 255, 255, 255), true)
+        dxDrawImage(20, sh - 270, 400, 250, mapBrowser, 0, 0, 0, tocolor(255, 255, 255, 255), true)
     end
 end)
 

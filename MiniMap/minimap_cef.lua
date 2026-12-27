@@ -7,7 +7,7 @@ local mapBrowser
 local browserReady = false
 local updateTimer
 local previousRadarVisible
-local MAP_UPDATE_MS = 100
+local MAP_UPDATE_MS = 160
 
 local function encodePayload(payload)
     local encoded = toJSON(payload, true)
@@ -28,7 +28,7 @@ local function collectMapData()
     local payload = {
         visible = visible, x = x, y = y, z = z,
         rotation = getPedRotation(localPlayer) or 0,
-        dimension = dimension, interior = interior, range = 1550,
+        dimension = dimension, interior = interior, range = 650,
         blips = {}, areas = {}
     }
     if not visible then return payload end
@@ -82,7 +82,7 @@ local function createMapBrowser()
     screenW, screenH = guiGetScreenSize()
     browserReady = false
     if isElement(mapBrowser) then destroyElement(mapBrowser) end
-    mapBrowser = createBrowser(screenW, screenH, true, true)
+    mapBrowser = createBrowser(420, 260, true, true)
     if not mapBrowser then
         outputDebugString("[4L MiniMap] CEF browser creation failed.", 1)
         return false
@@ -118,7 +118,7 @@ end)
 addEventHandler("onClientRender", root, function()
     if browserReady and isElement(mapBrowser) then
         local sw, sh = guiGetScreenSize()
-        dxDrawImage(0, 0, sw, sh, mapBrowser, 0, 0, 0, tocolor(255, 255, 255, 255), true)
+        dxDrawImage(20, sh - 280, 420, 260, mapBrowser, 0, 0, 0, tocolor(255, 255, 255, 255), true)
     end
 end)
 

@@ -15,6 +15,8 @@
   const samples = [];
   let rafHandle = 0;
   let lastFrameTime = 0;
+  let lastZoomFrameTime = 0;
+  let displayedZoom = 1;
 
   const TARGET_FPS = 120;
   const TARGET_FRAME_MS = 1000 / TARGET_FPS;
@@ -92,7 +94,7 @@
       const p = worldToLocal(blip.x, blip.y, data);
       const iconId = Number(blip.icon) || 0;
       const img = getBlipImage(iconId);
-      const size = Math.max(13, Math.min(25, 16 + (Number(blip.size) || 2) * 1.5));
+      const size = Math.max(22, Math.min(36, 25 + (Number(blip.size) || 2) * 2.2));
       mapCtx.save();
       mapCtx.globalAlpha = Math.max(0.55, Math.min(1, (Number(blip.a) || 255) / 255));
       if (img.complete && img.naturalWidth > 0) {
@@ -196,6 +198,13 @@
 
     const frameData = sampleAt(now - INTERPOLATION_DELAY);
     if (frameData) {
+      const targetZoom = Math.max(0.55, Math.min(2.2, Number(latest.zoom) || 1));
+      const zoomDelta = lastZoomFrameTime ? Math.min(0.05, Math.max(0, now - lastZoomFrameTime) / 1000) : 1 / 60;
+      const zoomEase = 1 - Math.exp(-zoomDelta / 0.22);
+      displayedZoom += (targetZoom - displayedZoom) * zoomEase;
+      if (Math.abs(targetZoom - displayedZoom) < 0.001) displayedZoom = targetZoom;
+      frameData.zoom = displayedZoom;
+      lastZoomFrameTime = now;
       drawGeography(frameData);
       drawPerspective();
       drawPlayerMarker(frameData);
@@ -211,6 +220,7 @@
       root.classList.add("is-hidden");
       samples.length = 0;
       lastFrameTime = 0;
+      lastZoomFrameTime = 0;
       if (rafHandle) {
         cancelAnimationFrame(rafHandle);
         rafHandle = 0;

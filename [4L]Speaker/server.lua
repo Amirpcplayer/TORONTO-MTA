@@ -146,7 +146,7 @@ addEventHandler("4L:Speaker:create", root, function(url)
         setElementInterior(newSpeaker, interior)
         -- Keep the speaker visible, but make it non-solid so players can walk through it.
         setElementCollisionsEnabled(newSpeaker, false)
-        setObjectScale(newSpeaker, 0.58)
+        setObjectScale(newSpeaker, 0.53)
         speakerBox[thePlayer] = newSpeaker
     end
 

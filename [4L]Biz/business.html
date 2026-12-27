@@ -55,10 +55,10 @@ button:disabled{opacity:.35;cursor:not-allowed;filter:none}
   </div>
   <div class="actions">
    <div class="action-title">BUSINESS OPTIONS</div>
-   <button class="enter" id="enter" onclick="businessAction('enter')">ENTER BUSINESS</button>
-   <button class="buy" id="buy" onclick="businessAction('buy')">BUY BUSINESS</button>
-   <button class="sell" id="sell" onclick="businessAction('sell')">SELL BUSINESS</button>
-   <button class="cancel" id="cancel" onclick="businessAction('cancel')">CANCEL</button>
+   <button class="enter" id="enter">ENTER BUSINESS</button>
+   <button class="buy" id="buy">BUY BUSINESS</button>
+   <button class="sell" id="sell">SELL BUSINESS</button>
+   <button class="cancel" id="cancel">CANCEL</button>
   </div>
  </div>
  <div class="footer">Select an action to continue · Business management and access</div>
@@ -78,9 +78,5 @@ function showBusiness(data){
  panel.classList.remove('open');
  requestAnimationFrame(()=>requestAnimationFrame(()=>panel.classList.add('open')));
 }
-function businessAction(action){
- if(window.mta&&typeof mta.triggerEvent==='function')mta.triggerEvent('businessPanel:action',action);
-}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();businessAction('cancel')}else if(e.key==='Enter'){e.preventDefault();businessAction('enter')}});
 </script>
 </body></html>

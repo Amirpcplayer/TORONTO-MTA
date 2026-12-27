@@ -125,7 +125,15 @@ img{-webkit-user-drag:none;user-drag:none}
 .nav-tile:hover,.nav-tile.active{background:linear-gradient(145deg,rgba(35,67,84,.75),rgba(17,34,46,.95));border-color:rgba(121,201,232,.42)}
 .nav-tile:hover{transform:translateY(-2px)}
 .nav-tile b{font-size:10px;letter-spacing:1.6px;color:#b8c8d1}
-.tile-icon{display:grid;place-items:center;font-size:27px;color:var(--accent);line-height:1}\n.tile-icon svg{display:block;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile-icon{position:relative;display:block;width:30px;height:30px;color:var(--accent);line-height:1}
+.icon-profile i{position:absolute;left:11px;top:2px;width:9px;height:9px;border:2px solid currentColor;border-radius:50%}
+.icon-profile b{position:absolute;left:5px;bottom:2px;width:21px;height:12px;border:2px solid currentColor;border-bottom:0;border-radius:12px 12px 0 0}
+.icon-spawn i{position:absolute;left:5px;top:1px;width:20px;height:20px;border:2px solid currentColor;border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
+.icon-spawn b{position:absolute;left:12px;top:8px;width:6px;height:6px;border:2px solid currentColor;border-radius:50%}
+.icon-shop i{position:absolute;left:6px;top:7px;width:21px;height:15px;border:2px solid currentColor;border-top:0;transform:skew(-8deg)}
+.icon-shop b{position:absolute;left:2px;top:3px;width:7px;height:2px;background:currentColor;transform:rotate(12deg)}
+.icon-shop em,.icon-shop:after{position:absolute;bottom:1px;width:5px;height:5px;border:2px solid currentColor;border-radius:50%;background:#101923}
+.icon-shop em{left:9px}.icon-shop:after{content:"";left:22px}
 #f1.opening{animation:f1-enter .22s cubic-bezier(.2,.8,.2,1) both}
 #f1.closing{animation:f1-exit .16s ease both;pointer-events:none}
 @keyframes f1-enter{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:blur(0)}}

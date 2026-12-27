@@ -104,9 +104,19 @@ addEventHandler("onPlayerPlaceSpeakerBox", root, function(url, isCar)
     local x, y, z = getElementPosition(thePlayer)
     local rx = select(1, getElementRotation(thePlayer))
     local dimension, interior = getElementDimension(thePlayer), getElementInterior(thePlayer)
+    local vehicle = getPedOccupiedVehicle(thePlayer)
+    local attachToVehicle = isElement(vehicle) and isCar == true
 
-    -- The old code created the object 1000 units away and never attached it
-    -- for players on foot. Audio worked, but the physical speaker was invisible.
+    -- On foot: place the speaker at the ground position and leave it there.
+    -- In any occupied vehicle (car, bike, bicycle, helicopter, etc.): attach it to that vehicle.
+    if not attachToVehicle then
+        isCar = false
+        local groundZ = getGroundPosition(x, y, z + 1)
+        if type(groundZ) == "number" and groundZ > -1000 then
+            z = groundZ
+        end
+    end
+
     speakerBox[thePlayer] = createObject(2229, x, y, z-0.85, 0, 0, rx)
     if not isElement(speakerBox[thePlayer]) then
         speakerBox[thePlayer] = nil
@@ -118,16 +128,8 @@ addEventHandler("onPlayerPlaceSpeakerBox", root, function(url, isCar)
     setElementInterior(speakerBox[thePlayer], interior)
     setObjectScale(speakerBox[thePlayer], 0.85)
 
-    if isCar then
-        local car = getPedOccupiedVehicle(thePlayer)
-        if isElement(car) then
-            attachElements(speakerBox[thePlayer], car, -0.7, -1.5, -0.5, 0, 90, 0)
-        else
-            attachElements(speakerBox[thePlayer], thePlayer, 0.8, 0, -0.85)
-        end
-    else
-        -- Keep the speaker physically beside its owner while walking.
-        attachElements(speakerBox[thePlayer], thePlayer, 0.8, 0, -0.85)
+    if attachToVehicle then
+        attachElements(speakerBox[thePlayer], vehicle, -0.7, -1.5, -0.5, 0, 90, 0)
     end
 
     print(thePlayer, "#ff0000[Speaker] #ffb90aIjad Shode!", 0, 255, 0)

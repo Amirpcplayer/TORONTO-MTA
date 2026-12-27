@@ -6,7 +6,7 @@
 local screenW, screenH = guiGetScreenSize()
 local browserGUI, browser
 local browserReady = false
-local nativeHudHidden = false
+local nativeHudHidden = nil
 local maketShopPanelOpen = false
 local lastPayload = nil
 local updateTimer, browserWatchdog = nil, nil

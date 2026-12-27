@@ -319,4 +319,4 @@
 	<file src="Files/Avatars/311.png" />
 	<file src="Files/Avatars/312.png" />
 	<file src="Files/Avatars/None.png" />
-</meta>
+    <export function="getPlayerCardData" type="server" />\n</meta>

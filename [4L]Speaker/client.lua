@@ -221,7 +221,7 @@ addEventHandler("4L:Speaker:favoriteAdd", root, function(rawText)
 
     local currentFavorites = getFavorites()
     for _, saved in ipairs(currentFavorites) do
-        if saved.text == value then
+        if (saved[2] or saved.text) == value then
             local json = toJSON(currentFavorites)
             if json then runJS("window.setSpeakerFavorites("..json..")") end
             runJS("window.speakerToast('In item ghablan save shode va dar list namayesh dade shod.')")

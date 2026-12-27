@@ -2,132 +2,99 @@
   "use strict";
   const root = document.getElementById("minimap");
   const canvas = document.getElementById("map");
-  const ctx = canvas.getContext("2d", { alpha: true });
+  const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
   const zoneNode = document.getElementById("zone");
   const coordNode = document.getElementById("coord");
   const W = canvas.width, H = canvas.height;
-
+  const anchorX = W * 0.5, anchorY = H * 0.76;
+  const viewRange = 650;
   const mapImage = new Image();
-  mapImage.src = "http://mta/local/map.png";
-  let mapReady = false, latest = null, lastFrame = 0;
-  mapImage.onload = () => { mapReady = true; };
-  mapImage.onerror = () => { mapReady = false; };
-
-  const offscreen = document.createElement("canvas");
-  offscreen.width = 440; offscreen.height = 440;
-  const mapCtx = offscreen.getContext("2d");
-  const anchorX = 220, anchorY = 310, viewRange = 650;
+  let mapReady = false, latest = null;
+  let lastDimension = null, lastInterior = null;
 
   function rotate(x, y, degrees) {
     const a = degrees * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
     return { x: x * c - y * s, y: x * s + y * c };
   }
-  function worldToLocal(x, y, data) {
-    const scale = 440 / viewRange;
-    const v = rotate((x - data.x) * scale, -(y - data.y) * scale, data.rotation);
-    return { x: anchorX + v.x, y: anchorY + v.y };
+  function worldToCanvas(x, y, data) {
+    const scale = W / viewRange;
+    const p = rotate((x - data.x) * scale, -(y - data.y) * scale, data.rotation);
+    return { x: anchorX + p.x, y: anchorY + p.y };
   }
-  function drawFallbackGrid() {
-    mapCtx.fillStyle = "#0b1c28";
-    mapCtx.fillRect(0, 0, 440, 440);
-    mapCtx.save();
-    mapCtx.translate(anchorX, anchorY);
-    mapCtx.rotate(-((latest && latest.rotation) || 0) * Math.PI / 180);
-    mapCtx.strokeStyle = "rgba(102,177,199,.22)";
-    mapCtx.lineWidth = 5;
-    for (let x = -700; x <= 700; x += 150) {
-      mapCtx.beginPath(); mapCtx.moveTo(x, -900); mapCtx.lineTo(x, 500); mapCtx.stroke();
-    }
-    for (let y = -700; y <= 700; y += 150) {
-      mapCtx.beginPath(); mapCtx.moveTo(-900, y); mapCtx.lineTo(900, y); mapCtx.stroke();
-    }
-    mapCtx.strokeStyle = "rgba(180,222,235,.25)";
-    mapCtx.lineWidth = 11;
-    mapCtx.beginPath(); mapCtx.moveTo(-650, -170);
-    mapCtx.bezierCurveTo(-150, -90, 150, 100, 700, 160); mapCtx.stroke();
-    mapCtx.restore();
-  }
-  function drawGeography(data) {
-    mapCtx.clearRect(0, 0, 440, 440);
-    mapCtx.fillStyle = "#091a26"; mapCtx.fillRect(0, 0, 440, 440);
-    if (mapReady && mapImage.naturalWidth > 0) {
-      const scale = 440 / viewRange, mapSize = 6000 * scale;
-      const mapLeft = anchorX - (data.x + 3000) * scale;
-      const mapTop = anchorY - (3000 - data.y) * scale;
-      mapCtx.save();
-      mapCtx.translate(anchorX, anchorY);
-      mapCtx.rotate(data.rotation * Math.PI / 180);
-      mapCtx.translate(-anchorX, -anchorY);
-      mapCtx.filter = "grayscale(1) brightness(.58) contrast(1.2)";
-      mapCtx.drawImage(mapImage, mapLeft, mapTop, mapSize, mapSize);
-      mapCtx.filter = "none";
-      mapCtx.fillStyle = "rgba(4,19,30,.34)";
-      mapCtx.fillRect(0, 0, 440, 440);
-      mapCtx.restore();
-    } else drawFallbackGrid();
+  function drawMap(data) {
+    ctx.fillStyle = "#091a26";
+    ctx.fillRect(0, 0, W, H);
 
-    const now = performance.now();
+    if (mapReady && data.interior === 0) {
+      const imageSize = mapImage.naturalWidth;
+      const sourceSize = Math.max(1, imageSize * viewRange / 6000);
+      const sourceX = (data.x + 3000) / 6000 * imageSize - sourceSize / 2;
+      const sourceY = (3000 - data.y) / 6000 * imageSize - sourceSize / 2;
+      ctx.save();
+      ctx.translate(anchorX, anchorY);
+      ctx.rotate(data.rotation * Math.PI / 180);
+      ctx.filter = "grayscale(1) brightness(.62) contrast(1.12)";
+      ctx.drawImage(mapImage,
+        Math.max(0, Math.min(imageSize - sourceSize, sourceX)),
+        Math.max(0, Math.min(imageSize - sourceSize, sourceY)),
+        Math.min(sourceSize, imageSize),
+        Math.min(sourceSize, imageSize),
+        -W / 2, -H / 2, W, W);
+      ctx.filter = "none";
+      ctx.fillStyle = "rgba(4,19,30,.25)";
+      ctx.fillRect(-W / 2, -H / 2, W, W);
+      ctx.restore();
+    } else {
+      ctx.strokeStyle = "rgba(102,177,199,.2)";
+      ctx.lineWidth = 2;
+      for (let x = -W; x < W * 2; x += 55) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let y = 0; y < H; y += 42) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+    }
+
     for (const area of (data.areas || [])) {
-      const p1 = worldToLocal(area.x, area.y + area.h, data);
-      const p2 = worldToLocal(area.x + area.w, area.y, data);
-      const alpha = Math.max(.12, Math.min(.42, (area.a || 90) / 255));
-      const pulse = area.flash ? (.72 + Math.sin(now / 170) * .28) : 1;
-      mapCtx.save(); mapCtx.globalAlpha = pulse;
-      mapCtx.fillStyle = "rgba(" + area.r + "," + area.g + "," + area.b + "," + alpha + ")";
-      mapCtx.strokeStyle = "rgba(" + area.r + "," + area.g + "," + area.b + ",.78)";
-      mapCtx.lineWidth = 2;
-      mapCtx.fillRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
-      mapCtx.strokeRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
-      mapCtx.restore();
+      const p1 = worldToCanvas(area.x, area.y + area.h, data);
+      const p2 = worldToCanvas(area.x + area.w, area.y, data);
+      ctx.fillStyle = "rgba(" + area.r + "," + area.g + "," + area.b + ",.18)";
+      ctx.fillRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
+      ctx.strokeStyle = "rgba(" + area.r + "," + area.g + "," + area.b + ",.65)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
     }
 
     for (const blip of (data.blips || [])) {
-      const p = worldToLocal(blip.x, blip.y, data);
-      const size = blip.icon && blip.icon !== 0 ? 6.5 : Math.max(3, Math.min(6, (blip.size || 2) * 1.8));
-      if (p.x < -15 || p.x > 455 || p.y < -15 || p.y > 455) continue;
-      mapCtx.save();
-      mapCtx.shadowColor = "rgba(" + blip.r + "," + blip.g + "," + blip.b + ",.8)";
-      mapCtx.shadowBlur = 7;
-      mapCtx.fillStyle = "rgba(" + blip.r + "," + blip.g + "," + blip.b + "," + Math.max(.5, (blip.a || 255) / 255) + ")";
-      mapCtx.strokeStyle = "rgba(4,15,24,.9)"; mapCtx.lineWidth = 2;
-      mapCtx.beginPath();
-      if (blip.icon === 2) {
-        mapCtx.moveTo(p.x, p.y - size); mapCtx.lineTo(p.x + size * .72, p.y);
-        mapCtx.lineTo(p.x, p.y + size); mapCtx.lineTo(p.x - size * .72, p.y);
-      } else mapCtx.arc(p.x, p.y, size, 0, Math.PI * 2);
-      mapCtx.closePath(); mapCtx.fill(); mapCtx.stroke(); mapCtx.restore();
+      const p = worldToCanvas(blip.x, blip.y, data);
+      if (p.x < -10 || p.x > W + 10 || p.y < -10 || p.y > H + 10) continue;
+      const size = blip.icon && blip.icon !== 0 ? 5 : 3.5;
+      ctx.fillStyle = "rgba(" + blip.r + "," + blip.g + "," + blip.b + "," + Math.max(.5, (blip.a || 255) / 255) + ")";
+      ctx.beginPath(); ctx.arc(p.x, p.y, size, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(4,15,24,.85)"; ctx.lineWidth = 1; ctx.stroke();
     }
-  }
-  function drawPerspective() {
-    ctx.clearRect(0, 0, W, H);
-    const topSource = 35, sourceSpan = 360, stripHeight = 6;
-    for (let y = 0; y < H; y += stripHeight) {
-      const t = y / H, sourceY = topSource + t * sourceSpan;
-      const sourceH = sourceSpan / H * stripHeight + 1;
-      const destWidth = W * (.66 + .34 * t), destX = (W - destWidth) / 2;
-      ctx.drawImage(offscreen, 0, sourceY, 440, sourceH, destX, y, destWidth, stripHeight + 1);
-    }
+
     const shade = ctx.createLinearGradient(0, 0, 0, H);
-    shade.addColorStop(0, "rgba(2,10,18,.38)");
-    shade.addColorStop(.58, "rgba(3,13,22,.05)");
-    shade.addColorStop(1, "rgba(2,10,18,.34)");
+    shade.addColorStop(0, "rgba(2,10,18,.24)");
+    shade.addColorStop(1, "rgba(2,10,18,.12)");
     ctx.fillStyle = shade; ctx.fillRect(0, 0, W, H);
-    const vignette = ctx.createRadialGradient(W / 2, H * .56, 20, W / 2, H * .56, W * .72);
-    vignette.addColorStop(.45, "rgba(0,0,0,0)");
-    vignette.addColorStop(1, "rgba(0,5,12,.55)");
-    ctx.fillStyle = vignette; ctx.fillRect(0, 0, W, H);
   }
-  function render(now) {
-    requestAnimationFrame(render);
-    if (!latest || now - lastFrame < 50) return;
-    lastFrame = now;
-    if (!latest.visible) { root.classList.add("is-hidden"); return; }
+
+  function render(data) {
+    if (!data || typeof data !== "object") return;
+    latest = data;
+    if (!data.visible) {
+      root.classList.add("is-hidden");
+      return;
+    }
     root.classList.remove("is-hidden");
-    drawGeography(latest); drawPerspective();
-    coordNode.textContent = String(Math.round(latest.x)).padStart(4, "0") + " / " +
-      String(Math.round(latest.y)).padStart(4, "0");
-    zoneNode.textContent = latest.interior > 0 ? "INTERIOR" : "SAN ANDREAS";
+    drawMap(data);
+    coordNode.textContent = Math.round(data.x) + " / " + Math.round(data.y);
+    zoneNode.textContent = data.interior > 0 ? "INTERIOR" : "SAN ANDREAS";
   }
-  window.setMiniMapData = data => { if (data && typeof data === "object") latest = data; };
-  requestAnimationFrame(render);
+
+  mapImage.onload = () => { mapReady = true; if (latest) render(latest); };
+  mapImage.onerror = () => { mapReady = false; };
+  mapImage.src = "http://mta/local/map.png";
+  window.setMiniMapData = render;
 })();

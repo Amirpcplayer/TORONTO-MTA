@@ -4425,6 +4425,22 @@ local factionVehicleDisplayNames = {
     [99] = "Retired Faction"
 }
 
+local function getVehicleDisplayName(vehicle)
+    local vehicleType = getVehicleType(vehicle)
+    local names = {
+        Bike = "Motor",
+        Helicopter = "Helicopter",
+        Boat = "Keshti",
+        Plane = "Havapeima",
+        Automobile = "Mashin",
+        Train = "Ghatar",
+        Trailer = "Trailer",
+        ["Monster Truck"] = "Monster Truck",
+        Quad = "Quad"
+    }
+    return names[vehicleType] or "Vasile Naghlie"
+end
+
 local function notifyVehicleAccessDenied(player, message)
     if exports["[4L]Notification"] and exports["[4L]Notification"].addNotification then
         exports["[4L]Notification"]:addNotification(player, message, "error")
@@ -4442,7 +4458,7 @@ addEventHandler("onVehicleStartEnter", root, function(player, seat, jacked)
         local playerFactionID = tonumber(accSys:GetPlayerData(player, "pFaction")) or 0
         if playerFactionID ~= 5 then
             cancelEvent()
-            notifyVehicleAccessDenied(player, "In Mashin Motealegh Be 'ICA' Ast !")
+            notifyVehicleAccessDenied(player, "In "..getVehicleDisplayName(source).." Motealegh Be 'ICA' Ast !")
         elseif getPlayerDutyStatus(player) ~= true then
             cancelEvent()
             notifyVehicleAccessDenied(player, "Shoma Faction Duty Nistid !")
@@ -4457,7 +4473,7 @@ addEventHandler("onVehicleStartEnter", root, function(player, seat, jacked)
         local playerMafiaID = tonumber(accSys:GetPlayerData(player, "pMafia")) or 0
         if playerMafiaID ~= ownerMafiaID then
             cancelEvent()
-            notifyVehicleAccessDenied(player, "In Mashin Motealegh Be '"..ownerMafiaName.."' Ast !")
+            notifyVehicleAccessDenied(player, "In "..getVehicleDisplayName(source).." Motealegh Be '"..ownerMafiaName.."' Ast !")
         end
         return
     end
@@ -4474,7 +4490,7 @@ addEventHandler("onVehicleStartEnter", root, function(player, seat, jacked)
                 local ownerFactionName = factionVehicleDisplayNames[ownerFactionID]
                     or (factions[ownerFactionID] and factions[ownerFactionID][1])
                     or "Faction"
-                notifyVehicleAccessDenied(player, "In Mashin Motealegh Be '"..ownerFactionName.."' Ast !")
+                notifyVehicleAccessDenied(player, "In "..getVehicleDisplayName(source).." Motealegh Be '"..ownerFactionName.."' Ast !")
             elseif getPlayerDutyStatus(player) ~= true then
                 cancelEvent()
                 notifyVehicleAccessDenied(player, "Shoma Faction Duty Nistid !")

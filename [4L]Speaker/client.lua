@@ -41,6 +41,19 @@ local function getFavorites()
     for _, node in ipairs(xmlNodeGetChildren(xmlFile) or {}) do
         if xmlNodeGetName(node) == "ses3d" then
             local value = xmlNodeGetAttribute(node, "ses3d")
+            -- Repair legacy values accidentally stored as "favorite_ID,URL".
+            if value then
+                local legacyId, cleanValue = value:match("^(favorite_[^,]+),(.+)$")
+                if legacyId and cleanValue and cleanValue ~= "" then
+                    value = cleanValue
+                    xmlNodeSetAttribute(node, "ses3d", value)
+                    local storedId = xmlNodeGetAttribute(node, "id")
+                    if not storedId or storedId == "" then
+                        xmlNodeSetAttribute(node, "id", legacyId)
+                    end
+                    changed = true
+                end
+            end
             if not value or value == "" then
                 xmlDestroyNode(node)
                 changed = true

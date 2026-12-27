@@ -18,7 +18,7 @@
   let lastZoomFrameTime = 0;
   let displayedZoom = 1;
 
-  const TARGET_FPS = 120;
+  const TARGET_FPS = 60;
   const TARGET_FRAME_MS = 1000 / TARGET_FPS;
   const INTERPOLATION_DELAY = 48;
 

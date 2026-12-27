@@ -416,7 +416,8 @@ addEventHandler("onClientGUIClick",getRootElement(),function()
 	elseif source == EnterButton then
 		if canEnter then
 			GUIClicked()
-			triggerServerEvent("requestTeleportToBiz",getLocalPlayer(),getLocalPlayer(),nowBizID)
+			local businessData=streamedDisplays[nowBizID] or {}
+			triggerEvent("businessElevator:openLocal",root,tostring(businessData.bName or "BUSINESS"),nowBizID)
 		else
 			HouseLocked()
 			notfSys:addNotification(enterReason,"warning")

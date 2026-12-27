@@ -91,6 +91,7 @@ local function createHudBrowser()
         browserReady = true
         if isTimer(browserWatchdog) then killTimer(browserWatchdog) end
         outputDebugString("[4L]Hud: CEF ready; rendering texture without GUI input layer.", 3)
+        setNativeHudHidden(true)
         updateHud(true)
     end)
 

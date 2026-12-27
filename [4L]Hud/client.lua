@@ -8,6 +8,8 @@ local browserReady = false
 local hudEnabled = false
 local stateTimer = nil
 local lastPayload = nil
+local nativeComponents = {"ammo", "armour", "breath", "clock", "health", "money", "vehicle_name", "weapon", "wanted"}
+local previousHudVisibility = {}
 
 local function truthy(value)
     return value == true or value == 1 or value == "1" or value == "true"
@@ -73,10 +75,8 @@ local function sendHudData()
     if not hudEnabled then
         local logged = payload.logged and not payload.disabled
         if logged then
-            for _, component in ipairs({
-                "ammo", "armour", "breath", "clock", "health",
-                "money", "radar", "vehicle_name", "weapon", "wanted"
-            }) do
+            for _, component in ipairs(nativeComponents) do
+                previousHudVisibility[component] = isPlayerHudComponentVisible(component)
                 setPlayerHudComponentVisible(component, false)
             end
             hudEnabled = true
@@ -139,11 +139,11 @@ end)
 addEventHandler("onClientResourceStop", resourceRoot, function()
     if isTimer(stateTimer) then killTimer(stateTimer) end
     if hudEnabled then
-        for _, component in ipairs({
-            "ammo", "armour", "breath", "clock", "health",
-            "money", "radar", "vehicle_name", "weapon", "wanted"
-        }) do
-            setPlayerHudComponentVisible(component, true)
+        for _, component in ipairs(nativeComponents) do
+            local wasVisible = previousHudVisibility[component]
+            if wasVisible ~= nil then
+                setPlayerHudComponentVisible(component, wasVisible)
+            end
         end
     end
     if isElement(hudBrowser) then destroyElement(hudBrowser) end

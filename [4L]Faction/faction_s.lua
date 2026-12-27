@@ -203,7 +203,9 @@ addCommandHandler("makemember",function(thePlayer,cmd,target,facid)
 					accSys:SetPlayerData(taraf,"pFactionSkin",skin)
 					
 					
-					setElementModel(taraf,accSys:GetPlayerData(taraf,"pFactionSkin"))
+					if getPlayerDutyStatus(taraf) then
+						setElementModel(taraf,accSys:GetPlayerData(taraf,"pFactionSkin"))
+					end
 					setPlayerNametagColor(taraf,x,y,z)
 					else
 						sendPlayerMessage("#FF0000[Error]:#FFFFFF In Player Fp Dare!",thePlayer)
@@ -325,7 +327,9 @@ function (thePlayer, command, target, skinID)
 						local myFac = accSys:GetPlayerData(thePlayer,"pFaction")
 						if factionSkins[myFac] then
 							if factionSkins[myFac][skinID] then
-								setElementModel(find,factionSkins[myFac][skinID])
+								if getPlayerDutyStatus(find) then
+									setElementModel(find,factionSkins[myFac][skinID])
+								end
 								accSys:SetPlayerData(find,"pFactionSkin",factionSkins[myFac][skinID])
 								exports["[4L]Notification"]:addNotification(thePlayer,"Shoma Skine ("..getPlayerName(find)..") Ra Be ("..skinID..") Set Kardid!","success")
 							else
@@ -826,6 +830,22 @@ function getPlayerDutyStatus(player)
 	return isElement(player) and dutyStatus[player] == true
 end
 
+-- Return the correct skin for any non-standard spawn path (jail/unjail too).
+function getFactionRespawnSkin(player)
+	if not isElement(player) then return 0 end
+	if getPlayerDutyStatus(player) then
+		local factionSkin = tonumber(accSys:GetPlayerData(player,"pFactionSkin"))
+		if factionSkin and factionSkin > 0 and factionSkin <= 312 then
+			return factionSkin
+		end
+	end
+	local personalSkin = tonumber(accSys:GetPlayerData(player,"pSkin"))
+	if personalSkin and personalSkin >= 0 and personalSkin <= 312 then
+		return personalSkin
+	end
+	return 0
+end
+
 addEventHandler("onPlayerJoin",root,function()
 	dutyStatus[source] = false
 end)
@@ -1123,7 +1143,7 @@ addEventHandler("onPlayerWasted",getRootElement(),function()
 	if IsCover[source] then
 		IsCover[source] = nil
 		sendPlayerMessage("#ff0000[Cover]:#FFFFFF Shoma Hoviate Khod ra Pas Gerefti!",source)
-		setElementModel(source,tonumber(accSys:GetPlayerData(source,"pFactionSkin")))
+		setElementModel(source,getFactionRespawnSkin(source))
 		setPlayerNametagColor(source,47,100,225)
 		
 	end
@@ -2966,9 +2986,9 @@ function UnjailPlayer(thePlayer)
 	accSys:SetPlayerData(thePlayer,"pJail",0)
 	accSys:SetPlayerData(thePlayer,"pJailTime",0)
 	if tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) >= 1 then
-	setElementModel(thePlayer,accSys:GetPlayerData(thePlayer,"pFactionSkin"))
+	setElementModel(thePlayer,getFactionRespawnSkin(thePlayer))
 	else
-	setElementModel(thePlayer,accSys:GetPlayerData(thePlayer,"pSkin"))
+	setElementModel(thePlayer,getFactionRespawnSkin(thePlayer))
 	end
 	
 	if isPedInVehicle(thePlayer) then
@@ -3055,7 +3075,7 @@ function SpawnPlayerInJail(thePlayer)
 			setElementModel(thePlayer,1)
 		else
 			if tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) >= 1 then
-				setElementModel(thePlayer,accSys:GetPlayerData(thePlayer,"pFactionSkin"))
+				setElementModel(thePlayer,getFactionRespawnSkin(thePlayer))
 			else
 				setElementModel(thePlayer,accSys:GetPlayerData(thePlayer,"pSkin"))
 			end

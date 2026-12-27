@@ -200,11 +200,10 @@ local function drawHiddenICATags()
     end
 end
 
+-- Keep the render handler lightweight: never scan every player or change
+-- native HUD visibility from inside the per-frame render callback.
 addEventHandler("onClientRender", root, function()
-    -- Keep native components suppressed; the custom DX layer replaces them.
-    setNativeHudHidden()
     drawHud()
-    drawHiddenICATags()
 end)
 
 addEvent("maket:panelState", true)

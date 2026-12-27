@@ -1,9 +1,11 @@
 local sw,sh=guiGetScreenSize()
 local browser,ready,visible=nil,false,false
 local activeMode,activeBusinessID=nil,nil
+local actionPending=false
 local bw,bh=500,268
 local function toggle(state)
  visible=state
+ if state then actionPending=false end
  showCursor(state)
  if isElement(browser) then focusBrowser(state and browser or nil) end
 end
@@ -83,9 +85,12 @@ addEventHandler("onClientCursorMove",root,function(_,_,ax,ay)
  end
 end)
 local function requestElevatorAction(action)
- if not visible or not isElement(browser) then return end
- local jsAction=action=="bizElevator:enter" and "enter" or "cancel"
- executeBrowserJavascript(browser,"closeElevator("..toJSON(jsAction)..")")
+ if not visible or not isElement(browser) or actionPending then return end
+ actionPending=true
+ executeBrowserJavascript(browser,"startClosing()")
+ setTimer(function()
+  if visible then triggerEvent(action,root) end
+ end,75,1)
 end
 
 addEventHandler("onClientClick",root,function(btn,state,ax,ay)

@@ -75,13 +75,23 @@ document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click"
 }));
 
 function normalizeHex(value){let v=String(value||"").trim();if(!v.startsWith("#"))v="#"+v;return /^#[0-9a-fA-F]{6}$/.test(v)?v.toLowerCase():null;}
-function updateColorPreview(value){const hex=normalizeHex(value);if(!hex)return;colorInput.value=hex;colorHex.value=hex.toUpperCase();colorPreview.style.background=hex;}
-window.openColorNameDialog=()=>{colorInput.value="#ffffff";colorHex.value="#FFFFFF";colorPreview.style.background="#ffffff";colorModal.classList.remove("hidden");};
+let pickerHue=210,pickerSat=1,pickerVal=1;
+function hsvToHex(h,s,v){const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;let r=0,g=0,b=0;if(h<60){r=c;g=x;}else if(h<120){r=x;g=c;}else if(h<180){g=c;b=x;}else if(h<240){g=x;b=c;}else if(h<300){r=x;b=c;}else{r=c;b=x;}return "#"+[r,g,b].map(n=>Math.round((n+m)*255).toString(16).padStart(2,"0")).join("");}
+function hexToHsv(hex){const n=parseInt(hex.slice(1),16),r=((n>>16)&255)/255,g=((n>>8)&255)/255,b=(n&255)/255,max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0;if(d){if(max===r)h=60*(((g-b)/d)%6);else if(max===g)h=60*((b-r)/d+2);else h=60*((r-g)/d+4);}return [((h+360)%360),max?d/max:0,max];}
+function renderColorPicker(){const hex=hsvToHex(pickerHue,pickerSat,pickerVal);colorPreview.style.background=hex;colorHex.value=hex.toUpperCase();$("svPicker").style.backgroundColor="hsl("+pickerHue+",100%,50%)";$("svThumb").style.left=(pickerSat*100)+"%";$("svThumb").style.top=((1-pickerVal)*100)+"%";$("hueThumb").style.left=(pickerHue/360*100)+"%";}
+function updateColorPreview(value){const hex=normalizeHex(value);if(!hex)return;[pickerHue,pickerSat,pickerVal]=hexToHsv(hex);renderColorPicker();}
+window.openColorNameDialog=()=>{[pickerHue,pickerSat,pickerVal]=[210,1,1];renderColorPicker();colorHex.classList.remove("invalid");colorModal.classList.remove("hidden");};
 function closeColorDialog(){colorModal.classList.add("hidden");}
+function updateSVFromPointer(e){const r=$("svPicker").getBoundingClientRect();pickerSat=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));pickerVal=1-Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));renderColorPicker();}
+function updateHueFromPointer(e){const r=$("huePicker").getBoundingClientRect();pickerHue=Math.max(0,Math.min(359.99,(e.clientX-r.left)/r.width*360));renderColorPicker();}
+let draggingPicker=null;
+$("svPicker").addEventListener("pointerdown",e=>{draggingPicker="sv";$("svPicker").setPointerCapture(e.pointerId);updateSVFromPointer(e);});
+$("huePicker").addEventListener("pointerdown",e=>{draggingPicker="hue";$("huePicker").setPointerCapture(e.pointerId);updateHueFromPointer(e);});
+window.addEventListener("pointermove",e=>{if(draggingPicker==="sv")updateSVFromPointer(e);else if(draggingPicker==="hue")updateHueFromPointer(e);});
+window.addEventListener("pointerup",()=>draggingPicker=null);
 $("colorClose").addEventListener("click",closeColorDialog);
 $("colorCancel").addEventListener("click",closeColorDialog);
-colorInput.addEventListener("input",()=>updateColorPreview(colorInput.value));
-colorHex.addEventListener("input",()=>{const hex=normalizeHex(colorHex.value);if(hex)updateColorPreview(hex);});
+colorHex.addEventListener("input",()=>{const hex=normalizeHex(colorHex.value);if(hex){colorHex.classList.remove("invalid");[pickerHue,pickerSat,pickerVal]=hexToHsv(hex);renderColorPicker();}else colorHex.classList.add("invalid");});
 document.querySelectorAll("[data-color]").forEach(swatch=>swatch.addEventListener("click",()=>updateColorPreview(swatch.dataset.color)));
 $("colorApply").addEventListener("click",()=>{const hex=normalizeHex(colorHex.value);if(!hex){colorHex.classList.add("invalid");return;}colorHex.classList.remove("invalid");closeColorDialog();callLua("f1:setColorName",hex);});
 

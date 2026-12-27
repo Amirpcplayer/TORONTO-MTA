@@ -50,3 +50,5 @@ label{margin-top:15px}
  .controls{gap:6px}
  .controls button{padding:0 8px;font-size:8px}
 }
+/* Keep the preview/create actions usable in the narrow side panel. */
+.controls{flex-wrap:wrap}.controls button{flex:1 1 auto}.controls #create{min-width:145px}.controls button:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.4);transform:none}

@@ -51,3 +51,32 @@ body{pointer-events:none;-webkit-font-smoothing:antialiased;text-rendering:optim
 .clock-card small{margin-left:auto;font-size:6px;letter-spacing:1.2px;color:#8ca9ba;font-weight:900}
 @media(max-width:700px){.player-card{right:10px;top:10px;width:min(300px,calc(100vw - 20px));transform:none;padding:13px}.clock-card{left:10px;bottom:10px;transform:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Transparent HUD mode: remove every card/backplate while keeping depth and glow. */
+.player-card{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;transform:perspective(1100px) rotateY(-5deg) rotateX(1deg);filter:drop-shadow(0 5px 12px rgba(0,0,0,.42))}
+.player-card:before,.player-card:after{display:none}
+.brand-row{border-bottom:0;padding-bottom:0}
+.brand-mark{box-shadow:0 0 13px var(--cyan),0 0 24px rgba(115,228,255,.55)}
+.brand{text-shadow:0 2px 5px #000,0 0 13px rgba(99,223,255,.42)}
+.identity{padding:14px 0 11px}
+.identity-copy small,.money small,.ping small,.weapon-copy small{color:#b4cbd7;text-shadow:0 2px 5px #000}
+.identity-copy strong{text-shadow:0 2px 4px #000,0 0 13px rgba(115,228,255,.28)}
+.id-pill{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;text-shadow:0 2px 5px #000,0 0 10px rgba(115,228,255,.35)}
+.wallet-row{gap:20px;padding:0 0 10px;border-bottom:1px solid rgba(180,230,248,.22)}
+.money,.ping{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;text-shadow:0 2px 5px #000}
+.money strong,.ping strong{text-shadow:0 2px 5px #000,0 0 12px currentColor}
+.bars{padding:12px 0 10px}
+.bar-label,.bar-label b{text-shadow:0 2px 5px #000}
+.track{height:6px;padding:0;border:0;border-radius:8px;background:rgba(0,0,0,.48);box-shadow:0 2px 5px #0009}
+.health-fill,.armor-fill{filter:drop-shadow(0 0 4px currentColor)}
+.weapon-row{min-height:42px;padding:5px 0;border:0;border-radius:0;background:transparent;box-shadow:none;filter:drop-shadow(0 2px 5px #000)}
+.weapon-image img{filter:drop-shadow(0 3px 5px #000)}
+.weapon-copy strong,.ammo strong,.ammo span,.ammo b{text-shadow:0 2px 5px #000}
+.wanted-row{border-top:1px solid rgba(180,230,248,.22);padding-top:9px;margin-top:8px}
+.wanted-row>span{text-shadow:0 2px 5px #000}
+.star{text-shadow:0 2px 5px #000}
+.star.active{text-shadow:0 0 11px #ffc44d,0 2px 5px #000}
+.clock-card{min-width:0;gap:9px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;transform:perspective(800px) rotateY(5deg);filter:drop-shadow(0 3px 7px rgba(0,0,0,.65))}
+.clock-card>span:nth-child(2){text-shadow:0 2px 5px #000,0 0 13px rgba(101,223,255,.55)}
+.clock-card small{color:#b4cbd7;text-shadow:0 2px 5px #000}
+@media(max-width:700px){.player-card{padding:0}.clock-card{padding:0}}

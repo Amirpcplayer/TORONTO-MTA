@@ -33,12 +33,22 @@ local function ensureFavoritesFile()
 end
 
 local function getFavorites()
-    local result = {}
+    local result, seen = {}, {}
     if not ensureFavoritesFile() then return result end
+    -- Older versions could save a pasted multi-line list as one XML value.
+    -- Split every stored value into individual URLs when loading it.
     for _, node in ipairs(xmlNodeGetChildren(xmlFile) or {}) do
         if xmlNodeGetName(node) == "ses3d" then
             local value = xmlNodeGetAttribute(node, "ses3d")
-            if value and value ~= "" then result[#result+1] = value end
+            if value and value ~= "" then
+                value = value:gsub("[\\r\\n\\t]+", " ")
+                for url in value:gmatch("%S+") do
+                    if url ~= "" and not seen[url] then
+                        seen[url] = true
+                        result[#result+1] = url
+                    end
+                end
+            end
         end
     end
     return result
@@ -181,35 +191,55 @@ addEventHandler("speaker:volume", root, function(value)
 end)
 
 addEvent("speaker:favoriteAdd", true)
-addEventHandler("speaker:favoriteAdd", root, function(url)
-    if not panelOpen or type(url) ~= "string" or url == "" or #url > 2048 then return end
+addEventHandler("speaker:favoriteAdd", root, function(rawText)
+    if not panelOpen or type(rawText) ~= "string" or rawText == "" or #rawText > 16384 then return end
     if not ensureFavoritesFile() then
         runJS("window.speakerToast('Save file baz nemishavad.')")
         return
     end
-    for _, saved in ipairs(getFavorites()) do
-        if saved == url then
-            runJS("window.speakerToast('In link ghablan save shode.')")
-            return
+
+    -- One pasted block may contain many URLs (one per line or separated by spaces).
+    -- Persist each URL as its own XML node so the UI renders one row per link.
+    local existing = {}
+    for _, saved in ipairs(getFavorites()) do existing[saved] = true end
+
+    local added, skipped, failed = 0, 0, false
+    rawText = rawText:gsub("[\\r\\n\\t]+", " ")
+    for url in rawText:gmatch("%S+") do
+        if #url > 2048 then
+            skipped = skipped + 1
+        elseif existing[url] then
+            skipped = skipped + 1
+        else
+            local node = xmlCreateChild(xmlFile, "ses3d")
+            if not node then
+                failed = true
+                outputDebugString("[4L]Speaker: xmlCreateChild failed while saving favorite", 1)
+                break
+            end
+            xmlNodeSetAttribute(node, "ses3d", url)
+            if not xmlSaveFile(xmlFile) then
+                xmlDestroyNode(node)
+                failed = true
+                outputDebugString("[4L]Speaker: xmlSaveFile failed while saving favorite", 1)
+                break
+            end
+            existing[url] = true
+            added = added + 1
         end
     end
-    local node = xmlCreateChild(xmlFile, "ses3d")
-    if not node then
-        outputDebugString("[4L]Speaker: xmlCreateChild failed while saving favorite", 1)
-        runJS("window.speakerToast('Save link anjam nashod.')")
-        return
-    end
-    xmlNodeSetAttribute(node, "ses3d", url)
-    if not xmlSaveFile(xmlFile) then
-        outputDebugString("[4L]Speaker: xmlSaveFile failed while saving favorite", 1)
-        xmlDestroyNode(node)
-        runJS("window.speakerToast('Zakhire link fail shod.')")
-        return
-    end
-    pushFavorites()
-    runJS("window.speakerToast('Link save shod.')")
-end)
 
+    pushFavorites()
+    if failed then
+        runJS("window.speakerToast('Zakhire yek ya chand link fail shod.')")
+    elseif added > 0 then
+        runJS("window.speakerToast('"..added.." link joda save shod.')")
+    elseif skipped > 0 then
+        runJS("window.speakerToast('Link jadid vojood nadarad ya ghablan save shode.')")
+    else
+        runJS("window.speakerToast('Link-e motabar vared kon.')")
+    end
+end)
 addEvent("speaker:favoriteDelete", true)
 addEventHandler("speaker:favoriteDelete", root, function(url)
     if not panelOpen or not xmlFile or type(url) ~= "string" or url == "" then return end

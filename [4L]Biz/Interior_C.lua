@@ -1,7 +1,6 @@
 local sw,sh=guiGetScreenSize()
 local browser,ready,visible=nil,false,false
 local activeMode,activeBusinessID=nil,nil
-local lastDrawTick=0
 local bw,bh=500,268
 local function toggle(state)
  visible=state
@@ -71,9 +70,6 @@ addEventHandler("bizElevator:cancel",root,function()
 end)
 addEventHandler("onClientRender",root,function()
  if visible and ready and isElement(browser) then
-  local now=getTickCount()
-  if now-lastDrawTick<16 then return end
-  lastDrawTick=now
   dxDrawImage((sw-bw)/2,(sh-bh)/2,bw,bh,browser,0,0,0,tocolor(255,255,255,255),true)
  end
 end)
@@ -87,12 +83,9 @@ addEventHandler("onClientCursorMove",root,function(_,_,ax,ay)
  end
 end)
 local function requestElevatorAction(action)
- if not visible then return end
- if action=="bizElevator:enter" then
-  triggerEvent("bizElevator:enter",root)
- else
-  triggerEvent("bizElevator:cancel",root)
- end
+ if not visible or not isElement(browser) then return end
+ local jsAction=action=="bizElevator:enter" and "enter" or "cancel"
+ executeBrowserJavascript(browser,"closeElevator("..toJSON(jsAction)..")")
 end
 
 addEventHandler("onClientClick",root,function(btn,state,ax,ay)

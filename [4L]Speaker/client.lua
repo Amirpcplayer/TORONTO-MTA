@@ -294,6 +294,7 @@ addEventHandler("4L:Speaker:favoriteAdd", root, function(rawText)
     local currentFavorites = getFavorites()
     for _, saved in ipairs(currentFavorites) do
         if saved.text == value then
+            outputDebugString("[4L]Speaker DEBUG: duplicate favorite detected in XML; count=" .. tostring(#currentFavorites) .. "; payloadValueLength=" .. tostring(#value), 3)
             local json = encodeFavorites(currentFavorites)
             if json then
                 local encodedValue = toJSON(value)

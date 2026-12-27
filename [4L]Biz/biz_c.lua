@@ -371,9 +371,9 @@ local function handleBusinessAction(action)
 	end
 end
 
-addEvent("businessPanel:action",true)
-addEventHandler("businessPanel:action",root,function(action)
-	if source==businessBrowser then handleBusinessAction(tostring(action or "")) end
+addEventHandler("onClientResourceStop",resourceRoot,function()
+	if isElement(businessBrowser) then destroyElement(businessBrowser) end
+	businessPanelVisible=false
 end)
 
 addEvent("closeBizPage",true)

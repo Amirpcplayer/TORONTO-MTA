@@ -6,7 +6,6 @@ local screenW, screenH = guiGetScreenSize()
 local mapBrowser
 local browserReady = false
 local updateTimer
-local previousRadarVisible
 local MAP_UPDATE_MS = 33
 local OBJECT_REFRESH_MS = 1200
 local cachedBlips, cachedAreas = {}, {}
@@ -159,7 +158,6 @@ local function createMapBrowser()
 end
 
 addEventHandler("onClientResourceStart", resourceRoot, function()
-    previousRadarVisible = isPlayerHudComponentVisible("radar")
     setPlayerHudComponentVisible("radar", false)
     -- Numpad + / - and the main keyboard + (= with Shift) / - keys.
     bindKey("num_add", "down", zoomMinimapIn)
@@ -172,6 +170,8 @@ addEventHandler("onClientResourceStart", resourceRoot, function()
 end)
 
 addEventHandler("onClientRender", root, function()
+    -- Permanently suppress GTA native radar; the CEF minimap is its replacement.
+    setPlayerHudComponentVisible("radar", false)
     if not fullMapVisible and not f1PanelVisible and browserReady and isElement(mapBrowser) then
         local sw, sh = guiGetScreenSize()
         dxDrawImage(20, sh - 270, 440, 250, mapBrowser, 0, 0, 0, tocolor(255, 255, 255, 255), true)
@@ -189,7 +189,6 @@ addEventHandler("onClientResourceStop", resourceRoot, function()
     unbindKey("num_sub", "down", zoomMinimapOut)
     unbindKey("-", "down", zoomMinimapOut)
     if isTimer(updateTimer) then killTimer(updateTimer) end
-    if previousRadarVisible ~= nil then setPlayerHudComponentVisible("radar", previousRadarVisible) end
     if isElement(mapBrowser) then destroyElement(mapBrowser) end
     mapBrowser = nil
     browserReady = false

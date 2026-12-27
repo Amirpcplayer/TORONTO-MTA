@@ -7,7 +7,7 @@ let selected=0;
 let draggedSlot=0;
 let dragStarted=false;
 let suppressClick=false;
-let dragStartX=0,dragStartY=0,dragGhost=null;
+let dragStartX=0,dragStartY=0,dragGhost=null,dragSourceElement=null,lastDragTarget=null;
 
 function notifyMTA(eventName,...args){
  if(window.mta&&typeof window.mta.triggerEvent==="function")window.mta.triggerEvent(eventName,...args);
@@ -57,7 +57,7 @@ function selectSlot(slot){
 }
 function removeDragGhost(){
  if(!dragGhost)return;
- const old=dragGhost;dragGhost=null;old.classList.remove("drag-ghost-visible");setTimeout(()=>old.remove(),130);
+ const old=dragGhost;dragGhost=null;old.remove();
 }
 function moveDragGhost(x,y){if(dragGhost){dragGhost.style.left=x+"px";dragGhost.style.top=y+"px";}}
 function createDragGhost(slot,x,y){
@@ -107,7 +107,7 @@ document.addEventListener("mousemove",e=>{
  if(!draggedSlot)return;
  const dx=e.clientX-dragStartX,dy=e.clientY-dragStartY;
  if(!dragStarted&&Math.hypot(dx,dy)<5)return;
- if(!dragStarted){dragStarted=true;const source=document.querySelector(".slot[data-slot='"+draggedSlot+"']");if(source)source.classList.add("dragging");createDragGhost(draggedSlot,e.clientX,e.clientY);}
+ if(!dragStarted){dragStarted=true;dragSourceElement=document.querySelector(".slot[data-slot='"+draggedSlot+"']");if(dragSourceElement)dragSourceElement.classList.add("dragging");createDragGhost(draggedSlot,e.clientX,e.clientY);}
  moveDragGhost(e.clientX,e.clientY);
  const hit=document.elementFromPoint(e.clientX,e.clientY),target=hit?.closest?.(".slot");
  document.querySelectorAll(".slot.drag-target").forEach(el=>el.classList.remove("drag-target"));

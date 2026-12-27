@@ -411,7 +411,19 @@ addEvent("onPlayerStartSpeakerBoxSound", true)
 addEventHandler("onPlayerStartSpeakerBoxSound", root, function(who, url, isCar, dimension, speakerObject)
     if not isElement(who) then return end
     if isElement(speakerSound[who]) then destroyElement(speakerSound[who]) end
-    local x,y,z = getElementPosition(isElement(speakerObject) and speakerObject or who)
+
+    -- Vehicle mode must never display or attach to a physical speaker object.
+    -- This defensive cleanup also handles stale/legacy server event payloads.
+    local vehicle = isCar and getPedOccupiedVehicle(who) or false
+    if isCar and isElement(speakerObject) then
+        destroyElement(speakerObject)
+        speakerObject = false
+        outputDebugString("[4L]Speaker: blocked an unexpected physical object in vehicle mode.", 2)
+    end
+
+    local anchor = isCar and (isElement(vehicle) and vehicle or who)
+        or (isElement(speakerObject) and speakerObject or who)
+    local x,y,z = getElementPosition(anchor)
     local sound = playSound3D(tostring(url or ""), x,y,z, true)
     if not sound then
         outputDebugString("[4L]Speaker: playSound3D failed for "..getPlayerName(who).."; verify that the URL is a direct, supported audio stream.", 2)
@@ -424,12 +436,16 @@ addEventHandler("onPlayerStartSpeakerBoxSound", root, function(who, url, isCar, 
     setSoundMaxDistance(sound, 25)
     setElementDimension(sound, tonumber(dimension) or getElementDimension(who))
     setElementInterior(sound, getElementInterior(who))
-    if isElement(speakerObject) then
+
+    if isCar then
+        if isElement(vehicle) then
+            attachElements(sound, vehicle, 0, 0, 0)
+        end
+    elseif isElement(speakerObject) then
         attachElements(sound, speakerObject)
-    elseif isCar then
-        local car = getPedOccupiedVehicle(who)
-        if isElement(car) then attachElements(sound, car, 0, 5, 1) end
     end
+
+    outputDebugString("[4L]Speaker: playback mode="..(isCar and "vehicle-audio-only" or "on-foot-physical").."; physicalObject="..tostring(isElement(speakerObject)), 3)
     if who == localPlayer then setSpeakerState(true) end
 end)
 

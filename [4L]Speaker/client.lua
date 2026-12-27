@@ -190,8 +190,8 @@ addEventHandler("speaker:volume", root, function(value)
     triggerServerEvent("onPlayerChangeSpeakerBoxVolume", localPlayer, volume)
 end)
 
-addEvent("speaker:favoriteAdd", true)
-addEventHandler("speaker:favoriteAdd", root, function(rawText)
+addEvent("4L:Speaker:favoriteAdd", true)
+addEventHandler("4L:Speaker:favoriteAdd", root, function(rawText)
     if not panelOpen or type(rawText) ~= "string" or rawText == "" or #rawText > 16384 then return end
     if not ensureFavoritesFile() then
         runJS("window.speakerToast('Save file baz nemishavad.')")

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <main id="hud" class="hud-hidden">
@@ -17,13 +17,12 @@
       <div class="info-item full-row"><span class="info-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="info-label">Armor:</span><strong id="armorValue">0</strong><span class="track"><i id="armorBar" class="fill armor-fill"></i></span></div>
     </div>
     <div id="wantedBox" class="wanted-row wanted-hidden"><span>WANTED</span><div id="wantedStars" class="stars"></div></div>
-    <div id="weaponBox" class="weapon-row">
-      <div class="weapon-fist" id="weaponFallback"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 11V7a1.5 1.5 0 0 1 3 0v3-5a1.5 1.5 0 0 1 3 0v5-4a1.5 1.5 0 0 1 3 0v5-2a1.5 1.5 0 0 1 3 0v6c0 4-2.5 7-6.5 7h-1c-2.2 0-3.7-1-5-2.7L3 15a2 2 0 0 1 3-2.6L7 14"/></svg></div>
-      <div class="weapon-image weapon-hidden"><img id="weaponImage" alt="Current weapon"></div>
+    <div id="weaponBox" class="weapon-row weapon-hidden">
       <div class="ammo"><strong id="ammoClip">0</strong><span>/</span><b id="ammoTotal">0</b></div>
+      <div class="weapon-image"><img id="weaponImage" alt="Current weapon"></div>
     </div>
   </section>
 </main>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

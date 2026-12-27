@@ -137,13 +137,9 @@ local function renderFollowRadar()
         return -- F11 fullscreen map owns the screen while it is open.
     end
 
-    if isChatBoxInputActive() or isConsoleActive() then
-        -- Keep the minimap visible; this condition is intentionally not a hide.
-    end
-
     local playerX, playerY = getElementPosition(localPlayer)
     local heading = getPedRotation(localPlayer) or 0
-    local mapRotation = -heading
+    local mapRotation = heading
 
     dxSetRenderTarget(radarRT, true)
     dxSetBlendMode("blend")

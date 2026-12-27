@@ -227,18 +227,10 @@ addEventHandler("4L:Speaker:favoriteAdd", root, function(rawText)
     runJS("window.speakerToast('Item be saved list ezafe shod.')")
 end)
 addEvent("4L:Speaker:favoriteDelete", true)
-addEventHandler("4L:Speaker:favoriteDelete", root, function(url)
-    if not panelOpen or type(url) ~= "string" or url == "" or not ensureFavoritesFile() then return end
-    outputDebugString("[4L]Speaker: favorite delete requested for "..tostring(url), 3)
-    -- Also support deleting one URL from legacy XML nodes that contain
-    -- several pasted links in a single attribute.
-    local chanaddEvent("4L:Speaker:favoriteDelete", true)
 addEventHandler("4L:Speaker:favoriteDelete", root, function(itemText)
     if not panelOpen or type(itemText) ~= "string" or itemText == "" or not ensureFavoritesFile() then return end
     outputDebugString("[4L]Speaker: favorite delete requested", 3)
 
-    -- Delete the complete XML item by exact value. This works for URLs and
-    -- arbitrary text (including spaces); no URL/token parsing is performed.
     local removed = false
     for _, node in ipairs(xmlNodeGetChildren(xmlFile) or {}) do
         if xmlNodeGetName(node) == "ses3d" then

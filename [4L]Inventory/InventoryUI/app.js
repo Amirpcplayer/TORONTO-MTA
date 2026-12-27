@@ -23,23 +23,29 @@ function isSellable(id){return id===11||id===4||(id>=30&&id<=36)||(id>=39&&id<=4
 function setSelectedDetails(slot){
  const data=slot?itemAt(slot):{id:0,amount:0};
  const preview=document.getElementById("itemPreview");
- preview.innerHTML="";
+ const name=document.getElementById("itemName");
+ const idLabel=document.getElementById("itemId");
+ const amountLabel=document.getElementById("itemAmount");
+ const status=document.getElementById("statusText");
  if(data.id>0&&data.amount>0){
-  const img=document.createElement("img");img.src=imagePath(data.id);img.alt="Item "+data.id;
-  img.onerror=()=>{img.remove();preview.textContent=String(data.id);};
-  preview.appendChild(img);
-  document.getElementById("itemName").textContent="Item "+data.id;
-  document.getElementById("itemId").textContent=String(data.id);
-  document.getElementById("itemAmount").textContent=String(data.amount);
-  document.getElementById("statusText").textContent="Item "+data.id+" selected.";
+  if(preview){
+   preview.innerHTML="";
+   const img=document.createElement("img");img.src=imagePath(data.id);img.alt="Item "+data.id;
+   img.onerror=()=>{img.remove();preview.textContent=String(data.id);};
+   preview.appendChild(img);
+  }
+  if(name)name.textContent="Item "+data.id;
+  if(idLabel)idLabel.textContent=String(data.id);
+  if(amountLabel)amountLabel.textContent=String(data.amount);
+  if(status)status.textContent="Item "+data.id+" selected.";
   primary.textContent=isSellable(data.id)?"SELL":"USE";
   actions.classList.remove("hidden");
  }else{
-  preview.textContent="—";
-  document.getElementById("itemName").textContent="No item selected";
-  document.getElementById("itemId").textContent="—";
-  document.getElementById("itemAmount").textContent="—";
-  document.getElementById("statusText").textContent="Select an item to view its actions.";
+  if(preview)preview.textContent="—";
+  if(name)name.textContent="No item selected";
+  if(idLabel)idLabel.textContent="—";
+  if(amountLabel)amountLabel.textContent="—";
+  if(status)status.textContent="Select an item to view its actions.";
   actions.classList.add("hidden");
  }
 }
@@ -91,7 +97,8 @@ window.setInventory=function(data){
   }
   slotsRoot.appendChild(cell);
  }
- document.getElementById("occupiedCount").textContent=String(occupied);
+ const occupiedCount=document.getElementById("occupiedCount");
+ if(occupiedCount)occupiedCount.textContent=String(occupied);
  setSelectedDetails(0);
  notifyMTA("inventory:cefDebug",JSON.stringify(data),occupied,JSON.stringify(inventory.slice(0,6)));
  notifyMTA("inventory:cefRendered",occupied);

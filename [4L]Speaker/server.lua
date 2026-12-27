@@ -177,11 +177,16 @@ addEventHandler("onPlayerChangeSpeakerBoxVolume", root, function(to)
 end)
 
 setTimer(function()
-    for player, object in pairs(speakerBox) do
-        if not isElement(player) then
-            speakerBox[player], speakerVehicle[player] = nil, nil
-        elseif (not isElement(object) and not isElement(speakerVehicle[player])) or not hasActiveSpeakerSubscription(player, false) then
-            removePlayerSpeaker(player, "#ff0000[Speaker] #ffffffModdat kharid Speaker be payan resid.")
+    -- Iterate players rather than speakerBox so audio-only vehicle speakers
+    -- are also checked for expiry and destroyed vehicles.
+    for _, player in ipairs(getElementsByType("player")) do
+        if hasPlayerSpeaker(player) then
+            if not hasActiveSpeakerSubscription(player, false) then
+                removePlayerSpeaker(player, "#ff0000[Speaker] #ffffffModdat kharid Speaker be payan resid.")
+            elseif speakerVehicle[player] and not isElement(speakerVehicle[player]) then
+                -- If the vehicle is destroyed, stop its audio-only speaker.
+                removePlayerSpeaker(player)
+            end
         end
     end
 end, 60000, 0)

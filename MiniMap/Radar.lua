@@ -5,6 +5,21 @@ local localPlayer  = getLocalPlayer()
 local thisResource = getThisResource()
 
 local toggle        = false
+local previousChatVisible = nil
+
+local function setMapChatVisibility(mapVisible)
+	if mapVisible then
+		if previousChatVisible == nil then
+			previousChatVisible = (type(isChatVisible) == "function") and isChatVisible() or true
+		end
+		showChat(false)
+	else
+		if previousChatVisible ~= nil then
+			showChat(previousChatVisible)
+			previousChatVisible = nil
+		end
+	end
+end
 local zoom          = 1
 local zoomRate      = 0.1
 local movementSpeed = 5
@@ -201,11 +216,13 @@ function toggleMap()
 		if triggerEvent("onClientPlayerMapHide",getRootElement(),false) then
 			toggle=false
 			showCursor(false)
+			setMapChatVisibility(false)
 		end
 	else
 		if triggerEvent("onClientPlayerMapShow",getRootElement(),false) then
 			toggle=true
 			showCursor(true)
+			setMapChatVisibility(true)
 		end
 	end
 end
@@ -235,8 +252,12 @@ function setPlayerMapVisible(newToggle)
 		
 		if toggle then
 			triggerEvent("onClientPlayerMapShow",getRootElement(),true)
+			showCursor(true)
+			setMapChatVisibility(true)
 		else
 			triggerEvent("onClientPlayerMapHide",getRootElement(),true)
+			showCursor(false)
+			setMapChatVisibility(false)
 		end
 		
 		return true

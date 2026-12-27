@@ -119,7 +119,7 @@ img{-webkit-user-drag:none;user-drag:none}
 /* Name Color: restrained silver palette, same alloy finish as Profile/Spawn/Shop. */
 .service-icon.color{font-size:0;color:transparent;background:none}
 .service-icon.color:after{
- content:"";position:absolute;z-index:2;left:10px;top:17px;width:24px;height:17px;
+ content:"";position:absolute;z-index:2;left:10px;top:14px;width:24px;height:17px;
  border:1px solid #e8f3fc;border-radius:48% 48% 45% 45%;
  clip-path:polygon(0 42%,8% 15%,31% 0,68% 4%,91% 25%,100% 58%,88% 85%,62% 100%,23% 91%,5% 72%);
  background:

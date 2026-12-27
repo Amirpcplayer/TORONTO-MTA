@@ -8,8 +8,6 @@
 
   const mapImage = new Image();
   mapImage.src = "http://mta/local/images/RADAR.jpg";
-  const playerImage = new Image();
-  playerImage.src = "http://mta/local/images/2.png";
 
   let mapReady = false;
   let latest = null;
@@ -33,7 +31,8 @@
   const mapCtx = offscreen.getContext("2d", { alpha: false });
   const anchorX = 420;
   const anchorY = 520;
-  const viewRange = 650;
+  // Overscan the map around the player so rotation never exposes empty corners.
+  const sourceRange = 1800;
 
   function rotate(x, y, degrees) {
     const a = degrees * Math.PI / 180;
@@ -42,7 +41,7 @@
   }
 
   function worldToLocal(x, y, data) {
-    const scale = 440 / viewRange;
+    const scale = 840 / sourceRange;
     // GTA heading is clockwise; the world beneath the player turns the
     // opposite way so the player's forward direction remains screen-up.
     const p = rotate((x - data.x) * scale, -(y - data.y) * scale, -(data.rotation || 0));
@@ -60,85 +59,41 @@
   }
 
   function drawGeography(data) {
-    mapCtx.fillStyle = "#111923";
+    // Keep the original RADAR.jpg colors; grayscale made the map look empty.
+    mapCtx.fillStyle = "#a9b7aa";
     mapCtx.fillRect(0, 0, 840, 840);
 
     if (mapReady && mapImage.naturalWidth > 0 && data.interior === 0) {
       const mapW = mapImage.naturalWidth;
       const mapH = mapImage.naturalHeight;
-      const sourceSpanX = mapW * viewRange / 6000;
-      const sourceSpanY = mapH * viewRange / 6000;
-      const sx = (data.x + 3000) / 6000 * mapW - sourceSpanX / 2;
-      const sy = (3000 - data.y) / 6000 * mapH - sourceSpanY / 2;
-      const scaleX = 440 / sourceSpanX;
-      const scaleY = 440 / sourceSpanY;
+      const spanX = mapW * sourceRange / 6000;
+      const spanY = mapH * sourceRange / 6000;
+      const rawSX = (data.x + 3000) / 6000 * mapW - spanX / 2;
+      const rawSY = (3000 - data.y) / 6000 * mapH - spanY / 2;
 
-      mapCtx.save();
-      // Rotate the complete world around the exact player anchor. The old
-      // version rotated around a point 90px away from the map crop center.
-      mapCtx.translate(anchorX, anchorY);
-      mapCtx.rotate(-(data.rotation || 0) * Math.PI / 180);
-      mapCtx.translate(-anchorX, -anchorY);
-      mapCtx.filter = "grayscale(1) brightness(.78) contrast(1.16)";
-      // Keep the draw operation limited to the visible crop for performance.
-      // Do not clamp sx/sy: clipping the source preserves the player's exact
-      // world position even when close to the edge of the map.
-      mapCtx.drawImage(
-        mapImage,
-        sx, sy, sourceSpanX, sourceSpanY,
-        200, 300, 440, 440
-      );
-      mapCtx.filter = "none";
-      mapCtx.fillStyle = "rgba(8,18,29,.12)";
-      mapCtx.fillRect(0, 0, 840, 840);
-      mapCtx.restore();
-    }
+      // Clip at the real map edges and preserve the matching destination offset.
+      const sx = Math.max(0, rawSX);
+      const sy = Math.max(0, rawSY);
+      const ex = Math.min(mapW, rawSX + spanX);
+      const ey = Math.min(mapH, rawSY + spanY);
+      if (ex > sx && ey > sy) {
+        const dx = (sx - rawSX) / spanX * 840;
+        const dy = (sy - rawSY) / spanY * 840;
+        const dw = (ex - sx) / spanX * 840;
+        const dh = (ey - sy) / spanY * 840;
 
-    // Radar areas are drawn as rotated world-space polygons, not skewed
-    // axis-aligned rectangles.
-    for (const area of (data.areas || [])) {
-      const p1 = worldToLocal(area.x, area.y, data);
-      const p2 = worldToLocal(area.x + area.w, area.y, data);
-      const p3 = worldToLocal(area.x + area.w, area.y + area.h, data);
-      const p4 = worldToLocal(area.x, area.y + area.h, data);
-      mapCtx.beginPath();
-      mapCtx.moveTo(p1.x, p1.y);
-      mapCtx.lineTo(p2.x, p2.y);
-      mapCtx.lineTo(p3.x, p3.y);
-      mapCtx.lineTo(p4.x, p4.y);
-      mapCtx.closePath();
-      mapCtx.fillStyle = "rgba(" + area.r + "," + area.g + "," + area.b + ",.16)";
-      mapCtx.fill();
-      mapCtx.strokeStyle = "rgba(" + area.r + "," + area.g + "," + area.b + ",.48)";
-      mapCtx.lineWidth = 1.2;
-      mapCtx.stroke();
-    }
-
-    for (const blip of (data.blips || [])) {
-      const p = worldToLocal(blip.x, blip.y, data);
-      if (p.x < -24 || p.x > 864 || p.y < -24 || p.y > 864) continue;
-
-      const iconId = Number.isFinite(Number(blip.icon))
-        ? Math.max(0, Math.min(63, Number(blip.icon))) : 0;
-      const iconImage = getBlipImage(iconId);
-      const size = iconId === 0
-        ? Math.max(7, Math.min(12, (blip.size || 2) * 4))
-        : 17;
-
-      if (iconImage.complete && iconImage.naturalWidth > 0) {
         mapCtx.save();
-        mapCtx.globalAlpha = Math.max(.55, (blip.a || 255) / 255);
-        mapCtx.shadowColor = "rgba(0,0,0,.8)";
-        mapCtx.shadowBlur = 3;
-        mapCtx.drawImage(iconImage, p.x - size / 2, p.y - size / 2, size, size);
+        mapCtx.translate(anchorX, anchorY);
+        mapCtx.rotate(-(data.rotation || 0) * Math.PI / 180);
+        mapCtx.translate(-anchorX, -anchorY);
+        mapCtx.filter = "saturate(1.08) contrast(1.04) brightness(1.02)";
+        mapCtx.drawImage(mapImage, sx, sy, ex - sx, ey - sy, dx, dy, dw, dh);
+        mapCtx.filter = "none";
         mapCtx.restore();
-      } else {
-        mapCtx.fillStyle = "rgba(" + blip.r + "," + blip.g + "," + blip.b + ",.95)";
-        mapCtx.beginPath();
-        mapCtx.arc(p.x, p.y, size / 2, 0, Math.PI * 2);
-        mapCtx.fill();
       }
     }
+
+    // Hide unclear GTA blip symbols; keep the player marker only.
   }
 
   // GTA-style stable map projection: render one continuous image instead
@@ -161,31 +116,23 @@
   }
 
   function drawPlayerMarker() {
-    // The marker is composited AFTER perspective, so it stays crisp and
-    // remains anchored at the same point while the map rotates underneath.
+    // Crisp, high-contrast player arrow, fixed while the map rotates.
     const x = W / 2;
     const y = 124;
     ctx.save();
     ctx.shadowColor = "rgba(0,0,0,.9)";
     ctx.shadowBlur = 5;
-    ctx.shadowOffsetY = 1;
-
-    if (playerImage.complete && playerImage.naturalWidth > 0) {
-      const sizeW = 19, sizeH = 23;
-      ctx.drawImage(playerImage, x - sizeW / 2, y - sizeH / 2, sizeW, sizeH);
-    } else {
-      ctx.fillStyle = "#f4fbff";
-      ctx.strokeStyle = "#15212b";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(x, y - 11);
-      ctx.lineTo(x + 7, y + 8);
-      ctx.lineTo(x, y + 5);
-      ctx.lineTo(x - 7, y + 8);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    }
+    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = "#15212b";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(x, y - 12);
+    ctx.lineTo(x + 8, y + 9);
+    ctx.lineTo(x, y + 5);
+    ctx.lineTo(x - 8, y + 9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
     ctx.restore();
   }
 

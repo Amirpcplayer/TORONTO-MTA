@@ -145,11 +145,8 @@ function buildBusiness(id, x, y, z, interior,dim, intx, inty, intz, money, locke
 							lastVisit[thePlayer] = nil
 						end
 						lastVisit[thePlayer] = nowBizID
-						if nowBizID ~= 4 or nowBizID ~= 5 or nowBizID ~= 9 or nowBizID ~= 13 or nowBizID ~= 14 or nowBizID ~= 15 then
-							notfSys:addNotification(thePlayer,"Baraye Khoroj Az Dokme [E] Estefade Konid!","info")
-							bindKey(thePlayer,"E","down",ExitFromBiz)
-							
-						end
+						local businessName=tostring(Business[nowBizID] and Business[nowBizID]["bName"] or "BUSINESS")
+						triggerClientEvent(thePlayer,"businessElevator:open",resourceRoot,businessName,"exit",nowBizID)
 						end
 					--end
 				end
@@ -200,6 +197,18 @@ function ExitFromBiz(thePlayer)
 	end
 end
 
+
+addEvent("businessElevator:exit",true)
+addEventHandler("businessElevator:exit",resourceRoot,function(ID)
+ local p=client
+ ID=tonumber(ID)
+ if not isElement(p) or not ID or tonumber(lastVisit[p])~=ID or not Business[ID] or not BizElements[ID] or not isElement(BizElements[ID]["InsideMarker"]) then return end
+ if getElementInterior(p)~=tonumber(Business[ID]["bInterior"]) or getElementDimension(p)~=tonumber(Business[ID]["bDimension"]) then return end
+ local px,py,pz=getElementPosition(p)
+ local mx,my,mz=getElementPosition(BizElements[ID]["InsideMarker"])
+ if getDistanceBetweenPoints3D(px,py,pz,mx,my,mz)>4.5 then return end
+ ExitFromBiz(p)
+end)
 
 function SetupBusiness()
 	if(businessCreated == true) then

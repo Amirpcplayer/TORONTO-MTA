@@ -133,7 +133,9 @@
     // North-up map; rotate only the player's arrow to show facing direction.
     const x = W / 2;
     const y = 124;
-    const facing = (data && Number(data.rotation)) || 0;
+    // MTA ped heading is opposite to the canvas arrow's forward convention.
+    // The single tip must point forward; the two rear corners stay behind.
+    const facing = (((data && Number(data.rotation)) || 0) + 180) % 360;
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(facing * Math.PI / 180);

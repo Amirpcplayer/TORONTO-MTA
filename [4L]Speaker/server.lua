@@ -47,7 +47,15 @@ speakerBox = { }
 -- pSpeakerExpire stores the Unix timestamp at which the subscription ends.
 local function hasActiveSpeakerSubscription(player, notify)
     if not isElement(player) or getElementType(player) ~= "player" then return false end
-    local expiresAt = tonumber(accSys:GetPlayerData(player, "pSpeakerExpire")) or 0
+    local expiryValue = accSys:GetPlayerData(player, "pSpeakerExpire")
+    if expiryValue == false or expiryValue == nil then
+        outputDebugString("[4L]Speaker: pSpeakerExpire is missing; import database/updates/005_speaker_subscription_expiry.sql into the Accounts database.", 1)
+        if notify then
+            exports["[4L]Notification"]:addNotification(player, "Tanzimate database-ye Speaker kamel nist. Migration 005 ra rooye database asli ejra konid.", "error")
+        end
+        return false
+    end
+    local expiresAt = tonumber(expiryValue) or 0
     if expiresAt > os.time() then return true end
 
     local legacyDays = tonumber(accSys:GetPlayerData(player, "pSpeaker")) or 0

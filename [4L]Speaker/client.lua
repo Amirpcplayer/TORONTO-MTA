@@ -52,6 +52,8 @@ end
 local function closePanel()
     if not panelOpen then return end
     panelOpen = false
+    if isElement(previewSound) then destroyElement(previewSound) end
+    previewSound = nil
     runJS("window.closeSpeaker()")
     guiSetVisible(browserGUI, false)
     showCursor(false)

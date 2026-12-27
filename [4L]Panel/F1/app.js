@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id);
 const root=$("f1"),modal=$("nameModal"),nameInput=$("nameInput"),nameError=$("nameError");
+const colorModal=$("colorModal"),colorInput=$("colorValue"),colorHex=$("colorHex"),colorPreview=$("colorPreview");
 function callLua(name,...args){if(window.mta&&typeof window.mta.triggerEvent==="function")window.mta.triggerEvent(name,...args);}
 function setAvatar(model){
  const id=Number(model),avatar=$("avatar");
@@ -72,6 +73,18 @@ document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click"
  if(action==="ChangeName"){modal.classList.remove("hidden");nameInput.value="";nameError.textContent="";nameInput.focus();return;}
  callLua("f1:action",action);
 }));
+
+function normalizeHex(value){let v=String(value||"").trim();if(!v.startsWith("#"))v="#"+v;return /^#[0-9a-fA-F]{6}$/.test(v)?v.toLowerCase():null;}
+function updateColorPreview(value){const hex=normalizeHex(value);if(!hex)return;colorInput.value=hex;colorHex.value=hex.toUpperCase();colorPreview.style.background=hex;}
+window.openColorNameDialog=()=>{colorInput.value="#ffffff";colorHex.value="#FFFFFF";colorPreview.style.background="#ffffff";colorModal.classList.remove("hidden");};
+function closeColorDialog(){colorModal.classList.add("hidden");}
+$("colorClose").addEventListener("click",closeColorDialog);
+$("colorCancel").addEventListener("click",closeColorDialog);
+colorInput.addEventListener("input",()=>updateColorPreview(colorInput.value));
+colorHex.addEventListener("input",()=>{const hex=normalizeHex(colorHex.value);if(hex)updateColorPreview(hex);});
+document.querySelectorAll("[data-color]").forEach(swatch=>swatch.addEventListener("click",()=>updateColorPreview(swatch.dataset.color)));
+$("colorApply").addEventListener("click",()=>{const hex=normalizeHex(colorHex.value);if(!hex){colorHex.classList.add("invalid");return;}colorHex.classList.remove("invalid");closeColorDialog();callLua("f1:setColorName",hex);});
+
 $("nameClose").addEventListener("click",()=>modal.classList.add("hidden"));
 function validateName(){
  const value=nameInput.value.trim(),valid=/^[A-Za-z0-9#@._-]{3,22}$/.test(value);
@@ -81,6 +94,6 @@ function validateName(){
 $("nameCheck").addEventListener("click",()=>{const value=validateName();if(value)callLua("f1:checkName",value);});
 $("nameApply").addEventListener("click",()=>{const value=validateName();if(value)callLua("f1:changeName",value);});
 nameInput.addEventListener("input",()=>nameError.textContent="");
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!modal.classList.contains("hidden"))modal.classList.add("hidden");else callLua("f1:close");}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!colorModal.classList.contains("hidden"))closeColorDialog();else if(!modal.classList.contains("hidden"))modal.classList.add("hidden");else callLua("f1:close");}});
 callLua("f1:browserDebug","F1 app.js loaded; CEF bridge="+(!!(window.mta&&window.mta.triggerEvent)));
 callLua("f1:cefReady");

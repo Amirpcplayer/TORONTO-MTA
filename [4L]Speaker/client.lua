@@ -112,7 +112,7 @@ local function getFavorites()
                 end
                 usedIds[id] = true
                 -- Use a numeric array for maximum compatibility with MTA toJSON/CEF.
-                result[#result+1] = { id = id, text = value }
+                result[#result+1] = { id = id, text = value, name = xmlNodeGetAttribute(node, "name") or "" }
             end
         end
     end
@@ -127,8 +127,9 @@ local function encodeFavorites(list)
         local value = tostring(item.text or item[2] or "")
         local encodedId = toJSON(id)
         local encodedValue = toJSON(value)
-        if encodedId and encodedValue then
-            encodedItems[#encodedItems + 1] = '{"id":' .. encodedId .. ',"text":' .. encodedValue .. '}'
+        local encodedName = toJSON(tostring(item.name or ""))
+        if encodedId and encodedValue and encodedName then
+            encodedItems[#encodedItems + 1] = '{"id":' .. encodedId .. ',"text":' .. encodedValue .. ',"name":' .. encodedName .. '}'
         end
     end
     return "[" .. table.concat(encodedItems, ",") .. "]"
@@ -182,7 +183,7 @@ addEventHandler("onClientBrowserDocumentReady", browser, function()
     browserReady = true
     outputDebugString("[4L]Speaker CEF: interface document ready.", 3)
     if panelOpen then
-        runJS("window.openSpeaker("..tostring(activeSpeaker)..","..(toJSON(getFavorites()) or "[]")..")")
+        runJS("window.openSpeaker("..tostring(activeSpeaker)..","..(encodeFavorites(getFavorites()) or "[]")..")")
     end
 end)
 
@@ -199,7 +200,7 @@ addEventHandler("speaker:cefReady", root, function()
     browserReady = true
     outputDebugString("[4L]Speaker CEF: JavaScript bridge ready.", 3)
     if panelOpen then
-        runJS("window.openSpeaker("..tostring(activeSpeaker)..","..(toJSON(getFavorites()) or "[]")..")")
+        runJS("window.openSpeaker("..tostring(activeSpeaker)..","..(encodeFavorites(getFavorites()) or "[]")..")")
     end
 end)
 
@@ -276,8 +277,10 @@ addEventHandler("speaker:favoritesRendered", root, function(receivedCount, norma
 end)
 
 addEvent("4L:Speaker:favoriteAdd", true)
-addEventHandler("4L:Speaker:favoriteAdd", root, function(rawText)
+addEventHandler("4L:Speaker:favoriteAdd", root, function(rawText, rawName)
     if not panelOpen or type(rawText) ~= "string" or rawText == "" or #rawText > 16384 then return end
+    local favoriteName = type(rawName) == "string" and rawName:gsub("^%s+", ""):gsub("%s+$", "") or ""
+    if #favoriteName > 100 then favoriteName = favoriteName:sub(1, 100) end
     if not ensureFavoritesFile() then
         runJS("window.speakerToast('Save file baz nemishavad.')")
         return
@@ -295,6 +298,16 @@ addEventHandler("4L:Speaker:favoriteAdd", root, function(rawText)
     for _, saved in ipairs(currentFavorites) do
         if saved.text == value then
             outputDebugString("[4L]Speaker DEBUG: duplicate favorite detected in XML; count=" .. tostring(#currentFavorites) .. "; payloadValueLength=" .. tostring(#value), 3)
+            if favoriteName ~= "" then
+                for _, savedNode in ipairs(xmlNodeGetChildren(xmlFile) or {}) do
+                    if xmlNodeGetName(savedNode) == "ses3d" and (xmlNodeGetAttribute(savedNode, "ses3d") or "") == value then
+                        xmlNodeSetAttribute(savedNode, "name", favoriteName)
+                        break
+                    end
+                end
+                xmlSaveFile(xmlFile)
+                currentFavorites = getFavorites()
+            end
             local json = encodeFavorites(currentFavorites)
             if json then
                 local encodedValue = toJSON(value)
@@ -317,6 +330,7 @@ addEventHandler("4L:Speaker:favoriteAdd", root, function(rawText)
         return
     end
     xmlNodeSetAttribute(node, "ses3d", value)
+    if favoriteName ~= "" then xmlNodeSetAttribute(node, "name", favoriteName) end
     xmlNodeSetAttribute(node, "id", "favorite_" .. tostring(getTickCount()) .. "_" .. tostring(#(xmlNodeGetChildren(xmlFile) or {})))
     if not xmlSaveFile(xmlFile) then
         xmlDestroyNode(node)

@@ -14,7 +14,15 @@ function replaceInputWithFavorite(url){
  invalidatePreview();
 }
 function invalidatePreview(){previewedUrl=""}
-function previewUrl(){const url=$("audioUrl").value.trim();if(!url){toast("Aval link-e music ro vared kon.");return}invalidatePreview();lua("speaker:preview",url)}
+function previewSpecificUrl(url){
+ if(!url){toast("Link khali ast.");return}
+ lua("speaker:preview",url);
+}
+function previewUrl(){
+ const url=$("audioUrl").value.trim();
+ if(!url){toast("Aval link-e music ro vared kon.");return}
+ previewSpecificUrl(url);
+}
 function setPreviewResult(ok,url,message){if(ok){previewedUrl=url;toast("Preview baraye khodet play shod.")}else{invalidatePreview();toast(message||"Play-e link momken nist. Link-e mostaghim music ro bezan.")}}
 function setFavorites(list){favorites=Array.isArray(list)?list:[];const maxPage=Math.max(0,Math.ceil(favorites.length/FAVORITES_PER_PAGE)-1);favoritePage=Math.min(favoritePage,maxPage);renderFavorites()}
 function renderFavorites(){
@@ -25,9 +33,9 @@ function renderFavorites(){
   const start=favoritePage*FAVORITES_PER_PAGE;
   favorites.slice(start,start+FAVORITES_PER_PAGE).forEach(url=>{
    const row=document.createElement("div");row.className="favorite";
-   const play=document.createElement("button");play.className="play-fav";play.textContent="▶";play.title="Play";play.onclick=()=>{replaceInputWithFavorite(url);previewUrl()};
+   const play=document.createElement("button");play.className="play-fav";play.textContent="▶";play.title="Play";play.type="button";play.onclick=e=>{e.preventDefault();e.stopPropagation();previewSpecificUrl(url)};
    const text=document.createElement("span");text.className="fav-url";text.textContent=url;text.title=url;text.onclick=()=>replaceInputWithFavorite(url);
-   const del=document.createElement("button");del.className="delete-fav";del.textContent="×";del.title="Hazf az saved links";del.onclick=e=>{e.preventDefault();e.stopPropagation();lua("speaker:favoriteDelete",url)};
+   const del=document.createElement("button");del.className="delete-fav";del.textContent="×";del.title="Hazf az saved links";del.type="button";del.onclick=e=>{e.preventDefault();e.stopPropagation();lua("4L:Speaker:favoriteDelete",url)};
    row.append(play,text,del);host.append(row);
   });
  }

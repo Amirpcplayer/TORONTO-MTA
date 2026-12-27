@@ -116,26 +116,21 @@ img{-webkit-user-drag:none;user-drag:none}
  border:1px solid rgba(202,230,255,.68);
  box-shadow:inset 2px 2px 3px rgba(255,255,255,.42),inset -3px -4px 5px rgba(0,0,0,.72),0 0 0 2px rgba(91,177,216,.10),0 4px 0 #07111c;
 }
-/* Monochrome silver artist palette and brush, matching the other crystal icons. */
-.service-icon.color{font-size:0;color:transparent}
+/* Name Color: restrained silver palette, same alloy finish as Profile/Spawn/Shop. */
+.service-icon.color{font-size:0;color:transparent;background:none}
 .service-icon.color:after{
  content:"";position:absolute;z-index:2;left:10px;top:17px;width:24px;height:17px;
- border:1px solid #f4faff;border-radius:48% 48% 45% 45%;
+ border:1px solid #e8f3fc;border-radius:48% 48% 45% 45%;
  clip-path:polygon(0 42%,8% 15%,31% 0,68% 4%,91% 25%,100% 58%,88% 85%,62% 100%,23% 91%,5% 72%);
  background:
-  radial-gradient(circle at 28% 32%,#f8fcff 0 1.8px,transparent 2.4px),
-  radial-gradient(circle at 49% 20%,#dceafa 0 1.8px,transparent 2.4px),
-  radial-gradient(circle at 72% 38%,#a9c5df 0 1.8px,transparent 2.4px),
-  radial-gradient(circle at 74% 67%,#718da9 0 1.8px,transparent 2.4px),
-  linear-gradient(145deg,#fff 0%,#dceafa 28%,#9bb4cc 62%,#506b85 100%);
- box-shadow:inset 1px 1px 2px #fff,0 2px 0 #405a73,0 4px 5px rgba(0,0,0,.8);
+  radial-gradient(circle at 27% 32%,#263d53 0 1.8px,transparent 2.3px),
+  radial-gradient(circle at 49% 20%,#263d53 0 1.8px,transparent 2.3px),
+  radial-gradient(circle at 72% 38%,#263d53 0 1.8px,transparent 2.3px),
+  radial-gradient(circle at 74% 67%,#263d53 0 1.8px,transparent 2.3px),
+  linear-gradient(145deg,#ffffff 0%,#e5edf5 24%,#b7c8d8 52%,#71879d 78%,#dce8f2 100%);
+ box-shadow:inset 1px 1px 2px #fff,inset -1px -2px 3px #536b82,0 2px 0 #40566d,0 4px 5px rgba(0,0,0,.8);
 }
 .service-icon.color:before{inset:7px}
-.service-icon.color{
- background:linear-gradient(145deg,#fff 0%,#dceafa 36%,#829db8 70%,#344e68 100%);
- -webkit-background-clip:text;background-clip:text;
-}
-.service-icon.color i{display:none}
 .service-icon.clear{font-size:13px;letter-spacing:1px;color:#f5fbff}
 .service-icon.clear:before{inset:7px}
 .service-icon.car{

@@ -25,7 +25,8 @@ window.setF1Data=data=>{
   name:"playerName",id:"playerId",money:"statMoney",bank:"statBank",
   gold:"statGold",level:"statLevel",faction:"statFaction",fp:"statFP",
   membership:"statMember",spawn:"statSpawn",respect:"statRespect",
-  phone:"statPhone",cars:"statCars",warns:"statWarns",\n  gender:"statGender",registered:"statRegistered"
+  phone:"statPhone",cars:"statCars",warns:"statWarns",
+  gender:"statGender",registered:"statRegistered"
  };
  let rendered=0;
  Object.entries(fields).forEach(([key,id])=>{

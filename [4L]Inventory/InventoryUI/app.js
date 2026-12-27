@@ -80,7 +80,7 @@ window.setInventory=function(data){
  else inventory=[];
  selected=0;actions.classList.add("hidden");slotsRoot.innerHTML="";
  let occupied=0;
- for(let i=1;i<=30;i++){
+ for(let i=1;i<=160;i++){
   const raw=inventory[i-1]??inventory[i]??{};
   const dataItem=readItem(raw),filled=dataItem.id>0&&dataItem.amount>0;
   if(filled)occupied++;
@@ -121,7 +121,7 @@ document.addEventListener("mouseup",e=>{
  removeDragGhost();
  if(wasDragging){
   suppressClick=true;setTimeout(()=>{suppressClick=false;},80);
-  if(to>=1&&to<=30&&from!==to){notifyMTA("inventory:move",from,to);selected=0;actions.classList.add("hidden");setSelectedDetails(0);document.querySelectorAll(".slot").forEach(el=>el.classList.remove("selected"));}
+  if(to>=1&&to<=160&&from!==to){notifyMTA("inventory:move",from,to);selected=0;actions.classList.add("hidden");setSelectedDetails(0);document.querySelectorAll(".slot").forEach(el=>el.classList.remove("selected"));}
  }
 });
 function sendAction(action){

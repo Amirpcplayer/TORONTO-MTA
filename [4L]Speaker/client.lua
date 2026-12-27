@@ -41,7 +41,7 @@ local function getFavorites()
         if xmlNodeGetName(node) == "ses3d" then
             local value = xmlNodeGetAttribute(node, "ses3d")
             if value and value ~= "" then
-                value = value:gsub("[\\r\\n\\t]+", " ")
+                value = value:gsub("[\r\n\t]+", " ")
                 for url in value:gmatch("%S+") do
                     if url ~= "" and not seen[url] then
                         seen[url] = true
@@ -204,7 +204,7 @@ addEventHandler("speaker:favoriteAdd", root, function(rawText)
     for _, saved in ipairs(getFavorites()) do existing[saved] = true end
 
     local added, skipped, failed = 0, 0, false
-    rawText = rawText:gsub("[\\r\\n\\t]+", " ")
+    rawText = rawText:gsub("[\r\n\t]+", " ")
     for url in rawText:gmatch("%S+") do
         if #url > 2048 then
             skipped = skipped + 1

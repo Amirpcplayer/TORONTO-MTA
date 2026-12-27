@@ -80,3 +80,32 @@ body{pointer-events:none;-webkit-font-smoothing:antialiased;text-rendering:optim
 .clock-card>span:nth-child(2){text-shadow:0 2px 5px #000,0 0 13px rgba(101,223,255,.55)}
 .clock-card small{color:#b4cbd7;text-shadow:0 2px 5px #000}
 @media(max-width:700px){.player-card{padding:0}.clock-card{padding:0}}
+
+/* Compact transparent row layout */
+.player-card{right:2.2vw;top:3vh;width:410px;max-width:calc(100vw - 28px);padding:0;transform:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.7))}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;row-gap:12px}
+.info-item{min-width:0;display:flex;align-items:center;gap:7px;min-height:20px;white-space:nowrap}
+.info-icon{width:18px;flex:0 0 18px;text-align:center;font-size:14px;line-height:1;text-shadow:0 2px 5px #000}
+.info-label{font-size:11px;font-weight:800;letter-spacing:.25px;color:#b8d2de;text-shadow:0 2px 5px #000}
+.info-item strong{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:900;color:#f2fbff;font-variant-numeric:tabular-nums;text-shadow:0 2px 5px #000}
+.full-row{grid-column:1/-1}
+.full-row .info-label{width:48px}
+.full-row>strong{width:30px;text-align:right}
+.track{flex:1;height:6px;margin-left:4px;border:0}
+.health-fill{background:linear-gradient(90deg,#d83d62,#ff8296)}
+.armor-fill{background:linear-gradient(90deg,#1685b8,#68e1ff)}
+.wanted-row{justify-content:flex-start;gap:14px;margin-top:13px;padding-top:10px;border-top:1px solid rgba(180,230,248,.22)}
+.wanted-row>span{font-size:10px;letter-spacing:1.6px;color:#e8f7ff}
+.stars{gap:7px}
+.star{font-size:17px}
+.weapon-row{display:flex;align-items:center;gap:7px;min-height:0;margin-top:12px;padding:9px 0 0;border:0;border-top:1px solid rgba(180,230,248,.22);border-radius:0;background:transparent;box-shadow:none;filter:none}
+.weapon-row .info-label{margin-left:2px}
+.weapon-row>strong{font-size:12px;color:#f2fbff;text-shadow:0 2px 5px #000}
+.weapon-image{width:30px;height:24px;flex:0 0 30px}
+.weapon-image img{max-width:100%;max-height:100%;object-fit:contain}
+.weapon-fallback{font-size:19px}
+.ammo{margin-left:auto}
+.ammo strong{font-size:12px}
+.ammo span,.ammo b{font-size:10px}
+.id-hidden{display:none}
+@media(max-width:700px){.player-card{right:14px;top:14px;width:min(410px,calc(100vw - 28px));padding:0;transform:none}.info-grid{column-gap:12px;row-gap:10px}.info-label{font-size:10px}.info-item strong{font-size:11px}}

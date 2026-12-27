@@ -230,6 +230,7 @@
     <file src="ui/style.css"></file>
     <file src="ui/app.js"></file>
 	<file src="map.png"/>
+	<file src="images/RADAR.jpg"/>
 	<file src="px.png"/>
 	<file src="images/0.png"/>
 	<file src="images/1.png"/>

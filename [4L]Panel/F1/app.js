@@ -83,7 +83,7 @@ function updateColorPreview(value){const hex=normalizeHex(value);if(!hex)return;
 window.openColorNameDialog=()=>{[pickerHue,pickerSat,pickerVal]=[210,1,1];renderColorPicker();colorHex.classList.remove("invalid");colorModal.classList.remove("hidden");};
 function closeColorDialog(){colorModal.classList.add("hidden");}
 function updateSVFromPointer(e){const r=$("svPicker").getBoundingClientRect();pickerSat=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));pickerVal=1-Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));renderColorPicker();}
-function updateHueFromPointer(e){const r=$("huePicker").getBoundingClientRect();pickerHue=Math.max(0,Math.min(359.99,(e.clientX-r.left)/r.width*360));renderColorPicker();}
+function updateHueFromPointer(e){const r=$("huePicker").getBoundingClientRect();pickerHue=Math.max(0,Math.min(359.99,(e.clientY-r.top)/r.height*360));renderColorPicker();}
 let draggingPicker=null;
 $("svPicker").addEventListener("pointerdown",e=>{draggingPicker="sv";$("svPicker").setPointerCapture(e.pointerId);updateSVFromPointer(e);});
 $("huePicker").addEventListener("pointerdown",e=>{draggingPicker="hue";$("huePicker").setPointerCapture(e.pointerId);updateHueFromPointer(e);});

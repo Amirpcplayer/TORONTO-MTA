@@ -298,76 +298,124 @@ closeTimer = {}
 
 nowBizID = 0
 
-addEvent("closeBizPage",true)
-addEventHandler("closeBizPage",getLocalPlayer(),function(p)
+local businessBrowser,businessBrowserReady,businessPanelVisible=nil,false,false
+local businessPanelSizeW,businessPanelSizeH=640,390
+local pendingBusinessData=nil
+
+local function hideBusinessPanel()
+	businessPanelVisible=false
+	if isElement(businessBrowser) then focusBrowser(nil) end
 	guiSetProperty(HouseBG1,"Visible","False")
 	showCursor(false)
+end
+
+local function showBusinessPanel(data)
+	if not businessBrowserReady or not isElement(businessBrowser) then
+		pendingBusinessData=data
+		return
+	end
+	pendingBusinessData=nil
+	businessPanelVisible=true
+	guiSetProperty(HouseBG1,"Visible","False")
+	showCursor(true)
+	focusBrowser(businessBrowser)
+	executeBrowserJavascript(businessBrowser,"showBusiness("..toJSON(data)..")")
+end
+
+addEventHandler("onClientResourceStart",resourceRoot,function()
+	businessBrowser=createBrowser(businessPanelSizeW,businessPanelSizeH,true,true)
+	addEventHandler("onClientBrowserCreated",businessBrowser,function()
+		loadBrowserURL(source,"http://mta/local/business.html")
+	end)
+	addEventHandler("onClientBrowserDocumentReady",businessBrowser,function()
+		businessBrowserReady=true
+		if pendingBusinessData then showBusinessPanel(pendingBusinessData) end
+	end)
+end)
+
+local function handleBusinessAction(action)
+	if not businessPanelVisible then return end
+	if action=="enter" then
+		if canEnter then
+			GUIClicked()
+			hideBusinessPanel()
+			triggerServerEvent("requestTeleportToBiz",localPlayer,localPlayer,nowBizID)
+		else
+			HouseLocked()
+			notfSys:addNotification(enterReason or "Biz Gofle!","warning")
+		end
+	elseif action=="buy" then
+		if canPurchase then
+			GUIClicked()
+			triggerServerEvent("requestBuyBiz",localPlayer,localPlayer,nowBizID)
+		else
+			ErrorSound()
+			notfSys:addNotification("In Business Saheb Dare!","warning")
+		end
+	elseif action=="sell" then
+		if canSell then
+			GUIClicked()
+			triggerServerEvent("requestSellSvBiz",localPlayer,localPlayer,nowBizID)
+		else
+			ErrorSound()
+			notfSys:addNotification("Shoma Sahebe In Business Nisti!","warning")
+		end
+	elseif action=="cancel" then
+		if canClose then
+			GUIClicked()
+			hideBusinessPanel()
+		else
+			HouseLocked()
+			notfSys:addNotification("Lotfan Spam Nakonid!","warning")
+		end
+	end
+end
+
+addEvent("businessPanel:action",true)
+addEventHandler("businessPanel:action",root,function(action)
+	if source==businessBrowser then handleBusinessAction(tostring(action or "")) end
+end)
+
+addEvent("closeBizPage",true)
+addEventHandler("closeBizPage",getLocalPlayer(),function(p)
+	hideBusinessPanel()
 end)
 
 addEvent("showHousePage",true)
 addEventHandler("showHousePage",getLocalPlayer(),function(thePlayer,State,ID,Owner,Zone,Price,LockState,Forsells)
-	if thePlayer == getLocalPlayer() then
-		guiSetProperty(HouseBG1,"Visible","True")
-		showCursor(true)
-		
-		if closeTimer[getLocalPlayer()] then
-			killTimer(closeTimer[getLocalPlayer()])
-			closeTimer[getLocalPlayer()] = nil
+	if thePlayer == localPlayer then
+		if closeTimer[localPlayer] then
+			killTimer(closeTimer[localPlayer])
+			closeTimer[localPlayer]=nil
 		end
-		
-		nowBizID = ID
-		-- Gui Elements
-		
-		guiSetText(OwnerLabel,"Owner: "..Owner)
-		guiSetText(PriceLabel,"Price: $"..convertNumber(Price))
-		guiSetText(ZoneLabel,"Location: "..Zone)
-		guiSetText(HouseIDLabel,"ID: "..ID)
-		if Forsells > 0 then
-		guiSetText(Forsellprice,"PriceForSell: $"..convertNumber(Forsells))
-		else
-		guiSetText(Forsellprice,"ForSell : Baste ")
+		nowBizID=tonumber(ID)
+		canClose=false
+		canEnter=tonumber(LockState)~=1
+		enterReason="Biz Gofle!"
+		canPurchase=true
+		canSell=Owner==getPlayerName(localPlayer)
+		local businessData=streamedDisplays[nowBizID] or {}
+		local function cleanNumber(value)
+			return convertNumber(tostring(tonumber(value) or 0))
 		end
-		--guiStaticImageLoadImage(CloseButton, "assets/CloseA.png")
-		canClose = false
-		
-		if LockState == 1 then -- Locked
-			--guiStaticImageLoadImage(EnterButton, "assets/EnterA.png")
-			guiSetEnabled( EnterButton, false )
-			canEnter = false
-			enterReason = "Biz Gofle!"
-		else -- Unlocked
-			--guiStaticImageLoadImage(EnterButton, "assets/Enter.png")
-			canEnter = true
-			guiSetEnabled( EnterButton, true )
-		end
-		
-
-		--if Owner == "no-one" then -- Owner Nadare
-			--guiStaticImageLoadImage(PurchaseButton, "assets/Purchase.png")
-			canPurchase = true
-		--else -- Unlocked
-		--	guiStaticImageLoadImage(PurchaseButton, "assets/PurchaseA.png")
-		--	canPurchase = false
-		--end
-		
-		if Owner == getPlayerName(thePlayer) then
-			--guiStaticImageLoadImage(SellServerButton, "assets/SellServer.png")
-			guiSetEnabled( SellServerButton, true )
-			canSell = true
-		else -- Unlocked
-			--guiStaticImageLoadImage(SellServerButton, "assets/SellServerA.png")
-			canSell = false
-		end
-		
-		closeTimer[getLocalPlayer()] = setTimer(function()
-			--guiStaticImageLoadImage(CloseButton, "assets/Close.png")
-			closeTimer[getLocalPlayer()] = nil
-			canClose = true
+		local data={
+			id=tostring(nowBizID or 0),
+			name=tostring(businessData.bName or "BUSINESS"),
+			owner=tostring(Owner or "Unknown"),
+			zone=tostring(Zone or "Unknown"),
+			price=cleanNumber(Price),
+			forsell=cleanNumber(Forsells),
+			canEnter=canEnter,
+			canBuy=canPurchase,
+			canSell=canSell
+		}
+		showBusinessPanel(data)
+		closeTimer[localPlayer]=setTimer(function()
+			closeTimer[localPlayer]=nil
+			canClose=true
 		end,2000,1)
 	end
 end)
-
-
 
 function GUIClicked()
 	local SoundClick = playSound("assets/Click.mp3",false)
@@ -394,53 +442,73 @@ addEventHandler("playErrorSoundEffect",getLocalPlayer(),function()
 	ErrorSound()
 end)
 
-addEventHandler("onClientGUIClick",getRootElement(),function()
-	if source == CloseButton then
-		if canClose then
-			GUIClicked()
-			guiSetProperty(HouseBG1,"Visible","False")
-			showCursor(false)
+addEventHandler("onClientRender",root,function()
+	if businessPanelVisible and businessBrowserReady and isElement(businessBrowser) then
+		local sx,sy=guiGetScreenSize()
+		dxDrawImage((sx-businessPanelSizeW)/2,(sy-businessPanelSizeH)/2,businessPanelSizeW,businessPanelSizeH,businessBrowser,0,0,0,tocolor(255,255,255,255),true)
+	end
+end)
+
+addEventHandler("onClientCursorMove",root,function(_,_,ax,ay)
+	if not businessPanelVisible or not isElement(businessBrowser) then return end
+	local sx,sy=guiGetScreenSize()
+	local x,y=(sx-businessPanelSizeW)/2,(sy-businessPanelSizeH)/2
+	if ax>=x and ax<=x+businessPanelSizeW and ay>=y and ay<=y+businessPanelSizeH then
+		injectBrowserMouseMove(businessBrowser,ax-x,ay-y)
+	else
+		injectBrowserMouseMove(businessBrowser,-1,-1)
+	end
+end)
+
+addEventHandler("onClientClick",root,function(button,state,ax,ay)
+	if not businessPanelVisible or button~="left" or state~="down" then return end
+	local sx,sy=guiGetScreenSize()
+	local x,y=(sx-businessPanelSizeW)/2,(sy-businessPanelSizeH)/2
+	if ax<x or ax>x+businessPanelSizeW or ay<y or ay>y+businessPanelSizeH then return end
+	local bx,by=ax-x,ay-y
+	-- Buttons in the right-hand business actions column.
+	if bx>=340 and bx<=605 then
+		if by>=140 and by<=188 then handleBusinessAction("enter")
+		elseif by>=191 and by<=239 then handleBusinessAction("buy")
+		elseif by>=242 and by<=290 then handleBusinessAction("sell")
+		elseif by>=293 and by<=341 then handleBusinessAction("cancel")
 		else
-			HouseLocked()
-			notfSys:addNotification("Lotfan Spam Nakonid!","warning")
+			injectBrowserMouseMove(businessBrowser,bx,by)
+			injectBrowserMouseDown(businessBrowser,"left")
 		end
-	elseif source == EnterButton then
-		if canEnter then
-			GUIClicked()
-			local businessData=streamedDisplays[nowBizID] or {}
-			triggerEvent("businessElevator:openLocal",root,tostring(businessData.bName or "BUSINESS"),nowBizID)
-		else
-			HouseLocked()
-			notfSys:addNotification(enterReason,"warning")
-		end
-	elseif source == PurchaseButton then
-		if canPurchase then
-			GUIClicked()
-			triggerServerEvent("requestBuyBiz",getLocalPlayer(),getLocalPlayer(),nowBizID)
-		else
-			ErrorSound()
-			notfSys:addNotification("In Business Saheb Dare!","warning")
-		end
-	elseif source == SellServerButton then
-		if canSell then
-			GUIClicked()
-			triggerServerEvent("requestSellSvBiz",getLocalPlayer(),getLocalPlayer(),nowBizID)
-		else
-			ErrorSound()
-			notfSys:addNotification("Shoma Sahebe In Business Nisti!","warning")
+		cancelEvent()
+		return
+	end
+	injectBrowserMouseMove(businessBrowser,bx,by)
+	injectBrowserMouseDown(businessBrowser,"left")
+end)
+
+addEventHandler("onClientClick",root,function(button,state,ax,ay)
+	if businessPanelVisible and button=="left" and state=="up" and isElement(businessBrowser) then
+		local sx,sy=guiGetScreenSize()
+		local x,y=(sx-businessPanelSizeW)/2,(sy-businessPanelSizeH)/2
+		if ax>=x and ax<=x+businessPanelSizeW and ay>=y and ay<=y+businessPanelSizeH then
+			injectBrowserMouseUp(businessBrowser,"left")
 		end
 	end
 end)
 
+addEventHandler("onClientKey",root,function(key,press)
+	if not businessPanelVisible or not press then return end
+	if key=="escape" then
+		cancelEvent()
+		handleBusinessAction("cancel")
+	elseif key=="enter" then
+		cancelEvent()
+		handleBusinessAction("enter")
+	end
+end)
 
 addEvent("hideHousePage",true)
 addEventHandler("hideHousePage",getLocalPlayer(),function(thePlayer,SoundState)
-	if thePlayer == getLocalPlayer() then
-		guiSetProperty(HouseBG1,"Visible","False")
-		showCursor(false)
-		if SoundState and SoundState == 1 then
-			HouseEntered()
-		end
+	if thePlayer == localPlayer then
+		hideBusinessPanel()
+		if SoundState and SoundState==1 then HouseEntered() end
 	end
 end)
 

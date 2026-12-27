@@ -51,7 +51,7 @@ $("create").onclick=()=>{const url=$("audioUrl").value.trim();if(!url){toast("Av
 $("stop").onclick=()=>lua("speaker:stop");
 $("close").onclick=()=>lua("speaker:close");
 $("audioUrl").addEventListener("input",invalidatePreview);
-$("saveFavorite").onclick=e=>{e.preventDefault();e.stopPropagation();const raw=$("audioUrl").value.trim();if(!raw){toast("Aval link-e music ro vared kon.");return}const links=raw.split(/[\\s\\r\\n\\t]+/).map(x=>x.trim()).filter(Boolean);if(!links.length){toast("Aval link-e music ro vared kon.");return}toast("Darkhast-e save ersal shod...");lua("4L:Speaker:favoriteAdd",links.join("\\n"))};
+$("saveFavorite").onclick=e=>{e.preventDefault();e.stopPropagation();const raw=$("audioUrl").value.trim();if(!raw){toast("Aval link-e music ro vared kon.");return}const links=raw.split(/[\s\r\n\t]+/).map(x=>x.trim()).filter(Boolean);if(!links.length){toast("Aval link-e music ro vared kon.");return}toast("Darkhast-e save ersal shod...");lua("4L:Speaker:favoriteAdd",links.join("\n"))};
 window.openSpeaker=(state,list)=>{$("speaker").classList.remove("hidden");favoritePage=0;setFavorites(list||[]);invalidatePreview()};
 window.closeSpeaker=()=>{$("speaker").classList.add("hidden");invalidatePreview()};
 window.setSpeakerState=()=>{};

@@ -36,7 +36,6 @@ local function pushInventoryToBrowser(attempt)
 		jsSlots[#jsSlots + 1] = "["..itemID..","..amount.."]"
 	end
 	local payload = "["..table.concat(jsSlots, ",").."]"
-	outputDebugString("[INV DEBUG] CEF numeric payload: "..payload, 3)
 	local ok = executeBrowserJavascript(inventoryBrowser,
 		"if(typeof window.setInventory === 'function'){window.setInventory("..payload..");true;}else{false;}")
 	if ok then
@@ -69,8 +68,6 @@ end)
 
 addEvent("inventory:cefDebug", true)
 addEventHandler("inventory:cefDebug", root, function(rawData, occupied, firstSlots)
-	outputDebugString("[INV DEBUG] CEF received raw data: "..tostring(rawData), 3)
-	outputDebugString("[INV DEBUG] CEF parsed occupied="..tostring(occupied).." firstSlots="..tostring(firstSlots), 3)
 end)
 
 if inventoryBrowser then
@@ -103,7 +100,6 @@ local function updateInventoryUI(data)
 		local amount = tonumber(item.Amount or item.amount or item[2]) or 0
 		if itemID <= 0 or amount <= 0 then itemID, amount = 0, 0 end
 		slots[i] = { Item = itemID, Amount = amount }
-		outputDebugString("[INV DEBUG] Slot "..i.." | Item="..tostring(itemID).." | Amount="..tostring(amount), 3)
 	end
 	inventoryCache = slots
 	local occupied = 0

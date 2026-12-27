@@ -27,16 +27,16 @@ function setPreviewResult(ok,url,message){if(ok){previewedUrl=url;toast("Preview
 function normalizeFavorite(item,index){
  if(typeof item==="string"){
   const legacy=item.match(/^(favorite_[^,]+),(https?:\/\/.+)$/i);
-  if(legacy)return{id:legacy[1],text:legacy[2]};
-  return{id:"legacy_"+index,text:item};
+  if(legacy)return{id:legacy[1],text:legacy[2],name:""};
+  return{id:"legacy_"+index,text:item,name:""};
  }
- if(Array.isArray(item))return{id:String(item[0]??("legacy_"+index)),text:String(item[1]??"")};
+ if(Array.isArray(item))return{id:String(item[0]??("legacy_"+index)),text:String(item[1]??""),name:String(item[2]??"")};
  if(item&&typeof item==="object"){
   const id=item.id??item[1]??item["1"]??("legacy_"+index);
   const value=item.text??item.value??item[2]??item["2"]??"";
-  return{id:String(id),text:String(value)};
+  return{id:String(id),text:String(value),name:String(item.name??item.label??"")};
  }
- return{id:"legacy_"+index,text:""};
+ return{id:"legacy_"+index,text:"",name:""};
 }
 function setFavorites(list,statusMessage,expectedText){
  const incoming=Array.isArray(list)?list:[];
@@ -47,7 +47,7 @@ function setFavorites(list,statusMessage,expectedText){
  const rendered=$("favorites").querySelectorAll(".favorite").length;
  const expectedFound=expectedText===undefined||expectedText===null||favorites.some(item=>item.text===expectedText);
  lua("speaker:favoritesRendered",incoming.length,favorites.length,rendered,expectedFound);
- if(statusMessage)toast(expectedFound?statusMessage:"Item dar list namayesh dade nashod. Debug ra check kon.");
+ if(statusMessage){if(expectedFound){toast(statusMessage);$("favoriteName").value="";}else toast("Item dar list namayesh dade nashod. Debug ra check kon.");}
 }
 function renderFavorites(){
  const host=$("favorites");host.replaceChildren();
@@ -58,7 +58,7 @@ function renderFavorites(){
   favorites.slice(start,start+FAVORITES_PER_PAGE).forEach(item=>{
    const row=document.createElement("div");row.className="favorite";
    const play=document.createElement("button");play.className="play-fav";play.textContent="▶";play.title="Play preview";play.type="button";play.onclick=e=>{e.preventDefault();e.stopPropagation();previewSpecificUrl(item.text)};
-   const text=document.createElement("span");text.className="fav-url";text.textContent=item.text;text.title=item.text;text.onclick=()=>replaceInputWithFavorite(item.text);
+   const text=document.createElement("span");text.className="fav-url";text.textContent=item.name||item.text;text.title=item.name?item.name+"\\n"+item.text:item.text;text.onclick=()=>replaceInputWithFavorite(item.text);
    const del=document.createElement("button");del.className="delete-fav";del.textContent="×";del.title="Delete this saved card";del.type="button";del.onclick=e=>{e.preventDefault();e.stopPropagation();favorites=favorites.filter(saved=>saved.id!==item.id);const maxPage=Math.max(0,Math.ceil(favorites.length/FAVORITES_PER_PAGE)-1);favoritePage=Math.min(favoritePage,maxPage);renderFavorites();lua("4L:Speaker:favoriteDelete",item.id,item.text)};
    row.append(play,text,del);host.append(row);
   });
@@ -75,7 +75,7 @@ $("create").onclick=()=>{const url=$("audioUrl").value.trim();if(!url){toast("Av
 $("stop").onclick=()=>lua("speaker:stop");
 $("close").onclick=()=>lua("speaker:close");
 $("audioUrl").addEventListener("input",invalidatePreview);
-$("saveFavorite").onclick=e=>{e.preventDefault();e.stopPropagation();const raw=$("audioUrl").value;if(!raw.trim()){toast("Aval link ya matn ro vared kon.");return}toast("Darkhast-e save ersal shod...");lua("4L:Speaker:favoriteAdd",raw)};
+$("saveFavorite").onclick=e=>{e.preventDefault();e.stopPropagation();const raw=$("audioUrl").value;if(!raw.trim()){toast("Aval link ya matn ro vared kon.");return}const name=$("favoriteName").value.trim();toast("Darkhast-e save ersal shod...");lua("4L:Speaker:favoriteAdd",raw,name)};
 window.openSpeaker=(state,list)=>{$("speaker").classList.remove("hidden");favoritePage=0;setFavorites(list||[]);invalidatePreview()};
 window.closeSpeaker=()=>{$("speaker").classList.add("hidden");invalidatePreview()};
 window.setSpeakerState=()=>{};

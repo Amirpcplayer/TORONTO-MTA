@@ -111,3 +111,18 @@ body{pointer-events:none;-webkit-font-smoothing:antialiased;text-rendering:optim
 @media(max-width:700px){.player-card{right:14px;top:14px;width:min(410px,calc(100vw - 28px));padding:0;transform:none}.info-grid{column-gap:12px;row-gap:10px}.info-label{font-size:10px}.info-item strong{font-size:11px}}
 
 .id-group{display:inline-flex;align-items:center;gap:7px}.id-group.weapon-hidden{display:none}
+
+/* Refined vector icon set and large weapon artwork */
+.info-icon{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;flex:0 0 19px;color:#8ceaff;filter:drop-shadow(0 0 5px rgba(90,210,255,.55))}
+.info-icon svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.full-row .info-icon{width:20px;height:20px;flex-basis:20px}
+.full-row .info-icon svg{width:19px;height:19px}
+.weapon-row{gap:12px;min-height:70px;margin-top:13px;padding:8px 0 0}
+.weapon-image{width:100px;height:58px;flex:0 0 100px;display:flex;align-items:center;justify-content:center}
+.weapon-image img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 3px 7px rgba(0,0,0,.9)) drop-shadow(0 0 7px rgba(100,220,255,.25))}
+.weapon-fist{width:76px;height:58px;display:flex;align-items:center;justify-content:center;color:#8ceaff;filter:drop-shadow(0 0 8px rgba(90,210,255,.6))}
+.weapon-fist svg{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+.weapon-row .ammo{margin-left:auto;padding-left:12px}
+.weapon-row .ammo strong{font-size:14px;color:#effaff}
+.weapon-row .ammo span,.weapon-row .ammo b{font-size:11px}
+@media(max-width:700px){.weapon-image{width:86px;height:52px;flex-basis:86px}.weapon-fist{width:65px;height:52px}.weapon-fist svg{width:43px;height:43px}}

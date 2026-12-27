@@ -1,5 +1,3 @@
-engineImportTXD(engineLoadTXD("Skins/217.txd"),217)
-engineReplaceModel(engineLoadDFF("Skins/217.dff",0),217)
 notfSys = exports["[4L]Notification"]
 
 -- state variables

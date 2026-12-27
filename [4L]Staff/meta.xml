@@ -17,14 +17,12 @@
 	<file src="Files/Alarm.mp3"/>
 	<file src="Files/sound.mp3"/>
 	<file src="Files/font4.ttf"/>
-	
-	<file src="Skins/152.txd"/>
-	<file src="Skins/152.dff"/>
-	<file src="Skins/177.dff"/>
-	<file src="Skins/177.txd"/>
-	<file src="Skins/217.dff"/>
-	<file src="Skins/217.txd"/>
-	
+
+
+
+
+
+
 	<file src="Files/Images/bg.png"/>
 	
 	<file src="Files/Fonts/Font.ttf"/>

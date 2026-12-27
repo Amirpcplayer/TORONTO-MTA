@@ -13,9 +13,7 @@ guiSetVisible(browserGUI, false)
 
 -- Keep the CEF surface matched to the actual game resolution.
 addEventHandler("onClientScreenSizeChange", root, function(newW, newH)
-    screenW, screenH = tonumber(newW) or guiGetScreenSize()
-    local currentW, currentH = guiGetScreenSize()
-    screenW, screenH = currentW, currentH
+    screenW, screenH = guiGetScreenSize()
     if isElement(browserGUI) then
         guiSetPosition(browserGUI, 0, 0, false)
         guiSetSize(browserGUI, screenW, screenH, false)

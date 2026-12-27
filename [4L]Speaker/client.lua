@@ -242,16 +242,43 @@ addEventHandler("speaker:favoriteAdd", root, function(rawText)
 end)
 addEvent("speaker:favoriteDelete", true)
 addEventHandler("speaker:favoriteDelete", root, function(url)
-    if not panelOpen or not xmlFile or type(url) ~= "string" or url == "" then return end
-    -- Delete by the saved URL, not by a visual row index: pagination and
-    -- earlier deletions must never leave a stale/empty favorite row behind.
+    if not panelOpen or type(url) ~= "string" or url == "" or not ensureFavoritesFile() then return end
+    -- Also support deleting one URL from legacy XML nodes that contain
+    -- several pasted links in a single attribute.
+    local changed = false
     for _, node in ipairs(xmlNodeGetChildren(xmlFile) or {}) do
-        if xmlNodeGetName(node) == "ses3d" and xmlNodeGetAttribute(node, "ses3d") == url then
-            xmlDestroyNode(node)
-            xmlSaveFile(xmlFile)
-            pushFavorites()
-            return
+        if xmlNodeGetName(node) == "ses3d" then
+            local value = xmlNodeGetAttribute(node, "ses3d") or ""
+            local kept = {}
+            local removed = false
+            value = value:gsub("[\\r\\n\\t]+", " ")
+            for saved in value:gmatch("%S+") do
+                if saved == url then
+                    removed = true
+                else
+                    kept[#kept+1] = saved
+                end
+            end
+            if removed then
+                if #kept == 0 then
+                    xmlDestroyNode(node)
+                else
+                    xmlNodeSetAttribute(node, "ses3d", table.concat(kept, " "))
+                end
+                changed = true
+                break
+            end
         end
+    end
+    if changed then
+        if not xmlSaveFile(xmlFile) then
+            outputDebugString("[4L]Speaker: xmlSaveFile failed while deleting favorite", 1)
+        end
+        pushFavorites()
+        runJS("window.speakerToast('Link hazf shod.')")
+    else
+        pushFavorites()
+        runJS("window.speakerToast('Link peyda nashod.')")
     end
 end)
 

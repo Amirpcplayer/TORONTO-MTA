@@ -16,7 +16,7 @@
   const offscreen = document.createElement("canvas");
   offscreen.width = 440; offscreen.height = 440;
   const mapCtx = offscreen.getContext("2d");
-  const anchorX = 220, anchorY = 310, viewRange = 1550;
+  const anchorX = 220, anchorY = 310, viewRange = 650;
 
   function rotate(x, y, degrees) {
     const a = degrees * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
@@ -24,7 +24,7 @@
   }
   function worldToLocal(x, y, data) {
     const scale = 440 / viewRange;
-    const v = rotate((x - data.x) * scale, -(y - data.y) * scale, -data.rotation);
+    const v = rotate((x - data.x) * scale, -(y - data.y) * scale, data.rotation);
     return { x: anchorX + v.x, y: anchorY + v.y };
   }
   function drawFallbackGrid() {
@@ -56,7 +56,7 @@
       const mapTop = anchorY - (3000 - data.y) * scale;
       mapCtx.save();
       mapCtx.translate(anchorX, anchorY);
-      mapCtx.rotate(-data.rotation * Math.PI / 180);
+      mapCtx.rotate(data.rotation * Math.PI / 180);
       mapCtx.translate(-anchorX, -anchorY);
       mapCtx.filter = "grayscale(1) brightness(.58) contrast(1.2)";
       mapCtx.drawImage(mapImage, mapLeft, mapTop, mapSize, mapSize);
@@ -100,7 +100,7 @@
   }
   function drawPerspective() {
     ctx.clearRect(0, 0, W, H);
-    const topSource = 35, sourceSpan = 360, stripHeight = 3;
+    const topSource = 35, sourceSpan = 360, stripHeight = 6;
     for (let y = 0; y < H; y += stripHeight) {
       const t = y / H, sourceY = topSource + t * sourceSpan;
       const sourceH = sourceSpan / H * stripHeight + 1;
@@ -119,7 +119,7 @@
   }
   function render(now) {
     requestAnimationFrame(render);
-    if (!latest || now - lastFrame < 28) return;
+    if (!latest || now - lastFrame < 50) return;
     lastFrame = now;
     if (!latest.visible) { root.classList.add("is-hidden"); return; }
     root.classList.remove("is-hidden");

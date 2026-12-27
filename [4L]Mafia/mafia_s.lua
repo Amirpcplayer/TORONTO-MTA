@@ -1198,6 +1198,9 @@ addEventHandler("Remington",root,function(thePlayer)
 		local Yveh = getMafiaData(IDMafia,"mPutY")
 		local Zveh = getMafiaData(IDMafia,"mPutZ")
 		local Veh = createVehicle(534,Xveh,Yveh+5,Zveh)
+		setElementData(Veh, "MafiaVeh", true)
+		setElementData(Veh, "MafiaID", tonumber(IDMafia))
+		setElementData(Veh, "MafiaName", tostring(getMafiaData(IDMafia, "mName") or "Mafia"))
 		local R = getMafiaData(IDMafia,"mR")
 		local G = getMafiaData(IDMafia,"mG")
 		local B = getMafiaData(IDMafia,"mB")
@@ -1240,39 +1243,9 @@ addEventHandler("Remington",root,function(thePlayer)
 			end
 		end)]]
 		
-		addEventHandler("onVehicleStartEnter",getRootElement(),function(player,seat,jacked)
-			local Maf = tonumber(accSys:GetPlayerData(player, "pMafia"))
-			if Maf >= 1 then
-			else
-				local theVehicle = getPedOccupiedVehicle (jacked)
-				if theVehicle == Veh then
-					if jacked then
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					else
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					end
-				end
-			end
-		end)
+		-- Mafia vehicle access and notifications are enforced centrally by [4L]Faction.
 		
-		addEventHandler("onVehicleStartEnter",getRootElement(),function(player,seat,jacked)
-			local Maf = tonumber(accSys:GetPlayerData(player, "pMafia"))
-			if Maf == IDMafia then
-			else
-				local theVehicle = getPedOccupiedVehicle (jacked)
-				if theVehicle == Veh then
-					if jacked then
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					else
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					end
-				end
-			end
-		end)
+		-- Mafia vehicle access and notifications are enforced centrally by [4L]Faction.
 		
 	else
 		outputChatBox("#ff0000(Garage): #ffffffDar Hale Hazer Remington Dar Garage Nemibashad!",thePlayer,255,255,255,true)
@@ -1305,6 +1278,9 @@ addEventHandler("GClass",root,function(thePlayer)
 		local Yveh = getMafiaData(IDMafia,"mPutY")
 		local Zveh = getMafiaData(IDMafia,"mPutZ")
 		local Veh = createVehicle(400,Xveh,Yveh+5,Zveh)
+		setElementData(Veh, "MafiaVeh", true)
+		setElementData(Veh, "MafiaID", tonumber(IDMafia))
+		setElementData(Veh, "MafiaName", tostring(getMafiaData(IDMafia, "mName") or "Mafia"))
 		local R = getMafiaData(IDMafia,"mR")
 		local G = getMafiaData(IDMafia,"mG")
 		local B = getMafiaData(IDMafia,"mB")
@@ -1347,39 +1323,9 @@ addEventHandler("GClass",root,function(thePlayer)
 			end
 		end)]]
 		
-		addEventHandler("onVehicleStartEnter",getRootElement(),function(player,seat,jacked)
-			local Maf = tonumber(accSys:GetPlayerData(player, "pMafia"))
-			if Maf >= 1 then
-			else
-				local theVehicle = getPedOccupiedVehicle (jacked)
-				if theVehicle == Veh then
-					if jacked then
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					else
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					end
-				end
-			end
-		end)
+		-- Mafia vehicle access and notifications are enforced centrally by [4L]Faction.
 		
-		addEventHandler("onVehicleStartEnter",getRootElement(),function(player,seat,jacked)
-			local Maf = tonumber(accSys:GetPlayerData(player, "pMafia"))
-			if Maf == IDMafia then
-			else
-				local theVehicle = getPedOccupiedVehicle (jacked)
-				if theVehicle == Veh then
-					if jacked then
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					else
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					end
-				end
-			end
-		end)
+		-- Mafia vehicle access and notifications are enforced centrally by [4L]Faction.
 		
 	else
 		outputChatBox("#ff0000(Garage): #ffffffDar Hale Hazer G-Class Dar Garage Nemibashad!",thePlayer,255,255,255,true)
@@ -1412,6 +1358,9 @@ addEventHandler("Linerunner",root,function(thePlayer)
 		local Yveh = getMafiaData(IDMafia,"mPutY")
 		local Zveh = getMafiaData(IDMafia,"mPutZ")
 		local Veh = createVehicle(403,Xveh,Yveh+5,Zveh)
+		setElementData(Veh, "MafiaVeh", true)
+		setElementData(Veh, "MafiaID", tonumber(IDMafia))
+		setElementData(Veh, "MafiaName", tostring(getMafiaData(IDMafia, "mName") or "Mafia"))
 		local R = getMafiaData(IDMafia,"mR")
 		local G = getMafiaData(IDMafia,"mG")
 		local B = getMafiaData(IDMafia,"mB")
@@ -1454,39 +1403,9 @@ addEventHandler("Linerunner",root,function(thePlayer)
 			end
 		end)]]
 		
-		addEventHandler("onVehicleStartEnter",getRootElement(),function(player,seat,jacked)
-			local Maf = tonumber(accSys:GetPlayerData(player, "pMafia"))
-			if Maf >= 1 then
-			else
-				local theVehicle = getPedOccupiedVehicle (jacked)
-				if theVehicle == Veh then
-					if jacked then
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					else
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					end
-				end
-			end
-		end)
+		-- Mafia vehicle access and notifications are enforced centrally by [4L]Faction.
 		
-		addEventHandler("onVehicleStartEnter",getRootElement(),function(player,seat,jacked)
-			local Maf = tonumber(accSys:GetPlayerData(player, "pMafia"))
-			if Maf == IDMafia then
-			else
-				local theVehicle = getPedOccupiedVehicle (jacked)
-				if theVehicle == Veh then
-					if jacked then
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					else
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					end
-				end
-			end
-		end)
+		-- Mafia vehicle access and notifications are enforced centrally by [4L]Faction.
 		
 	else
 		outputChatBox("#ff0000(Garage): #ffffffDar Hale Hazer Linerunner Dar Garage Nemibashad!",thePlayer,255,255,255,true)
@@ -1519,6 +1438,9 @@ addEventHandler("BenzSLR",root,function(thePlayer)
 		local Yveh = getMafiaData(IDMafia,"mPutY")
 		local Zveh = getMafiaData(IDMafia,"mPutZ")
 		local Veh = createVehicle(502,Xveh,Yveh+5,Zveh)
+		setElementData(Veh, "MafiaVeh", true)
+		setElementData(Veh, "MafiaID", tonumber(IDMafia))
+		setElementData(Veh, "MafiaName", tostring(getMafiaData(IDMafia, "mName") or "Mafia"))
 		local R = getMafiaData(IDMafia,"mR")
 		local G = getMafiaData(IDMafia,"mG")
 		local B = getMafiaData(IDMafia,"mB")
@@ -1561,39 +1483,9 @@ addEventHandler("BenzSLR",root,function(thePlayer)
 			end
 		end)]]
 		
-		addEventHandler("onVehicleStartEnter",getRootElement(),function(player,seat,jacked)
-			local Maf = tonumber(accSys:GetPlayerData(player, "pMafia"))
-			if Maf >= 1 then
-			else
-				local theVehicle = getPedOccupiedVehicle (jacked)
-				if theVehicle == Veh then
-					if jacked then
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					else
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					end
-				end
-			end
-		end)
+		-- Mafia vehicle access and notifications are enforced centrally by [4L]Faction.
 		
-		addEventHandler("onVehicleStartEnter",getRootElement(),function(player,seat,jacked)
-			local Maf = tonumber(accSys:GetPlayerData(player, "pMafia"))
-			if Maf == IDMafia then
-			else
-				local theVehicle = getPedOccupiedVehicle (jacked)
-				if theVehicle == Veh then
-					if jacked then
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					else
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					end
-				end
-			end
-		end)
+		-- Mafia vehicle access and notifications are enforced centrally by [4L]Faction.
 		
 	else
 		outputChatBox("#ff0000(Garage): #ffffffDar Hale Hazer BenzSLR Dar Garage Nemibashad!",thePlayer,255,255,255,true)
@@ -1626,6 +1518,9 @@ addEventHandler("Buggati",root,function(thePlayer)
 		local Yveh = getMafiaData(IDMafia,"mPutY")
 		local Zveh = getMafiaData(IDMafia,"mPutZ")
 		local Veh = createVehicle(602,Xveh,Yveh+5,Zveh)
+		setElementData(Veh, "MafiaVeh", true)
+		setElementData(Veh, "MafiaID", tonumber(IDMafia))
+		setElementData(Veh, "MafiaName", tostring(getMafiaData(IDMafia, "mName") or "Mafia"))
 		local R = getMafiaData(IDMafia,"mR")
 		local G = getMafiaData(IDMafia,"mG")
 		local B = getMafiaData(IDMafia,"mB")
@@ -1668,39 +1563,9 @@ addEventHandler("Buggati",root,function(thePlayer)
 			end
 		end)]]
 		
-		addEventHandler("onVehicleStartEnter",getRootElement(),function(player,seat,jacked)
-			local Maf = tonumber(accSys:GetPlayerData(player, "pMafia"))
-			if Maf >= 1 then
-			else
-				local theVehicle = getPedOccupiedVehicle (jacked)
-				if theVehicle == Veh then
-					if jacked then
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					else
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					end
-				end
-			end
-		end)
+		-- Mafia vehicle access and notifications are enforced centrally by [4L]Faction.
 		
-		addEventHandler("onVehicleStartEnter",getRootElement(),function(player,seat,jacked)
-			local Maf = tonumber(accSys:GetPlayerData(player, "pMafia"))
-			if Maf == IDMafia then
-			else
-				local theVehicle = getPedOccupiedVehicle (jacked)
-				if theVehicle == Veh then
-					if jacked then
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					else
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					end
-				end
-			end
-		end)
+		-- Mafia vehicle access and notifications are enforced centrally by [4L]Faction.
 		
 	else
 		outputChatBox("#ff0000(Garage): #ffffffDar Hale Hazer Buggati Dar Garage Nemibashad!",thePlayer,255,255,255,true)
@@ -1733,6 +1598,9 @@ addEventHandler("Savanna",root,function(thePlayer)
 		local Yveh = getMafiaData(IDMafia,"mPutY")
 		local Zveh = getMafiaData(IDMafia,"mPutZ")
 		local Veh = createVehicle(567,Xveh,Yveh+5,Zveh)
+		setElementData(Veh, "MafiaVeh", true)
+		setElementData(Veh, "MafiaID", tonumber(IDMafia))
+		setElementData(Veh, "MafiaName", tostring(getMafiaData(IDMafia, "mName") or "Mafia"))
 		local R = getMafiaData(IDMafia,"mR")
 		local G = getMafiaData(IDMafia,"mG")
 		local B = getMafiaData(IDMafia,"mB")
@@ -1775,39 +1643,9 @@ addEventHandler("Savanna",root,function(thePlayer)
 			end
 		end)]]
 		
-		addEventHandler("onVehicleStartEnter",getRootElement(),function(player,seat,jacked)
-			local Maf = tonumber(accSys:GetPlayerData(player, "pMafia"))
-			if Maf >= 1 then
-			else
-				local theVehicle = getPedOccupiedVehicle (jacked)
-				if theVehicle == Veh then
-					if jacked then
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					else
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					end
-				end
-			end
-		end)
+		-- Mafia vehicle access and notifications are enforced centrally by [4L]Faction.
 		
-		addEventHandler("onVehicleStartEnter",getRootElement(),function(player,seat,jacked)
-			local Maf = tonumber(accSys:GetPlayerData(player, "pMafia"))
-			if Maf == IDMafia then
-			else
-				local theVehicle = getPedOccupiedVehicle (jacked)
-				if theVehicle == Veh then
-					if jacked then
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					else
-						cancelEvent()
-						outputChatBox ( "#ff0000(Garage): #ffffffShoma Nemitavanid Savar In Khodro Shavid!", player, 230,0,0 ,true) 
-					end
-				end
-			end
-		end)
+		-- Mafia vehicle access and notifications are enforced centrally by [4L]Faction.
 		
 	else
 		outputChatBox("#ff0000(Garage): #ffffffDar Hale Hazer Savanna Dar Garage Nemibashad!",thePlayer,255,255,255,true)

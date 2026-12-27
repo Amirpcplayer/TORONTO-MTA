@@ -5,6 +5,35 @@ player = getLocalPlayer()
 
 streamedDisplays = {}
 
+-- ورودی‌های بیز را از سیستم distance streaming خارج می‌کنیم تا از فاصله دور هم لود بمانند.
+-- فقط Marker و Pickup هایی که خود ریسورس بیز ساخته است پین می‌شوند.
+local function keepBusinessEntranceVisible(element)
+	if not isElement(element) then return end
+	if getElementData(element, "Biz:Entrance") ~= true then return end
+	if getElementType(element) ~= "marker" and getElementType(element) ~= "pickup" then return end
+	if type(setElementStreamable) == "function" then
+		setElementStreamable(element, false)
+	end
+end
+
+addEventHandler("onClientResourceStart", resourceRoot, function()
+	for _, elementType in ipairs({"marker", "pickup"}) do
+		for _, element in ipairs(getElementsByType(elementType, root, true)) do
+			keepBusinessEntranceVisible(element)
+		end
+	end
+end)
+
+addEventHandler("onClientElementDataChange", root, function(dataName)
+	if dataName == "Biz:Entrance" then
+		keepBusinessEntranceVisible(source)
+	end
+end)
+
+addEventHandler("onClientElementStreamIn", root, function()
+	keepBusinessEntranceVisible(source)
+end)
+
 local Guivar = 0 -- createhouse Menue
 local Guivar2 = 0 -- MENUE
 local Guivar3 = 0

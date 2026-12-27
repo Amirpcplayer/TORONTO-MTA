@@ -1,8 +1,8 @@
 <meta>
-    <info author="Thunderking" name="3D Sound System" type="script" version="1.1.4" />	
-    <script src="server.lua" />
-	<script src="client.lua" type="client" cache="false"/>
-	<file src="resim/resim.png" />
-	<file src="resim/button.png" />	
-	<file src="resim/Speaker.png" />	
+    <info author="4L" name="4L Speaker System" type="script" version="2.0.0" />
+    <script src="server.lua" type="server" cache="false" />
+    <script src="client.lua" type="client" cache="false" />
+    <file src="ui/index.html" />
+    <file src="ui/style.css" />
+    <file src="ui/app.js" />
 </meta>

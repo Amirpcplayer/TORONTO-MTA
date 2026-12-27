@@ -3,45 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main id="hud" class="hud-hidden">
   <section class="player-card">
-    <header class="brand-row">
-      <span class="brand-mark"></span>
-      <span class="brand">PLAYER STATUS</span>
-      <span class="live"><i></i> LIVE</span>
-    </header>
-    <div class="identity">
-      <div class="identity-copy"><small>WELCOME BACK</small><strong id="playerName">Player</strong></div>
-      <div class="id-pill" id="idWrap">ID <b id="playerId">-</b></div>
+    <div class="info-grid">
+      <div class="info-item"><span class="info-icon">👤</span><span class="info-label">Name:</span><strong id="playerName">Player</strong></div>
+      <div class="info-item"><span class="info-icon">🆔</span><span class="info-label">ID:</span><strong id="playerId">-</strong><span id="idWrap" class="id-hidden"></span></div>
+      <div class="info-item"><span class="info-icon">💵</span><span class="info-label">Cash:</span><strong id="money">$0</strong></div>
+      <div class="info-item"><span class="info-icon">📶</span><span class="info-label">Ping:</span><strong id="ping">0 ms</strong></div>
+      <div class="info-item full-row"><span class="info-icon">❤️</span><span class="info-label">HP:</span><strong id="healthValue">100</strong><span class="track"><i id="healthBar" class="fill health-fill"></i></span></div>
+      <div class="info-item full-row"><span class="info-icon">🛡️</span><span class="info-label">Armor:</span><strong id="armorValue">0</strong><span class="track"><i id="armorBar" class="fill armor-fill"></i></span></div>
     </div>
-    <div class="wallet-row">
-      <div class="money"><small>CASH</small><strong id="money">$0</strong></div>
-      <div class="ping"><small>PING</small><strong id="ping">0 ms</strong></div>
-    </div>
-    <div class="bars">
-      <button class="bar-block" id="healthClick" type="button" aria-label="Show health">
-        <span class="bar-label"><span><i class="health-dot"></i> HEALTH</span><b id="healthValue">100</b></span>
-        <span class="track"><i id="healthBar" class="fill health-fill"></i></span>
-      </button>
-      <button class="bar-block" id="armorClick" type="button" aria-label="Show armor">
-        <span class="bar-label"><span><i class="armor-dot"></i> ARMOR</span><b id="armorValue">0</b></span>
-        <span class="track"><i id="armorBar" class="fill armor-fill"></i></span>
-      </button>
-    </div>
-    <div id="weaponBox" class="weapon-row weapon-hidden">
-      <div class="weapon-image"><img id="weaponImage" alt=""></div>
-      <div class="weapon-copy"><small>WEAPON</small><strong id="weaponName">Weapon</strong></div>
+    <div id="wantedBox" class="wanted-row wanted-hidden"><span>WANTED</span><div id="wantedStars" class="stars"></div></div>
+    <div id="weaponBox" class="weapon-row">
+      <span class="info-icon weapon-fallback" id="weaponFallback">👊</span>
+      <div class="weapon-image weapon-hidden"><img id="weaponImage" alt=""></div>
+      <span class="info-label">Weapon:</span><strong id="weaponName">Fist</strong>
       <div class="ammo"><strong id="ammoClip">0</strong><span>/</span><b id="ammoTotal">0</b></div>
     </div>
-    <div id="wantedBox" class="wanted-row wanted-hidden">
-      <span>WANTED LEVEL</span><div id="wantedStars" class="stars"></div>
-    </div>
   </section>
-  <aside id="clock" class="clock-card"><span class="clock-dot"></span><span id="clockTime">00:00</span><small>SERVER TIME</small></aside>
 </main>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

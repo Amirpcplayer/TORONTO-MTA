@@ -9,7 +9,7 @@ window.setHudData=data=>{
  root.classList.toggle("hud-hidden",!data.logged||!!data.disabled);
  setText("playerName",data.name||"Player");
  $("idWrap").classList.toggle("weapon-hidden",!!data.hidden);
- setText("playerId",data.id||"-");
+ setText("playerId",data.id!==undefined&&data.id!==null&&String(data.id)!==""?data.id:"-");
  setText("money","$"+Number(data.money||0).toLocaleString("en-US"));
  const ping=Number(data.ping)||0;
  setText("ping",ping+" ms");

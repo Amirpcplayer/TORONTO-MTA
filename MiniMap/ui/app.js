@@ -10,7 +10,10 @@
   const mapImage = new Image();
   mapImage.src = "http://mta/local/map.png";
   let mapReady = false, latest = null;
-  mapImage.onload = () => { mapReady = true; if (latest) render(latest); };
+  const samples = [];
+  let rafHandle = 0;
+  const INTERPOLATION_DELAY = 48;
+  mapImage.onload = () => { mapReady = true; drawFrame(); };
   mapImage.onerror = () => { mapReady = false; };
 
   // Build the map from geography once per update, then project it into a
@@ -101,15 +104,57 @@
     ctx.fillStyle = shade; ctx.fillRect(0, 0, W, H);
   }
 
+  function angleLerp(a, b, t) {
+    const delta = ((b - a + 540) % 360) - 180;
+    return (a + delta * t + 360) % 360;
+  }
+
+  function sampleAt(time) {
+    if (samples.length === 0) return latest;
+    if (samples.length === 1 || time <= samples[0].time) return samples[0].data;
+    for (let i = 1; i < samples.length; i++) {
+      const a = samples[i - 1], b = samples[i];
+      if (time <= b.time) {
+        const span = Math.max(1, b.time - a.time);
+        const t = Math.max(0, Math.min(1, (time - a.time) / span));
+        return {
+          ...b.data,
+          x: a.data.x + (b.data.x - a.data.x) * t,
+          y: a.data.y + (b.data.y - a.data.y) * t,
+          z: a.data.z + ((b.data.z || 0) - (a.data.z || 0)) * t,
+          rotation: angleLerp(a.data.rotation || 0, b.data.rotation || 0, t)
+        };
+      }
+    }
+    return samples[samples.length - 1].data;
+  }
+
+  function drawFrame() {
+    rafHandle = 0;
+    if (!latest || !latest.visible) return;
+    const frameData = sampleAt(performance.now() - INTERPOLATION_DELAY);
+    if (!frameData) return;
+    drawGeography(frameData);
+    drawPerspective();
+    coordNode.textContent = Math.round(latest.x) + " / " + Math.round(latest.y);
+    zoneNode.textContent = latest.interior > 0 ? "INTERIOR" : "SAN ANDREAS";
+    rafHandle = requestAnimationFrame(drawFrame);
+  }
+
   function render(data) {
     if (!data || typeof data !== "object") return;
     latest = data;
-    if (!data.visible) { root.classList.add("is-hidden"); return; }
+    if (!data.visible) {
+      root.classList.add("is-hidden");
+      samples.length = 0;
+      if (rafHandle) { cancelAnimationFrame(rafHandle); rafHandle = 0; }
+      return;
+    }
     root.classList.remove("is-hidden");
-    drawGeography(data);
-    drawPerspective();
-    coordNode.textContent = Math.round(data.x) + " / " + Math.round(data.y);
-    zoneNode.textContent = data.interior > 0 ? "INTERIOR" : "SAN ANDREAS";
+    const time = performance.now();
+    samples.push({ time, data });
+    while (samples.length > 5) samples.shift();
+    if (!rafHandle) drawFrame();
   }
   window.setMiniMapData = render;
 })();

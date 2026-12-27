@@ -112,7 +112,7 @@ local function getFavorites()
                 end
                 usedIds[id] = true
                 -- Use a numeric array for maximum compatibility with MTA toJSON/CEF.
-                result[#result+1] = { id, value }
+                result[#result+1] = { id = id, text = value }
             end
         end
     end
@@ -274,7 +274,7 @@ addEventHandler("4L:Speaker:favoriteAdd", root, function(rawText)
 
     local currentFavorites = getFavorites()
     for _, saved in ipairs(currentFavorites) do
-        if (saved[2] or saved.text) == value then
+        if saved.text == value then
             local json = toJSON(currentFavorites)
             if json then runJS("window.setSpeakerFavorites("..json..")") end
             runJS("window.speakerToast('In item ghablan save shode va dar list namayesh dade shod.')")
@@ -298,10 +298,18 @@ addEventHandler("4L:Speaker:favoriteAdd", root, function(rawText)
     end
 
     local updatedFavorites = getFavorites()
+    local savedFound = false
+    for _, saved in ipairs(updatedFavorites) do
+        if saved.text == value then savedFound = true break end
+    end
     local json = toJSON(updatedFavorites)
+    outputDebugString("[4L]Speaker: favorite save verification; found=" .. tostring(savedFound) .. "; total=" .. tostring(#updatedFavorites) .. "; json=" .. tostring(json ~= nil), savedFound and 3 or 1)
     if json then runJS("window.setSpeakerFavorites("..json..")") end
-    outputDebugString("[4L]Speaker: favorite saved; total=" .. tostring(#updatedFavorites), 3)
-    runJS("window.speakerToast('Item save shod va be list ezafe shod.')")
+    if savedFound then
+        runJS("window.speakerToast('Item save shod va be list ezafe shod.')")
+    else
+        runJS("window.speakerToast('Save anjam nashod. Console MTA ra check kon.')")
+    end
 end)
 addEvent("4L:Speaker:favoriteDelete", true)
 addEventHandler("4L:Speaker:favoriteDelete", root, function(itemId, itemText)

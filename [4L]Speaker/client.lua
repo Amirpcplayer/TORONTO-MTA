@@ -58,7 +58,8 @@ local function getFavorites()
                     changed = true
                 end
                 usedIds[id] = true
-                result[#result+1] = { id = id, text = value }
+                -- Use a numeric array for maximum compatibility with MTA toJSON/CEF.
+                result[#result+1] = { id, value }
             end
         end
     end

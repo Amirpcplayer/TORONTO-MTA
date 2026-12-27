@@ -80,14 +80,13 @@
       mapCtx.rotate(-(data.rotation || 0) * Math.PI / 180);
       mapCtx.translate(-anchorX, -anchorY);
       mapCtx.filter = "grayscale(1) brightness(.78) contrast(1.16)";
-      // Draw the full source map instead of clamping the crop. This keeps
-      // the player correctly centered even close to the world boundaries.
+      // Keep the draw operation limited to the visible crop for performance.
+      // Do not clamp sx/sy: clipping the source preserves the player's exact
+      // world position even when close to the edge of the map.
       mapCtx.drawImage(
         mapImage,
-        -sx * scaleX,
-        anchorY - sy * scaleY,
-        mapW * scaleX,
-        mapH * scaleY
+        sx, sy, sourceSpanX, sourceSpanY,
+        0, anchorY - 220, 440, 440
       );
       mapCtx.filter = "none";
       mapCtx.fillStyle = "rgba(8,18,29,.12)";

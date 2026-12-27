@@ -3,8 +3,6 @@
   const root = document.getElementById("minimap");
   const canvas = document.getElementById("map");
   const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
-  const zoneNode = document.getElementById("zone");
-  const coordNode = document.getElementById("coord");
   const W = canvas.width, H = canvas.height;
 
   const mapImage = new Image();
@@ -160,8 +158,6 @@
     if (!frameData) return;
     drawGeography(frameData);
     drawPerspective();
-    coordNode.textContent = Math.round(latest.x) + " / " + Math.round(latest.y);
-    zoneNode.textContent = latest.interior > 0 ? "INTERIOR" : "SAN ANDREAS";
     rafHandle = requestAnimationFrame(drawFrame);
   }
 

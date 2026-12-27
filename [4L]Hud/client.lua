@@ -68,7 +68,12 @@ local function sendHudData()
         return
     end
 
-    -- toJSON produces a JSON object for this string-keyed table.
+    -- MTA toJSON wraps a table in a one-item JSON array: [{...}].
+    -- The browser bridge expects the contained object, so remove that wrapper.
+    if encoded:sub(1, 1) == "[" and encoded:sub(-1) == "]" then
+        encoded = encoded:sub(2, -2)
+    end
+
     executeBrowserJavascript(hudBrowser, "window.setHudData && window.setHudData(" .. encoded .. ");")
     lastPayload = payload
 
@@ -76,7 +81,11 @@ local function sendHudData()
         local logged = payload.logged and not payload.disabled
         if logged then
             for _, component in ipairs(nativeComponents) do
-                previousHudVisibility[component] = isPlayerHudComponentVisible(component)
+                if type(isPlayerHudComponentVisible) == "function" then
+                    previousHudVisibility[component] = isPlayerHudComponentVisible(component)
+                else
+                    previousHudVisibility[component] = true
+                end
                 setPlayerHudComponentVisible(component, false)
             end
             hudEnabled = true

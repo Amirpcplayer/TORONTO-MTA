@@ -129,11 +129,11 @@
     ctx.fillRect(0, 0, W, H);
   }
 
-  function drawPlayerMarker() {
+  function drawPlayerMarker(data) {
     // North-up map; rotate only the player's arrow to show facing direction.
     const x = W / 2;
     const y = 124;
-    const facing = (latest && Number(latest.rotation)) || 0;
+    const facing = (data && Number(data.rotation)) || 0;
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(facing * Math.PI / 180);
@@ -143,10 +143,10 @@
     ctx.strokeStyle = "#15212b";
     ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(x, y - 12);
-    ctx.lineTo(x + 8, y + 9);
-    ctx.lineTo(x, y + 5);
-    ctx.lineTo(x - 8, y + 9);
+    ctx.moveTo(0, -12);
+    ctx.lineTo(8, 9);
+    ctx.lineTo(0, 5);
+    ctx.lineTo(-8, 9);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
@@ -195,7 +195,7 @@
     if (frameData) {
       drawGeography(frameData);
       drawPerspective();
-      drawPlayerMarker();
+      drawPlayerMarker(frameData);
     }
     rafHandle = requestAnimationFrame(drawFrame);
   }

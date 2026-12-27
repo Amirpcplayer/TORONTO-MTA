@@ -62,6 +62,29 @@ addEventHandler("requestDataFromServer",root,function()
         return formatted
     end
 
+    -- Reuse the exact same account/skin source as the ID resource.
+    -- The shared export is authoritative for name, account ID, level, faction,
+    -- registration date, gender and the live GTA skin model.
+    local idCardData
+    local idOK, idResult = pcall(function()
+        return exports["ID"]:getPlayerCardData(player)
+    end)
+    if idOK and type(idResult) == "table" then
+        idCardData = idResult
+    else
+        outputDebugString("[4L]Panel SERVER: ID shared profile lookup failed for "
+            ..getPlayerName(player)..": "..tostring(idResult),1)
+        idCardData = {
+            name=getPlayerName(player),
+            id=tostring(readAccount("pID") or getElementData(player,"ID") or "-"),
+            level=tostring(number("pLevel",0)),
+            faction="Civilian",
+            registered="-",
+            gender="Namaloom",
+            skin=tonumber(getElementModel(player)) or 0
+        }
+    end
+
     local factionNames={[1]="PD",[2]="FBI",[3]="NG",[4]="Medic",[5]="Civilian",[6]="Training",[7]="Khabar Negari",[9]="Mechanic"}
     local factionID=number("pFaction",0)
     local mafiaID=number("pMafia",0)
@@ -74,33 +97,17 @@ addEventHandler("requestDataFromServer",root,function()
         if rows[1] and rows[1].mName then memberships[#memberships+1]=tostring(rows[1].mName) end
     end
 
-    local level=number("pLevel",0)
+    local level=tonumber(idCardData.level) or number("pLevel",0)
     local nextLevel=level+1
     local needed=nextLevel>=20 and nextLevel*3 or nextLevel*2
     local spawnNames={[0]="Civilian",[1]="Fac/Fam",[2]="House"}
     local epic=number("pEpic",0)
+    local activeSkin=tonumber(idCardData.skin) or tonumber(getElementModel(player)) or 0
 
-    -- Prefer the model actually applied to the player; saved account skins are pre-spawn fallbacks.
-    local personalSkin=tonumber(readAccount("pSkin"))
-    local factionSkin=tonumber(readAccount("pFactionSkin"))
-    local activeSkin=tonumber(getElementModel(player)) or 0
-    local savedSkin
-    if activeSkin>=1 and activeSkin<=312 then
-        savedSkin=activeSkin
-    elseif factionID>0 and factionSkin and factionSkin>=1 and factionSkin<=312 then
-        savedSkin=factionSkin
-    elseif personalSkin and personalSkin>=1 and personalSkin<=312 then
-        savedSkin=personalSkin
-    else
-        savedSkin=0
-    end
-
-    local accountID=readAccount("pID")
-    if accountID==nil then accountID=getElementData(player,"ID") or "-" end
     local money="$"..commas(number("pMoney",0))
     local bank="$"..commas(number("pBank",0))
     local gold=commas(number("pGold",0))
-    local factionText=#memberships>0 and table.concat(memberships," / ") or "Civilian"
+    local factionText=#memberships>0 and table.concat(memberships," / ") or tostring(idCardData.faction or "Civilian")
     local spawnText=spawnNames[number("pSpawn",0)] or "Civilian"
     local respect=number("pRespect",0).."/"..needed
     local phone=tostring(readAccount("pNumber") or "-")

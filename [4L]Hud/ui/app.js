@@ -19,12 +19,20 @@ window.setHudData=data=>{
  setText("healthValue",hp);setText("armorValue",armor);
  setBar("healthBar",hp);setBar("armorBar",armor);
  const weapon=Number(data.weapon)||0,weaponBox=$("weaponBox");
- weaponBox.classList.toggle("weapon-hidden",weapon<1);
- if(weapon>=1){
+ weaponBox.classList.remove("weapon-hidden");
+ const img=$("weaponImage"),fallback=$("weaponFallback"),weaponImageBox=img.parentElement;
+ if(weapon===0){
+  weaponImageBox.classList.add("weapon-hidden");
+  fallback.classList.remove("weapon-hidden");
+  setText("weaponName","Fist");
+  setText("ammoClip","");setText("ammoTotal","");
+  lastWeapon=0;
+ }else{
+  fallback.classList.add("weapon-hidden");
+  weaponImageBox.classList.remove("weapon-hidden");
   if(lastWeapon!==weapon){
-   const img=$("weaponImage");
-   img.onerror=()=>{img.onerror=null;img.style.opacity="0";};
-   img.onload=()=>{img.style.opacity="1";};
+   img.onerror=()=>{img.onerror=null;img.style.opacity="0";fallback.classList.remove("weapon-hidden");fallback.textContent="🔫";};
+   img.onload=()=>{img.style.opacity="1";fallback.classList.add("weapon-hidden");};
    img.style.opacity="1";
    img.src="http://mta/local/Weapons/"+weapon+".png";
    setText("weaponName",weaponNames[weapon]||("Weapon "+weapon));

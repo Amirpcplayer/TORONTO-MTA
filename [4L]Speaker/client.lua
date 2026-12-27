@@ -240,9 +240,10 @@ addEventHandler("speaker:favoriteAdd", root, function(rawText)
         runJS("window.speakerToast('Link-e motabar vared kon.')")
     end
 end)
-addEvent("speaker:favoriteDelete", true)
-addEventHandler("speaker:favoriteDelete", root, function(url)
+addEvent("4L:Speaker:favoriteDelete", true)
+addEventHandler("4L:Speaker:favoriteDelete", root, function(url)
     if not panelOpen or type(url) ~= "string" or url == "" or not ensureFavoritesFile() then return end
+    outputDebugString("[4L]Speaker: favorite delete requested for "..tostring(url), 3)
     -- Also support deleting one URL from legacy XML nodes that contain
     -- several pasted links in a single attribute.
     local changed = false
@@ -275,6 +276,7 @@ addEventHandler("speaker:favoriteDelete", root, function(url)
             outputDebugString("[4L]Speaker: xmlSaveFile failed while deleting favorite", 1)
         end
         pushFavorites()
+        outputDebugString("[4L]Speaker: favorite deleted: "..tostring(url), 3)
         runJS("window.speakerToast('Link hazf shod.')")
     else
         pushFavorites()

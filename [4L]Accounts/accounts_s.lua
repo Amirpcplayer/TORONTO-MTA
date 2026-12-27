@@ -227,6 +227,8 @@ function onLoginStepThree(res,user,pass,checkbox,thePlayer)
 			setPlayerName(thePlayer, dbName)
 			setPlayerNametagText(thePlayer,""..getPlayerName(thePlayer).. "("..getElementData(thePlayer,"ID")..")")
 			playerID[thePlayer] = tonumber(ID)
+			-- Publish the account ID for client-side HUD and other UI resources.
+			setElementData(thePlayer, "ID", tonumber(ID), true)
 			playerName[thePlayer] = tostring(NameCheck)
 			AccountsTable[tonumber(ID)] = {}
 			for column, value in pairs(res[1]) do

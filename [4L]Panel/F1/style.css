@@ -89,19 +89,18 @@ img{-webkit-user-drag:none;user-drag:none}
 .spawn-option i{position:absolute;right:15px;font-size:22px;color:var(--muted);font-style:normal}
 .spawn-symbol{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border:1px solid rgba(121,201,232,.23);border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:20px}
 
-/* Spawn icons: same chrome-and-ice-blue language as the F1 navigation tiles. */
-.spawn-symbol{position:relative;overflow:visible;border:0;border-radius:0;background:transparent;color:#f5fbff;filter:drop-shadow(0 5px 3px rgba(0,0,0,.65)) drop-shadow(0 0 7px rgba(65,164,235,.22))}
-.spawn-symbol:before{content:"";position:absolute;inset:8px;border-radius:7px;transform:rotate(45deg);background:linear-gradient(135deg,#405a70 0%,#1d3348 24%,#0b1724 58%,#263e53 100%);border:1px solid rgba(202,230,255,.62);box-shadow:inset 2px 2px 3px rgba(255,255,255,.42),inset -3px -4px 5px rgba(0,0,0,.72),0 0 0 2px rgba(91,177,216,.10),0 4px 0 #07111c}
+/* Compact spawn symbols, kept fully inside the crystal diamond. */
+.spawn-symbol{position:relative;overflow:hidden;border:0;border-radius:0;background:transparent;color:#f5fbff;filter:drop-shadow(0 3px 2px rgba(0,0,0,.65)) drop-shadow(0 0 5px rgba(65,164,235,.2))}
+.spawn-symbol:before{content:"";position:absolute;inset:8px;border-radius:7px;transform:rotate(45deg);background:linear-gradient(135deg,#405a70 0%,#1d3348 24%,#0b1724 58%,#263e53 100%);border:1px solid rgba(202,230,255,.62);box-shadow:inset 2px 2px 3px rgba(255,255,255,.42),inset -3px -4px 5px rgba(0,0,0,.72),0 0 0 2px rgba(91,177,216,.10),0 3px 0 #07111c}
 .spawn-symbol i,.spawn-symbol b{position:absolute;display:block;font-style:normal}
-.spawn-civilian i{z-index:2;left:15px;top:5px;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 32% 22%,#fff 0%,#e9f4ff 22%,#a8c0d7 55%,#536b84 100%);border:1px solid #f5fbff;box-shadow:inset 1px 1px 2px #fff,0 2px 0 #50677f,0 4px 5px #000}
-.spawn-civilian b{z-index:2;left:7px;top:20px;width:28px;height:15px;border:1px solid #f4faff;border-bottom:0;border-radius:17px 17px 5px 5px;background:linear-gradient(110deg,#708ba5 0%,#f8fcff 32%,#c2d5e7 56%,#526d87 100%);box-shadow:inset 1px 1px 2px #fff,0 2px 0 #40576e,0 5px 6px rgba(0,0,0,.78)}
-.spawn-faction i{z-index:2;left:13px;top:6px;width:17px;height:29px;border:1px solid #f4faff;border-radius:2px 2px 1px 1px;background:repeating-linear-gradient(90deg,transparent 0 4px,rgba(26,53,75,.9) 4px 6px),repeating-linear-gradient(0deg,transparent 0 6px,rgba(26,53,75,.9) 6px 8px),linear-gradient(110deg,#718ba4,#f8fcff 35%,#9bb4cc 72%,#506b85);box-shadow:inset 1px 1px 2px #fff,0 2px 0 #40576e,0 5px 6px rgba(0,0,0,.78)}
-.spawn-faction b{z-index:2;left:10px;top:33px;width:23px;height:3px;border-radius:2px;background:linear-gradient(90deg,#dceafa,#fff,#718ba4);box-shadow:0 2px 0 #40576e}
-.spawn-house i{z-index:2;left:8px;top:15px;width:26px;height:19px;border:1px solid #f4faff;border-top:0;background:linear-gradient(110deg,#718ba4,#f8fcff 35%,#9bb4cc 72%,#506b85);box-shadow:inset 1px 1px 2px #fff,0 2px 0 #40576e,0 5px 6px rgba(0,0,0,.78)}
-.spawn-house:after{content:"";position:absolute;z-index:2;left:8px;top:8px;width:24px;height:24px;border-left:2px solid #f5fbff;border-top:2px solid #f5fbff;transform:rotate(45deg) scale(.72);background:linear-gradient(135deg,#eaf5ff,#7894af);box-shadow:-1px -1px 0 #40576e}
-.spawn-house b{z-index:3;left:18px;top:25px;width:7px;height:9px;border:1px solid #536d86;border-bottom:0;background:linear-gradient(90deg,#718ba4,#f8fcff,#9bb4cc)}
-.spawn-option:hover .spawn-symbol{filter:drop-shadow(0 5px 3px rgba(0,0,0,.65)) drop-shadow(0 0 12px rgba(71,177,255,.58))}
-
+.spawn-civilian i{z-index:2;left:16px;top:9px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 32% 22%,#fff 0%,#e9f4ff 22%,#a8c0d7 55%,#536b84 100%);border:1px solid #f5fbff;box-shadow:inset 1px 1px 2px #fff,0 2px 0 #50677f,0 3px 3px #000}
+.spawn-civilian b{z-index:2;left:11px;top:21px;width:20px;height:11px;border:1px solid #f4faff;border-bottom:0;border-radius:13px 13px 4px 4px;background:linear-gradient(110deg,#708ba5 0%,#f8fcff 32%,#c2d5e7 56%,#526d87 100%);box-shadow:inset 1px 1px 2px #fff,0 2px 0 #40576e,0 3px 4px rgba(0,0,0,.78)}
+.spawn-faction i{z-index:2;left:15px;top:8px;width:12px;height:24px;border:1px solid #f4faff;border-radius:2px 2px 1px 1px;background:repeating-linear-gradient(90deg,transparent 0 3px,rgba(26,53,75,.9) 3px 4px),repeating-linear-gradient(0deg,transparent 0 5px,rgba(26,53,75,.9) 5px 6px),linear-gradient(110deg,#718ba4,#f8fcff 35%,#9bb4cc 72%,#506b85);box-shadow:inset 1px 1px 2px #fff,0 2px 0 #40576e,0 3px 4px rgba(0,0,0,.78)}
+.spawn-faction b{z-index:2;left:12px;top:33px;width:18px;height:2px;border-radius:2px;background:linear-gradient(90deg,#dceafa,#fff,#718ba4);box-shadow:0 1px 0 #40576e}
+.spawn-house i{z-index:2;left:13px;top:19px;width:16px;height:13px;border:1px solid #f4faff;border-top:0;border-radius:1px;background:linear-gradient(110deg,#718ba4,#f8fcff 35%,#9bb4cc 72%,#506b85);box-shadow:inset 1px 1px 2px #fff,0 2px 0 #40576e,0 3px 4px rgba(0,0,0,.78)}
+.spawn-house:after{content:"";position:absolute;z-index:3;left:10px;top:9px;width:22px;height:14px;clip-path:polygon(50% 0,100% 78%,91% 100%,50% 34%,9% 100%,0 78%);background:linear-gradient(135deg,#fff 0%,#dceafa 35%,#829db8 72%,#49647e);filter:drop-shadow(0 2px 1px #07111c)}
+.spawn-house b{z-index:4;left:19px;top:25px;width:5px;height:7px;border:1px solid #536d86;border-bottom:0;background:linear-gradient(90deg,#718ba4,#f8fcff,#9bb4cc)}
+.spawn-option:hover .spawn-symbol{filter:drop-shadow(0 3px 2px rgba(0,0,0,.65)) drop-shadow(0 0 9px rgba(71,177,255,.5))}
 .shop-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}
 .shop-heading .card-heading{margin-bottom:18px}
 .shop-heading>span{font-size:9px;color:var(--muted);letter-spacing:1.6px}

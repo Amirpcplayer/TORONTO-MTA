@@ -6,6 +6,14 @@ local sx, sy = guiGetScreenSize()
 local hudBrowser = nil
 local browserReady = false
 local hudEnabled = false
+local fullMapVisible = false
+
+addEventHandler("onClientPlayerMapShow", root, function()
+    fullMapVisible = true
+end)
+addEventHandler("onClientPlayerMapHide", root, function()
+    fullMapVisible = false
+end)
 local stateTimer = nil
 local lastPayload = nil
 local nativeComponents = {"ammo", "armour", "breath", "clock", "health", "money", "vehicle_name", "weapon", "wanted"}
@@ -134,7 +142,7 @@ addEventHandler("onClientResourceStart", resourceRoot, function()
 end)
 
 addEventHandler("onClientRender", root, function()
-    if browserReady and isElement(hudBrowser) then
+    if not fullMapVisible and browserReady and isElement(hudBrowser) then
         dxDrawImage(0, 0, sx, sy, hudBrowser, 0, 0, 0, tocolor(255, 255, 255, 255), true)
     end
 end)

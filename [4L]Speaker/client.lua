@@ -7,6 +7,7 @@ local speakerSound = {}
 local xmlFile
 local activeSpeaker = false
 local volume = 1
+local previewSound = nil
 
 guiSetVisible(browserGUI, false)
 
@@ -114,9 +115,31 @@ end)
 addEvent("speaker:close", true)
 addEventHandler("speaker:close", root, closePanel)
 
+addEvent("speaker:preview", true)
+addEventHandler("speaker:preview", root, function(url)
+    if not panelOpen or type(url) ~= "string" or url == "" or #url > 2048 then return end
+    if isElement(previewSound) then destroyElement(previewSound) end
+    previewSound = playSound(url, false)
+    if isElement(previewSound) then
+        setSoundVolume(previewSound, 1)
+        local encodedUrl = toJSON(url)
+        runJS("window.setSpeakerPreviewResult(true,"..encodedUrl..")")
+    else
+        runJS("window.setSpeakerPreviewResult(false,"..(toJSON(url) or '""')..",'..toJSON("Audio URL could not be played. Use a direct audio stream URL.")..")")
+    end
+end)
+
+addEvent("speaker:previewStop", true)
+addEventHandler("speaker:previewStop", root, function()
+    if isElement(previewSound) then destroyElement(previewSound) end
+    previewSound = nil
+end)
+
 addEvent("speaker:create", true)
 addEventHandler("speaker:create", root, function(url)
     if not panelOpen or type(url) ~= "string" or url == "" or #url > 2048 then return end
+    if isElement(previewSound) then destroyElement(previewSound) end
+    previewSound = nil
     triggerServerEvent("onPlayerPlaceSpeakerBox", localPlayer, url, isPedInVehicle(localPlayer))
     setSpeakerState(true)
 end)
@@ -228,6 +251,8 @@ addEventHandler("onClientResourceStop", resourceRoot, function()
         setPlayerHudComponentVisible("radar", true)
         setElementData(localPlayer, "disAll", false)
     end
+    if isElement(previewSound) then destroyElement(previewSound) end
+    previewSound = nil
     for _, sound in pairs(speakerSound) do
         if isElement(sound) then destroyElement(sound) end
     end

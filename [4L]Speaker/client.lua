@@ -182,15 +182,17 @@ addEventHandler("speaker:favoriteAdd", root, function(url)
 end)
 
 addEvent("speaker:favoriteDelete", true)
-addEventHandler("speaker:favoriteDelete", root, function(index)
-    if not panelOpen or not xmlFile then return end
-    index = tonumber(index)
-    if not index or index < 1 then return end
-    local node = xmlFindChild(xmlFile, "ses3d", index-1)
-    if node then
-        xmlDestroyNode(node)
-        xmlSaveFile(xmlFile)
-        pushFavorites()
+addEventHandler("speaker:favoriteDelete", root, function(url)
+    if not panelOpen or not xmlFile or type(url) ~= "string" or url == "" then return end
+    -- Delete by the saved URL, not by a visual row index: pagination and
+    -- earlier deletions must never leave a stale/empty favorite row behind.
+    for _, node in ipairs(xmlNodeGetChildren(xmlFile) or {}) do
+        if xmlNodeGetName(node) == "ses3d" and xmlNodeGetAttribute(node, "ses3d") == url then
+            xmlDestroyNode(node)
+            xmlSaveFile(xmlFile)
+            pushFavorites()
+            return
+        end
     end
 end)
 

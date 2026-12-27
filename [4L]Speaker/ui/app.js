@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id);
 let favorites=[],toastTimer,previewedUrl="",favoritePage=0;
 const FAVORITES_PER_PAGE=5;
 function lua(name,...args){if(window.mta&&window.mta.triggerEvent)window.mta.triggerEvent(name,...args)}
-function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2300)}
+function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600)}
 function invalidatePreview(){previewedUrl=""}
 function previewUrl(){const url=$("audioUrl").value.trim();if(!url){toast("Aval link-e music ro vared kon.");return}invalidatePreview();lua("speaker:preview",url)}
 function setPreviewResult(ok,url,message){if(ok){previewedUrl=url;toast("Preview baraye khodet play shod.")}else{invalidatePreview();toast(message||"Play-e link momken nist. Link-e mostaghim music ro bezan.")}}
@@ -21,7 +21,7 @@ function renderFavorites(){
    row.append(play,text,del);host.append(row);
   });
  }
- const pager=$("favoritePager");pager.classList.toggle("hidden",favorites.length<=FAVORITES_PER_PAGE);
+ $("favoritePager").classList.toggle("hidden",favorites.length<=FAVORITES_PER_PAGE);
  $("favoritePageLabel").textContent=(favoritePage+1)+" / "+totalPages;
  $("prevFavorites").disabled=favoritePage<=0;
  $("nextFavorites").disabled=favoritePage>=totalPages-1;
@@ -29,7 +29,7 @@ function renderFavorites(){
 $("prevFavorites").onclick=()=>{if(favoritePage>0){favoritePage--;renderFavorites()}};
 $("nextFavorites").onclick=()=>{if((favoritePage+1)*FAVORITES_PER_PAGE<favorites.length){favoritePage++;renderFavorites()}};
 $("preview").onclick=previewUrl;
-$("create").onclick=()=>{const url=$("audioUrl").value.trim();if(!url){toast("Aval link ro vared kon.");return}lua("speaker:create",url);invalidatePreview()};
+$("create").onclick=()=>{const url=$("audioUrl").value.trim();if(!url){toast("Aval link ro vared kon.");return}toast("Darkhast-e sakht ersal shod...");lua("speaker:create",url);invalidatePreview()};
 $("stop").onclick=()=>lua("speaker:stop");
 $("close").onclick=()=>lua("speaker:close");
 $("audioUrl").addEventListener("input",invalidatePreview);

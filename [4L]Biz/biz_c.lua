@@ -341,16 +341,7 @@ addEventHandler("showHousePage",getLocalPlayer(),function(thePlayer,State,ID,Own
 			guiSetEnabled( EnterButton, true )
 		end
 		
-		if ID == 3 or ID == 4 or ID == 5 or ID == 9 or ID == 12 or ID == 13 or ID == 14 then -- Locked
-			guiSetEnabled( EnterButton, false )
-			canEnter = false
-			enterReason = "In Biz Interior Nadare!"
-		else -- Unlocked
-			--guiStaticImageLoadImage(EnterButton, "assets/Enter.png")
-			canEnter = true
-			guiSetEnabled( EnterButton, true )
-		end
-		
+
 		--if Owner == "no-one" then -- Owner Nadare
 			--guiStaticImageLoadImage(PurchaseButton, "assets/Purchase.png")
 			canPurchase = true

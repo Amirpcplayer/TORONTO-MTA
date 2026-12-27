@@ -8,7 +8,7 @@ function setPreviewResult(ok,url,message){if(ok){previewedUrl=url;toast("Preview
 function setFavorites(list){favorites=Array.isArray(list)?list:[];renderFavorites()}
 function renderFavorites(){const host=$("favorites");host.replaceChildren();if(!favorites.length){const e=document.createElement("div");e.className="empty";e.textContent="Hich linki save nashode.";host.append(e);return}favorites.forEach((url,i)=>{const row=document.createElement("div");row.className="favorite";const play=document.createElement("button");play.className="play-fav";play.textContent="▶";play.title="Play";play.onclick=()=>{$("audioUrl").value=url;previewUrl()};const text=document.createElement("span");text.className="fav-url";text.textContent=url;text.title=url;text.onclick=()=>{$("audioUrl").value=url;previewUrl()};const del=document.createElement("button");del.className="delete-fav";del.textContent="×";del.title="Hazf az saved links";del.onclick=()=>lua("speaker:favoriteDelete",i+1);row.append(play,text,del);host.append(row)})}
 $("preview").onclick=previewUrl;
-$("create").onclick=()=>{const url=$("audioUrl").value.trim();if(!url){toast("Aval link ro vared kon.");return}if(previewedUrl!==url){toast("Aval Play ro bezan va music ro check kon.");return}lua("speaker:create",url);invalidatePreview()};
+$("create").onclick=()=>{const url=$("audioUrl").value.trim();if(!url){toast("Aval link ro vared kon.");return}lua("speaker:create",url);invalidatePreview()};
 $("stop").onclick=()=>lua("speaker:stop");
 $("close").onclick=()=>lua("speaker:close");
 $("audioUrl").addEventListener("input",invalidatePreview);

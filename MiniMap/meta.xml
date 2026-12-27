@@ -4,6 +4,7 @@
 	    <script src="client_blips.lua" type="client"></script>
         <script src="client_minimap.lua" type="client"></script>
 	    <file src="texreplace.fx"></file>
+	<file src="minimap_perspective.fx"></file>
 	    <file src="texture.fx"></file>
 	
 	<file src="blips/arrow.png"></file>

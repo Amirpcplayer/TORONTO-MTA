@@ -125,7 +125,7 @@ img{-webkit-user-drag:none;user-drag:none}
 .nav-tile:hover,.nav-tile.active{background:linear-gradient(145deg,rgba(35,67,84,.75),rgba(17,34,46,.95));border-color:rgba(121,201,232,.42)}
 .nav-tile:hover{transform:translateY(-2px)}
 .nav-tile b{font-size:10px;letter-spacing:1.6px;color:#b8c8d1}
-.tile-icon{font-size:27px;color:var(--accent);line-height:1}
+.tile-icon{display:grid;place-items:center;font-size:27px;color:var(--accent);line-height:1}\n.tile-icon svg{display:block;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #f1.opening{animation:f1-enter .22s cubic-bezier(.2,.8,.2,1) both}
 #f1.closing{animation:f1-exit .16s ease both;pointer-events:none}
 @keyframes f1-enter{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:blur(0)}}
@@ -157,7 +157,7 @@ img{-webkit-user-drag:none;user-drag:none}
  .spawn-list{grid-template-columns:1fr;gap:8px}.spawn-option{min-height:62px;padding:8px}
  .spawn-symbol{width:34px;height:34px;flex-basis:34px}.spawn-option b{font-size:10px}
  .right-column{gap:7px;grid-template-rows:repeat(3,minmax(64px,1fr))}
- .nav-tile{gap:6px;border-radius:10px}.nav-tile b{font-size:7px;letter-spacing:.7px}.tile-icon{font-size:20px}
+ .nav-tile{gap:6px;border-radius:10px}.nav-tile b{font-size:7px;letter-spacing:.7px}.tile-icon{font-size:20px}.tile-icon svg{width:24px;height:24px}
  .service-list{height:calc(100% - 34px);grid-template-columns:1fr;gap:7px}
  .service{min-height:68px;grid-template-columns:32px minmax(0,1fr);padding:8px 19px 8px 7px;column-gap:8px}
  .service-icon{width:31px;height:31px;font-size:14px}.service-copy b{font-size:9px}.service-copy small{font-size:8px}.service strong{font-size:9px}

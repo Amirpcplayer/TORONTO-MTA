@@ -1,5 +1,7 @@
 local sw,sh=guiGetScreenSize()
 local browser,ready,visible=nil,false,false
+local activeMode,activeBusinessID=nil,nil
+local lastDrawTick=0
 local bw,bh=500,268
 local function toggle(state)
  visible=state
@@ -19,18 +21,59 @@ addEventHandler("bizElevator:open",resourceRoot,function(name)
   return
  end
  toggle(true)
- executeBrowserJavascript(browser,"showElevator("..toJSON(tostring(name or "ELEVATOR"))..")")
+ activeMode="faction"; activeBusinessID=nil
+ executeBrowserJavascript(browser,"showElevator("..toJSON(tostring(name or "ELEVATOR"))..",'faction')")
 end)
+addEvent("businessElevator:open",true)
+addEventHandler("businessElevator:open",resourceRoot,function(name,mode,businessID)
+ if not ready or not isElement(browser) then
+  outputChatBox("Business elevator is loading. Try again.",255,190,90)
+  return
+ end
+ activeMode=mode=="exit" and "business-exit" or "business-enter"
+ activeBusinessID=tonumber(businessID)
+ toggle(true)
+ executeBrowserJavascript(browser,"showElevator("..toJSON(tostring(name or "BUSINESS"))..",'business')")
+end)
+addEvent("businessElevator:openLocal",false)
+addEventHandler("businessElevator:openLocal",root,function(name,businessID)
+ if not ready or not isElement(browser) then
+  outputChatBox("Business elevator is loading. Try again.",255,190,90)
+  return
+ end
+ activeMode="business-enter"
+ activeBusinessID=tonumber(businessID)
+ toggle(true)
+ executeBrowserJavascript(browser,"showElevator("..toJSON(tostring(name or "BUSINESS"))..",'business')")
+end)
+
 addEvent("bizElevator:enter",true)
 addEventHandler("bizElevator:enter",root,function()
- if visible then toggle(false); triggerServerEvent("bizElevator:enter",resourceRoot) end
+ if visible then
+  toggle(false)
+  if activeMode=="business-enter" then
+   triggerServerEvent("requestTeleportToBiz",localPlayer,localPlayer,activeBusinessID)
+  elseif activeMode=="business-exit" then
+   triggerServerEvent("businessElevator:exit",resourceRoot,activeBusinessID)
+  else
+   triggerServerEvent("bizElevator:enter",resourceRoot)
+  end
+  activeMode,activeBusinessID=nil,nil
+ end
 end)
 addEvent("bizElevator:cancel",true)
 addEventHandler("bizElevator:cancel",root,function()
- if visible then toggle(false); triggerServerEvent("bizElevator:cancel",resourceRoot) end
+ if visible then
+  toggle(false)
+  if activeMode=="faction" then triggerServerEvent("bizElevator:cancel",resourceRoot) end
+  activeMode,activeBusinessID=nil,nil
+ end
 end)
 addEventHandler("onClientRender",root,function()
  if visible and ready and isElement(browser) then
+  local now=getTickCount()
+  if now-lastDrawTick<16 then return end
+  lastDrawTick=now
   dxDrawImage((sw-bw)/2,(sh-bh)/2,bw,bh,browser,0,0,0,tocolor(255,255,255,255),true)
  end
 end)
@@ -45,16 +88,11 @@ addEventHandler("onClientCursorMove",root,function(_,_,ax,ay)
 end)
 local function requestElevatorAction(action)
  if not visible then return end
- if isElement(browser) then
-  executeBrowserJavascript(browser,"document.body.classList.remove('show');document.body.classList.add('leaving')")
+ if action=="bizElevator:enter" then
+  triggerEvent("bizElevator:enter",root)
+ else
+  triggerEvent("bizElevator:cancel",root)
  end
- setTimer(function()
-  if action=="bizElevator:enter" then
-   triggerEvent("bizElevator:enter",root)
-  else
-   triggerEvent("bizElevator:cancel",root)
-  end
- end,130,1)
 end
 
 addEventHandler("onClientClick",root,function(btn,state,ax,ay)

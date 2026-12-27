@@ -1,51 +1,29 @@
 local accSys = exports["[4L]Accounts"]
 local adminSys = exports["[4L]Staff"]
 
+local pendingElevators = {}
 function Interior(hitElement,matchingDimension)
-	if (hitElement and getElementType(hitElement) == "player" and not isPedInVehicle(hitElement)) then
-		if getElementDimension ( source ) == getElementDimension ( hitElement ) then
-			if getElementData(source,"Faction") == 0 then
-				local X = getElementData(source, "X")
-				local Y = getElementData(source, "Y")
-				local Z = getElementData(source, "Z")
-				local RotX = getElementData(source, "RotX")
-				local RotY = getElementData(source, "RotY")
-				local RotZ = getElementData(source, "RotZ")
-				local Int = getElementData(source, "Int")
-				local Dim = getElementData(source, "Dim")
-				SendPlayerLocation( hitElement, X, Y, Z, RotX, RotY, RotZ, Int, Dim)
-			else
-				if accSys:GetPlayerData(hitElement,"pFaction") > 0 and accSys:GetPlayerData(hitElement,"pFaction") < 4 or getElementData(source,"Faction") == accSys:GetPlayerData(hitElement,"pFaction") then
-					local X = getElementData(source, "X")
-					local Y = getElementData(source, "Y")
-					local Z = getElementData(source, "Z")
-					local RotX = getElementData(source, "RotX")
-					local RotY = getElementData(source, "RotY")
-					local RotZ = getElementData(source, "RotZ")
-					local Int = getElementData(source, "Int")
-					local Dim = getElementData(source, "Dim")
-					SendPlayerLocation( hitElement, X, Y, Z, RotX, RotY, RotZ, Int, Dim)
-				else
-					OutPutFactionError( hitElement, getElementData(source,"Faction"))
-				end
-			end
-		end
-	end
+ if not matchingDimension or not isElement(hitElement) or getElementType(hitElement)~="player" or isPedInVehicle(hitElement) then return end
+ if getElementDimension(source)~=getElementDimension(hitElement) or getElementInterior(source)~=getElementInterior(hitElement) then return end
+ local fac=tonumber(getElementData(source,"Faction")) or 0
+ local pf=tonumber(accSys:GetPlayerData(hitElement,"pFaction")) or 0
+ if fac~=0 and not (pf>0 and pf<4) and fac~=pf then OutPutFactionError(hitElement,fac); return end
+ local d={x=tonumber(getElementData(source,"X")),y=tonumber(getElementData(source,"Y")),z=tonumber(getElementData(source,"Z")),rx=tonumber(getElementData(source,"RotX")) or 0,ry=tonumber(getElementData(source,"RotY")) or 0,rz=tonumber(getElementData(source,"RotZ")) or 0,int=tonumber(getElementData(source,"Int")) or 0,dim=tonumber(getElementData(source,"Dim")) or 0,marker=source}
+ if not d.x or not d.y or not d.z then return end
+ pendingElevators[hitElement]=d
+ triggerClientEvent(hitElement,"bizElevator:open",resourceRoot,"انتقال بین طبقات","مقصد آماده است؛ برای جابه‌جایی تأیید کنید.")
 end
-
-function SendPlayerLocation( ThePlayer, X, Y, Z, RotX, RotY, RotZ, Int, Dim)
-	triggerClientEvent("EnterSound", ThePlayer, ThePlayer)
-	fadeCamera ( ThePlayer, false, 0.4 )  
-	setTimer ( FullSend, 700, 1, ThePlayer , X, Y, Z, RotX, RotY, RotZ, Int, Dim) 
-end
-
-function FullSend ( ThePlayer, X, Y, Z, RotX, RotY, RotZ, Int, Dim)
-	setElementPosition (ThePlayer,  X, Y, Z)
-	setElementInterior ( ThePlayer, Int )
-	setElementDimension ( ThePlayer, Dim )
-	setElementRotation( ThePlayer, RotX, RotY, RotZ, "default", true)
-	fadeCamera ( ThePlayer, true, 0.3 )  
-end
+addEvent("bizElevator:enter",true)
+addEventHandler("bizElevator:enter",resourceRoot,function()
+ local p=client; local d=pendingElevators[p]
+ if not d or not isElement(p) or not isElement(d.marker) then return end
+ if getElementInterior(p)~=getElementInterior(d.marker) or getElementDimension(p)~=getElementDimension(d.marker) or getDistanceBetweenPoints3D(p,d.marker)>4.5 then pendingElevators[p]=nil; return end
+ pendingElevators[p]=nil
+ SendPlayerLocation(p,d.x,d.y,d.z,d.rx,d.ry,d.rz,d.int,d.dim)
+end)
+addEvent("bizElevator:cancel",true)
+addEventHandler("bizElevator:cancel",resourceRoot,function() if client then pendingElevators[client]=nil end end)
+addEventHandler("onPlayerQuit",root,function() pendingElevators[source]=nil end)
 
 local factions = {
 {"Edare Police","#507dde",80,125,222, 281},-- 1

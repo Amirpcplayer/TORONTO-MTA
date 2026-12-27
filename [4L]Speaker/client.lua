@@ -125,7 +125,9 @@ addEventHandler("speaker:preview", root, function(url)
         local encodedUrl = toJSON(url)
         runJS("window.setSpeakerPreviewResult(true,"..encodedUrl..")")
     else
-        runJS("window.setSpeakerPreviewResult(false,"..(toJSON(url) or '""')..",'..toJSON("Audio URL could not be played. Use a direct audio stream URL.")..")")
+        local encodedUrl = toJSON(url) or '""'
+        local encodedMessage = toJSON("Audio URL could not be played. Use a direct audio stream URL.") or '""'
+        runJS("window.setSpeakerPreviewResult(false,"..encodedUrl..","..encodedMessage..")")
     end
 end)
 

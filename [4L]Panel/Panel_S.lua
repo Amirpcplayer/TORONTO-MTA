@@ -2,7 +2,24 @@ local accSys = exports["[4L]Accounts"]
 
 addEvent("[Stats]buyLevel",true)
 addEventHandler("[Stats]buyLevel",root,function()
-    if isElement(client) then executeCommandHandler("buylevel",client) end
+    local player=client
+    if not isElement(player) or getElementType(player)~="player" or getElementData(player,"loggedIn")~=true then return end
+
+    -- Match the respect requirement displayed in the F1 Player Stats panel.
+    local level=tonumber(accSys:GetPlayerData(player,"pLevel")) or 0
+    local respect=tonumber(accSys:GetPlayerData(player,"pRespect")) or 0
+    local nextLevel=level+1
+    local requiredRespect=nextLevel>=20 and nextLevel*3 or nextLevel*2
+    local missingRespect=math.max(0,requiredRespect-respect)
+
+    if missingRespect>0 then
+        exports["[4L]Notification"]:addNotification(player,
+            "Baraye Level Up Be "..missingRespect.." Respect Digar Niyaz Darid!",
+            "error")
+    end
+
+    -- Keep the original command responsible for the actual level-up flow and chat feedback.
+    executeCommandHandler("buylevel",player)
 end)
 
 function convertNumber( number )  

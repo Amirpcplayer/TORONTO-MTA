@@ -131,6 +131,7 @@ addEventHandler("ShowInventoryForPlayer", root, function(inventoryData, showMode
 	if showMode ~= 1 then
 		if isTimer(closeAnimationTimer) then killTimer(closeAnimationTimer) end
 		inventoryOpen = true
+		triggerEvent("onClientF1PanelVisibilityChange", root, true)
 		guiSetVisible(browserGUI, true)
 		executeBrowserJavascript(inventoryBrowser, "if(window.inventoryOpenAnimation) window.inventoryOpenAnimation();")
 		showCursor(true)
@@ -151,7 +152,9 @@ local function closeInventory()
 		guiSetVisible(browserGUI, false)
 		showCursor(false)
 		showChat(true)
-		setPlayerHudComponentVisible("radar", true)
+		-- The custom CEF minimap owns radar presentation; never re-enable GTA radar here.
+		setPlayerHudComponentVisible("radar", false)
+		triggerEvent("onClientF1PanelVisibilityChange", root, false)
 		setElementData(localPlayer, "disAll", false)
 	end, 230, 1)
 end

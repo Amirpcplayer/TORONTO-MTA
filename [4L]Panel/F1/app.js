@@ -17,32 +17,28 @@ function setAvatar(model){
  avatar.src="http://mta/ID/Files/Avatars/"+id+".png";
 }
 window.setF1Data=data=>{
- // MTA toJSON may expose numeric Lua table keys as an object in some payload shapes.
- // Accept both a normal JSON array (0-based in JS) and a 1-based numeric-key object.
- let values;
- if(Array.isArray(data)){
-  values=data;
- }else if(data&&typeof data==="object"){
-  const zeroBased=Object.prototype.hasOwnProperty.call(data,"0");
-  values=Array.from({length:15},(_,i)=>data[zeroBased?String(i):String(i+1)]);
- }else{
-  values=null;
- }
- if(!values||values.length<15){
-  callLua("f1:browserDebug","setF1Data rejected payload; type="+typeof data+", array="+Array.isArray(data)+", length="+(values?.length??"nil"));
+ if(!data||typeof data!=="object"||Array.isArray(data)){
+  callLua("f1:browserDebug","setF1Data rejected payload; expected named object");
   return;
  }
- values=values.slice(0,15);
- const ids=["playerName","playerId",null,"statMoney","statBank","statGold","statLevel","statFaction","statFP","statMember","statSpawn","statRespect","statPhone","statCars","statWarns"];
+ const fields={
+  name:"playerName",id:"playerId",money:"statMoney",bank:"statBank",
+  gold:"statGold",level:"statLevel",faction:"statFaction",fp:"statFP",
+  membership:"statMember",spawn:"statSpawn",respect:"statRespect",
+  phone:"statPhone",cars:"statCars",warns:"statWarns"
+ };
  let rendered=0;
- values.forEach((value,index)=>{
-  if(value===undefined||value===null)return;
-  if(index===2){setAvatar(value);rendered++;return;}
-  const node=$(ids[index]);
-  if(node){node.textContent=String(value);rendered++;}
+ Object.entries(fields).forEach(([key,id])=>{
+  const node=$(id);
+  if(!node)return;
+  const value=data[key];
+  node.textContent=value===undefined||value===null||value===""?"—":String(value);
+  rendered++;
  });
- callLua("f1:browserDebug","setF1Data received profile payload; fields="+values.length+", rendered="+rendered+", skin="+String(values[2]));
- callLua("f1:cefRendered",rendered,String(values[2]));
+ setAvatar(data.skin);
+ rendered++;
+ callLua("f1:browserDebug","setF1Data rendered named profile payload; fields="+rendered+", skin="+String(data.skin));
+ callLua("f1:cefRendered",rendered,String(data.skin));
 };
 window.setF1Profile=data=>{
  $("playerName").textContent=data?.name||"—";

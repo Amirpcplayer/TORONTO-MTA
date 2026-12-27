@@ -32,7 +32,7 @@
   const anchorX = 420;
   const anchorY = 500;
   // Overscan the map around the player so rotation never exposes empty corners.
-  const sourceRange = 1800;
+  const BASE_SOURCE_RANGE = 1800;
 
   function rotate(x, y, degrees) {
     const a = degrees * Math.PI / 180;
@@ -41,10 +41,10 @@
   }
 
   function worldToLocal(x, y, data) {
+    const sourceRange = BASE_SOURCE_RANGE / Math.max(0.55, Math.min(2.2, Number(data.zoom) || 1));
     const scale = 840 / sourceRange;
-    // GTA heading is clockwise; the world beneath the player turns the
-    // opposite way so the player's forward direction remains screen-up.
-    const p = rotate((x - data.x) * scale, -(y - data.y) * scale, -(data.rotation || 0));
+    // North-up map: world orientation never follows the camera.
+    const p = { x: (x - data.x) * scale, y: -(y - data.y) * scale };
     return { x: anchorX + p.x, y: anchorY + p.y };
   }
 
@@ -66,6 +66,7 @@
     if (mapReady && mapImage.naturalWidth > 0 && data.interior === 0) {
       const mapW = mapImage.naturalWidth;
       const mapH = mapImage.naturalHeight;
+      const sourceRange = BASE_SOURCE_RANGE / Math.max(0.55, Math.min(2.2, Number(data.zoom) || 1));
       const spanX = mapW * sourceRange / 6000;
       const spanY = mapH * sourceRange / 6000;
       const rawSX = (data.x + 3000) / 6000 * mapW - spanX / 2;
@@ -83,9 +84,6 @@
         const dh = (ey - sy) / spanY * 840;
 
         mapCtx.save();
-        mapCtx.translate(anchorX, anchorY);
-        mapCtx.rotate(-(data.rotation || 0) * Math.PI / 180);
-        mapCtx.translate(-anchorX, -anchorY);
         mapCtx.filter = "saturate(1.08) contrast(1.04) brightness(1.02)";
         mapCtx.drawImage(mapImage, sx, sy, ex - sx, ey - sy, dx, dy, dw, dh);
         mapCtx.filter = "none";
@@ -93,7 +91,29 @@
       }
     }
 
-    // Hide unclear GTA blip symbols; keep the player marker only.
+    // Restore GTA-style location icons (shops, services, garages, etc.).
+    // The map stays north-up; blips use the same fixed world projection.
+    const zoom = Math.max(0.55, Math.min(2.2, Number(data.zoom) || 1));
+    for (const blip of (data.blips || [])) {
+      const p = worldToLocal(blip.x, blip.y, data);
+      const iconId = Number(blip.icon) || 0;
+      const img = getBlipImage(iconId);
+      const size = Math.max(13, Math.min(25, 16 + (Number(blip.size) || 2) * 1.5));
+      mapCtx.save();
+      mapCtx.globalAlpha = Math.max(0.55, Math.min(1, (Number(blip.a) || 255) / 255));
+      if (img.complete && img.naturalWidth > 0) {
+        mapCtx.drawImage(img, p.x - size / 2, p.y - size / 2, size, size);
+      } else {
+        mapCtx.fillStyle = "rgba(255,255,255,.9)";
+        mapCtx.strokeStyle = "rgba(10,20,30,.9)";
+        mapCtx.lineWidth = 2;
+        mapCtx.beginPath();
+        mapCtx.arc(p.x, p.y, size * 0.28, 0, Math.PI * 2);
+        mapCtx.fill();
+        mapCtx.stroke();
+      }
+      mapCtx.restore();
+    }
   }
 
   // GTA-style stable map projection: render one continuous image instead
@@ -116,10 +136,16 @@
   }
 
   function drawPlayerMarker() {
-    // Crisp, high-contrast player arrow, fixed while the map rotates.
+    // North-up map; rotate only the player's arrow to show facing direction.
     const x = W / 2;
     const y = 124;
+    const facing = (latest && Number(latest.rotation)) || 0;
     ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(facing * Math.PI / 180);
+    ctx.translate(-x, -y);
+    ctx.rotate(((latest && latest.rotation) || 0) * Math.PI / 180);
+    ctx.translate(-x, -y);
     ctx.shadowColor = "rgba(0,0,0,.9)";
     ctx.shadowBlur = 5;
     ctx.fillStyle = "#ffffff";
@@ -155,7 +181,8 @@
           x: a.data.x + (b.data.x - a.data.x) * t,
           y: a.data.y + (b.data.y - a.data.y) * t,
           z: a.data.z + ((b.data.z || 0) - (a.data.z || 0)) * t,
-          rotation: angleLerp(a.data.rotation || 0, b.data.rotation || 0, t)
+          rotation: angleLerp(a.data.rotation || 0, b.data.rotation || 0, t),
+          zoom: b.data.zoom || 1
         };
       }
     }

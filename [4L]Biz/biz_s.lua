@@ -75,9 +75,22 @@ function buildBusiness(id, x, y, z, interior,dim, intx, inty, intz, money, locke
 	BizElements[id] = {}
 	BizElements[id]["OutsideMarker"] = createMarker(x,y,z,"cylinder",1.00,0,0,0,0)
 	BizElements[id]["OutsidePickup"] = createPickup(x,y,z, 3, 1274, 0)
-	
+
 	BizElements[id]["InsideMarker"] = createMarker(intx,inty,intz,"cylinder",1.00,0,0,0,0)
 	BizElements[id]["InsidePickup"] = createPickup(intx,inty,intz, 3, 1318, 0)
+
+	-- علامت‌گذاری اجزای ورودی بیز برای ثابت نگه‌داشتن آن‌ها در سمت کلاینت
+	for _, entranceElement in ipairs({
+		BizElements[id]["OutsideMarker"],
+		BizElements[id]["OutsidePickup"],
+		BizElements[id]["InsideMarker"],
+		BizElements[id]["InsidePickup"]
+	}) do
+		if isElement(entranceElement) then
+			setElementData(entranceElement, "Biz:Entrance", true)
+			setElementData(entranceElement, "Biz:ID", tonumber(id))
+		end
+	end
 	setElementInterior(BizElements[id]["InsideMarker"],interior)
 	setElementInterior(BizElements[id]["InsidePickup"],interior)
 	setElementDimension(BizElements[id]["InsideMarker"],dim)

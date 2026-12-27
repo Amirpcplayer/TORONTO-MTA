@@ -109,23 +109,23 @@ addEventHandler("requestDataFromServer",root,function()
     local fp=tostring(math.max(0,number("pFactionPunish",0)))
     local memberText=epic>0 and (epic.." Days") or "No"
 
-    -- Flat numeric array: mirrors the proven Inventory -> CEF transport format.
+    -- Named payload: avoids positional argument / JSON array ambiguity between Lua and CEF.
     local payload={
-        getPlayerName(player),
-        tostring(accountID),
-        savedSkin,
-        money,
-        bank,
-        gold,
-        tostring(level),
-        factionText,
-        fp,
-        memberText,
-        spawnText,
-        respect,
-        phone,
-        carSlots,
-        warns
+        name=getPlayerName(player),
+        id=tostring(accountID),
+        skin=tonumber(savedSkin) or 0,
+        money=money,
+        bank=bank,
+        gold=gold,
+        level=tostring(level),
+        faction=factionText,
+        fp=fp,
+        membership=memberText,
+        spawn=spawnText,
+        respect=respect,
+        phone=phone,
+        cars=carSlots,
+        warns=warns
     }
 
     outputDebugString("[4L]Panel SERVER: F1 payload for "..getPlayerName(player)
@@ -134,9 +134,9 @@ addEventHandler("requestDataFromServer",root,function()
         .." | pFactionSkin="..tostring(factionSkin)
         .." | activeModel="..tostring(activeSkin)
         .." | selectedSkin="..tostring(savedSkin)
-        .." | fields="..tostring(#payload),3)
-    triggerClientEvent(player,"SendDataToClientForStats",player,unpack(payload))
-    outputDebugString("[4L]Panel SERVER: sent F1 fields as positional arguments to "..getPlayerName(player),3)
+        .." | fields=15",3)
+    triggerClientEvent(player,"SendDataToClientForStats",player,payload)
+    outputDebugString("[4L]Panel SERVER: sent named F1 payload to "..getPlayerName(player),3)
 end)
 
 addEvent("CarSlot",true)

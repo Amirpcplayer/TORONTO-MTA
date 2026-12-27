@@ -129,7 +129,7 @@ end
 addEventHandler("onClientResourceStart", resourceRoot, function()
     createHudBrowser()
     if isTimer(stateTimer) then killTimer(stateTimer) end
-    stateTimer = setTimer(sendHudData, 350, 0)
+    stateTimer = setTimer(sendHudData, 100, 0)
     outputDebugString("[4L]Hud: CEF HUD client started.", 3)
 end)
 
@@ -138,6 +138,16 @@ addEventHandler("onClientRender", root, function()
         dxDrawImage(0, 0, sx, sy, hudBrowser, 0, 0, 0, tocolor(255, 255, 255, 255), true)
     end
 end)
+
+-- Push weapon/ammo changes immediately instead of waiting for the polling timer.
+addEventHandler("onClientPlayerWeaponSwitch", localPlayer, function()
+    sendHudData()
+end)
+
+addEventHandler("onClientPlayerWeaponFire", localPlayer, function()
+    sendHudData()
+end)
+
 
 addEventHandler("onClientScreenSizeChange", root, function()
     sx, sy = guiGetScreenSize()

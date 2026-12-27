@@ -12,6 +12,9 @@
   let mapReady = false, latest = null;
   const samples = [];
   let rafHandle = 0;
+  let lastFrameTime = 0;
+  const TARGET_FPS = 120;
+  const TARGET_FRAME_MS = 1000 / TARGET_FPS;
   const INTERPOLATION_DELAY = 48;
   mapImage.onload = () => { mapReady = true; drawFrame(); };
   mapImage.onerror = () => { mapReady = false; };
@@ -129,10 +132,16 @@
     return samples[samples.length - 1].data;
   }
 
-  function drawFrame() {
+  function drawFrame(timestamp) {
     rafHandle = 0;
     if (!latest || !latest.visible) return;
-    const frameData = sampleAt(performance.now() - INTERPOLATION_DELAY);
+    const now = Number.isFinite(timestamp) ? timestamp : performance.now();
+    if (lastFrameTime && now - lastFrameTime < TARGET_FRAME_MS) {
+      rafHandle = requestAnimationFrame(drawFrame);
+      return;
+    }
+    lastFrameTime = now;
+    const frameData = sampleAt(now - INTERPOLATION_DELAY);
     if (!frameData) return;
     drawGeography(frameData);
     drawPerspective();
@@ -147,6 +156,7 @@
     if (!data.visible) {
       root.classList.add("is-hidden");
       samples.length = 0;
+      lastFrameTime = 0;
       if (rafHandle) { cancelAnimationFrame(rafHandle); rafHandle = 0; }
       return;
     }

@@ -114,28 +114,27 @@ addEventHandler("onClientBrowserDocumentReady", browser, function()
 end)
 
 applyStatsToBrowser = function(data)
-    if type(data) ~= "table" or #data < 15 then
-        outputDebugString("[4L]Panel CLIENT: invalid F1 payload; type="..type(data)..", fields="..tostring(type(data)=="table" and #data or 0),2)
+    if type(data) ~= "table" or data.name == nil or data.id == nil or data.skin == nil then
+        outputDebugString("[4L]Panel CLIENT: invalid named F1 payload; type="..type(data),2)
         return
     end
     pendingStatsData = data
     if browserReady and isElement(browser) then
-        local payload = toJSON(data)
-        if payload then
-            local ok = runJS("if (typeof window.setF1Data === 'function') { window.setF1Data(" .. payload .. "); true; } else { false; }")
-            outputDebugString("[4L]Panel CLIENT: flat F1 payload forwarded to CEF; fields="..tostring(#data)..", jsCall="..tostring(ok),3)
+        local json = toJSON(data)
+        if json then
+            runJS("if (typeof window.setF1Data === 'function') window.setF1Data(" .. json .. ");")
+            outputDebugString("[4L]Panel CLIENT: named F1 payload forwarded to CEF; skin="..tostring(data.skin),3)
         else
-            outputDebugString("[4L]Panel CLIENT: toJSON failed for F1 payload.",1)
+            outputDebugString("[4L]Panel CLIENT: toJSON failed for named F1 payload.",1)
         end
     else
-        outputDebugString("[4L]Panel CLIENT: browser not ready; F1 payload cached.",3)
+        outputDebugString("[4L]Panel CLIENT: browser not ready; named F1 payload cached.",3)
     end
 end
 
 addEvent("SendDataToClientForStats", true)
-addEventHandler("SendDataToClientForStats", root, function(...)
-    local data = {...}
-    outputDebugString("[4L]Panel CLIENT: stats response received as positional values; fields="..tostring(#data),3)
+addEventHandler("SendDataToClientForStats", root, function(data)
+    outputDebugString("[4L]Panel CLIENT: named stats response received; type="..type(data),3)
     applyStatsToBrowser(data)
 end)
 

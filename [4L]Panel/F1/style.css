@@ -118,15 +118,14 @@ img{-webkit-user-drag:none;user-drag:none}
 }
 .service-icon.car{
  font-size:0;color:transparent;
- background:
-  radial-gradient(circle at 31% 68%,#101b27 0 2.5px,#dceafa 3px 4.5px,transparent 5px),
-  radial-gradient(circle at 69% 68%,#101b27 0 2.5px,#dceafa 3px 4.5px,transparent 5px);
 }
-/* Keep the exact same crystal diamond frame; place the car inside it. */
+/* The wheels sit in the lower cut-outs of the car body, inside the crystal. */
 .service-icon.car:after{
- content:"";position:absolute;z-index:1;left:10px;top:17px;width:24px;height:15px;
- clip-path:polygon(0 48%,13% 48%,28% 5%,68% 5%,84% 48%,100% 55%,100% 88%,0 88%);
+ content:"";position:absolute;z-index:1;left:10px;top:17px;width:24px;height:16px;
+ clip-path:polygon(0 42%,13% 42%,28% 2%,68% 2%,84% 42%,100% 50%,100% 76%,83% 76%,78% 100%,65% 100%,60% 76%,39% 76%,34% 100%,21% 100%,16% 76%,0 76%);
  background:
+  radial-gradient(circle at 27% 82%,#101b27 0 2px,#e6f4ff 2.4px 3.4px,#526d87 3.8px 4.2px,transparent 4.5px),
+  radial-gradient(circle at 73% 82%,#101b27 0 2px,#e6f4ff 2.4px 3.4px,#526d87 3.8px 4.2px,transparent 4.5px),
   linear-gradient(135deg,transparent 0 31%,#dff5ff 32% 63%,transparent 64%) 8px 1px/13px 7px no-repeat,
   linear-gradient(180deg,#f8fcff 0%,#c4d9eb 24%,#7896b1 62%,#263f58 100%);
  border:0;

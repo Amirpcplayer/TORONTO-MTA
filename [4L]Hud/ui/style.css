@@ -109,3 +109,5 @@ body{pointer-events:none;-webkit-font-smoothing:antialiased;text-rendering:optim
 .ammo span,.ammo b{font-size:10px}
 .id-hidden{display:none}
 @media(max-width:700px){.player-card{right:14px;top:14px;width:min(410px,calc(100vw - 28px));padding:0;transform:none}.info-grid{column-gap:12px;row-gap:10px}.info-label{font-size:10px}.info-item strong{font-size:11px}}
+
+.id-group{display:inline-flex;align-items:center;gap:7px}.id-group.weapon-hidden{display:none}

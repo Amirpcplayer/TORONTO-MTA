@@ -137,9 +137,9 @@ addEventHandler("4L:Speaker:create", root, function(url)
         speakerVehicle[thePlayer] = vehicle
     else
         -- Compact physical speaker model for on-foot placement.
-        newSpeaker = createObject(2229, x, y, z - 0.85, 0, 0, rotation)
+        newSpeaker = createObject(2232, x, y, z - 0.85, 0, 0, rotation)
         if not isElement(newSpeaker) then
-            fail("Object 2229 ijad nashod. Object limit/resource errors ra check kon.")
+            fail("Object 2232 ijad nashod. Object limit/resource errors ra check kon.")
             return
         end
         setElementDimension(newSpeaker, dimension)

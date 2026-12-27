@@ -204,7 +204,7 @@ body {
     width: 100%;
     flex: 1 1 auto;
     grid-template-columns: repeat(20, clamp(38px, 3.95vw, 76px));
-    grid-auto-rows: clamp(38px, 3.95vw, 76px);
+    grid-auto-rows: clamp(34px, min(7.5vh, 3.95vw), 76px);
     justify-content: center;
     align-content: start;
     gap: clamp(4px, .42vw, 8px);
@@ -225,7 +225,7 @@ body {
     }
     #slots {
         grid-template-columns: repeat(20, clamp(30px, 4vw, 54px));
-        grid-auto-rows: clamp(30px, 4vw, 54px);
+        grid-auto-rows: clamp(28px, min(7.5vh, 4vw), 54px);
         gap: 3px;
         padding: 4px;
     }

@@ -2,6 +2,7 @@
     <script src="Interior_S.lua" type="server" cache="false"/>
     <script src="Interior_C.lua" type="client" cache="false" />
     <file src="elevator.html" />
+    <file src="business.html" />
 	<file src="Data/Enter.mp3"/>
 	
 	

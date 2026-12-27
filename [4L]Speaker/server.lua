@@ -89,64 +89,67 @@ addCommandHandler("speaker", function(thePlayer)
     triggerClientEvent(thePlayer, "onPlayerViewSpeakerManagment", thePlayer, isSpeaker)
 end)
 
-addEvent("onPlayerPlaceSpeakerBox", true)
-addEventHandler("onPlayerPlaceSpeakerBox", root, function(url, isCar)
+-- Dedicated request event avoids collisions with legacy speaker resources/events.
+addEvent("4L:Speaker:create", true)
+addEventHandler("4L:Speaker:create", root, function(url)
     local thePlayer = client
-    if not isElement(thePlayer) then return end
+    if not isElement(thePlayer) or getElementType(thePlayer) ~= "player" then return end
+    outputDebugString("[4L]Speaker: create request received from "..getPlayerName(thePlayer), 3)
+
+    local function fail(reason)
+        outputDebugString("[4L]Speaker: create failed for "..getPlayerName(thePlayer)..": "..tostring(reason), 2)
+        triggerClientEvent(thePlayer, "speaker:result", resourceRoot, false, tostring(reason))
+    end
+
     if not hasActiveSpeakerSubscription(thePlayer, true) then
-        triggerClientEvent(thePlayer, "speaker:result", resourceRoot, false, "Speaker subscription-et faal nist.")
+        fail("Speaker subscription-et faal nist.")
         return
     end
     if type(url) ~= "string" or url == "" or #url > 2048 then
-        triggerClientEvent(thePlayer, "speaker:result", resourceRoot, false, "Link-e music motabar nist.")
-        return
-    end
-    if isCar ~= true and isCar ~= false then isCar = false end
-    if isCar and not isPedInVehicle(thePlayer) then
-        exports["[4L]Notification"]:addNotification(thePlayer, "Baraye Speaker Mashini Bayad Savar Khodro Bashid!","error")
-        triggerClientEvent(thePlayer, "speaker:result", resourceRoot, false, "Baraye Sakht-e Speaker Mashini bayad savar khodro bashi.")
+        fail("Link-e music motabar nist.")
         return
     end
 
     local x, y, z = getElementPosition(thePlayer)
-    local rx = select(1, getElementRotation(thePlayer))
+    local rotation = getElementRotation(thePlayer)
     local dimension, interior = getElementDimension(thePlayer), getElementInterior(thePlayer)
     local vehicle = getPedOccupiedVehicle(thePlayer)
-    local attachToVehicle = isElement(vehicle) and isCar == true
+    local attachToVehicle = isElement(vehicle)
 
-    -- On foot: place the speaker at the ground position and leave it there.
-    -- In any occupied vehicle (car, bike, bicycle, helicopter, etc.): attach it to that vehicle.
+    -- Place on the ground while on foot; attach to any occupied vehicle.
     if not attachToVehicle then
-        isCar = false
         local groundZ = getGroundPosition(x, y, z + 1)
-        if type(groundZ) == "number" and groundZ > -1000 then
-            z = groundZ
-        end
+        if type(groundZ) == "number" and groundZ > -1000 then z = groundZ end
     end
 
-    local newSpeaker = createObject(2229, x, y, z-0.85, 0, 0, rx)
+    local newSpeaker = createObject(2229, x, y, z - 0.85, 0, 0, rotation)
     if not isElement(newSpeaker) then
-        exports["[4L]Notification"]:addNotification(thePlayer, "Sakht Speaker ba moshkel movajeh shod.", "error")
-        triggerClientEvent(thePlayer, "speaker:result", resourceRoot, false, "Sakht-e Speaker fail shod.")
+        fail("Object 2229 ijad nashod. Object limit/resource errors ra check kon.")
         return
+    end
+
+    setElementDimension(newSpeaker, dimension)
+    setElementInterior(newSpeaker, interior)
+    setObjectScale(newSpeaker, 0.85)
+    if attachToVehicle then
+        local attached = attachElements(newSpeaker, vehicle, -0.7, -1.5, -0.5, 0, 90, 0)
+        if not attached then
+            destroyElement(newSpeaker)
+            fail("Attach kardan Speaker be mashin fail shod.")
+            return
+        end
     end
 
     local previousSpeaker = speakerBox[thePlayer]
     speakerBox[thePlayer] = newSpeaker
     if isElement(previousSpeaker) then destroyElement(previousSpeaker) end
+
     triggerClientEvent(root, "onPlayerDestroySpeakerBox", root, thePlayer)
-    setElementDimension(newSpeaker, dimension)
-    setElementInterior(newSpeaker, interior)
-    setObjectScale(newSpeaker, 0.85)
-
-    if attachToVehicle then
-        attachElements(newSpeaker, vehicle, -0.7, -1.5, -0.5, 0, 90, 0)
-    end
-
     print(thePlayer, "#ff0000[Speaker] #ffb90aIjad Shode!", 0, 255, 0)
     addEventHandler("onPlayerQuit", thePlayer, destroySpeakersOnPlayerQuit)
-    triggerClientEvent(root, "onPlayerStartSpeakerBoxSound", root, thePlayer, url, isCar, dimension, newSpeaker)
+    triggerClientEvent(root, "onPlayerStartSpeakerBoxSound", root, thePlayer, url, attachToVehicle, dimension, newSpeaker)
     triggerClientEvent(thePlayer, "speaker:result", resourceRoot, true, "SPEAKER_CREATED")
+    outputDebugString("[4L]Speaker: object "..tostring(newSpeaker).." created for "..getPlayerName(thePlayer), 3)
 end)
 
 addEvent("onPlayerDestroySpeakerBox", true)

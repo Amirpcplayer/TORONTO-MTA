@@ -104,18 +104,35 @@ addEventHandler("onPlayerPlaceSpeakerBox", root, function(url, isCar)
     local x, y, z = getElementPosition(thePlayer)
     local rx = select(1, getElementRotation(thePlayer))
     local dimension, interior = getElementDimension(thePlayer), getElementInterior(thePlayer)
-    speakerBox[thePlayer] = createObject(2229, x-1000.0, y+2.5, z-10, 0, 0, rx)
-    if not isElement(speakerBox[thePlayer]) then speakerBox[thePlayer] = nil return end
+
+    -- The old code created the object 1000 units away and never attached it
+    -- for players on foot. Audio worked, but the physical speaker was invisible.
+    speakerBox[thePlayer] = createObject(2229, x, y, z-0.85, 0, 0, rx)
+    if not isElement(speakerBox[thePlayer]) then
+        speakerBox[thePlayer] = nil
+        exports["[4L]Notification"]:addNotification(thePlayer, "Sakht Speaker ba moshkel movajeh shod.", "error")
+        return
+    end
+
     setElementDimension(speakerBox[thePlayer], dimension)
     setElementInterior(speakerBox[thePlayer], interior)
-    print(thePlayer, "#ff0000[Speaker] #ffb90aIjad Shode!", 0, 255, 0)
-    addEventHandler("onPlayerQuit", thePlayer, destroySpeakersOnPlayerQuit)
-    triggerClientEvent(root, "onPlayerStartSpeakerBoxSound", root, thePlayer, url, isCar, dimension)
+    setObjectScale(speakerBox[thePlayer], 0.85)
 
     if isCar then
         local car = getPedOccupiedVehicle(thePlayer)
-        if isElement(car) then attachElements(speakerBox[thePlayer], car, -0.7, -1.5, -0.5, 0, 90, 0) end
+        if isElement(car) then
+            attachElements(speakerBox[thePlayer], car, -0.7, -1.5, -0.5, 0, 90, 0)
+        else
+            attachElements(speakerBox[thePlayer], thePlayer, 0.8, 0, -0.85)
+        end
+    else
+        -- Keep the speaker physically beside its owner while walking.
+        attachElements(speakerBox[thePlayer], thePlayer, 0.8, 0, -0.85)
     end
+
+    print(thePlayer, "#ff0000[Speaker] #ffb90aIjad Shode!", 0, 255, 0)
+    addEventHandler("onPlayerQuit", thePlayer, destroySpeakersOnPlayerQuit)
+    triggerClientEvent(root, "onPlayerStartSpeakerBoxSound", root, thePlayer, url, isCar, dimension, speakerBox[thePlayer])
 end)
 
 addEvent("onPlayerDestroySpeakerBox", true)

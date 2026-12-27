@@ -1,5 +1,5 @@
 <meta>
     <info name="Mods" author="4LifeMTA" version="1.0" description="Centralized character and vehicle model loader" />
     <script src="client.lua" type="client" />
-    <!-- Model files are registered here after migration. -->
+
 </meta>

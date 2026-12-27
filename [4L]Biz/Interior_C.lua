@@ -7,7 +7,7 @@ local function toggle(state)
  if isElement(browser) then focusBrowser(state and browser or nil) end
 end
 addEventHandler("onClientResourceStart",resourceRoot,function()
- browser=createBrowser(560,300,true,true)
+ browser=createBrowser(500,268,true,true)
  addEventHandler("onClientBrowserCreated",browser,function() loadBrowserURL(source,"http://mta/local/elevator.html") end)
  addEventHandler("onClientBrowserDocumentReady",browser,function() ready=true end)
 end)
@@ -38,7 +38,7 @@ addEventHandler("onClientCursorMove",root,function(_,_,ax,ay)
  if not visible or not isElement(browser) then return end
  local x,y=(sw-bw)/2,(sh-bh)/2
  if ax>=x and ax<=x+bw and ay>=y and ay<=y+bh then
-  injectBrowserMouseMove(browser,(ax-x)*560/bw,(ay-y)*300/bh)
+  injectBrowserMouseMove(browser,ax-x,ay-y)
  else
   injectBrowserMouseMove(browser,-1,-1)
  end

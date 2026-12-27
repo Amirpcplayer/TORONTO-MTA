@@ -1,19 +1,40 @@
 const $=id=>document.getElementById(id);
-let favorites=[],toastTimer,previewedUrl="";
+let favorites=[],toastTimer,previewedUrl="",favoritePage=0;
+const FAVORITES_PER_PAGE=5;
 function lua(name,...args){if(window.mta&&window.mta.triggerEvent)window.mta.triggerEvent(name,...args)}
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2300)}
 function invalidatePreview(){previewedUrl=""}
 function previewUrl(){const url=$("audioUrl").value.trim();if(!url){toast("Aval link-e music ro vared kon.");return}invalidatePreview();lua("speaker:preview",url)}
-function setPreviewResult(ok,url,message){if(ok){previewedUrl=url;toast("Preview baraye khodet play shod. Age hamin music-e, Sakht ro bezan.")}else{invalidatePreview();toast(message||"Play-e link momken nist. Link-e mostaghim music ro bezan.")}}
-function setFavorites(list){favorites=Array.isArray(list)?list:[];renderFavorites()}
-function renderFavorites(){const host=$("favorites");host.replaceChildren();if(!favorites.length){const e=document.createElement("div");e.className="empty";e.textContent="Hich linki save nashode.";host.append(e);return}favorites.forEach((url,i)=>{const row=document.createElement("div");row.className="favorite";const play=document.createElement("button");play.className="play-fav";play.textContent="▶";play.title="Play";play.onclick=()=>{$("audioUrl").value=url;previewUrl()};const text=document.createElement("span");text.className="fav-url";text.textContent=url;text.title=url;text.onclick=()=>{$("audioUrl").value=url;previewUrl()};const del=document.createElement("button");del.className="delete-fav";del.textContent="×";del.title="Hazf az saved links";del.onclick=()=>lua("speaker:favoriteDelete",i+1);row.append(play,text,del);host.append(row)})}
+function setPreviewResult(ok,url,message){if(ok){previewedUrl=url;toast("Preview baraye khodet play shod.")}else{invalidatePreview();toast(message||"Play-e link momken nist. Link-e mostaghim music ro bezan.")}}
+function setFavorites(list){favorites=Array.isArray(list)?list:[];const maxPage=Math.max(0,Math.ceil(favorites.length/FAVORITES_PER_PAGE)-1);favoritePage=Math.min(favoritePage,maxPage);renderFavorites()}
+function renderFavorites(){
+ const host=$("favorites");host.replaceChildren();
+ const totalPages=Math.max(1,Math.ceil(favorites.length/FAVORITES_PER_PAGE));
+ if(!favorites.length){const e=document.createElement("div");e.className="empty";e.textContent="Hich linki save nashode.";host.append(e)}
+ else{
+  const start=favoritePage*FAVORITES_PER_PAGE;
+  favorites.slice(start,start+FAVORITES_PER_PAGE).forEach(url=>{
+   const row=document.createElement("div");row.className="favorite";
+   const play=document.createElement("button");play.className="play-fav";play.textContent="▶";play.title="Play";play.onclick=()=>{$("audioUrl").value=url;previewUrl()};
+   const text=document.createElement("span");text.className="fav-url";text.textContent=url;text.title=url;text.onclick=()=>{$("audioUrl").value=url;previewUrl()};
+   const del=document.createElement("button");del.className="delete-fav";del.textContent="×";del.title="Hazf az saved links";del.onclick=()=>lua("speaker:favoriteDelete",url);
+   row.append(play,text,del);host.append(row);
+  });
+ }
+ const pager=$("favoritePager");pager.classList.toggle("hidden",favorites.length<=FAVORITES_PER_PAGE);
+ $("favoritePageLabel").textContent=(favoritePage+1)+" / "+totalPages;
+ $("prevFavorites").disabled=favoritePage<=0;
+ $("nextFavorites").disabled=favoritePage>=totalPages-1;
+}
+$("prevFavorites").onclick=()=>{if(favoritePage>0){favoritePage--;renderFavorites()}};
+$("nextFavorites").onclick=()=>{if((favoritePage+1)*FAVORITES_PER_PAGE<favorites.length){favoritePage++;renderFavorites()}};
 $("preview").onclick=previewUrl;
 $("create").onclick=()=>{const url=$("audioUrl").value.trim();if(!url){toast("Aval link ro vared kon.");return}lua("speaker:create",url);invalidatePreview()};
 $("stop").onclick=()=>lua("speaker:stop");
 $("close").onclick=()=>lua("speaker:close");
 $("audioUrl").addEventListener("input",invalidatePreview);
 $("saveFavorite").onclick=()=>{const url=$("audioUrl").value.trim();if(!url){toast("Aval link ro vared kon.");return}lua("speaker:favoriteAdd",url)};
-window.openSpeaker=(state,list)=>{$("speaker").classList.remove("hidden");setFavorites(list||[]);invalidatePreview()};
+window.openSpeaker=(state,list)=>{$("speaker").classList.remove("hidden");favoritePage=0;setFavorites(list||[]);invalidatePreview()};
 window.closeSpeaker=()=>{$("speaker").classList.add("hidden");invalidatePreview()};
 window.setSpeakerState=()=>{};
 window.setSpeakerFavorites=setFavorites;

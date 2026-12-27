@@ -116,12 +116,10 @@ addEventHandler("4L:Speaker:create", root, function(url)
     local vehicle = getPedOccupiedVehicle(thePlayer)
     local attachToVehicle = isElement(vehicle)
 
-    -- Place on the ground while on foot; attach to any occupied vehicle.
-    if not attachToVehicle then
-        local groundZ = getGroundPosition(x, y, z + 1)
-        if type(groundZ) == "number" and groundZ > -1000 then z = groundZ end
-    end
-
+    -- getGroundPosition is client-side only in MTA and cannot be called here.
+    -- A grounded player's element Z is already the floor-level reference; keep
+    -- the speaker's model offset when placing it on foot. Vehicle placement is
+    -- handled by attachElements below.
     local newSpeaker = createObject(2229, x, y, z - 0.85, 0, 0, rotation)
     if not isElement(newSpeaker) then
         fail("Object 2229 ijad nashod. Object limit/resource errors ra check kon.")

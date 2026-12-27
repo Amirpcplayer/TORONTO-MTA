@@ -1,6 +1,6 @@
 -- [4L]Panel - CEF + Lua bridge
 local screenW, screenH = guiGetScreenSize()
-local browserGUI = guiCreateBrowser(screenW * 0.10, screenH * 0.05, screenW * 0.80, screenH * 0.90, true, true, false)
+local browserGUI = guiCreateBrowser(0, 0, screenW, screenH, true, true, false)
 local browser = guiGetBrowser(browserGUI)
 local browserReady = false
 local panelOpen = false
@@ -10,6 +10,17 @@ local applyStatsToBrowser
 local statsRetryTimers = {}
 
 guiSetVisible(browserGUI, false)
+
+-- Keep the CEF surface matched to the actual game resolution.
+addEventHandler("onClientScreenSizeChange", root, function(newW, newH)
+    screenW, screenH = tonumber(newW) or guiGetScreenSize()
+    local currentW, currentH = guiGetScreenSize()
+    screenW, screenH = currentW, currentH
+    if isElement(browserGUI) then
+        guiSetPosition(browserGUI, 0, 0, false)
+        guiSetSize(browserGUI, screenW, screenH, false)
+    end
+end)
 
 local function runJS(code)
     if browserReady and isElement(browser) then

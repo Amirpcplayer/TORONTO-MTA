@@ -23,6 +23,43 @@ local function send(player, message, r, g, b)
     outputChatBox("#55c8ff[ID] #ffffff" .. message, player, r or 255, g or 255, b or 255, true)
 end
 
+-- Shared player-card data source used by both /id and the F1 profile.
+-- Keep account field names and skin selection identical to the ID card.
+function getPlayerCardData(target)
+    if not isElement(target) or getElementType(target) ~= "player"
+        or getElementData(target, "loggedIn") ~= true then
+        return false
+    end
+
+    local function account(key, fallback)
+        local ok, value = pcall(function()
+            return accSys:GetPlayerData(target, key)
+        end)
+        if not ok or value == nil or value == false then
+            return fallback
+        end
+        return value
+    end
+
+    local factionID = tonumber(account("pFaction", 0)) or 0
+    local factionRank = tonumber(account("pFactionRank", 0)) or 0
+    local sexID = tonumber(account("pGender"))
+    local faction = factionNames[factionID] or "Civilian"
+    local rankText = (factionID == 0 or factionID == 5) and ""
+        or (factionRank >= 7 and " (Leader)"
+        or (factionRank > 0 and (" (Rank " .. factionRank .. ")") or ""))
+
+    return {
+        name = getPlayerName(target),
+        level = tostring(account("pLevel", "?")),
+        registered = tostring(account("pRegisterDate", "?")),
+        gender = sexID == 1 and "Mard" or (sexID == 2 and "Zan" or "Namaloom"),
+        id = tostring(account("pID", getElementData(target, "ID") or "?")),
+        faction = faction .. rankText,
+        skin = tonumber(getElementModel(target)) or 0
+    }
+end
+
 addCommandHandler("id", function(player, _, search)
     if not search or search == "" then
         send(player, "Estefade: /id <ID ya esm player>", 255, 190, 60)

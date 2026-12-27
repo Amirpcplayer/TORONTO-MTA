@@ -44,9 +44,6 @@ local function openPanel(current)
     guiSetVisible(browserGUI, true)
     guiBringToFront(browserGUI)
     showCursor(true)
-    showChat(false)
-    setPlayerHudComponentVisible("radar", false)
-    setElementData(localPlayer, "disAll", true)
     if browserReady then
         runJS("window.openSpeaker("..tostring(current == true)..","..(toJSON(getFavorites()) or "[]")..")")
     end
@@ -58,9 +55,6 @@ local function closePanel()
     runJS("window.closeSpeaker()")
     guiSetVisible(browserGUI, false)
     showCursor(false)
-    showChat(true)
-    setPlayerHudComponentVisible("radar", true)
-    setElementData(localPlayer, "disAll", false)
 end
 
 addEventHandler("onClientScreenSizeChange", root, function()
@@ -143,14 +137,20 @@ addEventHandler("speaker:create", root, function(url)
     if isElement(previewSound) then destroyElement(previewSound) end
     previewSound = nil
     triggerServerEvent("onPlayerPlaceSpeakerBox", localPlayer, url, isPedInVehicle(localPlayer))
-    setSpeakerState(true)
+end)
+
+addEvent("speaker:result", true)
+addEventHandler("speaker:result", root, function(ok, message)
+    setSpeakerState(ok == true and message == "SPEAKER_CREATED")
+    local text = ok and "Speaker ba movafaghiat sakhte shod." or tostring(message or "Sakht-e Speaker ba moshkel movajeh shod.")
+    local encoded = toJSON(text) or '""'
+    runJS("window.setSpeakerCreateResult("..tostring(ok == true)..","..encoded..")")
 end)
 
 addEvent("speaker:stop", true)
 addEventHandler("speaker:stop", root, function()
     if not panelOpen then return end
     triggerServerEvent("onPlayerDestroySpeakerBox", localPlayer)
-    setSpeakerState(false)
 end)
 
 addEvent("speaker:volume", true)
@@ -249,9 +249,6 @@ end)
 addEventHandler("onClientResourceStop", resourceRoot, function()
     if panelOpen then
         showCursor(false)
-        showChat(true)
-        setPlayerHudComponentVisible("radar", true)
-        setElementData(localPlayer, "disAll", false)
     end
     if isElement(previewSound) then destroyElement(previewSound) end
     previewSound = nil

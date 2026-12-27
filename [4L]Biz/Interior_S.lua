@@ -2,6 +2,10 @@ local accSys = exports["[4L]Accounts"]
 local adminSys = exports["[4L]Staff"]
 
 local pendingElevators = {}
+local elevatorLabels = {
+ [1]="PD", [2]="FBI", [3]="NG", [4]="MEDIC", [5]="ICA",
+ [6]="TRAINING", [7]="NEWS", [8]="CITY HALL", [9]="MECHANIC"
+}
 function Interior(hitElement,matchingDimension)
  if not matchingDimension or not isElement(hitElement) or getElementType(hitElement)~="player" or isPedInVehicle(hitElement) then return end
  if getElementDimension(source)~=getElementDimension(hitElement) or getElementInterior(source)~=getElementInterior(hitElement) then return end
@@ -11,13 +15,20 @@ function Interior(hitElement,matchingDimension)
  local d={x=tonumber(getElementData(source,"X")),y=tonumber(getElementData(source,"Y")),z=tonumber(getElementData(source,"Z")),rx=tonumber(getElementData(source,"RotX")) or 0,ry=tonumber(getElementData(source,"RotY")) or 0,rz=tonumber(getElementData(source,"RotZ")) or 0,int=tonumber(getElementData(source,"Int")) or 0,dim=tonumber(getElementData(source,"Dim")) or 0,marker=source}
  if not d.x or not d.y or not d.z then return end
  pendingElevators[hitElement]=d
- triggerClientEvent(hitElement,"bizElevator:open",resourceRoot,"انتقال بین طبقات","مقصد آماده است؛ برای جابه‌جایی تأیید کنید.")
+ local label=elevatorLabels[fac] or getElementData(source,"Biz:Name") or getElementData(source,"bName") or getElementData(source,"BusinessName") or "ELEVATOR"
+ triggerClientEvent(hitElement,"bizElevator:open",resourceRoot,tostring(label))
 end
 addEvent("bizElevator:enter",true)
 addEventHandler("bizElevator:enter",resourceRoot,function()
- local p=client; local d=pendingElevators[p]
+ local p=client
+ local d=pendingElevators[p]
  if not d or not isElement(p) or not isElement(d.marker) then return end
- if getElementInterior(p)~=getElementInterior(d.marker) or getElementDimension(p)~=getElementDimension(d.marker) or getDistanceBetweenPoints3D(p,d.marker)>4.5 then pendingElevators[p]=nil; return end
+ local px,py,pz=getElementPosition(p)
+ local mx,my,mz=getElementPosition(d.marker)
+ if getElementInterior(p)~=getElementInterior(d.marker) or getElementDimension(p)~=getElementDimension(d.marker) or getDistanceBetweenPoints3D(px,py,pz,mx,my,mz)>4.5 then
+  pendingElevators[p]=nil
+  return
+ end
  pendingElevators[p]=nil
  SendPlayerLocation(p,d.x,d.y,d.z,d.rx,d.ry,d.rz,d.int,d.dim)
 end)
@@ -25,19 +36,6 @@ addEvent("bizElevator:cancel",true)
 addEventHandler("bizElevator:cancel",resourceRoot,function() if client then pendingElevators[client]=nil end end)
 addEventHandler("onPlayerQuit",root,function() pendingElevators[source]=nil end)
 
-local factions = {
-{"Edare Police","#507dde",80,125,222, 281},-- 1
-{"Police Federal","#2f64e1",47,100,225, 265},-- 2
-{"Gard Meli","#1953e6",25,83,230, 282},-- 3
-{"Pezeshk","#ff7700",255,119,0, 70},-- 4
-{"Hitman Agency","#7a0707",122,7,7, 117},-- 5
-{"Edare Amoozesh","#2fa1d6",47,161,214, 172},-- 6
-{"KhabarNegar","#cd5c5c",205,92,92, 295},-- 7
-{"Shahrdar","#ef179d",191, 24, 189, 153},-- 8
-{"Mechanic","#649c9e",100,156,158, 50},-- 9
-
-}
-function OutPutFactionError( ThePlayer, FacID)
 	if factions[FacID] then
 		outputChatBox("#fc3600Shoma Nemitavanid Vared HQ In Faction Shavid!",ThePlayer,255,255,255,true)
 	end

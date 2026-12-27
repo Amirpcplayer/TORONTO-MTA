@@ -799,11 +799,8 @@ addCommandHandler("duty",function(player)
 		elseif factionID == 5 then
 			takeWeapon(player,42)
 		end
+		-- Off duty always restores the player's personal skin.
 		local restoreSkin = tonumber(accSys:GetPlayerData(player,"pSkin")) or dutyOriginalSkin[player] or getElementModel(player) or 0
-		if factionID == 5 and type(getICARespawnSkin) == "function" then
-			local icaSkin = tonumber(getICARespawnSkin(player))
-			if icaSkin and icaSkin > 0 then restoreSkin = icaSkin end
-		end
 		dutyOriginalSkin[player] = nil
 		playDutyChangeAnimation(player,function(p)
 			if restoreSkin > 0 then setElementModel(p,restoreSkin) end
@@ -4019,16 +4016,20 @@ local function getICAStealthSkin(accountID)
 	return skin > 0 and skin or nil
 end
 
--- Called by Core before spawnPlayer so ICA members never appear in their old skin first.
+-- Core calls this before every spawn: on duty use the leader-assigned faction skin;
+-- off duty always use the player's personal skin.
 function getICARespawnSkin(player)
 	if not isElement(player) or getElementType(player) ~= "player"
 		or getElementData(player,"loggedIn") ~= true
-		or tonumber(accSys:GetPlayerData(player,"pFaction")) ~= 5
-		or getPlayerDutyStatus(player) then
+		or tonumber(accSys:GetPlayerData(player,"pFaction")) ~= 5 then
 		return false
 	end
-	local accountID = tonumber(accSys:GetPlayerData(player,"pID"))
-	return accountID and getICAStealthSkin(accountID) or false
+	if getPlayerDutyStatus(player) then
+		local factionSkin = tonumber(accSys:GetPlayerData(player,"pFactionSkin"))
+		return factionSkin and factionSkin > 0 and factionSkin or false
+	end
+	local personalSkin = tonumber(accSys:GetPlayerData(player,"pSkin"))
+	return personalSkin and personalSkin > 0 and personalSkin or false
 end
 
 local function isICAPlayer(player)
@@ -4180,47 +4181,34 @@ end)
 
 addCommandHandler("lebas", function(player, cmd, slotArg)
     if not isICAPlayer(player) then
-        sendPlayerMessage("#ff0000[Error]:#FFFFFF Faghat ozve ICA mitavanad az /lebas estefade konad.", player)
+        exports["[4L]Notification"]:addNotification(player, "Faghat ozve ICA mitavanad az /lebas estefade konad.", "error")
+        return
+    end
+
+    -- ICA stealth outfits can only be equipped while on duty.
+    if not getPlayerDutyStatus(player) then
+        exports["[4L]Notification"]:addNotification(player, "Shoma Duty Faction Nistid", "error")
         return
     end
 
     local slot = tonumber(slotArg)
-
     if not slot or slot ~= math.floor(slot) or not ICA_STEALTH_SKINS[slot] then
         sendPlayerMessage("#CDCDCDSyntax: /lebas <1-10>", player)
-
         for i, model in ipairs(ICA_STEALTH_SKINS) do
             sendPlayerMessage("#aaaaaa"..i.." = Skin ID "..model, player)
         end
         return
     end
 
-    local accountID = getAccountID(player)
-    if not accountID then return end
-
-    local model = ICA_STEALTH_SKINS[slot]
-    local personalSkin = tonumber(accSys:GetPlayerData(player, "pSkin")) or 0
-
-    if personalSkin > 0 then
-        setElementData(player, "ICA:PersonalSkin", personalSkin, false)
-    end
-
-    getOrCreateICATag(accountID)
-
-    if not dbExec(contractDB, "UPDATE "..ICA_PROFILE_TABLE.." SET stealthSkin=? WHERE accountID=?", model, accountID) then
-        sendPlayerMessage("#ff0000[Error]:#FFFFFF Skin save nashod.", player)
+    local model = tonumber(ICA_STEALTH_SKINS[slot])
+    if not model or model <= 0 or not setElementModel(player, model) then
+        exports["[4L]Notification"]:addNotification(player, "Skin set nashod. Dobare try konid.", "error")
         return
     end
 
+    -- Temporary duty disguise only; never overwrite the /setfskin value.
     setElementData(player, "ICA:StealthSkin", model, true)
-
-    -- The selected stealth outfit is active while off duty.
-    -- Core also reads this saved selection before spawning the player.
-    if not getPlayerDutyStatus(player) then
-        setElementModel(player, model)
-    end
-
-    sendPlayerMessage("#00ff00[ICA]:#FFFFFF Lebas makhfi shomare "..slot.." entekhab shod.", player)
+    exports["[4L]Notification"]:addNotification(player, "Lebas makhfi shomare "..slot.." faal shod.", "success")
 end)
 
 addCommandHandler("hide",function(player,cmd,targetArg)

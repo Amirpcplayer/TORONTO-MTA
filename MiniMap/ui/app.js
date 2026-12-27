@@ -116,7 +116,7 @@
 
     for (const blip of (data.blips || [])) {
       const p = worldToLocal(blip.x, blip.y, data);
-      if (p.x < -24 || p.x > 464 || p.y < -24 || p.y > 464) continue;
+      if (p.x < -24 || p.x > 864 || p.y < -24 || p.y > 864) continue;
 
       const iconId = Number.isFinite(Number(blip.icon))
         ? Math.max(0, Math.min(63, Number(blip.icon))) : 0;

@@ -29,56 +29,27 @@ header{height:42px;display:flex;align-items:center;justify-content:space-between
 #close { -webkit-user-drag: none; }
 .slot { -webkit-user-select: none; user-select: none; }
 .slot img { -webkit-user-drag: none; pointer-events: none; }
-.slot.dragging { opacity: .38; transform: scale(.96); }
-.slot.drag-target { border-color: rgba(99,170,255,.95); background: rgba(70,130,210,.28); box-shadow: 0 0 0 2px rgba(100,170,255,.25); }
+.slot.dragging { opacity:.35; }
+.slot.drag-target { border-color:rgba(99,170,255,.95); background:rgba(70,130,210,.28); }
 
 
 /* Smooth panel entrance/exit and polished interaction motion. */
-#inventory {
-    transform-origin: 50% 55%;
-    will-change: transform, opacity, filter;
-}
-#inventory.opening { animation: inventory-enter 360ms cubic-bezier(.16,1,.3,1) both; }
-#inventory.closing { animation: inventory-exit 220ms cubic-bezier(.4,0,1,1) both; pointer-events:none; }
-@keyframes inventory-enter {
-    0% { opacity:0; transform:translateY(24px) scale(.91); filter:blur(7px); }
-    65% { opacity:1; filter:blur(0); }
-    100% { opacity:1; transform:translateY(0) scale(1); filter:blur(0); }
-}
-@keyframes inventory-exit {
-    0% { opacity:1; transform:translateY(0) scale(1); filter:blur(0); }
-    100% { opacity:0; transform:translateY(14px) scale(.96); filter:blur(5px); }
-}
+#inventory { transform-origin:50% 55%; }
+#inventory.opening { animation:inventory-enter 150ms ease-out both; }
+#inventory.closing { animation:inventory-exit 110ms ease-in both; pointer-events:none; }
+@keyframes inventory-enter { from {opacity:0;transform:translateY(5px)} to {opacity:1;transform:translateY(0)} }
+@keyframes inventory-exit { from {opacity:1;transform:translateY(0)} to {opacity:0;transform:translateY(3px)} }
 /* Slots render instantly on inventory refresh; keep only lightweight hover/drag transitions. */
 .slot {
     animation: none !important;
     animation-delay: 0ms !important;
-    transition: border-color 120ms ease, background 120ms ease, transform 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+    transition: border-color 90ms linear, background 90ms linear, opacity 90ms linear;
 }
 .slot.selected { animation: none !important; }
 .slot.dragging { opacity:.35; }
 .slot.drag-target { border-color:rgba(99,170,255,.95); background:rgba(70,130,210,.28); }
-.slot.drop-success { animation: drop-success 400ms ease; }
-@keyframes drop-success {
-    0% { transform:scale(1.08); box-shadow:0 0 0 3px rgba(90,180,255,.55),0 0 28px rgba(60,145,255,.45); }
-    100% { transform:scale(1); box-shadow:0 0 0 0 rgba(90,180,255,0); }
-}
-.drag-ghost {
-    position:fixed;
-    z-index:99999;
-    width:76px;
-    height:76px;
-    margin:-38px 0 0 -38px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    pointer-events:none;
-    opacity:0;
-    transform:scale(.72) rotate(-8deg);
-    transition:opacity 110ms ease, transform 140ms cubic-bezier(.2,.8,.2,1);
-    filter:drop-shadow(0 12px 14px rgba(0,0,0,.55));
-}
-.drag-ghost.drag-ghost-visible { opacity:1; transform:scale(1.12) rotate(4deg); }
+.drag-ghost { position:fixed; z-index:99999; width:76px; height:76px; margin:-38px 0 0 -38px; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:0; transition:opacity 60ms linear; }
+.drag-ghost.drag-ghost-visible { opacity:1; }
 .drag-ghost-icon { width:68px; height:68px; object-fit:contain; }
 .drag-ghost .item-fallback { font-size:30px; }
 .drag-ghost-amount {
@@ -94,14 +65,10 @@ header{height:42px;display:flex;align-items:center;justify-content:space-between
     font-weight:800;
     text-align:center;
 }
-#close, #actions button { transition:transform 160ms ease, filter 160ms ease, background 160ms ease, border-color 160ms ease; }
-#close:hover, #actions button:hover { transform:translateY(-2px) scale(1.035); }
-#close:active, #actions button:active { transform:translateY(1px) scale(.96); }
-#actions:not(.hidden) { animation: actions-enter 220ms cubic-bezier(.2,.8,.2,1) both; }
-@keyframes actions-enter {
-    from { opacity:0; transform:translateY(10px) scale(.97); }
-    to { opacity:1; transform:translateY(0) scale(1); }
-}
+#close, #actions button { transition:background 90ms linear, border-color 90ms linear; }
+#close:hover, #actions button:hover { filter:brightness(1.06); }
+#close:active, #actions button:active { filter:brightness(.96); }
+#actions:not(.hidden) { animation:none; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
 }

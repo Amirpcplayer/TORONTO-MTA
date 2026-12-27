@@ -42,7 +42,12 @@ addEvent("BefroshSpeaker",true)
 addEventHandler("BefroshSpeaker", root, BefroshSpeaker)]]
 -----------------------------------------------------
 
-speakerBox = { }
+speakerBox = { } -- Physical speaker objects placed on foot.
+local speakerVehicle = { } -- Vehicle speakers are audio-only; no physical object is created.
+
+local function hasPlayerSpeaker(player)
+    return isElement(speakerBox[player]) or isElement(speakerVehicle[player])
+end
 -- Speaker subscription is mandatory for every player, including staff.
 -- pSpeakerExpire stores the Unix timestamp at which the subscription ends.
 local function hasActiveSpeakerSubscription(player, notify)
@@ -72,9 +77,15 @@ local function hasActiveSpeakerSubscription(player, notify)
 end
 
 local function removePlayerSpeaker(player, message)
+    local hadSpeaker = false
     if isElement(speakerBox[player]) then
         destroyElement(speakerBox[player])
-        speakerBox[player] = nil
+        hadSpeaker = true
+    end
+    speakerBox[player] = nil
+    if isElement(speakerVehicle[player]) then hadSpeaker = true end
+    speakerVehicle[player] = nil
+    if hadSpeaker then
         triggerClientEvent(root, "onPlayerDestroySpeakerBox", root, player)
         if isElement(player) then
             removeEventHandler("onPlayerQuit", player, destroySpeakersOnPlayerQuit)
@@ -85,7 +96,7 @@ end
 
 addCommandHandler("speaker", function(thePlayer)
     if not hasActiveSpeakerSubscription(thePlayer, true) then return end
-    local isSpeaker = isElement(speakerBox[thePlayer]) and true or false
+    local isSpeaker = hasPlayerSpeaker(thePlayer)
     triggerClientEvent(thePlayer, "onPlayerViewSpeakerManagment", thePlayer, isSpeaker)
 end)
 
@@ -116,36 +127,30 @@ addEventHandler("4L:Speaker:create", root, function(url)
     local vehicle = getPedOccupiedVehicle(thePlayer)
     local attachToVehicle = isElement(vehicle)
 
-    -- getGroundPosition is client-side only in MTA and cannot be called here.
-    -- A grounded player's element Z is already the floor-level reference; keep
-    -- the speaker's model offset when placing it on foot. Vehicle placement is
-    -- handled by attachElements below.
-    local newSpeaker = createObject(2229, x, y, z - 0.85, 0, 0, rotation)
-    if not isElement(newSpeaker) then
-        fail("Object 2229 ijad nashod. Object limit/resource errors ra check kon.")
-        return
-    end
+    -- Replace any previous speaker before creating the new mode.
+    removePlayerSpeaker(thePlayer)
 
-    setElementDimension(newSpeaker, dimension)
-    setElementInterior(newSpeaker, interior)
-    setObjectScale(newSpeaker, 0.85)
+    local newSpeaker = nil
     if attachToVehicle then
-        local attached = attachElements(newSpeaker, vehicle, -0.7, -1.5, -0.5, 0, 90, 0)
-        if not attached then
-            destroyElement(newSpeaker)
-            fail("Attach kardan Speaker be mashin fail shod.")
+        -- Vehicle mode is intentionally audio-only: do not create an object,
+        -- do not attach a physical prop, and let the 3D sound follow the vehicle.
+        speakerVehicle[thePlayer] = vehicle
+    else
+        -- Compact physical speaker model for on-foot placement.
+        newSpeaker = createObject(2229, x, y, z - 0.85, 0, 0, rotation)
+        if not isElement(newSpeaker) then
+            fail("Object 2229 ijad nashod. Object limit/resource errors ra check kon.")
             return
         end
+        setElementDimension(newSpeaker, dimension)
+        setElementInterior(newSpeaker, interior)
+        setObjectScale(newSpeaker, 0.58)
+        speakerBox[thePlayer] = newSpeaker
     end
 
-    local previousSpeaker = speakerBox[thePlayer]
-    speakerBox[thePlayer] = newSpeaker
-    if isElement(previousSpeaker) then destroyElement(previousSpeaker) end
-
-    triggerClientEvent(root, "onPlayerDestroySpeakerBox", root, thePlayer)
     print(thePlayer, "#ff0000[Speaker] #ffb90aIjad Shode!", 0, 255, 0)
     addEventHandler("onPlayerQuit", thePlayer, destroySpeakersOnPlayerQuit)
-    triggerClientEvent(root, "onPlayerStartSpeakerBoxSound", root, thePlayer, url, attachToVehicle, dimension, newSpeaker)
+    triggerClientEvent(root, "onPlayerStartSpeakerBoxSound", root, thePlayer, url, attachToVehicle, dimension, newSpeaker or false)
     triggerClientEvent(thePlayer, "speaker:result", resourceRoot, true, "SPEAKER_CREATED")
     outputDebugString("[4L]Speaker: object "..tostring(newSpeaker).." created for "..getPlayerName(thePlayer), 3)
 end)
@@ -154,7 +159,7 @@ addEvent("onPlayerDestroySpeakerBox", true)
 addEventHandler("onPlayerDestroySpeakerBox", root, function()
     local thePlayer = client
     if not isElement(thePlayer) or not hasActiveSpeakerSubscription(thePlayer, true) then return end
-    if isElement(speakerBox[thePlayer]) then
+    if hasPlayerSpeaker(thePlayer) then
         removePlayerSpeaker(thePlayer, "#ff0000[Speaker] #ffffffHazf Shod")
     else
         print(thePlayer, "#ff0000[Speaker] #ffffffGhablan Bardashte Shode!", 255, 255, 0)
@@ -167,24 +172,20 @@ addEventHandler("onPlayerChangeSpeakerBoxVolume", root, function(to)
     local thePlayer = client
     if not isElement(thePlayer) or not hasActiveSpeakerSubscription(thePlayer, true) then return end
     local volume = tonumber(to)
-    if not volume or volume < 0 or volume > 1 or not isElement(speakerBox[thePlayer]) then return end
+    if not volume or volume < 0 or volume > 1 or not hasPlayerSpeaker(thePlayer) then return end
     triggerClientEvent(root, "onPlayerChangeSpeakerBoxVolumeC", root, thePlayer, volume)
 end)
 
 setTimer(function()
     for player, object in pairs(speakerBox) do
-        if not isElement(player) or not isElement(object) then
-            speakerBox[player] = nil
-        elseif not hasActiveSpeakerSubscription(player, false) then
+        if not isElement(player) then
+            speakerBox[player], speakerVehicle[player] = nil, nil
+        elseif (not isElement(object) and not isElement(speakerVehicle[player])) or not hasActiveSpeakerSubscription(player, false) then
             removePlayerSpeaker(player, "#ff0000[Speaker] #ffffffModdat kharid Speaker be payan resid.")
         end
     end
 end, 60000, 0)
 
 function destroySpeakersOnPlayerQuit()
-    if isElement(speakerBox[source]) then
-        destroyElement(speakerBox[source])
-        speakerBox[source] = nil
-        triggerClientEvent(root, "onPlayerDestroySpeakerBox", root, source)
-    end
+    removePlayerSpeaker(source)
 end

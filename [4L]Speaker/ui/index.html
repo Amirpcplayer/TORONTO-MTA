@@ -3,24 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <main id="speaker" class="hidden">
-<header class="topbar"><div><span class="eyebrow">4L / AUDIO SYSTEM</span><h1>Speaker Control</h1><p>Manage your personal 3D speaker</p></div><button id="close" class="icon-btn" aria-label="Close">×</button></header>
-<section class="workspace">
-<aside class="side-card"><div class="speaker-art"><div class="speaker-box"><i></i><b></b><em></em></div><span class="pulse"></span></div><div class="status"><span class="status-dot" id="statusDot"></span><div><small>SPEAKER STATUS</small><strong id="statusText">NOT ACTIVE</strong></div></div><div class="side-note">Your audio is streamed in 3D around the speaker location.</div></aside>
-<section class="main-card">
-<div class="section-title"><div><small>PLAYBACK</small><h2>Audio source</h2></div><span class="live-pill" id="livePill">READY</span></div>
-<label for="audioUrl">STREAM URL</label><div class="url-wrap"><span class="url-icon">↗</span><input id="audioUrl" type="text" placeholder="https://example.com/audio.mp3" autocomplete="off" spellcheck="false"><button id="clearUrl" title="Clear URL">×</button></div>
-<div class="controls"><button id="preview" class="secondary"><span>♫</span> PREVIEW</button><button id="stopPreview" class="secondary"><span>■</span> STOP PREVIEW</button><button id="create" class="primary" disabled><span>＋</span> CREATE SPEAKER</button><button id="stop" class="secondary"><span>■</span> STOP SPEAKER</button></div>
-<div class="volume-block"><div class="volume-head"><span>OUTPUT VOLUME</span><strong id="volumeValue">100%</strong></div><input id="volume" type="range" min="0" max="100" value="100"><div class="volume-labels"><span>0%</span><span>100%</span></div></div>
-<div class="section-title favorites-title"><div><small>YOUR LIBRARY</small><h2>Saved streams</h2></div><button id="saveFavorite" class="outline">＋ SAVE URL</button></div>
-<div id="favorites" class="favorites"><div class="empty">No saved streams yet. Add a URL to keep it here.</div></div>
-<div class="footer"><span><i></i> CONNECTION SECURE</span><span>4L SPEAKER · 3D AUDIO</span></div>
-</section></section>
-<div id="toast" class="toast"></div>
+  <header class="topbar">
+    <div><span class="eyebrow">AUDIO CONTROL</span><h1>Speaker</h1></div>
+    <button id="close" class="close" aria-label="Close">×</button>
+  </header>
+  <section class="source">
+    <label for="audioUrl">LINK-E MUSIC</label>
+    <div class="url-row">
+      <input id="audioUrl" type="text" placeholder="Link-e mostaghim music ro vared kon..." autocomplete="off" spellcheck="false">
+      <button id="preview" class="play" title="Play for yourself">▶</button>
+    </div>
+    <p class="hint">Aval Play kon, age dorost bood Sakht ro bezan.</p>
+  </section>
+  <div class="actions">
+    <button id="create" class="create">Sakht</button>
+    <button id="stop" class="delete">Hazf</button>
+  </div>
+  <section class="saved">
+    <div class="saved-head"><span>LINK HAYE SAVE SHODE</span><button id="saveFavorite">+ Save Link</button></div>
+    <div id="favorites" class="favorites"><div class="empty">Hich linki save nashode.</div></div>
+  </section>
+  <div id="toast" class="toast"></div>
 </main>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

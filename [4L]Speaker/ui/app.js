@@ -38,7 +38,16 @@ function normalizeFavorite(item,index){
  }
  return{id:"legacy_"+index,text:""};
 }
-function setFavorites(list){favorites=(Array.isArray(list)?list:[]).map(normalizeFavorite).filter(item=>item.text!=="");const maxPage=Math.max(0,Math.ceil(favorites.length/FAVORITES_PER_PAGE)-1);favoritePage=Math.min(favoritePage,maxPage);renderFavorites()}
+function setFavorites(list,statusMessage){
+ const incoming=Array.isArray(list)?list:[];
+ favorites=incoming.map(normalizeFavorite).filter(item=>item.text!=="");
+ const maxPage=Math.max(0,Math.ceil(favorites.length/FAVORITES_PER_PAGE)-1);
+ favoritePage=Math.min(favoritePage,maxPage);
+ renderFavorites();
+ const rendered=$("favorites").querySelectorAll(".favorite").length;
+ lua("speaker:favoritesRendered",incoming.length,favorites.length,rendered);
+ if(statusMessage)toast(statusMessage);
+}
 function renderFavorites(){
  const host=$("favorites");host.replaceChildren();
  const totalPages=Math.max(1,Math.ceil(favorites.length/FAVORITES_PER_PAGE));

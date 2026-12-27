@@ -35,19 +35,14 @@ end
 local function getFavorites()
     local result, seen = {}, {}
     if not ensureFavoritesFile() then return result end
-    -- Older versions could save a pasted multi-line list as one XML value.
-    -- Split every stored value into individual URLs when loading it.
+    -- Treat each XML entry as one complete saved item. It may be a URL,
+    -- plain text, or a string containing spaces/newlines; never split it.
     for _, node in ipairs(xmlNodeGetChildren(xmlFile) or {}) do
         if xmlNodeGetName(node) == "ses3d" then
             local value = xmlNodeGetAttribute(node, "ses3d")
-            if value and value ~= "" then
-                value = value:gsub("[\r\n\t]+", " ")
-                for url in value:gmatch("%S+") do
-                    if url ~= "" and not seen[url] then
-                        seen[url] = true
-                        result[#result+1] = url
-                    end
-                end
+            if value and value ~= "" and not seen[value] then
+                seen[value] = true
+                result[#result+1] = value
             end
         end
     end
@@ -198,47 +193,38 @@ addEventHandler("4L:Speaker:favoriteAdd", root, function(rawText)
         return
     end
 
-    -- One pasted block may contain many URLs (one per line or separated by spaces).
-    -- Persist each URL as its own XML node so the UI renders one row per link.
-    local existing = {}
-    for _, saved in ipairs(getFavorites()) do existing[saved] = true end
+    -- Save the entire field as one item, regardless of whether it is a URL
+    -- or ordinary text containing spaces and line breaks.
+    local value = rawText:gsub("^%s+", ""):gsub("%s+$", "")
+    if value == "" then
+        runJS("window.speakerToast('Matn ya link vared kon.')")
+        return
+    end
 
-    local added, skipped, failed = 0, 0, false
-    rawText = rawText:gsub("[\r\n\t]+", " ")
-    for url in rawText:gmatch("%S+") do
-        if #url > 2048 then
-            skipped = skipped + 1
-        elseif existing[url] then
-            skipped = skipped + 1
-        else
-            local node = xmlCreateChild(xmlFile, "ses3d")
-            if not node then
-                failed = true
-                outputDebugString("[4L]Speaker: xmlCreateChild failed while saving favorite", 1)
-                break
-            end
-            xmlNodeSetAttribute(node, "ses3d", url)
-            if not xmlSaveFile(xmlFile) then
-                xmlDestroyNode(node)
-                failed = true
-                outputDebugString("[4L]Speaker: xmlSaveFile failed while saving favorite", 1)
-                break
-            end
-            existing[url] = true
-            added = added + 1
+    for _, saved in ipairs(getFavorites()) do
+        if saved == value then
+            pushFavorites()
+            runJS("window.speakerToast('In matn ghablan save shode ast.')")
+            return
         end
     end
 
-    pushFavorites()
-    if failed then
-        runJS("window.speakerToast('Zakhire yek ya chand link fail shod.')")
-    elseif added > 0 then
-        runJS("window.speakerToast('"..added.." link joda save shod.')")
-    elseif skipped > 0 then
-        runJS("window.speakerToast('Link jadid vojood nadarad ya ghablan save shode.')")
-    else
-        runJS("window.speakerToast('Link-e motabar vared kon.')")
+    local node = xmlCreateChild(xmlFile, "ses3d")
+    if not node then
+        outputDebugString("[4L]Speaker: xmlCreateChild failed while saving favorite", 1)
+        runJS("window.speakerToast('Zakhire link fail shod.')")
+        return
     end
+    xmlNodeSetAttribute(node, "ses3d", value)
+    if not xmlSaveFile(xmlFile) then
+        xmlDestroyNode(node)
+        outputDebugString("[4L]Speaker: xmlSaveFile failed while saving favorite", 1)
+        runJS("window.speakerToast('Zakhire link fail shod.')")
+        return
+    end
+
+    pushFavorites()
+    runJS("window.speakerToast('Item be saved list ezafe shod.')")
 end)
 addEvent("4L:Speaker:favoriteDelete", true)
 addEventHandler("4L:Speaker:favoriteDelete", root, function(url)
@@ -246,41 +232,37 @@ addEventHandler("4L:Speaker:favoriteDelete", root, function(url)
     outputDebugString("[4L]Speaker: favorite delete requested for "..tostring(url), 3)
     -- Also support deleting one URL from legacy XML nodes that contain
     -- several pasted links in a single attribute.
-    local changed = false
+    local chanaddEvent("4L:Speaker:favoriteDelete", true)
+addEventHandler("4L:Speaker:favoriteDelete", root, function(itemText)
+    if not panelOpen or type(itemText) ~= "string" or itemText == "" or not ensureFavoritesFile() then return end
+    outputDebugString("[4L]Speaker: favorite delete requested", 3)
+
+    -- Delete the complete XML item by exact value. This works for URLs and
+    -- arbitrary text (including spaces); no URL/token parsing is performed.
+    local removed = false
     for _, node in ipairs(xmlNodeGetChildren(xmlFile) or {}) do
         if xmlNodeGetName(node) == "ses3d" then
             local value = xmlNodeGetAttribute(node, "ses3d") or ""
-            local kept = {}
-            local removed = false
-            value = value:gsub("[\\r\\n\\t]+", " ")
-            for saved in value:gmatch("%S+") do
-                if saved == url then
-                    removed = true
-                else
-                    kept[#kept+1] = saved
-                end
-            end
-            if removed then
-                if #kept == 0 then
-                    xmlDestroyNode(node)
-                else
-                    xmlNodeSetAttribute(node, "ses3d", table.concat(kept, " "))
-                end
-                changed = true
+            if value == itemText then
+                xmlDestroyNode(node)
+                removed = true
                 break
             end
         end
     end
-    if changed then
+
+    if removed then
         if not xmlSaveFile(xmlFile) then
-            outputDebugString("[4L]Speaker: xmlSaveFile failed while deleting favorite", 1)
+            outputDebugString("[4L]Speaker: xmlSaveFile failed while deleting favorite item", 1)
+            runJS("window.speakerToast('Hazf item az file fail shod.')")
+            return
         end
         pushFavorites()
-        outputDebugString("[4L]Speaker: favorite deleted: "..tostring(url), 3)
-        runJS("window.speakerToast('Link hazf shod.')")
+        outputDebugString("[4L]Speaker: favorite item deleted", 3)
+        runJS("window.speakerToast('Item kamelan hazf shod.')")
     else
         pushFavorites()
-        runJS("window.speakerToast('Link peyda nashod.')")
+        runJS("window.speakerToast('Item peyda nashod.')")
     end
 end)
 

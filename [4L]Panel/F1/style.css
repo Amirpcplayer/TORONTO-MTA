@@ -102,14 +102,27 @@ img{-webkit-user-drag:none;user-drag:none}
  transition:border-color .16s,background .16s,transform .16s;
 }
 .service:hover{border-color:rgba(121,201,232,.42);background:linear-gradient(145deg,rgba(32,57,72,.9),rgba(18,34,45,.96));transform:translateY(-2px)}
-.service-icon{
- grid-column:1;grid-row:1;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;
- border:1px solid rgba(121,201,232,.22);background:var(--accent-soft);color:var(--accent);font-size:18px;font-weight:800;
+/* Shop item icons — individual 3D silver cyber-crystals, matching the nav icons. */
+.service-icon,.service-icon.vip,.service-icon.color,.service-icon.clear,.service-icon.speaker{
+ grid-column:1;grid-row:1;position:relative;isolation:isolate;width:44px;height:44px;
+ display:grid;place-items:center;border:0;border-radius:0;background:transparent;
+ color:#f5fbff;font-size:17px;font-weight:900;line-height:1;
+ text-shadow:0 1px 0 #fff,0 3px 1px #526b83,0 5px 5px rgba(0,0,0,.9);
+ filter:drop-shadow(0 6px 4px rgba(0,0,0,.65)) drop-shadow(0 0 7px rgba(65,164,235,.24));
 }
-.service-icon.vip{color:var(--gold);border-color:rgba(228,197,138,.25);background:rgba(228,197,138,.09)}
-.service-icon.color{color:#c6a9f3;border-color:rgba(198,169,243,.25);background:rgba(140,106,194,.12)}
-.service-icon.clear{color:#9ed8b4;border-color:rgba(130,207,158,.24);background:rgba(82,153,108,.12)}
-.service-icon.speaker{color:#eab8a4;border-color:rgba(234,184,164,.23);background:rgba(178,111,86,.12)}
+.service-icon:before{
+ content:"";position:absolute;z-index:-1;inset:7px;border-radius:7px;transform:rotate(45deg);
+ background:linear-gradient(135deg,#405a70 0%,#1d3348 24%,#0b1724 58%,#263e53 100%);
+ border:1px solid rgba(202,230,255,.68);
+ box-shadow:inset 2px 2px 3px rgba(255,255,255,.42),inset -3px -4px 5px rgba(0,0,0,.72),0 0 0 2px rgba(91,177,216,.10),0 4px 0 #07111c;
+}
+.service:hover .service-icon{
+ filter:drop-shadow(0 6px 4px rgba(0,0,0,.65)) drop-shadow(0 0 12px rgba(71,177,255,.62));
+}
+.service:hover .service-icon:before{
+ border-color:rgba(185,230,255,.92);
+ box-shadow:inset 2px 2px 3px rgba(255,255,255,.48),inset -3px -4px 5px rgba(0,0,0,.72),0 0 0 2px rgba(91,177,216,.18),0 4px 0 #07111c,0 0 13px rgba(72,179,255,.28);
+}
 .service-copy{grid-column:2;display:flex;flex-direction:column;gap:6px;min-width:0}
 .service-copy b{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .service-copy small{font-size:10px;color:var(--muted);line-height:1.4}

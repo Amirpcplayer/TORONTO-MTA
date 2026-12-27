@@ -1,6 +1,6 @@
 <meta>
     <script src="server.lua" type="server"/>
-    <script src="client.lua" type="client"/>
+    <!-- Temporarily disabled: isolating login freeze caused after HUD activation. -->
     <file src="Files/Font.ttf"/>
     <file src="Files/Font2.ttf"/>
     <file src="Files/Font3.ttf"/>

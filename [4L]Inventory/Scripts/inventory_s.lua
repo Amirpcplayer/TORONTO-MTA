@@ -98,7 +98,7 @@ ItemsTable = {
 
 Inv = {}
 
--- Ensure the database supports all 30 inventory slots.
+-- Ensure the database supports all 160 inventory slots.
 local function ensureInventoryColumns(onReady)
 	local connection = accSys:getMySQLC()
 	if not connection then
@@ -115,7 +115,7 @@ local function ensureInventoryColumns(onReady)
 		for _, column in ipairs(columns) do
 			existing[column.Field] = true
 		end
-		for i = 22, 30 do
+		for i = 22, 160 do
 			if not existing["Item"..i] then
 				if not dbExec(connection, "ALTER TABLE inventory ADD COLUMN `Item"..i.."` INT NOT NULL DEFAULT 0") then
 					outputDebugString("[4L]Inventory: Failed adding Item"..i, 1)
@@ -183,13 +183,13 @@ local function loadInventoryForPlayer(thePlayer)
 				outputDebugString("[4L]Inventory: could not create inventory row for pID "..tostring(ownerID),1)
 				return
 			end
-			for i=1,30 do
+			for i=1,160 do
 				Inv[player] = Inv[player] or {}
 				Inv[player][i] = {Item=0,Amount=0}
 			end
 		else
 			Inv[player] = {}
-			for i=1,30 do
+			for i=1,160 do
 				local itemID = tonumber(row["Item"..i]) or 0
 				local amount = tonumber(row["Amount"..i]) or 0
 				if itemID <= 0 or amount <= 0 then itemID,amount = 0,0 end
@@ -198,7 +198,7 @@ local function loadInventoryForPlayer(thePlayer)
 		end
 
 		local found = 0
-		for i=1,30 do
+		for i=1,160 do
 			if Inv[player][i].Item > 0 and Inv[player][i].Amount > 0 then found = found + 1 end
 		end
 		outputDebugString("[4L]Inventory: loaded "..found.." occupied slots for "..getPlayerName(player).." (pID "..tostring(ownerID)..").",3)
@@ -274,7 +274,7 @@ addEventHandler("updateInventorySlot",root,function(previousSlot,nextSlot)
 
 	previousSlot = tonumber(previousSlot)
 	nextSlot = tonumber(nextSlot)
-	if not previousSlot or not nextSlot or previousSlot < 1 or previousSlot > 30 or nextSlot < 1 or nextSlot > 30 or previousSlot == nextSlot then
+	if not previousSlot or not nextSlot or previousSlot < 1 or previousSlot > 160 or nextSlot < 1 or nextSlot > 160 or previousSlot == nextSlot then
 		ReLoadInventoryForPlayer(thePlayer)
 		return
 	end
@@ -312,7 +312,7 @@ function TakePlayerItem(thePlayer,ItemSlot,Amounts)
 	if not isElement(thePlayer) or not Inv[thePlayer] then return false end
 	ItemSlot = tonumber(ItemSlot)
 	Amounts = tonumber(Amounts)
-	if not ItemSlot or ItemSlot < 1 or ItemSlot > 30 or not Amounts or Amounts <= 0 then return false end
+	if not ItemSlot or ItemSlot < 1 or ItemSlot > 160 or not Amounts or Amounts <= 0 then return false end
 
 	local currentAmount = tonumber(Inv[thePlayer][ItemSlot].Amount) or 0
 	if currentAmount <= 0 then return false end
@@ -331,14 +331,14 @@ end
 function GetPlayerSlotInfo(thePlayer,ItemSlot)
 	if not isElement(thePlayer) or not Inv[thePlayer] then return 0,0 end
 	ItemSlot = tonumber(ItemSlot)
-	if not ItemSlot or ItemSlot < 1 or ItemSlot > 30 then return 0,0 end
+	if not ItemSlot or ItemSlot < 1 or ItemSlot > 160 then return 0,0 end
 	return tonumber(Inv[thePlayer][ItemSlot].Item) or 0, tonumber(Inv[thePlayer][ItemSlot].Amount) or 0
 end
 
 function RemovePlayerItem(thePlayer,ItemSlot)
 	if not isElement(thePlayer) or not Inv[thePlayer] then return false end
 	ItemSlot = tonumber(ItemSlot)
-	if not ItemSlot or ItemSlot < 1 or ItemSlot > 30 then return false end
+	if not ItemSlot or ItemSlot < 1 or ItemSlot > 160 then return false end
 	Inv[thePlayer][ItemSlot].Item = 0
 	Inv[thePlayer][ItemSlot].Amount = 0
 	dbExec(accSys:getMySQLC(),"UPDATE inventory SET Item"..ItemSlot.." = 0, Amount"..ItemSlot.." = 0 WHERE InvOwner = ?",
@@ -355,7 +355,7 @@ function GivePlayerItem(thePlayer,ItemID,Amounts,ItemSlot)
 	Amounts = math.floor(Amounts)
 
 	ItemSlot = tonumber(ItemSlot) or GetPlayerFreeSlot(thePlayer,ItemID)
-	if not ItemSlot or ItemSlot < 1 or ItemSlot > 30 then return false end
+	if not ItemSlot or ItemSlot < 1 or ItemSlot > 160 then return false end
 
 	-- Stack into an existing copy first.
 	for slot,data in pairs(Inv[thePlayer]) do
@@ -844,7 +844,7 @@ addEventHandler("RequestUseItem",root,function(_,ItemSlot)
 	if not isElement(thePlayer) or source ~= thePlayer or getElementData(thePlayer,"loggedIn") ~= true or not Inv[thePlayer] then return end
 
 	ItemSlot = tonumber(ItemSlot)
-	if not ItemSlot or ItemSlot < 1 or ItemSlot > 30 then
+	if not ItemSlot or ItemSlot < 1 or ItemSlot > 160 then
 		ReLoadInventoryForPlayer(thePlayer)
 		return
 	end

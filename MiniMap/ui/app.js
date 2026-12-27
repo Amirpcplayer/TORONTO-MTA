@@ -28,11 +28,11 @@
   // The player anchor is deliberately below the visual horizon, as in a
   // modern driving-game minimap. All world objects share this same anchor.
   const offscreen = document.createElement("canvas");
-  offscreen.width = 440;
-  offscreen.height = 440;
+  offscreen.width = 840;
+  offscreen.height = 840;
   const mapCtx = offscreen.getContext("2d", { alpha: false });
-  const anchorX = 220;
-  const anchorY = 310;
+  const anchorX = 420;
+  const anchorY = 520;
   const viewRange = 650;
 
   function rotate(x, y, degrees) {
@@ -61,7 +61,7 @@
 
   function drawGeography(data) {
     mapCtx.fillStyle = "#111923";
-    mapCtx.fillRect(0, 0, 440, 440);
+    mapCtx.fillRect(0, 0, 840, 840);
 
     if (mapReady && mapImage.naturalWidth > 0 && data.interior === 0) {
       const mapW = mapImage.naturalWidth;
@@ -86,7 +86,7 @@
       mapCtx.drawImage(
         mapImage,
         sx, sy, sourceSpanX, sourceSpanY,
-        0, anchorY - 220, 440, 440
+        200, 300, 440, 440
       );
       mapCtx.filter = "none";
       mapCtx.fillStyle = "rgba(8,18,29,.12)";
@@ -150,7 +150,7 @@
     ctx.imageSmoothingQuality = "high";
     // The source crop starts at the top edge of the actual map artwork and
     // keeps the player anchor in the lower-middle part of the rectangle.
-    ctx.drawImage(offscreen, 0, 90, 440, 350, 0, 0, W, H);
+    ctx.drawImage(offscreen, 200, 300, 440, 350, 0, 0, W, H);
 
     const shade = ctx.createLinearGradient(0, 0, 0, H);
     shade.addColorStop(0, "rgba(3,9,16,.20)");

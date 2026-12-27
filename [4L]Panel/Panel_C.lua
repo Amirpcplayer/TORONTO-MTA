@@ -59,6 +59,7 @@ end
 local function openPanel()
     if panelOpen then return end
     panelOpen = true
+    triggerEvent("onClientF1PanelVisibilityChange", root, true)
     if isTimer(closeTimer) then killTimer(closeTimer) end
     guiSetVisible(browserGUI, true)
     showCursor(true)
@@ -76,11 +77,12 @@ end
 local function closePanel()
     if not panelOpen then return end
     panelOpen = false
+    triggerEvent("onClientF1PanelVisibilityChange", root, false)
     runJS("window.closeF1Animation()")
     showCursor(false)
     setElementData(localPlayer, "disAll", false)
     showChat(true)
-    setPlayerHudComponentVisible("radar", true)
+    -- The custom CEF minimap owns radar presentation; never re-enable GTA radar here.
 
     if isTimer(closeTimer) then killTimer(closeTimer) end
     closeTimer = setTimer(function()
@@ -267,5 +269,5 @@ addEventHandler("onClientResourceStop", resourceRoot, function()
     if isTimer(closeTimer) then killTimer(closeTimer) end
     showCursor(false)
     showChat(true)
-    setPlayerHudComponentVisible("radar", true)
+    -- Keep the legacy GTA radar disabled; MiniMap provides the replacement.
 end)

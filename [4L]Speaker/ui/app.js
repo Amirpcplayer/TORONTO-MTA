@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 let favorites=[],toastTimer,previewedUrl="",favoritePage=0;
-const FAVORITES_PER_PAGE=5;
+const FAVORITES_PER_PAGE=4;
 function lua(name,...args){if(window.mta&&window.mta.triggerEvent)window.mta.triggerEvent(name,...args)}
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600)}
 function replaceInputWithFavorite(url){
@@ -75,7 +75,7 @@ $("create").onclick=()=>{const url=$("audioUrl").value.trim();if(!url){toast("Av
 $("stop").onclick=()=>lua("speaker:stop");
 $("close").onclick=()=>lua("speaker:close");
 $("audioUrl").addEventListener("input",invalidatePreview);
-$("saveFavorite").onclick=e=>{e.preventDefault();e.stopPropagation();const raw=$("audioUrl").value;if(!raw.trim()){toast("Aval link ya matn ro vared kon.");return}const name=$("favoriteName").value.trim();toast("Darkhast-e save ersal shod...");lua("4L:Speaker:favoriteAdd",raw,name)};
+$("saveFavorite").onclick=e=>{e.preventDefault();e.stopPropagation();const raw=$("audioUrl").value.trim();if(!raw){toast("Aval link ya matn ro vared kon.");return}const name=$("favoriteName").value.trim();if(name){const key=name.toLocaleLowerCase();const duplicate=favorites.find(item=>(item.name||"").trim().toLocaleLowerCase()===key&&item.text!==raw);if(duplicate){toast("In name ghablan baraye yek music-e digar estefade shode.");$("favoriteName").focus();return}}toast("Darkhast-e save ersal shod...");lua("4L:Speaker:favoriteAdd",raw,name)};
 window.openSpeaker=(state,list)=>{$("speaker").classList.remove("hidden");favoritePage=0;setFavorites(list||[]);invalidatePreview()};
 window.closeSpeaker=()=>{$("speaker").classList.add("hidden");invalidatePreview()};
 window.setSpeakerState=()=>{};

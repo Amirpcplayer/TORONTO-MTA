@@ -13,6 +13,14 @@ local cachedBlips, cachedAreas = {}, {}
 local lastObjectRefresh = 0
 local lastDimension, lastInterior
 local minimapZoom = 1.0
+local fullMapVisible = false
+
+addEventHandler("onClientPlayerMapShow", root, function()
+    fullMapVisible = true
+end)
+addEventHandler("onClientPlayerMapHide", root, function()
+    fullMapVisible = false
+end)
 local MIN_MINIMAP_ZOOM, MAX_MINIMAP_ZOOM = 0.65, 1.8
 
 local function encodePayload(payload)
@@ -158,7 +166,7 @@ addEventHandler("onClientResourceStart", resourceRoot, function()
 end)
 
 addEventHandler("onClientRender", root, function()
-    if browserReady and isElement(mapBrowser) then
+    if not fullMapVisible and browserReady and isElement(mapBrowser) then
         local sw, sh = guiGetScreenSize()
         dxDrawImage(20, sh - 270, 440, 250, mapBrowser, 0, 0, 0, tocolor(255, 255, 255, 255), true)
     end

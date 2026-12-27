@@ -120,29 +120,28 @@ addEventHandler("onPlayerPlaceSpeakerBox", root, function(url, isCar)
         end
     end
 
-    speakerBox[thePlayer] = createObject(2229, x, y, z-0.85, 0, 0, rx)
-    if not isElement(speakerBox[thePlayer]) then
-        speakerBox[thePlayer] = nil
+    local newSpeaker = createObject(2229, x, y, z-0.85, 0, 0, rx)
+    if not isElement(newSpeaker) then
         exports["[4L]Notification"]:addNotification(thePlayer, "Sakht Speaker ba moshkel movajeh shod.", "error")
         triggerClientEvent(thePlayer, "speaker:result", resourceRoot, false, "Sakht-e Speaker fail shod.")
         return
     end
 
     local previousSpeaker = speakerBox[thePlayer]
-    speakerBox[thePlayer] = nil
+    speakerBox[thePlayer] = newSpeaker
     if isElement(previousSpeaker) then destroyElement(previousSpeaker) end
     triggerClientEvent(root, "onPlayerDestroySpeakerBox", root, thePlayer)
-    setElementDimension(speakerBox[thePlayer], dimension)
-    setElementInterior(speakerBox[thePlayer], interior)
-    setObjectScale(speakerBox[thePlayer], 0.85)
+    setElementDimension(newSpeaker, dimension)
+    setElementInterior(newSpeaker, interior)
+    setObjectScale(newSpeaker, 0.85)
 
     if attachToVehicle then
-        attachElements(speakerBox[thePlayer], vehicle, -0.7, -1.5, -0.5, 0, 90, 0)
+        attachElements(newSpeaker, vehicle, -0.7, -1.5, -0.5, 0, 90, 0)
     end
 
     print(thePlayer, "#ff0000[Speaker] #ffb90aIjad Shode!", 0, 255, 0)
     addEventHandler("onPlayerQuit", thePlayer, destroySpeakersOnPlayerQuit)
-    triggerClientEvent(root, "onPlayerStartSpeakerBoxSound", root, thePlayer, url, isCar, dimension, speakerBox[thePlayer])
+    triggerClientEvent(root, "onPlayerStartSpeakerBoxSound", root, thePlayer, url, isCar, dimension, newSpeaker)
     triggerClientEvent(thePlayer, "speaker:result", resourceRoot, true, "SPEAKER_CREATED")
 end)
 

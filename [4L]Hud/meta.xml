@@ -52,4 +52,7 @@
 	<file src="Weapons/42.png"/>
 	<file src="Weapons/43.png"/>
 	<file src="Weapons/46.png"/>
+    <file src="ui/index.html" />
+    <file src="ui/style.css" />
+    <file src="ui/app.js" />
 </meta>

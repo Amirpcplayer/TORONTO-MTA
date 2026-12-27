@@ -5,6 +5,46 @@ local browser = guiGetBrowser(browserGUI)
 local browserReady, panelOpen = false, false
 local speakerSound = {}
 local xmlFile
+
+-- One-time global rollout reset: each player's local favorites file is cleared
+-- the first time this resource version starts on their client.
+local FAVORITES_RESET_MARKER = "favorites_reset_20261227.flag"
+local function resetOldFavoritesOnce()
+    if fileExists(FAVORITES_RESET_MARKER) then return end
+
+    if fileExists("favourite.xml") then
+        local oldFile = xmlLoadFile("favourite.xml")
+        if not oldFile then
+            outputDebugString("[4L]Speaker: favorite reset postponed; favourite.xml could not be opened", 2)
+            return
+        end
+
+        local changed = false
+        for _, node in ipairs(xmlNodeGetChildren(oldFile) or {}) do
+            if xmlNodeGetName(node) == "ses3d" then
+                xmlDestroyNode(node)
+                changed = true
+            end
+        end
+
+        if changed and not xmlSaveFile(oldFile) then
+            xmlUnloadFile(oldFile)
+            outputDebugString("[4L]Speaker: favorite reset failed while saving favourite.xml", 1)
+            return
+        end
+        xmlUnloadFile(oldFile)
+    end
+
+    local marker = fileCreate(FAVORITES_RESET_MARKER)
+    if marker then
+        fileWrite(marker, "done")
+        fileClose(marker)
+        outputDebugString("[4L]Speaker: previous saved favorites cleared once for this client", 3)
+    else
+        outputDebugString("[4L]Speaker: could not create one-time favorite reset marker", 2)
+    end
+end
+addEventHandler("onClientResourceStart", resourceRoot, resetOldFavoritesOnce)
 local activeSpeaker = false
 local volume = 1
 local previewSound = nil

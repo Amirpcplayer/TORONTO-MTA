@@ -28,7 +28,7 @@ local function pushInventoryToBrowser(attempt)
 	-- Send a compact numeric array instead of serializing nested Lua tables.
 	-- This avoids MTA toJSON key/array-shape differences between Lua and CEF.
 	local jsSlots = {}
-	for i = 1, 30 do
+	for i = 1, 160 do
 		local item = pendingInventory[i] or pendingInventory[tostring(i)] or {}
 		local itemID = tonumber(item.Item or item.item or item[1]) or 0
 		local amount = tonumber(item.Amount or item.amount or item[2]) or 0
@@ -96,7 +96,7 @@ end
 
 local function updateInventoryUI(data)
 	local slots = {}
-	for i = 1, 30 do
+	for i = 1, 160 do
 		local item = data and (data[i] or data[tostring(i)]) or {}
 		if type(item) ~= "table" then item = {} end
 		local itemID = tonumber(item.Item or item.item or item[1]) or 0
@@ -107,7 +107,7 @@ local function updateInventoryUI(data)
 	end
 	inventoryCache = slots
 	local occupied = 0
-	for i = 1, 30 do
+	for i = 1, 160 do
 		if slots[i].Item > 0 then occupied = occupied + 1 end
 	end
 	outputDebugString("[4L]Inventory CEF: received "..occupied.." occupied slots.", 3)
@@ -167,7 +167,7 @@ addEvent("inventory:action", true)
 addEventHandler("inventory:action", root, function(action, slot)
 	if not inventoryOpen then return end
 	slot = tonumber(slot)
-	if not slot or slot < 1 or slot > 30 then return end
+	if not slot or slot < 1 or slot > 160 then return end
 	local itemData = inventoryCache[slot]
 	local itemID = itemData and tonumber(itemData.Item) or 0
 	if action == "drop" then
@@ -202,6 +202,6 @@ addEventHandler("inventory:move", root, function(previousSlot, nextSlot)
     if not inventoryOpen then return end
     previousSlot = tonumber(previousSlot)
     nextSlot = tonumber(nextSlot)
-    if not previousSlot or not nextSlot or previousSlot < 1 or previousSlot > 30 or nextSlot < 1 or nextSlot > 30 then return end
+    if not previousSlot or not nextSlot or previousSlot < 1 or previousSlot > 160 or nextSlot < 1 or nextSlot > 160 then return end
     triggerServerEvent("updateInventorySlot", localPlayer, previousSlot, nextSlot)
 end)

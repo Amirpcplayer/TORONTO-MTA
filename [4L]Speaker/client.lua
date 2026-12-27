@@ -120,8 +120,22 @@ local function getFavorites()
     return result
 end
 
+local function encodeFavorites(list)
+    local encodedItems = {}
+    for _, item in ipairs(list or {}) do
+        local id = tostring(item.id or item[1] or "")
+        local value = tostring(item.text or item[2] or "")
+        local encodedId = toJSON(id)
+        local encodedValue = toJSON(value)
+        if encodedId and encodedValue then
+            encodedItems[#encodedItems + 1] = '{"id":' .. encodedId .. ',"text":' .. encodedValue .. '}'
+        end
+    end
+    return "[" .. table.concat(encodedItems, ",") .. "]"
+end
+
 local function pushFavorites()
-    local json = toJSON(getFavorites())
+    local json = encodeFavorites(getFavorites())
     if json then runJS("window.setSpeakerFavorites("..json..")") end
 end
 
@@ -137,7 +151,7 @@ local function openPanel(current)
     guiBringToFront(browserGUI)
     showCursor(true)
     if browserReady then
-        runJS("window.openSpeaker("..tostring(current == true)..","..(toJSON(getFavorites()) or "[]")..")")
+        runJS("window.openSpeaker("..tostring(current == true)..","..(encodeFavorites(getFavorites()) or "[]")..")")
     end
 end
 
@@ -256,6 +270,11 @@ addEventHandler("speaker:volume", root, function(value)
     triggerServerEvent("onPlayerChangeSpeakerBoxVolume", localPlayer, volume)
 end)
 
+addEvent("speaker:favoritesRendered", true)
+addEventHandler("speaker:favoritesRendered", root, function(receivedCount, normalizedCount, renderedCount)
+    outputDebugString("[4L]Speaker DEBUG: CEF favorites rendered; received=" .. tostring(receivedCount) .. "; normalized=" .. tostring(normalizedCount) .. "; DOM=" .. tostring(renderedCount), 3)
+end)
+
 addEvent("4L:Speaker:favoriteAdd", true)
 addEventHandler("4L:Speaker:favoriteAdd", root, function(rawText)
     if not panelOpen or type(rawText) ~= "string" or rawText == "" or #rawText > 16384 then return end
@@ -275,9 +294,12 @@ addEventHandler("4L:Speaker:favoriteAdd", root, function(rawText)
     local currentFavorites = getFavorites()
     for _, saved in ipairs(currentFavorites) do
         if saved.text == value then
-            local json = toJSON(currentFavorites)
-            if json then runJS("window.setSpeakerFavorites("..json..")") end
-            runJS("window.speakerToast('In item ghablan save shode va dar list namayesh dade shod.')")
+            local json = encodeFavorites(currentFavorites)
+            if json then
+                runJS("window.setSpeakerFavorites("..json..",'In item ghablan save shode.')")
+            else
+                runJS("window.speakerToast('List-e save ha load nashod.')")
+            end
             return
         end
     end
@@ -302,11 +324,10 @@ addEventHandler("4L:Speaker:favoriteAdd", root, function(rawText)
     for _, saved in ipairs(updatedFavorites) do
         if saved.text == value then savedFound = true break end
     end
-    local json = toJSON(updatedFavorites)
+    local json = encodeFavorites(updatedFavorites)
     outputDebugString("[4L]Speaker: favorite save verification; found=" .. tostring(savedFound) .. "; total=" .. tostring(#updatedFavorites) .. "; json=" .. tostring(json ~= nil), savedFound and 3 or 1)
-    if json then runJS("window.setSpeakerFavorites("..json..")") end
-    if savedFound then
-        runJS("window.speakerToast('Item save shod va be list ezafe shod.')")
+    if savedFound and json then
+        runJS("window.setSpeakerFavorites("..json..",'Item save shod va be list ezafe shod.')")
     else
         runJS("window.speakerToast('Save anjam nashod. Console MTA ra check kon.')")
     end
@@ -339,7 +360,7 @@ addEventHandler("4L:Speaker:favoriteDelete", root, function(itemId, itemText)
             return
         end
         local remaining = getFavorites()
-        local json = toJSON(remaining)
+        local json = encodeFavorites(remaining)
         if json then runJS("window.setSpeakerFavorites("..json..")") end
         outputDebugString("[4L]Speaker: favorite item fully deleted; remaining=" .. tostring(#remaining), 3)
         runJS("window.speakerToast('Item kamelan hazf shod. Dobare mitooni save koni.')")

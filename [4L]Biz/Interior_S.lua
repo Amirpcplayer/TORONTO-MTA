@@ -36,10 +36,22 @@ addEvent("bizElevator:cancel",true)
 addEventHandler("bizElevator:cancel",resourceRoot,function() if client then pendingElevators[client]=nil end end)
 addEventHandler("onPlayerQuit",root,function() pendingElevators[source]=nil end)
 
-	if factions[FacID] then
-		outputChatBox("#fc3600Shoma Nemitavanid Vared HQ In Faction Shavid!",ThePlayer,255,255,255,true)
-	end
-	triggerClientEvent("LockedSound", ThePlayer, ThePlayer)
+local factions = {
+ {"Edare Police","#507dde",80,125,222,281},-- 1
+ {"Police Federal","#2f64e1",47,100,225,265},-- 2
+ {"Gard Meli","#1953e6",25,83,230,282},-- 3
+ {"Pezeshk","#ff7700",255,119,0,70},-- 4
+ {"Hitman Agency","#7a0707",122,7,7,117},-- 5
+ {"Edare Amoozesh","#2fa1d6",47,161,214,172},-- 6
+ {"KhabarNegar","#cd5c5c",205,92,92,295},-- 7
+ {"Shahrdar","#ef179d",191,24,189,153},-- 8
+ {"Mechanic","#649c9e",100,156,158,50},-- 9
+}
+function OutPutFactionError(ThePlayer,FacID)
+ if factions[FacID] then
+  outputChatBox("#fc3600Shoma Nemitavanid Vared HQ In Faction Shavid!",ThePlayer,255,255,255,true)
+ end
+ triggerClientEvent("LockedSound",ThePlayer,ThePlayer)
 end
 
 local InteriorsTable = {

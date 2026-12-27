@@ -295,6 +295,18 @@ addEventHandler("4L:Speaker:favoriteAdd", root, function(rawText, rawName)
     end
 
     local currentFavorites = getFavorites()
+    if favoriteName ~= "" then
+        local wantedName = favoriteName:lower()
+        for _, saved in ipairs(currentFavorites) do
+            local existingName = tostring(saved.name or ""):gsub("^%s+", ""):gsub("%s+$", "")
+            if saved.text ~= value and existingName ~= "" and existingName:lower() == wantedName then
+                outputDebugString("[4L]Speaker: duplicate favorite name rejected; name=" .. favoriteName, 3)
+                local encodedMessage = toJSON("In esm ghablan baraye yek music-e digar estefade shode. Yek esm-e digar entekhab kon.") or '""'
+                runJS("window.speakerToast(" .. encodedMessage .. ")")
+                return
+            end
+        end
+    end
     for _, saved in ipairs(currentFavorites) do
         if saved.text == value then
             outputDebugString("[4L]Speaker DEBUG: duplicate favorite detected in XML; count=" .. tostring(#currentFavorites) .. "; payloadValueLength=" .. tostring(#value), 3)

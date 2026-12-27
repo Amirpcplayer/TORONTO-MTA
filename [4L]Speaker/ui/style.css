@@ -4,3 +4,5 @@
 .favorite-pager span{min-width:42px;text-align:center;color:#9eb0bd;font-size:10px;font-variant-numeric:tabular-nums}
 .favorite-pager button:disabled{opacity:.3;cursor:default}
 .favorite-pager.hidden{display:none!important}
+
+.favorite-name-wrap{margin-top:9px}.favorite-name-wrap input{width:100%;height:35px;padding:0 10px;border:1px solid #79c9e833;border-radius:8px;outline:0;background:#070e15;color:#edf5fa;font-size:10px}.favorite-name-wrap input:focus{border-color:#79c9e8a0;box-shadow:0 0 0 3px #79c9e814}.favorite-name-wrap input::placeholder{color:#607381}

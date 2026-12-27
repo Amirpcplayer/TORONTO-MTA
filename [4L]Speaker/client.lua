@@ -33,27 +33,36 @@ local function ensureFavoritesFile()
 end
 
 local function getFavorites()
-    local result, usedIds = {}, {}
+    local result, usedIds, seenText = {}, {}, {}
     if not ensureFavoritesFile() then return result end
-    -- Each XML node is one complete card. Assign persistent IDs so deletion
-    -- never depends on matching/normalizing the visible text.
-    local index = 0
+    -- One visible card per unique saved value. Clean up duplicate legacy
+    -- nodes so a deleted value can be saved again without stale duplicates.
+    local index, changed = 0, false
     for _, node in ipairs(xmlNodeGetChildren(xmlFile) or {}) do
         if xmlNodeGetName(node) == "ses3d" then
             local value = xmlNodeGetAttribute(node, "ses3d")
-            if value and value ~= "" then
+            if not value or value == "" then
+                xmlDestroyNode(node)
+                changed = true
+            elseif seenText[value] then
+                xmlDestroyNode(node)
+                changed = true
+            else
                 index = index + 1
+                seenText[value] = true
                 local id = xmlNodeGetAttribute(node, "id")
                 if not id or id == "" or usedIds[id] then
-                    id = "favorite_" .. tostring(index)
+                    id = "favorite_" .. tostring(index) .. "_" .. tostring(getTickCount())
                     while usedIds[id] do id = id .. "_x" end
                     xmlNodeSetAttribute(node, "id", id)
+                    changed = true
                 end
                 usedIds[id] = true
                 result[#result+1] = { id = id, text = value }
             end
         end
     end
+    if changed then xmlSaveFile(xmlFile) end
     return result
 end
 
@@ -209,10 +218,12 @@ addEventHandler("4L:Speaker:favoriteAdd", root, function(rawText)
         return
     end
 
-    for _, saved in ipairs(getFavorites()) do
+    local currentFavorites = getFavorites()
+    for _, saved in ipairs(currentFavorites) do
         if saved.text == value then
-            pushFavorites()
-            runJS("window.speakerToast('In matn ghablan save shode ast.')")
+            local json = toJSON(currentFavorites)
+            if json then runJS("window.setSpeakerFavorites("..json..")") end
+            runJS("window.speakerToast('In item ghablan save shode va dar list namayesh dade shod.')")
             return
         end
     end
@@ -232,22 +243,28 @@ addEventHandler("4L:Speaker:favoriteAdd", root, function(rawText)
         return
     end
 
-    pushFavorites()
-    runJS("window.speakerToast('Item be saved list ezafe shod.')")
+    local updatedFavorites = getFavorites()
+    local json = toJSON(updatedFavorites)
+    if json then runJS("window.setSpeakerFavorites("..json..")") end
+    outputDebugString("[4L]Speaker: favorite saved; total=" .. tostring(#updatedFavorites), 3)
+    runJS("window.speakerToast('Item save shod va be list ezafe shod.')")
 end)
 addEvent("4L:Speaker:favoriteDelete", true)
-addEventHandler("4L:Speaker:favoriteDelete", root, function(itemId)
+addEventHandler("4L:Speaker:favoriteDelete", root, function(itemId, itemText)
     if not panelOpen or type(itemId) ~= "string" or itemId == "" or not ensureFavoritesFile() then return end
+    if type(itemText) ~= "string" then itemText = "" end
     outputDebugString("[4L]Speaker: favorite delete requested id=" .. itemId, 3)
 
-    local removed = false
-    for _, node in ipairs(xmlNodeGetChildren(xmlFile) or {}) do
+    local removed, children = false, xmlNodeGetChildren(xmlFile) or {}
+    -- Remove every exact copy of this saved text, not just its first XML node.
+    -- This clears legacy duplicate entries that could block a future save.
+    for _, node in ipairs(children) do
         if xmlNodeGetName(node) == "ses3d" then
             local id = xmlNodeGetAttribute(node, "id")
-            if id == itemId then
+            local value = xmlNodeGetAttribute(node, "ses3d") or ""
+            if id == itemId or (itemText ~= "" and value == itemText) then
                 xmlDestroyNode(node)
                 removed = true
-                break
             end
         end
     end
@@ -255,16 +272,18 @@ addEventHandler("4L:Speaker:favoriteDelete", root, function(itemId)
     if removed then
         if not xmlSaveFile(xmlFile) then
             outputDebugString("[4L]Speaker: xmlSaveFile failed while deleting favorite item", 1)
+            pushFavorites()
             runJS("window.speakerToast('Hazf item az file fail shod.')")
             return
         end
-        pushFavorites()
-        outputDebugString("[4L]Speaker: favorite item deleted id=" .. itemId, 3)
-        runJS("window.speakerToast('Item kamelan hazf shod.')")
+        local remaining = getFavorites()
+        local json = toJSON(remaining)
+        if json then runJS("window.setSpeakerFavorites("..json..")") end
+        outputDebugString("[4L]Speaker: favorite item fully deleted; remaining=" .. tostring(#remaining), 3)
+        runJS("window.speakerToast('Item kamelan hazf shod. Dobare mitooni save koni.')")
     else
-        -- Refresh the client list, but do not claim a match by visible text.
         pushFavorites()
-        runJS("window.speakerToast('In saved item dige vojood nadarad.')")
+        runJS("window.speakerToast('Item peyda nashod; list refresh shod.')")
     end
 end)
 

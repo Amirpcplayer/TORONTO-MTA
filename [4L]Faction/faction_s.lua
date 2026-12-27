@@ -2080,68 +2080,9 @@ function ( player, seat, jacked )
 				return false
 			end
 		end
-		local vehid = tostring(getElementID(source) or "")
-		for i=1 , #FactionCars do
-			if string.find(vehid,FactionCars[i][1],1,true) then
-				if FactionCars[i][2] == 1 then
-					if accSys:GetPlayerData(player,"pFaction") ~= 1 
-					and accSys:GetPlayerData(player,"pFaction") ~= 2
-					and accSys:GetPlayerData(player,"pFaction") ~= 3 then
-					cancelEvent()
-					adminSys:OutPutChat ( "#fc3600Shoma Nemitavanid Savare In Khodro Shavid!", player, 230,0,0 ,true) 
-				end
-			elseif FactionCars[i][2] == 2 then
-				if accSys:GetPlayerData(player,"pFaction") ~= 2
-				and accSys:GetPlayerData(player,"pFaction") ~= 3 then
-				cancelEvent()
-				adminSys:OutPutChat ( "#fc3600Shoma Nemitavanid Savare In Khodro Shavid!", player, 230,0,0 ,true) 
-				end
-			else
-				if accSys:GetPlayerData(player,"pFaction") ~= FactionCars[i][2] then
-				cancelEvent()
-				adminSys:OutPutChat ( "#fc3600Shoma Nemitavanid Savare In Khodro Shavid!", player, 230,0,0 ,true) 
-					end
-				end
-			end
-		end
+		-- Faction fleet authorization is handled once below for every seat.
 	end
 end)
-
--- ICA vehicles require ICA membership AND active duty, for every seat.
--- This additional guard also covers the driver-seat handler above.
-addEventHandler("onVehicleStartEnter", root, function(player, seat)
-    local vehicleID = tostring(getElementID(source) or "")
-    if vehicleID:find("ICA", 1, true) then
-        local factionID = tonumber(accSys:GetPlayerData(player, "pFaction")) or 0
-        if factionID == 5 and not getPlayerDutyStatus(player) then
-            cancelEvent()
-            adminSys:OutPutChat("#7a0707[ICA]:#FFFFFF Baraye savar shodan mashin haye ICA bayad Dar Hale Anjam Vazife bashid!", player, 255, 255, 255, true)
-        end
-    end
-end)
-
--- Apply the same faction/Mafia access restrictions to passenger seats.
-addEventHandler("onVehicleStartEnter", root, function(player, seat)
-	if seat == 0 then return end
-	local vehicleID = tostring(getElementID(source) or "")
-	for _, entry in ipairs(FactionCars) do
-		if vehicleID:find(entry[1],1,true) then
-			local factionID = tonumber(accSys:GetPlayerData(player,"pFaction")) or 0
-			local allowed = factionID == tonumber(entry[2])
-			if tonumber(entry[2]) == 1 then
-				allowed = factionID == 1 or factionID == 2 or factionID == 3
-			elseif tonumber(entry[2]) == 2 then
-				allowed = factionID == 2 or factionID == 3
-			end
-			if not allowed then
-				cancelEvent()
-				adminSys:OutPutChat("#fc3600Shoma nemitavanid savare in khodro shavid!",player,230,0,0,true)
-			end
-			return
-		end
-	end
-end)
-
 
 addCommandHandler("rv",
 function(thePlayer, cmd)
@@ -4480,27 +4421,60 @@ end
 addEventHandler("onResourceStart",resourceRoot,function() createICAFleet() end)
 
 
--- Enforce on-duty access for every faction fleet and every seat.
--- Keep the existing cross-department sharing rules for PD/FBI/NG.
-addEventHandler("onVehicleStartEnter", root, function(player)
+-- Unified faction and Mafia vehicle access notifications (driver + passengers).
+-- A faction fleet vehicle belongs to exactly one faction; access also requires duty.
+local factionVehicleDisplayNames = {
+    [1] = "Edare Police",
+    [2] = "Criminal Investigation Department",
+    [3] = "Security Unit",
+    [4] = "Pezeshk",
+    [5] = "ICA",
+    [6] = "Edare Amoozesh",
+    [7] = "KhabarNegar",
+    [9] = "Mechanic",
+    [99] = "Retired Faction"
+}
+
+local function notifyVehicleAccessDenied(player, message)
+    if exports["[4L]Notification"] and exports["[4L]Notification"].addNotification then
+        exports["[4L]Notification"]:addNotification(player, message, "error")
+    else
+        outputChatBox("#fc3600"..message, player, 255, 255, 255, true)
+    end
+end
+
+addEventHandler("onVehicleStartEnter", root, function(player, seat, jacked)
     if not isElement(player) or getElementType(player) ~= "player" then return end
+    if getElementData(player, "loggedIn") ~= true then return end
+
+    -- Mafia vehicles store their owning mafia ID and display name on the vehicle.
+    if getElementData(source, "MafiaVeh") == true then
+        local ownerMafiaID = tonumber(getElementData(source, "MafiaID")) or 0
+        local ownerMafiaName = tostring(getElementData(source, "MafiaName") or "Mafia")
+        local playerMafiaID = tonumber(accSys:GetPlayerData(player, "pMafia")) or 0
+        if playerMafiaID ~= ownerMafiaID then
+            cancelEvent()
+            notifyVehicleAccessDenied(player, "In Mashin Motealegh Be '"..ownerMafiaName.."' Ast !")
+        end
+        return
+    end
+
     local vehicleID = tostring(getElementID(source) or "")
-    for _, entry in ipairs(FactionCars) do
-        if vehicleID:find(entry[1], 1, true) then
-            local playerFaction = tonumber(accSys:GetPlayerData(player, "pFaction")) or 0
-            local requiredFaction = tonumber(entry[2]) or 0
-            local member = playerFaction == requiredFaction
-            if requiredFaction == 1 then
-                member = playerFaction == 1 or playerFaction == 2 or playerFaction == 3
-            elseif requiredFaction == 2 then
-                member = playerFaction == 2 or playerFaction == 3
-            end
-            if not member then
+    if vehicleID == "" then return end
+
+    for _, entry in ipairs(FactionCars or {}) do
+        if vehicleID:find(tostring(entry[1]), 1, true) then
+            local ownerFactionID = tonumber(entry[2]) or 0
+            local playerFactionID = tonumber(accSys:GetPlayerData(player, "pFaction")) or 0
+            if playerFactionID ~= ownerFactionID then
                 cancelEvent()
-                adminSys:OutPutChat("#fc3600Shoma ozv in faction nistid!", player, 230, 0, 0, true)
-            elseif not getPlayerDutyStatus(player) then
+                local ownerFactionName = factionVehicleDisplayNames[ownerFactionID]
+                    or (factions[ownerFactionID] and factions[ownerFactionID][1])
+                    or "Faction"
+                notifyVehicleAccessDenied(player, "In Mashin Motealegh Be '"..ownerFactionName.."' Ast !")
+            elseif getPlayerDutyStatus(player) ~= true then
                 cancelEvent()
-                adminSys:OutPutChat("#fc3600Baraye savar shodan bayad On Duty bashid!", player, 230, 0, 0, true)
+                notifyVehicleAccessDenied(player, "Shoma Faction Duty Nistid !")
             end
             return
         end

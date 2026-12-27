@@ -615,24 +615,32 @@ FactionLocations = {
 local function getSpawnSkin(thePlayer)
 	local factionID = tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0
 	local skin
+	local onDuty = false
 
-	if factionID == 5 then
-		local factionResource = getResourceFromName("[4L]Faction")
-		if factionResource and getResourceState(factionResource) == "running" then
-			local ok, selectedSkin = pcall(function()
-				return exports["[4L]Faction"]:getICARespawnSkin(thePlayer)
-			end)
-			if ok then skin = tonumber(selectedSkin) end
-		end
+	-- Faction uniforms are only valid while the player is actually on duty.
+	local factionResource = getResourceFromName("[4L]Faction")
+	if factionResource and getResourceState(factionResource) == "running" then
+		local ok, duty = pcall(function()
+			return exports["[4L]Faction"]:getPlayerDutyStatus(thePlayer)
+		end)
+		if ok then onDuty = duty == true end
 	end
 
+	-- ICA has its own selected uniform/stealth-skin respawn rules.
+	if factionID == 5 and onDuty and factionResource and getResourceState(factionResource) == "running" then
+		local ok, selectedSkin = pcall(function()
+			return exports["[4L]Faction"]:getICARespawnSkin(thePlayer)
+		end)
+		if ok then skin = tonumber(selectedSkin) end
+	end
+
+	if (not skin or skin < 0 or skin > 312) and factionID >= 1 and onDuty then
+		skin = tonumber(accSys:GetPlayerData(thePlayer,"pFactionSkin"))
+	end
+
+	-- Off duty (or invalid faction skin): always use the personal skin.
 	if not skin or skin < 0 or skin > 312 then
-		if factionID >= 1 then
-			skin = tonumber(accSys:GetPlayerData(thePlayer,"pFactionSkin"))
-		end
-		if not skin or skin < 0 or skin > 312 then
-			skin = tonumber(accSys:GetPlayerData(thePlayer,"pSkin"))
-		end
+		skin = tonumber(accSys:GetPlayerData(thePlayer,"pSkin"))
 	end
 
 	if skin and skin >= 0 and skin <= 312 then return skin end

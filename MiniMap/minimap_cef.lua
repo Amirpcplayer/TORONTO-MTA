@@ -12,6 +12,8 @@ local OBJECT_REFRESH_MS = 1200
 local cachedBlips, cachedAreas = {}, {}
 local lastObjectRefresh = 0
 local lastDimension, lastInterior
+local minimapZoom = 1.0
+local MIN_MINIMAP_ZOOM, MAX_MINIMAP_ZOOM = 0.65, 1.8
 
 local function encodePayload(payload)
     local encoded = toJSON(payload, true)
@@ -63,19 +65,22 @@ local function refreshMapObjects(dimension, interior)
     end
 end
 
-local function getCameraHeading()
-    local camX, camY, camZ, lookX, lookY, lookZ = getCameraMatrix()
-    if not camX or not lookX then
-        return getPedRotation(localPlayer) or 0
-    end
+local function getPlayerHeading()
+    -- North-up map: only the player arrow uses the ped's facing direction.
+    return getPedRotation(localPlayer) or 0
+end
 
-    -- Convert the camera look vector to GTA heading (0 = north).
-    local dx, dy = lookX - camX, lookY - camY
-    if math.abs(dx) + math.abs(dy) < 0.0001 then
-        return getPedRotation(localPlayer) or 0
-    end
-    local heading = 90 - math.deg(math.atan2(dy, dx))
-    return (heading % 360 + 360) % 360
+local function changeMinimapZoom(amount)
+    minimapZoom = math.max(MIN_MINIMAP_ZOOM, math.min(MAX_MINIMAP_ZOOM, minimapZoom + amount))
+    outputChatBox("#55DDF5[MiniMap] #FFFFFFZoom: " .. math.floor(minimapZoom * 100 + 0.5) .. "%", 255, 255, 255, true)
+end
+
+local function zoomMinimapIn()
+    changeMinimapZoom(0.15)
+end
+
+local function zoomMinimapOut()
+    changeMinimapZoom(-0.15)
 end
 
 local function collectMapData()
@@ -87,7 +92,8 @@ local function collectMapData()
 
     local payload = {
         visible = visible, x = x, y = y, z = z,
-        rotation = getCameraHeading(),
+        rotation = getPlayerHeading(),
+        zoom = minimapZoom,
         dimension = dimension, interior = interior, range = 650,
         blips = {}, areas = {}
     }
@@ -142,6 +148,11 @@ end
 addEventHandler("onClientResourceStart", resourceRoot, function()
     previousRadarVisible = isPlayerHudComponentVisible("radar")
     setPlayerHudComponentVisible("radar", false)
+    -- Numpad + / - and the main keyboard + (= with Shift) / - keys.
+    bindKey("num_add", "down", zoomMinimapIn)
+    bindKey("=", "down", zoomMinimapIn)
+    bindKey("num_sub", "down", zoomMinimapOut)
+    bindKey("-", "down", zoomMinimapOut)
     createMapBrowser()
     if isTimer(updateTimer) then killTimer(updateTimer) end
     updateTimer = setTimer(pushMapData, MAP_UPDATE_MS, 0)
@@ -160,6 +171,10 @@ addEventHandler("onClientScreenSizeChange", root, function()
 end)
 
 addEventHandler("onClientResourceStop", resourceRoot, function()
+    unbindKey("num_add", "down", zoomMinimapIn)
+    unbindKey("=", "down", zoomMinimapIn)
+    unbindKey("num_sub", "down", zoomMinimapOut)
+    unbindKey("-", "down", zoomMinimapOut)
     if isTimer(updateTimer) then killTimer(updateTimer) end
     if previousRadarVisible ~= nil then setPlayerHudComponentVisible("radar", previousRadarVisible) end
     if isElement(mapBrowser) then destroyElement(mapBrowser) end

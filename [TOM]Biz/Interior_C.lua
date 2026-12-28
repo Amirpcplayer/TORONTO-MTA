@@ -1,6 +1,7 @@
 local sw,sh=guiGetScreenSize()
 local browser,ready,visible=nil,false,false
 local activeMode,activeBusinessID=nil,nil
+local activeActionLabel='VOROOD'
 local actionPending=false
 local pendingElevatorOpen=nil
 local bw,bh=560,300
@@ -21,15 +22,15 @@ addEventHandler("onClientResourceStart",resourceRoot,function()
    activeMode=p.mode
    activeBusinessID=p.businessID
    toggle(true)
-   executeBrowserJavascript(browser,"showElevator("..toJSON(p.name)..","..toJSON(p.kind)..","..toJSON(p.mode)..")")
+   executeBrowserJavascript(browser,"showElevator("..toJSON(p.name)..","..toJSON(p.kind)..","..toJSON(p.mode)..","..toJSON(activeActionLabel)..")")
   end
  end)
 end)
 addEvent("bizElevator:open",true)
-addEventHandler("bizElevator:open",resourceRoot,function(name)
- activeMode="faction"; activeBusinessID=nil
+addEventHandler("bizElevator:open",resourceRoot,function(name,actionLabel)
+ activeMode="faction"; activeBusinessID=nil; activeActionLabel=tostring(actionLabel or "VOROOD")
  if not ready or not isElement(browser) then
-  pendingElevatorOpen={name=tostring(name or "ELEVATOR"),kind="faction",mode="faction"}
+  pendingElevatorOpen={name=tostring(name or "ELEVATOR"),kind="faction",mode="faction",actionLabel=activeActionLabel}
   return
  end
  toggle(true)
@@ -38,13 +39,14 @@ end)
 addEvent("businessElevator:open",true)
 addEventHandler("businessElevator:open",resourceRoot,function(name,mode,businessID)
  activeMode=mode=="exit" and "business-exit" or "business-enter"
+ activeActionLabel=activeMode=="business-exit" and "KHOROOJ" or "VOROOD"
  activeBusinessID=tonumber(businessID)
  if not ready or not isElement(browser) then
-  pendingElevatorOpen={name=tostring(name or "BUSINESS"),kind="business",mode=activeMode,businessID=activeBusinessID}
+  pendingElevatorOpen={name=tostring(name or "BUSINESS"),kind="business",mode=activeMode,businessID=activeBusinessID,actionLabel=activeActionLabel}
   return
  end
  toggle(true)
- executeBrowserJavascript(browser,"showElevator("..toJSON(tostring(name or "BUSINESS"))..",'business',"..toJSON(activeMode)..")")
+ executeBrowserJavascript(browser,"showElevator("..toJSON(tostring(name or "BUSINESS"))..",'business',"..toJSON(activeMode)..","..toJSON(activeActionLabel)..")")
 end)
 addEvent("businessElevator:openLocal",false)
 addEventHandler("businessElevator:openLocal",root,function(name,businessID)

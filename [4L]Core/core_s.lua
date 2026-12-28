@@ -110,7 +110,7 @@ end)
 
 addCommandHandler("gotopos",
 function (thePlayer, command, posX, posY, posZ, intID, dimID)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") < 1 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) < 1 then
 		outputChatBox("#ff0000✖️ #ffffffShoma Dastresi Be In Dastoor Nadarid!", thePlayer, 255, 255, 255, true)
 		return false
 	end
@@ -214,11 +214,11 @@ function getPayCheck(thePlayer)
 	if getElementData(thePlayer, "loggedIn") == true then
 		local VIPStatus = accSys:GetPlayerData(thePlayer,"pEpic")
 		if VIPStatus >= 1 then -- VIP
-			if accSys:GetPlayerData(thePlayer,"pFactionPunish") >= 1 then
+			if (tonumber(accSys:GetPlayerData(thePlayer,"pFactionPunish")) or 0) >= 1 then
 				accSys:SetPlayerData(thePlayer,"pFactionPunish",accSys:GetPlayerData(thePlayer,"pFactionPunish") - 2)
 			end
 			
-			if accSys:GetPlayerData(thePlayer,"pFactionPunish") <= 0 then
+			if (tonumber(accSys:GetPlayerData(thePlayer,"pFactionPunish")) or 0) <= 0 then
 				accSys:SetPlayerData(thePlayer,"pFactionPunish",0)
 			end
 			local Yaraneh = math.random(500,1000)
@@ -257,7 +257,7 @@ function getPayCheck(thePlayer)
 			end
 			
 		else -- Non VIP
-			if accSys:GetPlayerData(thePlayer,"pFactionPunish") >= 1 then
+			if (tonumber(accSys:GetPlayerData(thePlayer,"pFactionPunish")) or 0) >= 1 then
 				accSys:SetPlayerData(thePlayer,"pFactionPunish",accSys:GetPlayerData(thePlayer,"pFactionPunish") - 1)
 			end
 			local Yaraneh = math.random(100,250)
@@ -287,7 +287,7 @@ function getPayCheck(thePlayer)
 		-- local result, numrows = dbPoll(TempQuery, dbpTime)
 		-- if (result and numrows > 0) then
 			-- for index, row in pairs(result) do
-				-- if tostring(row["pBank"]) == tostring(accSys:GetPlayerData(thePlayer,"pName")) then
+				-- if tostring(row["pBank"]) == tostring((tonumber(accSys:GetPlayerData(thePlayer,"pName")) or 0)) then
 					-- local myvalue = tonumber(row["pBank"])
 					-- local sood = math.floor((myvalue/100 )*0.1)
 					-- local finalcash = myvalue + sood
@@ -311,32 +311,32 @@ function getPayCheck(thePlayer)
 		
 		accSys:SetPlayerData(thePlayer,"pConnectTime", accSys:GetPlayerData(thePlayer,"pConnectTime") + 1)
 
-		if accSys:GetPlayerData(thePlayer,"pCarLic") >= 1 then
+		if (tonumber(accSys:GetPlayerData(thePlayer,"pCarLic")) or 0) >= 1 then
 			accSys:SetPlayerData(thePlayer,"pCarLic",accSys:GetPlayerData(thePlayer,"pCarLic") - 1)
 		end
-		if accSys:GetPlayerData(thePlayer,"pBikeLic") >= 1 then
+		if (tonumber(accSys:GetPlayerData(thePlayer,"pBikeLic")) or 0) >= 1 then
 			accSys:SetPlayerData(thePlayer,"pBikeLic",accSys:GetPlayerData(thePlayer,"pBikeLic") - 1)
 		end
-		if accSys:GetPlayerData(thePlayer,"pFlightLic") >= 1 then
+		if (tonumber(accSys:GetPlayerData(thePlayer,"pFlightLic")) or 0) >= 1 then
 			accSys:SetPlayerData(thePlayer,"pFlightLic",accSys:GetPlayerData(thePlayer,"pFlightLic") - 1)
 		end
-		if accSys:GetPlayerData(thePlayer,"pSailLic") >= 1 then
+		if (tonumber(accSys:GetPlayerData(thePlayer,"pSailLic")) or 0) >= 1 then
 			accSys:SetPlayerData(thePlayer,"pSailLic",accSys:GetPlayerData(thePlayer,"pSailLic") - 1)
 		end
-		if accSys:GetPlayerData(thePlayer,"pGunLic") >= 1 then
+		if (tonumber(accSys:GetPlayerData(thePlayer,"pGunLic")) or 0) >= 1 then
 			accSys:SetPlayerData(thePlayer,"pGunLic",accSys:GetPlayerData(thePlayer,"pGunLic") - 1)
 		end
-		if accSys:GetPlayerData(thePlayer,"pMatLic") >= 1 then
+		if (tonumber(accSys:GetPlayerData(thePlayer,"pMatLic")) or 0) >= 1 then
 			accSys:SetPlayerData(thePlayer,"pMatLic",accSys:GetPlayerData(thePlayer,"pMatLic") - 1)
 		end
 		
-		if accSys:GetPlayerData(thePlayer,"pTamrin") < 20 then
+		if (tonumber(accSys:GetPlayerData(thePlayer,"pTamrin")) or 0) < 20 then
 			accSys:SetPlayerData(thePlayer,"pTamrin",accSys:GetPlayerData(thePlayer,"pTamrin") + 5)
 		end
-		if accSys:GetPlayerData(thePlayer,"pRp") < 40 then
+		if (tonumber(accSys:GetPlayerData(thePlayer,"pRp")) or 0) < 40 then
 			accSys:SetPlayerData(thePlayer,"pRp",accSys:GetPlayerData(thePlayer,"pRp") + 1)
 		end
-		if accSys:GetPlayerData(thePlayer,"pBoxPoint") <= 151 then
+		if (tonumber(accSys:GetPlayerData(thePlayer,"pBoxPoint")) or 0) <= 151 then
 			accSys:SetPlayerData(thePlayer,"pBoxPoint",accSys:GetPlayerData(thePlayer,"pBoxPoint") + 1)
 		end
 	end
@@ -483,7 +483,7 @@ function buyNewLevel( thePlayer, command )
 	end
 	if getPlayerMoney(thePlayer) >= tonumber(NexLevPool) then
 		local niazeLevel = tonumber(neededEx[thePlayer]) - accSys:GetPlayerData(thePlayer,"pRespect")
-		if accSys:GetPlayerData(thePlayer,"pRespect") >= tonumber(neededEx[thePlayer]) then
+		if (tonumber(accSys:GetPlayerData(thePlayer,"pRespect")) or 0) >= tonumber(neededEx[thePlayer]) then
 			sendPlayerMessage("#00ff00[BuyLevel]:#FFFFFF Shoma Ba Movafaghiat Be Levele #ff9800"..NexLev.."#FFFFFF Residid!", thePlayer, 0, 255, 0,true)
 			
 			takePlayerMoney(thePlayer, NexLevPool)
@@ -1008,7 +1008,7 @@ addEventHandler("requestDataFromServer",getRootElement(),function(thePlayer)
 	StatsData[thePlayer][3] = accSys:GetPlayerData(thePlayer,"pID")
 	StatsData[thePlayer][4] = accSys:GetPlayerData(thePlayer,"pLevel")
 	
-	if accSys:GetPlayerData(thePlayer,"pEpic") == 0 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pEpic")) or 0) == 0 then
 		StatsData[thePlayer][5] = "No"
 	else
 		StatsData[thePlayer][5] = accSys:GetPlayerData(thePlayer,"pEpic").." Days"
@@ -1038,7 +1038,7 @@ addEventHandler("requestDataFromServer",getRootElement(),function(thePlayer)
 	StatsData[thePlayer][17] = accSys:GetPlayerData(thePlayer,"pWarns").."/3"
 	StatsData[thePlayer][18] = "No"
 	StatsData[thePlayer][19] = accSys:GetPlayerData(thePlayer,"pGold")
-	if accSys:GetPlayerData(thePlayer,"pSerialLock") == 0 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pSerialLock")) or 0) == 0 then
 		StatsData[thePlayer][20] = "Disabled"
 	else
 		StatsData[thePlayer][20] = "Enabled"
@@ -1090,7 +1090,7 @@ addCommandHandler("ad",function(thePlayer,cmd,...)
 		local time = getRealTime()
 	     local hours = time.hour
 		if hours >= 13 and hours < 23 then
-			if accSys:GetPlayerData(thePlayer,"pLevel") >= CNNLevel then
+			if (tonumber(accSys:GetPlayerData(thePlayer,"pLevel")) or 0) >= CNNLevel then
 				local x,y,z = getElementPosition(thePlayer)
 				if getDistanceBetweenPoints3D(x,y,z,1209.15234375,-1752.1455078125,13.593542098999) <= CNN_Distance then
 					if tonumber(accSys:GetPlayerData(thePlayer,"pNumber")) >= 1 then
@@ -1891,7 +1891,7 @@ function IsValidVehicle(VehID)
 end
 
 addCommandHandler("veh",function(thePlayer,cmd,vehID)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 1 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 1 then
 		if tonumber(vehID) then
 			local finalVeh = tonumber(vehID)
 			if IsValidVehicle(finalVeh) then
@@ -1921,7 +1921,7 @@ addCommandHandler("veh",function(thePlayer,cmd,vehID)
 end,false,false)
 
 addCommandHandler("pveh",function(thePlayer,cmd,vehID)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 10 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 10 then
 		if tonumber(vehID) then
 			local finalVeh = tonumber(vehID)
 			if IsValidVehicle(finalVeh) then
@@ -1938,7 +1938,7 @@ addCommandHandler("pveh",function(thePlayer,cmd,vehID)
 				
 				addEventHandler("onVehicleStartEnter",root,function(player,seat,jacked)
 					if source == pCar then
-						if accSys:GetPlayerData(player,"pAdmin") >= 10 then
+						if (tonumber(accSys:GetPlayerData(player,"pAdmin")) or 0) >= 10 then
 						else
 							cancelEvent()
 							outputChatBox("#ff0000In Khodro Private Ast Va Nemitavanid Savar An Shavid!",player,255,255,255,true)
@@ -1960,7 +1960,7 @@ MyNumber = {}
 nowNumber = {}
 
 -- addCommandHandler("aveh",function(thePlayer,cmd,vehID,amount,dis,side)
--- 	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 0 then
+-- 	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 0 then
 -- 		if tonumber(vehID) and tonumber(amount) and tonumber(dis) and tostring(side) then
 -- 			local finalVeh = tonumber(vehID)
 -- 			if IsValidVehicle(finalVeh) then
@@ -2039,7 +2039,7 @@ end
 
 
 addCommandHandler("rvveh",function(thePlayer,cmd)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 8 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 8 then
 		for index,allcars in ipairs(getElementsByType("vehicle")) do
 			if isAdminVehicle[allcars] then
 				if isVehicleEmpty(allcars) then
@@ -2054,7 +2054,7 @@ addCommandHandler("rvveh",function(thePlayer,cmd)
 end,false,false)
 
 addCommandHandler("arv",function(thePlayer,cmd)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 8 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 8 then
 		for index,allcars in ipairs(getElementsByType("vehicle")) do
 			if isVehicleEmpty(allcars) then
 				respawnVehicle(allcars)
@@ -2067,7 +2067,7 @@ addCommandHandler("arv",function(thePlayer,cmd)
 end,false,false)
 
 addCommandHandler("dav",function(thePlayer,cmd)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 4 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 4 then
 		for index,allcars in ipairs(getElementsByType("vehicle")) do
 			if isAdminVehicle[allcars] then
 				if isVehicleEmpty(allcars) then
@@ -2082,7 +2082,7 @@ addCommandHandler("dav",function(thePlayer,cmd)
 end,false,false)
 
 addCommandHandler("dv",function(thePlayer,cmd)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 1 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 1 then
 		if isPedInVehicle(thePlayer) then
 			local car = getPedOccupiedVehicle(thePlayer)
 			if isAdminVehicle[car] then
@@ -2158,7 +2158,7 @@ SpamTimer = {}
 function sendMessageToNearbyPlayers( message, messageType )
 	if messageType == 0 then
 		if getElementData(source,"chatCol") then
-			if accSys:GetPlayerData(source,"pMuted") == 0 then
+			if (tonumber(accSys:GetPlayerData(source,"pMuted")) or 0) == 0 then
 				local vip = accSys:GetPlayerData(source,"pEpic")
 				local color = accSys:GetPlayerData(source,"pColor")
 				for index, nearbyPlayer in ipairs( getElementsByType("player") ) do

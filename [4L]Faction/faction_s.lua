@@ -3022,7 +3022,7 @@ end
 function jailtiming()
 	for i,v in ipairs(getElementsByType("player")) do
 		if getElementData(v,"loggedIn") == true then
-			if tonumber(accSys:GetPlayerData(v,"pJail")) >= 1 then
+			if (tonumber(accSys:GetPlayerData(v,"pJail")) or 0) >= 1 then
 				local jailtime = getElementData(v,"jtime")
 				if jailtime then
 					local nexttime = jailtime - 1

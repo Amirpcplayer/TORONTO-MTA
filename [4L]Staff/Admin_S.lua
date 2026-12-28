@@ -450,7 +450,7 @@ EnableLog = true
 
 
 addCommandHandler("getpos",function(thePlayer,cmd)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 8 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 8 then
 		if isPedInVehicle(thePlayer) then
 			local myCar = getPedOccupiedVehicle(thePlayer)
 			local x,y,z = getElementPosition(myCar)
@@ -511,7 +511,7 @@ addCommandHandler("makeadmin",function(thePlayer,cmd,target,Rank)
 end,false,false)
 
 addCommandHandler("cc",function(thePlayer,cmd)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 1 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 1 then
 		for index,allpl in ipairs(getElementsByType("player")) do
 			for i=1,100 do
 				sendPlayerMessage(" ",allpl)
@@ -525,7 +525,7 @@ end,false,false)
 
 
 addCommandHandler("respawn",function(thePlayer,cmd,target)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 1 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 1 then
 		if target then
 			local taraf = miscSys:findPlayer(thePlayer,target)
 			if taraf then
@@ -545,7 +545,7 @@ end,false,false)
 
 
 addCommandHandler("respawnall",function(thePlayer,cmd)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 8 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 8 then
 		for index,allpl in ipairs(getElementsByType("player")) do
 			coreSys:SpawnThatPlayer(allpl)
 			sendPlayerMessage("#00ff00Shoma Tavasote #ffffff"..getPlayerName(thePlayer).."#00ff00 Respawn Shodi!",allpl,255,255,255,true)
@@ -560,7 +560,7 @@ end,false,false)
 
 
 addCommandHandler("setvip",function(thePlayer,cmd,target,days)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 8 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 8 then
 		if target and tonumber(days) then
 			local FinalDays = tonumber(days)
 			local taraf = miscSys:findPlayer(thePlayer,target)
@@ -588,7 +588,7 @@ addCommandHandler("setvip",function(thePlayer,cmd,target,days)
 end,false,false)
 
 addCommandHandler("setwanted",function(thePlayer,cmd,target,days)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 5 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 5 then
 		if target and tonumber(days) then
 			local FinalWanted = tonumber(days)
 			local taraf = miscSys:findPlayer(thePlayer,target)
@@ -614,7 +614,7 @@ end,false,false)
 
 
 addCommandHandler("setslot",function(thePlayer,cmd,target,days)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 10 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 10 then
 		if target and tonumber(days) then
 			local FinalWanted = tonumber(days)
 			local taraf = miscSys:findPlayer(thePlayer,target)
@@ -649,7 +649,7 @@ end)
 
 addCommandHandler("notp",
 function(thePlayer, command)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 14 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 14 then
 		if getElementData(thePlayer, "tpStatus") ~= true then
 			setElementData(thePlayer, "tpStatus", true)
 			outputChatBox("#00ff00[NOTP-System] #ffffffNo Teleport Shoma#00ff00 On#ffffff Shod.", thePlayer, 255, 255, 255, true)
@@ -663,7 +663,7 @@ function(thePlayer, command)
 end)
 
 addCommandHandler("goto",function(thePlayer,cmd,target)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 1 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 1 then
 		if target then
 			local taraf = miscSys:findPlayer(thePlayer,target)
 			if taraf then
@@ -702,13 +702,13 @@ addCommandHandler("goto",function(thePlayer,cmd,target)
 end,false,false)
 
 addCommandHandler("gotof",function(thePlayer,cmd,target)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 10 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 10 then
 		if target then
 			local taraf = miscSys:findPlayer(thePlayer,target)
 			if taraf then
-			if accSys:GetPlayerData(thePlayer,"pAdmin") < accSys:GetPlayerData(taraf,"pAdmin") then
+			if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) < (tonumber(accSys:GetPlayerData(taraf,"pAdmin")) or 0) then
 				outputChatBox("#ff0000[Error] Rank In Admin Az Shoma Balatar Ast",thePlayer,255,255,255,true)
-			elseif accSys:GetPlayerData(thePlayer,"pAdmin") >= accSys:GetPlayerData(taraf,"pAdmin") then
+			elseif (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= (tonumber(accSys:GetPlayerData(taraf,"pAdmin")) or 0) then
 				if not TpTimer1[thePlayer] then
 					sendPlayerMessage("#00FA9A(Teleport-System): #ffffffShoma Be #cccccc"..getPlayerName(taraf).." #ffffffTeleport Kardid",thePlayer,255,255,255,true)
 					sendPlayerMessage("#00FA9A(Teleport-System): #ffffffAdmin #FFFFFF"..getPlayerName(thePlayer).."#ffffff Be Shoma Teleport Kard!",taraf,255,255,255,true)
@@ -747,7 +747,7 @@ end,false,false)
 
 
 addCommandHandler("vup",function(thePlayer,cmd,target)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 4 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 4 then
 		if target then
 			local taraf = miscSys:findPlayer(thePlayer,target)
 			if taraf then
@@ -777,13 +777,13 @@ function findEmptyCarSeat(vehicle)
 end
 
 addCommandHandler("gethere",function(thePlayer,cmd,target)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 2 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 2 then
 		if target then
 			local taraf = miscSys:findPlayer(thePlayer,target)
 			if taraf then
-			if accSys:GetPlayerData(thePlayer,"pAdmin") < accSys:GetPlayerData(taraf,"pAdmin") then
+			if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) < (tonumber(accSys:GetPlayerData(taraf,"pAdmin")) or 0) then
 				outputChatBox("#ff0000[Error] Rank In Admin Az Shoma Balatar Ast",thePlayer,255,255,255,true)
-			elseif accSys:GetPlayerData(thePlayer,"pAdmin") >= accSys:GetPlayerData(taraf,"pAdmin") then
+			elseif (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= (tonumber(accSys:GetPlayerData(taraf,"pAdmin")) or 0) then
 				if not TpTimer1[taraf] then
 					sendPlayerMessage("#00FA9A(Teleport-System): #ffffffShoma #cccccc"..getPlayerName(taraf).."#ffffff Ra Gethere Kardid!",thePlayer,255,255,255,true)
 					sendPlayerMessage("#00FA9A(Teleport-System): #ffffffAdmin #cccccc"..getPlayerName(thePlayer).."#ffffff Shoma ra Teleport Kard!",taraf,255,255,255,true)
@@ -849,7 +849,7 @@ end
 end)]]
 
 addCommandHandler("setnumber",function(thePlayer,cmd,target,days)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 10 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 10 then
 		if target and tonumber(days) then
 			local FinalWanted = math.floor(tonumber(days))
 			local taraf = miscSys:findPlayer(thePlayer,target)
@@ -872,7 +872,7 @@ end,false,false)
 
 
 addCommandHandler("setpskin",function(thePlayer,cmd,target,skinID)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 2 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 2 then
 		if target and tonumber(skinID) then
 			local skinIDs = math.floor(tonumber(skinID))
 			local taraf = miscSys:findPlayer(thePlayer,target)
@@ -899,7 +899,7 @@ addCommandHandler("setpskin",function(thePlayer,cmd,target,skinID)
 end,false,false)
 
 addCommandHandler("asetfskin",function(thePlayer,cmd,target,skinID)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 5 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 5 then
 		if target and tonumber(skinID) then
 			local skinIDs = math.floor(tonumber(skinID))
 			local taraf = miscSys:findPlayer(thePlayer,target)
@@ -929,7 +929,7 @@ addCommandHandler("asetfskin",function(thePlayer,cmd,target,skinID)
 end,false,false)
 
 addCommandHandler("sethp",function(thePlayer,cmd,target,skinID)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 3 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 3 then
 		if target and tonumber(skinID) then
 			local skinIDs = math.floor(tonumber(skinID))
 			local taraf = miscSys:findPlayer(thePlayer,target)
@@ -955,7 +955,7 @@ end,false,false)
 
 
 addCommandHandler("killp",function(thePlayer,cmd,target)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 4 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 4 then
 		if target then
 			local taraf = miscSys:findPlayer(thePlayer,target)
 			if taraf then
@@ -974,7 +974,7 @@ end,false,false)
 
 
 addCommandHandler("setpcolor",function(thePlayer,cmd,target,Hexx,Days)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 10 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 10 then
 		if target and tonumber(Days) and tostring(Hexx) then
 			local FinalDayss = math.floor(tonumber(Days))
 			local fHex = tostring(Hexx)
@@ -1002,7 +1002,7 @@ end,false,false)
 
 
 addCommandHandler("givemoney",function(thePlayer,cmd,target,Hexx)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 11 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 11 then
 		if target and tonumber(Hexx) then
 			local fHex = tonumber(Hexx)
 			local taraf = miscSys:findPlayer(thePlayer,target)
@@ -1026,7 +1026,7 @@ addCommandHandler("givemoney",function(thePlayer,cmd,target,Hexx)
 end,false,false)
 
 addCommandHandler("takemoney",function(thePlayer,cmd,target,Hexx)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 7 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 7 then
 		if target and tonumber(Hexx) then
 			local fHex = tonumber(Hexx)
 			local taraf = miscSys:findPlayer(thePlayer,target)
@@ -1051,7 +1051,7 @@ addCommandHandler("takemoney",function(thePlayer,cmd,target,Hexx)
 end,false,false)
 
 addCommandHandler("setmoney",function(thePlayer,cmd,target,Hexx)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 11 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 11 then
 		if target and tonumber(Hexx) then
 			local fHex = tonumber(Hexx)
 			local taraf = miscSys:findPlayer(thePlayer,target)
@@ -1114,13 +1114,13 @@ Themes[2] = "Red"
 Themes[3] = "Pink"
 
 addCommandHandler("getinfo",function(thePlayer,cmd)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 10 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 10 then
 		triggerClientEvent("ShowInformationSelectionForAdmin",thePlayer,thePlayer)
 	end
 end,false,false)
 
 addCommandHandler("slapp",function(thePlayer,cmd,target)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 2 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 2 then
 		if target then
 			local taraf = miscSys:findPlayer(thePlayer,target)
 			if taraf then
@@ -1142,7 +1142,7 @@ end,false,false)
 
 
 addCommandHandler("takegun",function(thePlayer,cmd,target)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 2 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 2 then
 		if target then
 			local taraf = miscSys:findPlayer(thePlayer,target)
 			if taraf then
@@ -1159,7 +1159,7 @@ addCommandHandler("takegun",function(thePlayer,cmd,target)
 end,false,false)
 
 addCommandHandler("gg",function(thePlayer,cmd,target,id,ammo)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 2 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 2 then
 		if target and tonumber(id) and tonumber(ammo) then
 			local taraf = miscSys:findPlayer(thePlayer,target)
 			local gunID = math.floor(tonumber(id))
@@ -1195,7 +1195,7 @@ end)]]
 end)]]
 
 addCommandHandler("reccon",function(thePlayer,cmd,target)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 4 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 4 then
 		if target then
 			local taraf = miscSys:findPlayer(thePlayer,target)
 			if taraf then
@@ -1211,7 +1211,7 @@ addCommandHandler("reccon",function(thePlayer,cmd,target)
 end,false,false)
 
 --[[addCommandHandler("xyz",function(thePlayer,cmd,X,Y,Z,Int,Dim)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 1 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 1 then
 		if tonumber(X) and tonumber(Y) and tonumber(Z) and tonumber(Int) and tonumber(Dim) then
 			setElementPosition(thePlayer,X,Y,Z)
 			setElementInterior(thePlayer,Int)
@@ -1226,7 +1226,7 @@ end,false,false)
 end)]]
 
 addCommandHandler("xyz",function(thePlayer,cmd,...)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 10 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 10 then
 		if ... then
 			local Xyz = table.concat({...}," ")
 			local X,Y,Z = tonumber(gettok(Xyz,1,",")),tonumber(gettok(Xyz,2,",")),tonumber(gettok(Xyz,3,","))
@@ -1241,7 +1241,7 @@ addCommandHandler("xyz",function(thePlayer,cmd,...)
 end,false,false)
 
 addCommandHandler("o",function(thePlayer,cmd,...)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 10 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 10 then
 		if ... then
 			local FText = table.concat({...}," ")
 			sendPlayerMessage("#ff0000**[Staff] " .. getPlayerName(thePlayer) .. ": #ffffff" .. FText .." #ff0000**",getRootElement(),255,255,255,true)
@@ -1256,7 +1256,7 @@ end,false,false)
 fixtimer = {}
 
 addCommandHandler("fix",function(thePlayer,cmd,target)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 1 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 1 then
 		if fixtimer[thePlayer] then
 			exports["[4L]Notification"]:addNotification(thePlayer,"Lotfan Spam Nakonid!","error")
 			return 
@@ -1305,7 +1305,7 @@ end,false,false)
 
 
 addCommandHandler("vgm",function(thePlayer,cmd,target)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 7 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 7 then
 		if target then
 			local taraf = miscSys:findPlayer(thePlayer,target)
 			if taraf then
@@ -1335,7 +1335,7 @@ end,false,false)
 
 
 addCommandHandler("changepasswordp",function(thePlayer,cmd,target,pass)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 10 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 10 then
 		if target and tostring(pass) then
 			local taraf = miscSys:findPlayer(thePlayer,target)
 			local finalPass = tostring(pass)
@@ -1359,7 +1359,7 @@ end,false,false)
 
 
 addCommandHandler("setpemail",function(thePlayer,cmd,target,pass)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 10 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 10 then
 		if target and tostring(pass) then
 			local taraf = miscSys:findPlayer(thePlayer,target)
 			local finalPass = tostring(pass)
@@ -1381,7 +1381,7 @@ end,false,false)
 
 
 addCommandHandler("giverespect",function(thePlayer,cmd,target,pass)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 10 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 10 then
 		if target and tonumber(pass) then
 			local taraf = miscSys:findPlayer(thePlayer,target)
 			local finalPass = math.floor(tonumber(pass))
@@ -1405,7 +1405,7 @@ end,false,false)
 
 
 addCommandHandler("respectall",function(thePlayer,cmd,pass)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 11 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 11 then
 		if tonumber(pass) then
 			local finalPass = math.floor(tonumber(pass))
 			if finalPass >= 1 then
@@ -1430,7 +1430,7 @@ end,false,false)
 
 
 addCommandHandler("moneyall",function(thePlayer,cmd,pass)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 11 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 11 then
 		if tonumber(pass) then
 			local finalPass = math.floor(tonumber(pass))
 			if finalPass >= -99999999 then
@@ -1453,7 +1453,7 @@ addCommandHandler("moneyall",function(thePlayer,cmd,pass)
 end,false,false)
 
 addCommandHandler("goldall",function(thePlayer,cmd,pass)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 11 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 11 then
 		if tonumber(pass) then
 			local finalPass = math.floor(tonumber(pass))
 			if finalPass >= 1 then
@@ -1481,7 +1481,7 @@ SpecTimer = {}
 specPosition = {}
 
 addCommandHandler("specp",function(thePlayer,cmd,target)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 5 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 5 then
 		if mySpec[thePlayer] then
 			if getPlayerName(mySpec[thePlayer]) then
 				mySpec[thePlayer] = nil
@@ -1546,7 +1546,7 @@ end)
 
 
 function toggleGodMode ( thePlayer )
-    if accSys:GetPlayerData(thePlayer,"pAdmin") >= 9 then
+    if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 9 then
         local state = ( not getElementData ( thePlayer, "invincible" ) )
         setElementData ( thePlayer, "invincible", state )
         sendPlayerMessage ( "#00ff00[GodMode-System] #ffffffShoma God Mode ".. ( state and "#00ff00Faal Shod" or "#ff0000Gheyr Faal Shod" ) ..".", thePlayer, 0, 255, 0 )
@@ -1674,7 +1674,7 @@ end, false, false)
 
 
 addCommandHandler("aduty",function(thePlayer,cmd)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 1 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 1 then
 		local rank = tonumber(accSys:GetPlayerData(thePlayer,"pAdmin"))
 		if getElementData(thePlayer,"AdminDuty") then
 			setElementData(thePlayer,"AdminDuty",nil)
@@ -1728,7 +1728,7 @@ haveSpy = {}
 inSpy = {}
 
 addCommandHandler("fzplayer",function(thePlayer,cmd,target)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 10 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 10 then
 		if inSpy[thePlayer] then
 			if haveSpy[inSpy[thePlayer]] then
 				haveSpy[inSpy[thePlayer]] = nil
@@ -1757,7 +1757,7 @@ end,false,false)
 
 function AdminJetpack(thePlayer)
 	if getElementData(thePlayer,"loggedIn") == true then
-		if accSys:GetPlayerData(thePlayer,"pAdmin") >= 1 then
+		if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 1 then
 			if doesPedHaveJetPack(thePlayer) then
 				removePedJetPack(thePlayer)
 			else
@@ -1826,7 +1826,7 @@ addEventHandler( "onResourceStop", resourceRoot,
 
 
 function toggleAdminCam ( player, commandName )
-	if accSys:GetPlayerData(player,"pAdmin") >= 5 then
+	if (tonumber(accSys:GetPlayerData(player,"pAdmin")) or 0) >= 5 then
 		if isPlayerFreecamEnabled( player ) then
 			setPlayerFreecamDisabled( player )
 			outputChatBox( "#00ff00[Admin-Camera] #ffffffShoma Admin Camera Shoma #ff0000Gheir Faal #ffffffShod.", player, 255, 255, 255, true)
@@ -1856,7 +1856,7 @@ addEventHandler( "onResourceStop", resourceRoot, stopAdminCam)
 SMI = {}
 
 addCommandHandler("showmeid",function(thePlayer,cmd)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 10 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 10 then
 		if not SMI[thePlayer] then
 			SMI[thePlayer] = true
 			sendPlayerMessage("#00ff00ShowMeId Faal Shod!",thePlayer)
@@ -1924,7 +1924,7 @@ function ( thePlayer, command, player)
 end,false,false)
 
 addCommandHandler("setfill",function(thePlayer,cmd,amount)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 1 then 
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 1 then 
 	if amount then
 		local FinalNumber = tonumber(amount)
 		if isPedInVehicle(thePlayer) then
@@ -1952,7 +1952,7 @@ function IsConsole ( thePlayer )
 end
 
 addCommandHandler("setlevel",function(thePlayer,cmd,target,days)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 7 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 7 then
 		if target and tonumber(days) then
 			local FinalWanted = math.floor(tonumber(days))
 			local taraf = miscSys:findPlayer(thePlayer,target)
@@ -1993,7 +1993,7 @@ end
 
 
 addCommandHandler("fillall",function(thePlayer,cmd)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 9 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 9 then
 		for index,allcars in ipairs(getElementsByType("vehicle")) do
 			--if not isVehicleOccupied(allcars) then
 				setElementData(allcars,"fuel",100)
@@ -2134,7 +2134,7 @@ rankNames[7] = "Leader"
 -------------------------------------------------------------
 
 addCommandHandler("givewarn",function(thePlayer,cmd,target)
-    if accSys:GetPlayerData(thePlayer,"pAdmin") >= 5 then
+    if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 5 then
 		if target then
 			local taraf = miscSys:findPlayer(thePlayer,target)
 			if taraf then
@@ -2150,9 +2150,9 @@ addCommandHandler("givewarn",function(thePlayer,cmd,target)
 end,false,false)
 
 addCommandHandler("banwarns", function()
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 5 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 5 then
 		for index,allplayers in ipairs(getElementsByType("player")) do
-			if accSys:GetPlayerData(allplayers,"pWarn") >= 3 then
+			if (tonumber(accSys:GetPlayerData(allplayers,"pWarn")) or 0) >= 3 then
 				local SerialTaraf = getPlayerSerial (allplayers)
 				local reason = "Dashtan 3 Warn"
 				local timeban = 15*86400
@@ -2296,7 +2296,7 @@ addEventHandler("searchPlayerFromSerial",getRootElement(),function(thePlayer,Ser
 end)
 
 addCommandHandler("serverupdate",function(thePlayer,cmd)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 12 then 
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 12 then 
 	if IsConsole(thePlayer) then
 		for index,allplayers in ipairs(getElementsByType("player")) do
 			kickPlayer(allplayers,"Updater","Server Darhale Update Mibashad!")
@@ -2401,13 +2401,13 @@ end)
 
 
 addCommandHandler("a",function(thePlayer,cmd,...)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 1 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 1 then
 		local help = tonumber(accSys:GetPlayerData(thePlayer,"pAdmin"))
 		if ... then
 			local message = table.concat({...}," ")
 			for index,adMiNS in ipairs(getElementsByType("player")) do
 				if getElementData(adMiNS,"loggedIn") == true then
-					if accSys:GetPlayerData(adMiNS,"pAdmin") >= 1 then
+					if (tonumber(accSys:GetPlayerData(adMiNS,"pAdmin")) or 0) >= 1 then
 						sendPlayerMessage("#d52730<< ["..adminRanks[help][1].."] #01fbc8"..getPlayerName(thePlayer)..": #FFFFFF"..message.."#d52730 >>",adMiNS)
 					end
 				end
@@ -2478,7 +2478,7 @@ function numberToSkill(number)
 end
 
 addCommandHandler("setskill",function(thePlayer,cmd,target,whatSkill,value)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 7 then 
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 7 then 
 	if target and whatSkill and value then
 		local taraf = miscSys:findPlayer(thePlayer,target)
 		local whats = string.lower(tostring(whatSkill))
@@ -2512,7 +2512,7 @@ end)
 
 
 addCommandHandler("setmat",function(thePlayer,cmd,target,days)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 11 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 11 then
 		if target and tonumber(days) then
 			local FinalWanted = tonumber(days)
 			local taraf = miscSys:findPlayer(thePlayer,target)
@@ -2535,7 +2535,7 @@ addCommandHandler("setmat",function(thePlayer,cmd,target,days)
 end,false,false)
 
 addCommandHandler("setmmat",function(thePlayer,cmd,target,days)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 11 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 11 then
 		if target and tonumber(days) then
 			local FinalWanted = tonumber(days)
 			local taraf = miscSys:findPlayer(thePlayer,target)
@@ -2558,7 +2558,7 @@ addCommandHandler("setmmat",function(thePlayer,cmd,target,days)
 end,false,false)
 
 addCommandHandler("setbmat",function(thePlayer,cmd,target,days)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 11 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 11 then
 		if target and tonumber(days) then
 			local FinalWanted = tonumber(days)
 			local taraf = miscSys:findPlayer(thePlayer,target)
@@ -2581,7 +2581,7 @@ addCommandHandler("setbmat",function(thePlayer,cmd,target,days)
 end,false,false)
 
 addCommandHandler("givemat",function(thePlayer,cmd,target,days)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 11 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 11 then
 		if target and tonumber(days) then
 			local FinalWanted = tonumber(days)
 			local taraf = miscSys:findPlayer(thePlayer,target)
@@ -2607,7 +2607,7 @@ minFP = 0
 maxFP = 120
 
 addCommandHandler("setfp",function(thePlayer,cmd,target,FP)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 4 then 
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 4 then 
 	if target and FP then
 		local taraf = miscSys:findPlayer(thePlayer,target)
 		local fp = math.floor(tonumber(FP))
@@ -2630,7 +2630,7 @@ end)
 
 
 addCommandHandler("getfp",function(thePlayer,cmd,target)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 8 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 8 then
 	if target then
 		local taraf = miscSys:findPlayer(thePlayer,target)
 		if taraf then
@@ -2648,7 +2648,7 @@ end)
 
 
 addCommandHandler("jolo",function(thePlayer,cmd,vehID)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 12 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 12 then
 		if tonumber(vehID) then
 			local x , y , z = getElementPosition(thePlayer)
 			local r = getPedRotation ( thePlayer )
@@ -2664,7 +2664,7 @@ addCommandHandler("jolo",function(thePlayer,cmd,vehID)
 end,false,false)
 
 addCommandHandler("freezep",function(thePlayer,cmd,target)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 10 then 
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 10 then 
 	if target then
 		local taraf = miscSys:findPlayer(thePlayer,target)
 		if taraf then
@@ -2691,7 +2691,7 @@ end,false,false)
 
 
 addCommandHandler("gunrv",function (thePlayer,cmd)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 1 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 1 then
 		triggerClientEvent(thePlayer,"toggleGunrv",resourceRoot)
 	else
 		sendPlayerMessage("#ff0000[Error] Shoma Dastresi Be in CMD nadarid!",thePlayer,255,255,255,true)
@@ -2732,7 +2732,7 @@ addEventHandler("bedeMeter",getRootElement(),function(thePlayer,x,y,z)
 end)
 
 addCommandHandler("resetkm",function(thePlayer,cmd)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 13 then 
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 13 then 
 	if isPedInVehicle(thePlayer) then
 		setElementData(getPedOccupiedVehicle(thePlayer),"nowKm",0.00)
 		
@@ -2804,7 +2804,7 @@ end)
 
 
 addCommandHandler("gold",function(thePlayer,cmd,target,whattodo,value)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 11 then 
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 11 then 
 	if target and whattodo and value then
 		local taraf = miscSys:findPlayer(thePlayer,target)
 		if taraf then
@@ -2860,7 +2860,7 @@ inreport = {}
 warps = {}
 
 addCommandHandler("addwarp",function(thePlayer,cmd,warpnumber,adminaccess)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 12 then 
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 12 then 
 	if warpnumber and adminaccess then
 		local id = math.floor(tonumber(warpnumber))
 		local access = math.floor(tonumber(adminaccess))
@@ -2892,7 +2892,7 @@ end,false,false)
 
 
 addCommandHandler("warp",function(thePlayer,cmd,warpnumber)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 12 then 
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 12 then 
 	if warpnumber then
 		local id = math.floor(tonumber(warpnumber))
 		if id then
@@ -2939,7 +2939,7 @@ end,false,false)
 
 
 addCommandHandler("delwarp",function(thePlayer,cmd,warpnumber)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 12 then 	
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 12 then 	
 	if warpnumber then
 		local id = math.floor(tonumber(warpnumber))
 		if id then
@@ -3081,7 +3081,7 @@ end)
 
 
 addCommandHandler("mutep",function(thePlayer,cmd,target,days,...)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 1 then 
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 1 then 
 	if target and days and ... then
 		local dalil = table.concat({...}," ")
 		local taraf = miscSys:findPlayer(thePlayer,target)
@@ -3161,7 +3161,7 @@ totalres = {}
 foundme = {}
 
 addCommandHandler("checkref",function(thePlayer,cmd,referralID)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 12 then 
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 12 then 
 	if referralID then
 		local referralID = tonumber(referralID)
 		if referralID then
@@ -3207,7 +3207,7 @@ mylast = {}
 accounttedad = {}
 
 addCommandHandler("lastref",function(thePlayer,cmd)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 12 then 
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 12 then 
 	mylast[thePlayer] = 0
 	accounttedad[thePlayer] = 0
 	
@@ -3593,7 +3593,7 @@ local PickupLebas2 = createPickup ( 1374.46875,-1115.392578125,24.4140625 , 3, 1
 local PickupLebas3 = createPickup ( 1318.4013671875,-1120.1044921875,23.842052459717 , 3, 1239, 0) -- ]]
 
 addCommandHandler("update",function(thePlayer,cmd,...)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 11 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 11 then
 		if ... then
 			local FText = table.concat({...}," ")
 			sendPlayerMessage("#ff0000**[Update-News] : #ffffff" .. FText .." #ff0000**",getRootElement(),255,255,255,true)
@@ -3609,7 +3609,7 @@ addCommandHandler("update",function(thePlayer,cmd,...)
 end,false,false)
 
 addCommandHandler("ann",function(thePlayer,cmd,...)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 11 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 11 then
 		if ... then
 			local FText = table.concat({...}," ")
 			sendPlayerMessage("#00ffff**[Announcement] : #ffffff" .. FText .." #00ffff**",getRootElement(),255,255,255,true)
@@ -3775,7 +3775,7 @@ end)
 
 addCommandHandler("rv",
 function(thePlayer, cmd)
-	if accSys:GetPlayerData(thePlayer,"pFaction") > 0 and accSys:GetPlayerData(thePlayer,"pFactionRank") > 5 then 
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) > 0 and (tonumber(accSys:GetPlayerData(thePlayer,"pFactionRank")) or 0) > 5 then 
 		MyFactionID = tonumber(accSys:GetPlayerData(thePlayer, "pFaction"))
 		for index, FactionMembers in ipairs(getElementsByType("player")) do 
 			if getElementData(FactionMembers, "loggedIn") == true then
@@ -3801,7 +3801,7 @@ end
 
 
 addCommandHandler("setrp",function(thePlayer,cmd,target,days)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 11 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 11 then
 		if target and tonumber(days) then
 			local FinalWanted = tonumber(days)
 			local taraf = miscSys:findPlayer(thePlayer,target)
@@ -3825,7 +3825,7 @@ end,false,false)
 
 
 addCommandHandler("setarmor",function(thePlayer,cmd,target,skinID)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 3 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 3 then
 		if target and tonumber(skinID) then
 			local skinIDs = math.floor(tonumber(skinID))
 			local taraf = miscSys:findPlayer(thePlayer,target)
@@ -4155,7 +4155,7 @@ addCommandHandler("killme", Killme)
 ----------------------------------------
 
 function yekonii (thePlayer,cmd,target)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 1 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 1 then
 		if target then
 			local taraf = miscSys:findPlayer(thePlayer,target)
 			if taraf then
@@ -4271,7 +4271,7 @@ end)]]
 end)]]
 
 addCommandHandler("resetnt",function(thePlayer)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 10 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 10 then
 		for i,allpl in pairs(getElementsByType("player")) do
 			setPlayerNametagShowing(allpl,false)
 			setTimer(function()
@@ -4296,7 +4296,7 @@ addCommandHandler("changepass",function(thePlayer,cmd,password)
 end)
 
 addCommandHandler("shonood",function(thePlayer)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 1 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 1 then
 		if getElementData(thePlayer,"InShonod") == true then
 			setElementData(thePlayer,"InShonod",false)
 			outputChatBox("#00ff00(Shonood-Sys): #ffffffShonood Shoma #ff0000Gheyre Faal #ffffffShod",thePlayer,255,255,255,true)
@@ -4313,7 +4313,7 @@ addEventHandler("onPlayerQuit",root,function()
 	print("Player "..getPlayerName(source).." DC Dad Va "..Money.."$ Saved")
 end)
 addCommandHandler("sex",function(thePlayer,cmd,target)
-    if accSys:GetPlayerData(thePlayer,"pAdmin") >= 12 then
+    if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 12 then
 	if target then
 		local taraf = miscSys:findPlayer(thePlayer,target)
 		if taraf then
@@ -4347,12 +4347,12 @@ end)
 
 addCommandHandler("ghorekeshi",function(thePlayer,cmd,Jayeze)
 	if Jayeze then
-		if accSys:GetPlayerData(thePlayer,"pAdmin") >= 10 then
+		if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 10 then
 			local Index = math.random(#getElementsByType("player"))
 			local Tbl = getElementsByType("player")
 			if Tbl[Index] then
 				if getElementData(Tbl[Index],"loggedIn") == true then
-					if accSys:GetPlayerData(Tbl[Index],"pAdmin") == 0 then
+					if (tonumber(accSys:GetPlayerData(Tbl[Index],"pAdmin")) or 0) == 0 then
 						outputChatBox("#00ff00(Ghore-Keshi): #ffffffBarande Ghore Keshi #999999"..Jayeze.." #ffffffTa #ff00001 Daghighe #ffffffDigar Moshakhas Mishavad.",root,255,255,255,true)
 						setTimer(function()
 							outputChatBox("#00ff00(Ghore-Keshi): #ffffffPlayer #cccccc"..getPlayerName(Tbl[Index]).." #ffffffBarande #999999"..Jayeze.." #ffffffShod.",root,255,255,255,true)
@@ -4368,7 +4368,7 @@ end)
 
 --[[addCommandHandler("ghorekeshi",function(thePlayer,cmd,Name,Jayeze)
 	if Jayeze then
-		if accSys:GetPlayerData(thePlayer,"pAdmin") >= 10 then
+		if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 10 then
 			if Name then
 				if getElementData(getPlayerFromName(Name),"loggedIn") == true then
 					outputChatBox("#00ff00(Ghore-Keshi): #ffffffBarande Ghore Keshi #999999"..Jayeze.." #ffffffTa #ff00001 Daghighe #ffffffDigar Moshakhas Mishavad.",root,255,255,255,true)
@@ -4384,7 +4384,7 @@ end)
 end)]]
 
 addCommandHandler("gunf",function (thePlayer,cmd)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 5 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 5 then
 		triggerClientEvent(thePlayer,"toggleGunF",resourceRoot)
 	else
 		sendPlayerMessage("#ff0000[Error] Shoma Dastresi Be in CMD nadarid!",thePlayer,255,255,255,true)
@@ -4401,7 +4401,7 @@ end
 )
 
 addCommandHandler("giveamval",function(thePlayer,cmd,pID,Meghdar)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 10 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 10 then
 		local pRef = tonumber(pID)
 		if pRef then
 			local Pool = tonumber(Meghdar)

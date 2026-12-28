@@ -1,0 +1,35 @@
+name: Prepare TORONTO VPS branch
+
+on:
+  push:
+    branches:
+      - toronto-vps-prep
+    paths:
+      - ".github/workflows/toronto-vps.yml"
+      - ".github/scripts/prepare_toronto.py"
+
+permissions:
+  contents: write
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout working branch
+        uses: actions/checkout@v4
+        with:
+          ref: toronto-vps-prep
+          fetch-depth: 0
+      - name: Run conservative resource migration
+        run: python3 .github/scripts/prepare_toronto.py
+      - name: Commit migration and report
+        run: |
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Prepare TORONTO resources for VPS"
+            git push origin toronto-vps-prep
+          else
+            echo "No migration changes to commit."
+          fi

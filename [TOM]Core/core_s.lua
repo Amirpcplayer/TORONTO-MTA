@@ -650,95 +650,114 @@ end
 
 
 function SpawnThatPlayer(thePlayer)
-	if (tonumber(accSys:GetPlayerData(thePlayer,"pJail")) or 0) >= 1 then
+	if not isElement(thePlayer) or getElementType(thePlayer) ~= "player" then return false end
+
+	local function spawnAt(x, y, z, rotation, skin, interior, dimension)
+		local px, py, pz = tonumber(x), tonumber(y), tonumber(z)
+		local model = tonumber(skin) or 0
+		if not px or not py or not pz then return false end
+		if model < 0 or model > 312 then model = 0 end
+		local ok = spawnPlayer(thePlayer, px, py, pz, tonumber(rotation) or 0,
+			model, tonumber(interior) or 0, tonumber(dimension) or 0)
+		if not ok then
+			outputDebugString("[Core] spawnPlayer failed for "..getPlayerName(thePlayer)
+				.." at "..tostring(px)..","..tostring(py)..","..tostring(pz)
+				.." (skin "..tostring(model)..")", 2)
+		end
+		return ok == true
+	end
+
+	if (tonumber(accSys:GetPlayerData(thePlayer, "pJail")) or 0) >= 1 then
 		tempSpawnJail(thePlayer)
-		return
+		return true
 	end
-	if (tonumber(accSys:GetPlayerData(thePlayer,"pCS")) or 0) >= 1 then
-		spawnPlayer(thePlayer,math.random(653,660),788,-30.2)
-		setElementDimension(thePlayer,5)
-		setElementInterior(thePlayer,0)
-		setCameraTarget(thePlayer,thePlayer)
-		setElementModel(thePlayer,210)
-		return
+
+	if (tonumber(accSys:GetPlayerData(thePlayer, "pCS")) or 0) >= 1 then
+		if spawnAt(math.random(653, 660), 788, -30.2, 0, 210, 0, 5) then
+			setElementModel(thePlayer, 210)
+			setElementAlpha(thePlayer, 255)
+			fadeCamera(thePlayer, true, 0.5)
+			setCameraTarget(thePlayer, thePlayer)
+			return true
+		end
+		outputDebugString("[Core] Community-service spawn failed for "..getPlayerName(thePlayer), 2)
+		return false
 	end
-	if getElementDimension(thePlayer) ~= 65000 then
-		local mySpawn = tonumber(accSys:GetPlayerData(thePlayer,"pSpawn")) or 0
-		local spawnSkin = getSpawnSkin(thePlayer)
-		spawned[thePlayer] = false
-		if mySpawn == 0 then
-			local randomX = math.random(1186,1189)
-			local x,y,z = randomX,-1323.845703125,13.559085845947
-			spawnPlayer(thePlayer,x,y,z,270,spawnSkin,0,0)
-			setElementRotation(thePlayer,0,0,270,"default",true)
-			setElementInterior(thePlayer,0)
-			setElementDimension(thePlayer,0)
-			setElementAlpha(thePlayer,255)
-			fadeCamera(thePlayer,true,0.5)
-			spawned[thePlayer] = true
-		elseif mySpawn == 2 then
-			if tonumber(accSys:GetPlayerData(thePlayer,"pRented")) == 5 then
-				spawnPlayer(thePlayer,2227.4375,-1150.384765625,1025.796875,0,spawnSkin,15,0)
-				setElementInterior ( thePlayer, 15 )
-				setElementDimension ( thePlayer, 0 )
-				setElementAlpha(thePlayer,255)
-				fadeCamera(thePlayer,true,0.5)
-				spawned[thePlayer] = true
-			else
-				local MyHouseID = tonumber(accSys:GetPlayerData(thePlayer,"pHouse"))
-				local query = dbQuery(accSys:getMySQLC(), "SELECT * FROM houses;" )
-				local result, numrows = dbPoll(query, 500)
-				if (result and numrows > 0) then
-					for index, row in pairs(result) do
-						if tostring(row["OWNER"]) == getPlayerName(thePlayer) or tonumber(accSys:GetPlayerData(thePlayer,"pRented")) == tonumber(row["ID"]) then
-							local id = row['ID']
-							local int, x, y, z = row['INTERIOR'], row['INTX'], row['INTY'], row['INTZ']
-							spawnPlayer(thePlayer,x,y,z,0,spawnSkin,tonumber(int) or 0,tonumber(id) or 0)
-							setElementInterior ( thePlayer, int )
-							setElementDimension ( thePlayer, id )
-							setElementAlpha(thePlayer,255)
-							fadeCamera(thePlayer,true,0.5)
+
+	-- A stale staging dimension must never keep the player in the sky.
+	if getElementDimension(thePlayer) == 65000 then
+		setElementDimension(thePlayer, 0)
+		setElementInterior(thePlayer, 0)
+	end
+
+	local mySpawn = tonumber(accSys:GetPlayerData(thePlayer, "pSpawn")) or 0
+	local spawnSkin = getSpawnSkin(thePlayer)
+	local didSpawn = false
+	spawned[thePlayer] = false
+	setElementData(thePlayer, "house:in", false, false)
+
+	if mySpawn == 0 then
+		didSpawn = spawnAt(math.random(1186, 1189), -1323.845703125, 13.559085845947, 270, spawnSkin, 0, 0)
+		if didSpawn then setElementRotation(thePlayer, 0, 0, 270, "default", true) end
+
+	elseif mySpawn == 2 then
+		if tonumber(accSys:GetPlayerData(thePlayer, "pRented")) == 5 then
+			didSpawn = spawnAt(2227.4375, -1150.384765625, 1025.796875, 0, spawnSkin, 15, 0)
+		else
+			local query = dbQuery(accSys:getMySQLC(), "SELECT * FROM houses")
+			local result = query and dbPoll(query, 500) or nil
+			if result then
+				for _, row in ipairs(result) do
+					local houseID = tonumber(row["ID"])
+					local isOwner = tostring(row["OWNER"]) == getPlayerName(thePlayer)
+					local isRenter = houseID and tonumber(accSys:GetPlayerData(thePlayer, "pRented")) == houseID
+					if houseID and (isOwner or isRenter) then
+						local interior = tonumber(row["INTERIOR"]) or 0
+						didSpawn = spawnAt(row["INTX"], row["INTY"], row["INTZ"], 0, spawnSkin, interior, houseID)
+						if didSpawn then
 							setElementData(thePlayer, "house:in", true)
-							spawned[thePlayer] = true
+							break
 						end
 					end
 				end
-				dbFree(query)
 			end
-		elseif mySpawn == 1 then -- factions
-			local faction = tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0
-			if FactionLocations[faction] then
-				spawnPlayer(thePlayer,FactionLocations[faction][1],FactionLocations[faction][2],FactionLocations[faction][3],
-					FactionLocations[faction][4],spawnSkin,FactionLocations[faction][6],FactionLocations[faction][5])
-				setElementRotation(thePlayer,0,0,FactionLocations[faction][4],"default",true)
-				setElementInterior(thePlayer,FactionLocations[faction][6])
-				setElementDimension(thePlayer,FactionLocations[faction][5])
-				setElementAlpha(thePlayer,255)
-				fadeCamera(thePlayer,true,0.5)
-				spawned[thePlayer] = true
-			end
+			if query then dbFree(query) end
 		end
-		if spawned[thePlayer] == false then
-			local randomX = math.random(1516,1522)
-			local x,y,z = 1284.7275390625,-1329.3115234375,13.545751571655
-			spawnPlayer(thePlayer,x,y,z,90,spawnSkin,0,0)
-			setElementRotation(thePlayer,0,0,90,"default",true)
-			setElementInterior(thePlayer,0)
-			setElementDimension(thePlayer,0)
-			setElementAlpha(thePlayer,255)
-			fadeCamera(thePlayer,true,0.5)
-			accSys:SetPlayerData(thePlayer,"pSpawn",0)
-			spawned[thePlayer] = true
-		end
-		
-		-- Skin is passed to spawnPlayer above, preventing a visible default-skin flash.
-		
-		setCameraTarget(thePlayer,thePlayer)
-		
-		if tonumber(accSys:GetPlayerData(thePlayer,"pActive")) == 0 then
-			--sendPlayerMessage("#FF0000[Activation]:#FFFFFF Lotfan Accounte Khod ra Ba Dastoore #00FF00/active#FFFFFF Active Konid!",thePlayer)
+
+	elseif mySpawn == 1 then
+		local faction = tonumber(accSys:GetPlayerData(thePlayer, "pFaction")) or 0
+		local location = FactionLocations[faction]
+		if location then
+			didSpawn = spawnAt(location[1], location[2], location[3], location[4], spawnSkin, location[6], location[5])
+			if didSpawn then setElementRotation(thePlayer, 0, 0, location[4], "default", true) end
 		end
 	end
+
+	if not didSpawn then
+		-- Invalid saved house/faction data falls back to the civilian spawn.
+		didSpawn = spawnAt(1284.7275390625, -1329.3115234375, 13.545751571655, 90, spawnSkin, 0, 0)
+		if didSpawn then
+			setElementRotation(thePlayer, 0, 0, 90, "default", true)
+			accSys:SetPlayerData(thePlayer, "pSpawn", 0)
+		end
+	end
+
+	if not didSpawn then
+		-- Last-resort GTA spawn with a guaranteed valid skin.
+		didSpawn = spawnAt(1959.55, -1714.46, 10, 0, 0, 0, 0)
+	end
+
+	if not didSpawn then
+		outputDebugString("[Core] CRITICAL: all spawn attempts failed for "..getPlayerName(thePlayer), 1)
+		return false
+	end
+
+	setElementAlpha(thePlayer, 255)
+	setElementFrozen(thePlayer, false)
+	fadeCamera(thePlayer, true, 0.5)
+	setCameraTarget(thePlayer, thePlayer)
+	spawned[thePlayer] = true
+	return true
 end
 
 function doSleep(thePlayer)

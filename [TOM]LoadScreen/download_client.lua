@@ -7,6 +7,9 @@ local downloadedBytes, totalBytes = 0, 0
 local downloadSpeed = 0
 local lastBytes, lastSampleTick = 0, 0
 local hideAt = 0
+local testMode = false
+local testLastBytes = 0
+local testLastSampleTick = 0
 
 local function refreshResolution()
     screenW, screenH = guiGetScreenSize()
@@ -23,6 +26,45 @@ end
 local function formatMB(bytes)
     return string.format("%.2f MB", math.max(0, bytes or 0) / 1048576)
 end
+
+-- Developer-only visual test: the server streams real payload bytes to this client.
+addEvent("toronto:testDownloadStart", true)
+addEventHandler("toronto:testDownloadStart", resourceRoot, function(total)
+	testMode = true
+	visible = true
+	hideAt = 0
+	downloadedBytes = 0
+	totalBytes = tonumber(total) or (20 * 1024 * 1024)
+	downloadSpeed = 0
+	testLastBytes = 0
+	testLastSampleTick = getTickCount()
+	lastBytes = 0
+	lastSampleTick = testLastSampleTick
+	showDownloadUI()
+end)
+
+addEvent("toronto:testDownloadChunk", true)
+addEventHandler("toronto:testDownloadChunk", resourceRoot, function(payload)
+	if not testMode or type(payload) ~= "string" then return end
+	local now = getTickCount()
+	downloadedBytes = math.min(totalBytes, downloadedBytes + #payload)
+	local elapsed = now - testLastSampleTick
+	if elapsed >= 250 then
+		local instant = math.max(0, downloadedBytes - testLastBytes) / (elapsed / 1000) / 1048576
+		downloadSpeed = downloadSpeed == 0 and instant or (downloadSpeed * 0.65 + instant * 0.35)
+		testLastBytes = downloadedBytes
+		testLastSampleTick = now
+	end
+	visible = true
+end)
+
+addEvent("toronto:testDownloadComplete", true)
+addEventHandler("toronto:testDownloadComplete", resourceRoot, function()
+	if not testMode then return end
+	downloadedBytes = totalBytes
+	testMode = false
+	hideAt = getTickCount() + 1400
+end)
 
 addEventHandler("onClientTransferBoxVisibilityChange", root, function(isVisible)
     if isVisible then
@@ -105,7 +147,7 @@ addEventHandler("onClientRender", root, function()
     end
 
     dxDrawText(
-        "TORONTO Update...",
+        testMode and "TORONTO Update...  |  TEST" or "TORONTO Update...",
         0, titleY - 5 * scale, screenW, titleY + 34 * scale,
         tocolor(245, 249, 255, 255), titleScale, "default-bold",
         "center", "center", false, false, false, true

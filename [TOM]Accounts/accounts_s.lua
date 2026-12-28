@@ -38,6 +38,13 @@ addEventHandler("onResourceStart",resourceRoot,function(defaultResource)
 		if Connection then
 			joinAllowed = true
 			print("(( Database Connect Shod ))")
+
+			-- A restarted Accounts resource has no live Lua sessions. Clear stale
+			-- element data so the same connected player can authenticate again.
+			for _, onlinePlayer in ipairs(getElementsByType("player")) do
+				loggedIn[onlinePlayer] = nil
+				setElementData(onlinePlayer, "loggedIn", false)
+			end
 		else
 			joinAllowed = false
 			cancelEvent(true,"<< Database Can Not Connect >>")
@@ -237,7 +244,7 @@ function onLoginStepThree(res,user,pass,checkbox,thePlayer)
 		return
 	end
 	if pass == res[1]["pPassword"] then
-		if not getElementData(thePlayer,"loggedIn") then
+		if loggedIn[thePlayer] ~= true then
 			local dbName = res[1]["pName"]
 			local NameCheck = tostring(res[1]["pName"])
 			local ID = tonumber(res[1]["pID"])

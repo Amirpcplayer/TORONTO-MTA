@@ -139,19 +139,19 @@ function OnPlayerRegister(thePlayer,username, password, email)
 							end, getMySQLC(), "SELECT `pID` FROM `accounts` WHERE `pName`=?", username)
 						end
 					else
-						notfSys:addNotification(thePlayer,"In Email Az Ghabl Dar Server Vojood Darad!","success")
+						notfSys:addNotification(thePlayer,"In Email Az Ghabl Dar Server Vojood Darad!","error")
 					end
 				else
-					exports["[4L]Notification"]:addNotification(client, "Lotfan Email Khod Ra Vared Konid!" , 'error')
+					notfSys:addNotification(thePlayer, "Lotfan Email Khod Ra Vared Konid!" , "error")
 				end
 			else
-				exports["[4L]Notification"]:addNotification(client, "Lotfan Yek Passworde Sahih Vared Konid" , 'error')
+				notfSys:addNotification(thePlayer, "Lotfan Yek Passworde Sahih Vared Konid" , "error")
 			end
 		else
-			exports["[4L]Notification"]:addNotification(client, "Username Ra Vared Konid" , 'error')
+			notfSys:addNotification(thePlayer, "Username Ra Vared Konid" , "error")
 		end
 	else
-		exports["[4L]Notification"]:addNotification(client, "Lotfan Yek Username Sahih Vared Konid" , 'error')
+		notfSys:addNotification(thePlayer, "Lotfan Yek Username Sahih Vared Konid" , "error")
 	end
 end
 addEvent("accounts:onRegister",true)
@@ -683,3 +683,10 @@ addCommandHandler("repair",function(thePlayer,cmd,target)
 	end
 end,false,false)
 --]]
+
+addEventHandler("onResourceStop", resourceRoot, function()
+	if Connection then
+		dbDisconnect(Connection)
+		Connection = nil
+	end
+end)

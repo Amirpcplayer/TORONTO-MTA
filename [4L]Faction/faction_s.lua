@@ -156,7 +156,7 @@ function getAllLeaders()
 	leadertables = {}
 	for i,v in ipairs(getElementsByType("player")) do
 		if getElementData(v,"loggedIn") == true then
-			if tonumber(accSys:GetPlayerData(v,"pFactionRank")) >= 7 and isFactionActive((tonumber(accSys:GetPlayerData(v,"pFaction")) or 0)) then
+			if (tonumber(accSys:GetPlayerData(v,"pFactionRank")) or 0) >= 7 and isFactionActive((tonumber(accSys:GetPlayerData(v,"pFaction")) or 0)) then
 				table.insert(leadertables,{player = accSys:GetPlayerData(v,"pName"), adminlevel = tonumber(accSys:GetPlayerData(v,"pFaction"))})
 			end
 		end
@@ -622,7 +622,7 @@ function depchat(thePlayer,cmd,...)
 			if #Text <= 60 then
 				for index,allplayers in ipairs(getElementsByType("player")) do
 					if getElementData(allplayers,"loggedIn") == true then
-						if tonumber(accSys:GetPlayerData(allplayers,"pFaction")) >= 1 and tonumber(accSys:GetPlayerData(allplayers,"pFaction")) <= 4 or getElementData(allplayers,"inFZP") == true then
+						if (tonumber(accSys:GetPlayerData(allplayers,"pFaction")) or 0) >= 1 and (tonumber(accSys:GetPlayerData(allplayers,"pFaction")) or 0) <= 4 or getElementData(allplayers,"inFZP") == true then
 							sendPlayerMessage("#035ae3<<[Department] "..getPlayerName(thePlayer).." ( #ff0000"..rankNames[(tonumber(accSys:GetPlayerData(thePlayer,"pFactionRank")) or 0)].." - "..factions[fac][1].."#035ae3 ): #ffffff"..Text.."#035ae3>>",allplayers)
 						end
 					end
@@ -866,7 +866,7 @@ function sendDepartment(msg)
 	if msg and tostring(msg) then
 		for index,dp in ipairs(getElementsByType("player")) do
 			if getElementData(dp,"loggedIn") then
-				if tonumber(accSys:GetPlayerData(dp,"pFaction")) >= 1 and tonumber(accSys:GetPlayerData(dp,"pFaction")) <= 3 then
+				if (tonumber(accSys:GetPlayerData(dp,"pFaction")) or 0) >= 1 and (tonumber(accSys:GetPlayerData(dp,"pFaction")) or 0) <= 3 then
 					sendPlayerMessage("#2E8D9E<[Department]:#2E8D9E "..msg.." #4286f4>",dp)
 				end
 			end
@@ -934,7 +934,7 @@ function getOnlineCops()
 	nowcops = 0
 	for index,allcop in ipairs(getElementsByType("player")) do
 		if getElementData(allcop,"loggedIn") == true then
-			if tonumber(accSys:GetPlayerData(allcop,"pFaction")) >= 1 and tonumber(accSys:GetPlayerData(allcop,"pFaction")) <= 3 then
+			if (tonumber(accSys:GetPlayerData(allcop,"pFaction")) or 0) >= 1 and (tonumber(accSys:GetPlayerData(allcop,"pFaction")) or 0) <= 3 then
 				if dutyStatus[allcop] then
 					nowcops = nowcops + 1
 				end
@@ -1663,7 +1663,7 @@ RegisterCommand("take",function(thePlayer,cmd,target,whatToTake)
 			if taraf then
 				if finalwhat == "mat" then
 					if fac == 2 then
-						if tonumber(accSys:GetPlayerData(taraf,"pMats")) >= 1 then
+						if (tonumber(accSys:GetPlayerData(taraf,"pMats")) or 0) >= 1 then
 							accSys:SetPlayerData(taraf,"pMats",0)
 							
 							--SendDiscordMessage("[Material] haye ["..getPlayerName(taraf).."] Tavasote ["..getPlayerName(thePlayer).."] Take Shod!","take")
@@ -1677,7 +1677,7 @@ RegisterCommand("take",function(thePlayer,cmd,target,whatToTake)
 					end
 				elseif finalwhat == "drug" then
 					if fac == 2 then
-						if tonumber(accSys:GetPlayerData(taraf,"pDrugs")) >= 1 then
+						if (tonumber(accSys:GetPlayerData(taraf,"pDrugs")) or 0) >= 1 then
 							accSys:SetPlayerData(taraf,"pDrugs",0)
 							
 							--SendDiscordMessage("[Drug] haye ["..getPlayerName(taraf).."] Tavasote ["..getPlayerName(thePlayer).."] Take Shod!","take")
@@ -1700,7 +1700,7 @@ RegisterCommand("take",function(thePlayer,cmd,target,whatToTake)
 						sendPlayerMessage("#fc3600[Error]:#FFFFFF In Player Gun Nadare!",thePlayer)
 					end
 				elseif finalwhat == "mashin" then
-					if tonumber(accSys:GetPlayerData(taraf,"pCarLic")) >= 1 then
+					if (tonumber(accSys:GetPlayerData(taraf,"pCarLic")) or 0) >= 1 then
 						accSys:SetPlayerData(taraf,"pCarLic",0)
 						
 						--SendDiscordMessage("[Driving License] haye ["..getPlayerName(taraf).."] Tavasote ["..getPlayerName(thePlayer).."] Take Shod!","take")
@@ -1710,7 +1710,7 @@ RegisterCommand("take",function(thePlayer,cmd,target,whatToTake)
 						sendPlayerMessage("#fc3600[Error]:#FFFFFF In Player Govahiname Mashin Savari Nadare!",thePlayer)
 					end
 				elseif finalwhat == "motor" then
-					if tonumber(accSys:GetPlayerData(taraf,"pBikeLic")) >= 1 then
+					if (tonumber(accSys:GetPlayerData(taraf,"pBikeLic")) or 0) >= 1 then
 						accSys:SetPlayerData(taraf,"pBikeLic",0)
 						
 						--SendDiscordMessage("[Motor License] haye ["..getPlayerName(taraf).."] Tavasote ["..getPlayerName(thePlayer).."] Take Shod!","take")
@@ -1906,7 +1906,7 @@ RegisterCommand("find",function(thePlayer,cmd,target)
 		else
 			sendPlayerMessage("#CDCDCDSyntax: /find <PartofName/ID (or) cancel>",thePlayer)
 		end 
-	elseif tonumber(accSys:GetPlayerData(thePlayer,"pHelper")) >= 1 then
+	elseif (tonumber(accSys:GetPlayerData(thePlayer,"pHelper")) or 0) >= 1 then
 		if target then
 			if string.lower(tostring(target)) == "cancel" then -- Cancel Find
 				if getElementData(thePlayer,"inFind") then
@@ -1933,7 +1933,7 @@ RegisterCommand("find",function(thePlayer,cmd,target)
 			else
 				local taraf = miscSys:findPlayer(thePlayer,target)
 				if taraf then
-					if tonumber(accSys:GetPlayerData(taraf,"pLevel")) <= 5 then
+					if (tonumber(accSys:GetPlayerData(taraf,"pLevel")) or 0) <= 5 then
 						if not getElementData(thePlayer,"inFind") then
 							local nowBlip = createBlipAttachedTo(taraf,28,2,255,0,0,255,0,16383,thePlayer)
 							local nowMarker = createMarker(0,0,0,"checkpoint",1.50,90,20,85,120,thePlayer)
@@ -2891,7 +2891,7 @@ end
 
 
 addCommandHandler("ajail",function(thePlayer,cmd,target,minute,...)
-	if	tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) >= 2 then
+	if	(tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 2 then
 	if target and minute and ... then
 		local taraf = miscSys:findPlayer(thePlayer,target)
 		local minute = math.floor(tonumber(minute))
@@ -2916,7 +2916,7 @@ addCommandHandler("ajail",function(thePlayer,cmd,target,minute,...)
 end)
 
 addCommandHandler("aoffjail",function(thePlayer,cmd,pID,minute,...)
-	if	tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) >= 2 then
+	if	(tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 2 then
 		local pIDp = tonumber(pID)
 		if pIDp then
 			local minute = math.floor(tonumber(minute))
@@ -2954,7 +2954,7 @@ end)
 
 
 addCommandHandler("unjail",function(thePlayer,cmd,target)
-	if	tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) >= 5 then
+	if	(tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 5 then
 	if target then
 		local taraf = miscSys:findPlayer(thePlayer,target)
 		if taraf then
@@ -2987,7 +2987,7 @@ function UnjailPlayer(thePlayer)
 	setElementData(thePlayer,"jtime",0)
 	accSys:SetPlayerData(thePlayer,"pJail",0)
 	accSys:SetPlayerData(thePlayer,"pJailTime",0)
-	if tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) >= 1 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) >= 1 then
 	setElementModel(thePlayer,getFactionRespawnSkin(thePlayer))
 	else
 	setElementModel(thePlayer,getFactionRespawnSkin(thePlayer))
@@ -3182,7 +3182,7 @@ government[9] = true
 govlimit = false
 
 addCommandHandler("gov",function(thePlayer,cmd,...)
-	if	tonumber(accSys:GetPlayerData(thePlayer,"pFactionRank")) >= 6 then
+	if	(tonumber(accSys:GetPlayerData(thePlayer,"pFactionRank")) or 0) >= 6 then
 	local fac = tonumber(accSys:GetPlayerData(thePlayer,"pFaction"))
 	if government[fac] then
 		if ... then
@@ -3854,7 +3854,7 @@ RegisterCommand("contracts",function(thePlayer,cmd)
 		contracttable = {}
 		for i,v in ipairs(getElementsByType("player")) do
 			if getElementData(v,"loggedIn") == true then
-				if tonumber(accSys:GetPlayerData(v,"pContractValue")) >= 1 then
+				if (tonumber(accSys:GetPlayerData(v,"pContractValue")) or 0) >= 1 then
 					table.insert(contracttable,{player = v, headprize = tonumber(accSys:GetPlayerData(v,"pContractValue"))})
 				end
 			end

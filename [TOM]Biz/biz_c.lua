@@ -6,7 +6,11 @@ player = getLocalPlayer()
 streamedDisplays = {}
 
 local function bizClientDebug(message)
-	outputDebugString("[BIZ-DEBUG][CLIENT] "..tostring(message), 3)
+	message = tostring(message)
+	outputDebugString("[BIZ-DEBUG][CLIENT] "..message, 3)
+	if isElement(localPlayer) then
+		triggerServerEvent("biz:clientDebug", localPlayer, message)
+	end
 end
 
 addEventHandler("onClientResourceStart", resourceRoot, function()

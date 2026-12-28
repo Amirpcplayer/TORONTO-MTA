@@ -55,7 +55,7 @@ button:active{filter:brightness(1.2);transform:translateY(1px)}
 </div>
 <script>
 const panel=document.getElementById('panel');
-function money(value){const s=String(value??'0').trim();return '$'+(s.startsWith('$')?s.slice(1):s)}
+function money(value){const s=String(value===undefined||value===null?'0':value).trim();return '$'+(s.startsWith('$')?s.slice(1):s)}
 function showBusiness(data){
  data=data||{};
  document.getElementById('name').textContent=data.name||('BUSINESS '+(data.id||''));

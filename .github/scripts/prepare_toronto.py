@@ -224,9 +224,10 @@ for resource in [p for p in ROOT.iterdir() if p.is_dir()]:
 lua_files = [p for p in ROOT.rglob("*.lua") if p.is_file()]
 if subprocess.run(["bash", "-lc", "command -v luac5.1 >/dev/null 2>&1"]).returncode == 0:
     for lua_file in lua_files:
-        check = subprocess.run(["luac5.1", "-p", str(lua_file)], capture_output=True, text=True)
+        check = subprocess.run(["luac5.1", "-p", str(lua_file)], capture_output=True)
         if check.returncode:
-            validation.append(f"LUA SYNTAX {lua_file}: {(check.stderr or check.stdout).strip()}")
+            detail = (check.stderr or check.stdout).decode("utf-8", "replace").strip()
+            validation.append(f"LUA SYNTAX {lua_file}: {detail}")
 else:
     validation.append("Lua syntax validation skipped: luac5.1 is not installed.")
 

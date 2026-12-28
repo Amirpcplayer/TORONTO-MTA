@@ -55,9 +55,19 @@ button:active{filter:brightness(1.2);transform:translateY(1px)}
 </div>
 <script>
 const panel=document.getElementById('panel');
+window.onerror=function(message,source,line,column,error){
+ try{if(window.mta&&typeof mta.triggerEvent==='function')mta.triggerEvent('biz:cefDebug','ERROR',String(message),String(source),Number(line)||0)}catch(_){}
+ return false;
+};
+window.addEventListener('unhandledrejection',function(event){
+ try{if(window.mta&&typeof mta.triggerEvent==='function')mta.triggerEvent('biz:cefDebug','PROMISE',String(event.reason),'business.html',0)}catch(_){}
+});
 function money(value){const s=String(value===undefined||value===null?'0':value).trim();return '$'+(s.startsWith('$')?s.slice(1):s)}
 function showBusiness(data){
+ try{
  data=data||{};
+ if(!document.getElementById('id'))throw new Error('Missing #id element');
+ if(!document.getElementById('price'))throw new Error('Missing #price element');
  document.getElementById('name').textContent=data.name||('BUSINESS '+(data.id||''));
  document.getElementById('location').textContent=data.zone||'Unknown';
  document.getElementById('id').textContent=(data.id!==undefined&&data.id!==null)?data.id:'-';
@@ -68,6 +78,9 @@ function showBusiness(data){
  document.getElementById('coordinates').textContent=[data.x,data.y,data.z].every(v=>v!==undefined&&v!==null&&v!=='')?[data.x,data.y,data.z].join(' , '):'-';
  panel.classList.remove('open');
  requestAnimationFrame(()=>requestAnimationFrame(()=>panel.classList.add('open')));
+ }catch(error){
+  try{if(window.mta&&typeof mta.triggerEvent==='function')mta.triggerEvent('biz:cefDebug','SHOW_BUSINESS',String(error&&error.message||error),'business.html',0)}catch(_){}
+ }
 }
 </script>
 </body></html>

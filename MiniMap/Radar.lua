@@ -97,6 +97,9 @@ function drawRadarAreas()
 		local aFactor=tick/500
 		
 		for k,v in ipairs(radarareas) do
+			-- فقط محدوده‌هایی که خود SafeZone ساخته، روی F11 کادر سبز می‌گیرند.
+			-- سایر RadarAreaهای سرور نباید به‌اشتباه Safe Zone نمایش داده شوند.
+			if getElementData(v, "toronto:safeZone") == true then
 			local x,y=getElementPosition(v)
 			local sx,sy=getRadarAreaSize(v)
 			local r,g,b,a=getRadarAreaColor(v)
@@ -126,6 +129,7 @@ function drawRadarAreas()
 			dxDrawLine(hx2, hy1, hx2, hy2, borderColor, thickness, false)
 			dxDrawLine(hx2, hy2, hx1, hy2, borderColor, thickness, false)
 			dxDrawLine(hx1, hy2, hx1, hy1, borderColor, thickness, false)
+			end
 		end
 	end
 end

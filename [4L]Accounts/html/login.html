@@ -83,6 +83,7 @@ input[type=radio]{position:absolute;opacity:0;pointer-events:none}
       <div class="form register-form">
         <div class="field"><label for="registerUser">Nam-e Karbari</label><input id="registerUser" type="text" placeholder="Yek nam-e karbari entekhab konid" autocomplete="off"></div>
         <div class="field"><label for="registerPass">Ramz-e Obur</label><div class="password-wrap"><input id="registerPass" type="password" placeholder="Yek ramz-e obur besazid"><img class="show-password" src="images/fa-eye-slash.png" onclick="showPass(&quot;registerPass&quot;,this)" alt="Namayesh-e ramz-e obur"></div></div>
+        <div class="field"><label for="registerPassConfirm">Tekrar-e Ramz-e Obur</label><div class="password-wrap"><input id="registerPassConfirm" type="password" placeholder="Ramz-e obur ra dobare vared konid"><img class="show-password" src="images/fa-eye-slash.png" onclick="showPass(&quot;registerPassConfirm&quot;,this)" alt="Namayesh-e ramz-e obur"></div></div>
         <div class="field"><label for="registerEmail">Email</label><input id="registerEmail" type="email" placeholder="name@example.com"></div>
         <div class="options"><label class="checkline"><input id="rulesRead" type="checkbox"> Ghavanin ra khande-am va ghabool daram</label></div>
         <button type="button" class="action" onclick="register()">SABT NAM-E HESAB</button>
@@ -105,9 +106,11 @@ function login(){
 function register(){
   var username=document.getElementById("registerUser").value.trim();
   var password=document.getElementById("registerPass").value;
+  var confirmPassword=document.getElementById("registerPassConfirm").value;
   var email=document.getElementById("registerEmail").value.trim();
   var regCheck=document.getElementById("rulesRead").checked;
-  if(!username||!password||!email){showLocalError("Lotfan tamam-e ghesmat-ha ra por konid.");return;}
+  if(!username||!password||!confirmPassword||!email){showLocalError("Lotfan tamam-e ghesmat-ha ra por konid.");return;}
+  if(password!==confirmPassword){showLocalError("Ramz-e obur va tekrar-e an yeksan nistand.");document.getElementById("registerPassConfirm").focus();return;}
   if(!regCheck){showLocalError("Lotfan aval ghavanin-e server ra ghabool konid.");return;}
   mta.triggerEvent("accounts:requestRegister",username,password,email,regCheck);
 }
@@ -120,7 +123,7 @@ function showPass(inputId,eye){
 }
 
 // Allow ASCII characters only in account fields, including pasted text.
-var accountFields=["loginUser","loginPass","registerUser","registerPass","registerEmail"];
+var accountFields=["loginUser","loginPass","registerUser","registerPass","registerPassConfirm","registerEmail"];
 accountFields.forEach(function(id){
   var field=document.getElementById(id);
   if(!field)return;

@@ -13,6 +13,10 @@ soundstatus = "stopped"
 
 initBrowser = guiCreateBrowser(0, 0, sx, sy, true, false, false)
 browser = guiGetBrowser(initBrowser)
+if isElement(initBrowser) then
+	guiSetVisible(initBrowser, true)
+	guiSetAlpha(initBrowser, 1)
+end
 
 function isEventHandlerAdded( sEventName, pElementAttachedTo, func )
     if type( sEventName ) == 'string' and isElement( pElementAttachedTo ) and type( func ) == 'function' then
@@ -35,8 +39,17 @@ function checkTransfer()
 		setTimer(checkTransfer, 2000, 1)
 	else 
 		-- Keep the game camera available if CEF fails; the login browser covers it when loaded.
-		loadBrowserURL(browser, link)
-		exports["[4L]Notification"]:addNotification("Baraye Mute Kardan Music Az Dokme ((Space)) Estefade Konid","warning")
+		local loaded = loadBrowserURL(browser, link)
+		outputDebugString("[Accounts] Requested login page: "..tostring(link).." | accepted="..tostring(loaded), 3)
+		setTimer(function()
+			if isElement(initBrowser) and not isBrowserLoading(browser) then
+				fadeCamera(true, 0.35)
+				outputDebugString("[Accounts] Login page did not reach document-ready state; camera restored as fallback.", 2)
+			end
+		end, 10000, 1)
+		if exports["[4L]Notification"] then
+			exports["[4L]Notification"]:addNotification("Baraye Mute Kardan Music Az Dokme ((Space)) Estefade Konid","warning")
+		end
 		mainMusic = playSound("sounds/login.mp3",true)
 		if isElement(mainMusic) then setSoundVolume(mainMusic,1.00) end
 		inLogin = true

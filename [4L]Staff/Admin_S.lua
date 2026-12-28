@@ -1098,6 +1098,11 @@ AdminLevels[7] = "Manager"
 AdminLevels[8] = "Developer"
 AdminLevels[9] = "Owner"
 AdminLevels[10] = "Founder"
+AdminLevels[11] = "Manager"
+AdminLevels[12] = "Creator"
+AdminLevels[13] = "Owner"
+AdminLevels[14] = "Scripter"
+AdminLevels[15] = "Founder"
 
 HelperLevels = {}
 

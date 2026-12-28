@@ -27,9 +27,12 @@ function Interior(hitElement,matchingDimension)
   actionLabel="PARKING"
  elseif elevatorIndex==8 then
   actionLabel="POSHTE-BAM"
- elseif (math.abs((tonumber(getElementData(source,"X")) or 0)-914.3687)<2.0 and math.abs((tonumber(getElementData(source,"Y")) or 0)+1037.6666)<2.0) then
-  -- Exact FBI ground-floor marker: label it as entry regardless of table index.
-  actionLabel="VOROOD"
+ else
+  local markerX,markerY = getElementPosition(source)
+  if math.abs(markerX-914.1616)<2.0 and math.abs(markerY+1037.6444)<2.0 then
+   -- This is the FBI ground-floor elevator marker; its button must say ENTRY.
+   actionLabel="VOROOD"
+  end
  elseif tonumber(d.int)==0 and tonumber(d.dim)==0 then
   actionLabel="KHOROOJ"
  end

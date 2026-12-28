@@ -277,7 +277,7 @@ function HiToAll(thePlayer,cmd)
 	if isEvent then
 		if EventOrganizer == thePlayer or accSys:GetPlayerData(thePlayer,"pAdmin") >= 1 then
 			if HiGoft == false then
-				outputChatBox("#FF0000[Event] "..getPlayerName(thePlayer)..": #00FA9A Salam Khedmat Player Haye Khobe iAmirM , Lotfan Ta Aamade Sazi Event Sabor Bashid . [ /event ] .",src,255,255,255,true)
+				outputChatBox("#FF0000[Event] "..getPlayerName(thePlayer)..": #00FA9A Salam Khedmat Player Haye Khobe TORONTO , Lotfan Ta Aamade Sazi Event Sabor Bashid . [ /event ] .",src,255,255,255,true)
 				HiGoft = true
 			else
 				outputChatBox("#ff0000[Error]#ffffffYebar Salam Kardi Dige!",thePlayer,255,255,255,true)

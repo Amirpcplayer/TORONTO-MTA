@@ -36,3 +36,43 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050a12;col
 @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 12px #48e4c1}50%{opacity:.35;box-shadow:0 0 3px #48e4c1}}
 @keyframes glowTravel{0%{transform:translateX(-22px);opacity:.3}45%{opacity:1}100%{transform:translateX(18px);opacity:.3}}
 @media(max-width:700px){.topbar{top:5%;left:5%;right:5%}.content{width:90vw;top:50%}.headline{font-size:12vw}.secure{font-size:7px;letter-spacing:1px}.bottom-note{font-size:6px;letter-spacing:.7px}.corner-code{display:none}.progress-info{gap:8px}.transfer-copy{font-size:8px;gap:4px}.transfer-copy .speed-label{margin-left:4px}.percent{font-size:11px}}
+
+
+/* Compact cinematic pass */
+.topbar{top:5.2%;left:5.4%;right:5.4%;gap:10px;opacity:.82}
+.brand-mark{width:31px;height:31px;font-size:15px}
+.brand-copy{gap:2px;letter-spacing:1.6px}
+.brand-copy strong{font-size:11px}
+.brand-copy small{font-size:6px;letter-spacing:2px}
+.secure{font-size:7px;letter-spacing:1.4px}
+.content{top:53%;width:min(560px,76vw)}
+.eyebrow{font-size:7px;letter-spacing:2.7px;gap:8px}
+.pulse{width:5px;height:5px}
+.headline{margin-top:17px;font-size:clamp(34px,4.2vw,49px);letter-spacing:2.8px;font-weight:700}
+.subtitle{margin:10px 0 25px;font-size:9px;letter-spacing:.55px;color:#8da9b9}
+.download{width:min(510px,100%);padding:0 2px}
+.progress-track{height:2px;background:rgba(195,225,239,.13)}
+.progress-fill{box-shadow:0 0 10px rgba(47,213,230,.58)}
+.shine{width:32px;height:10px;top:-4px;filter:blur(2.5px)}
+.progress-info{margin-top:10px;gap:12px}
+.transfer-copy{font-size:8px;gap:6px;color:#8ca9b9}
+.transfer-copy strong{font-weight:500;color:#c5dbe5}
+.transfer-copy .speed-label{margin-left:7px;color:#668697}
+.percent{font-size:10px;font-weight:600;color:#bceaf2}
+.bottom-note{margin-top:23px;font-size:6px;letter-spacing:1.25px;color:#587486;gap:10px}
+.line{width:24px}
+.corner-code{right:5.4%;bottom:5%;font-size:7px;letter-spacing:1.7px;opacity:.65}
+.city{opacity:.34}
+.city-front{opacity:.36}
+.horizon{height:34%;background:linear-gradient(0deg,#040810 0%,rgba(4,8,16,.82) 24%,transparent 100%)}
+.vignette{box-shadow:inset 0 0 220px rgba(0,0,0,.7)}
+.scene{background:radial-gradient(ellipse at 50% 44%,rgba(15,76,105,.24),transparent 42%),linear-gradient(120deg,#03070d 0%,#07111d 52%,#030811 100%)}
+@media(max-width:700px){
+ .content{width:88vw;top:52%}
+ .headline{font-size:10vw}
+ .subtitle{font-size:8px;margin-bottom:21px}
+ .transfer-copy{font-size:7px;gap:4px}
+ .transfer-copy .speed-label{margin-left:3px}
+ .bottom-note{font-size:5px;letter-spacing:.6px}
+ .secure{font-size:6px}
+}

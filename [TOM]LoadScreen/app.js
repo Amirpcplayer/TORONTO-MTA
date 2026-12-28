@@ -1,7 +1,17 @@
 (function(){
   const $=id=>document.getElementById(id);
   const fill=$('fill'),percent=$('percent'),transferred=$('transferred'),total=$('total'),speed=$('speed'),status=$('status');
-  const mb=value=>(Number(value)||0).toFixed(2)+' MB';
+  const mb=value=>{
+    const amount=Math.max(0,Number(value)||0);
+    if(amount<1024)return Math.round(amount)+' MB';
+    const gigs=Math.floor(amount/1024);
+    const remainder=Math.round(amount-(gigs*1024));
+    return remainder>0?gigs+'G - '+remainder+'MB':gigs+'G';
+  };
+  const speedText=value=>{
+    const amount=Math.max(0,Number(value)||0);
+    return (amount>=100?Math.round(amount):amount.toFixed(1))+' MB/s';
+  };
   window.TorontoUI={
     update:function(p,s,d,t){
       p=Math.max(0,Math.min(100,Number(p)||0));
@@ -9,7 +19,7 @@
       percent.textContent=Math.floor(p)+'%';
       transferred.textContent=mb(d);
       total.textContent=mb(t);
-      speed.textContent=(Number(s)||0).toFixed(2)+' MB/s';
+      speed.textContent=speedText(s);
       if(p>=100)status.textContent='Update complete — welcome to TORONTO.';
       else if(p>0)status.textContent='Downloading server files. Please wait...';
     },

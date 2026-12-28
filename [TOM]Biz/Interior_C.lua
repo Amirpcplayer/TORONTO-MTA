@@ -11,7 +11,7 @@ local function toggle(state)
  if isElement(browser) then focusBrowser(state and browser or nil) end
 end
 addEventHandler("onClientResourceStart",resourceRoot,function()
- browser=createBrowser(500,268,true,true)
+ browser=createBrowser(560,300,true,true)
  addEventHandler("onClientBrowserCreated",browser,function() loadBrowserURL(source,"http://mta/local/elevator.html") end)
  addEventHandler("onClientBrowserDocumentReady",browser,function()
   ready=true

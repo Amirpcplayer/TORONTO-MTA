@@ -3438,7 +3438,7 @@ function PmForAll3 ( thePlayer, _, ... )
     local message = table.concat ( { ... }, " " )
     if ... then
       for index, allpl in ipairs(getElementsByType("player")) do
-        outputChatBox ( "#ff0000(**[By iAmirM]): #ffffff".. message.." #ff0000",  allpl,255, 255, 255, true )
+        outputChatBox ( "#ff0000(**[By TORONTO]): #ffffff".. message.." #ff0000",  allpl,255, 255, 255, true )
       end
     else
       outputChatBox ("#bababaBezan : /pnews <Matn>", thePlayer, 255, 255, 255, true)

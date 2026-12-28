@@ -30,7 +30,7 @@ addEventHandler("onResourceStart",resourceRoot,function(defaultResource)
 	if defaultResource == getThisResource() then
 		Connection = dbConnect(
             "mysql",
-            "dbname=" .. Database[4] .. ";host=" .. Database[1] .. ";port=" .. Database[5] .. ";charset=utf8mb4",
+            "dbname=" .. Database[4] .. ";host=" .. Database[1] .. ";port=" .. Database[5] .. ";charset=utf8",
             Database[2],
             Database[3],
             "share=1;autoreconnect=1;tag=Accounts"

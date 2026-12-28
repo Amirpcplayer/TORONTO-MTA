@@ -87,6 +87,32 @@
       }
     }
 
+    // Safe-zone rectangles use the exact radararea coordinates created from
+    // the same cuboid dimensions as the gameplay safe zones.
+    for (const area of (data.areas || [])) {
+      const x1 = worldToLocal(area.x, area.y, data);
+      const x2 = worldToLocal(area.x + area.w, area.y + area.h, data);
+      const left = Math.min(x1.x, x2.x);
+      const top = Math.min(x1.y, x2.y);
+      const width = Math.abs(x2.x - x1.x);
+      const height = Math.abs(x2.y - x1.y);
+      if (width < 1 || height < 1) continue;
+
+      const r = Number(area.r) || 55;
+      const g = Number(area.g) || 235;
+      const b = Number(area.b) || 145;
+      const alpha = Math.max(24, Math.min(90, Number(area.a) || 30));
+      mapCtx.save();
+      mapCtx.fillStyle = `rgba(${r},${g},${b},${alpha / 255})`;
+      mapCtx.fillRect(left, top, width, height);
+      mapCtx.strokeStyle = `rgba(${r},${g},${b},.96)`;
+      mapCtx.lineWidth = 3;
+      mapCtx.shadowColor = `rgba(${r},${g},${b},.7)`;
+      mapCtx.shadowBlur = 7;
+      mapCtx.strokeRect(left, top, width, height);
+      mapCtx.restore();
+    }
+
     // Restore GTA-style location icons (shops, services, garages, etc.).
     // The map stays north-up; blips use the same fixed world projection.
     const zoom = Math.max(0.55, Math.min(2.2, Number(data.zoom) || 1));

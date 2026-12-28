@@ -45,7 +45,7 @@ input[type=radio]{position:absolute;opacity:0;pointer-events:none}
 .field input:focus{border-color:rgba(232,180,77,.75);box-shadow:0 0 0 3px rgba(232,180,77,.1)}
 .password-wrap{position:relative}
 .password-wrap input{padding-right:48px}
-.show-password{position:absolute;right:15px;top:15px;width:18px;height:18px;object-fit:contain;opacity:.72;cursor:pointer}
+.show-password{position:absolute;right:15px;top:15px;width:18px;height:18px;object-fit:contain;opacity:.82;cursor:pointer;pointer-events:auto;z-index:3}
 .options{display:flex;align-items:center;justify-content:space-between;margin:1px 0 21px;color:#aeb8c4;font-size:11px}
 .checkline{display:flex;align-items:center;gap:8px;cursor:pointer}
 .checkline input{accent-color:#dba846;width:14px;height:14px}
@@ -70,19 +70,19 @@ input[type=radio]{position:absolute;opacity:0;pointer-events:none}
     <div class="visual-mark"><div class="mark">T</div><div class="mark-text">TORONTO<small>MTA ROLEPLAY</small></div></div>
   </section>
   <section class="content">
-    <h2 class="heading">Khosh Oumadi!</h2>
+    <h2 class="heading">Be TORONTO Khosh Omadi !</h2>
     <div class="tabs"><label for="tab1">VOROOD</label><label for="tab2">SAKHT-E HESAB</label></div>
     <div id="alert"></div>
     <div class="forms">
       <div class="form login-form">
         <div class="field"><label for="loginUser">Nam-e Karbari</label><input id="loginUser" type="text" placeholder="Nam-e karbari ra vared konid" autocomplete="off"></div>
-        <div class="field"><label for="loginPass">Ramz-e Obur</label><div class="password-wrap"><input id="loginPass" type="password" placeholder="Ramz-e obur ra vared konid"><img class="show-password" src="images/fa-eye-slash.png" onclick="showPass()" alt="Namayesh-e ramz-e obur"></div></div>
+        <div class="field"><label for="loginPass">Ramz-e Obur</label><div class="password-wrap"><input id="loginPass" type="password" placeholder="Ramz-e obur ra vared konid"><img class="show-password" src="images/fa-eye-slash.png" onclick="showPass(&quot;loginPass&quot;,this)" alt="Namayesh-e ramz-e obur"></div></div>
         <div class="options"><label class="checkline"><input id="loginSave" type="checkbox"> Mara be khater bespar</label></div>
         <button type="button" class="action" onclick="login()">VOROOD BE SERVER</button>
       </div>
       <div class="form register-form">
         <div class="field"><label for="registerUser">Nam-e Karbari</label><input id="registerUser" type="text" placeholder="Yek nam-e karbari entekhab konid" autocomplete="off"></div>
-        <div class="field"><label for="registerPass">Ramz-e Obur</label><input id="registerPass" type="password" placeholder="Yek ramz-e obur besazid"></div>
+        <div class="field"><label for="registerPass">Ramz-e Obur</label><div class="password-wrap"><input id="registerPass" type="password" placeholder="Yek ramz-e obur besazid"><img class="show-password" src="images/fa-eye-slash.png" onclick="showPass(&quot;registerPass&quot;,this)" alt="Namayesh-e ramz-e obur"></div></div>
         <div class="field"><label for="registerEmail">Email</label><input id="registerEmail" type="email" placeholder="name@example.com"></div>
         <div class="options"><label class="checkline"><input id="rulesRead" type="checkbox"> Ghavanin ra khande-am va ghabool daram</label></div>
         <button type="button" class="action" onclick="register()">SABT NAM-E HESAB</button>
@@ -112,12 +112,34 @@ function register(){
   mta.triggerEvent("accounts:requestRegister",username,password,email,regCheck);
 }
 function showLocalError(message){document.getElementById("alert").innerHTML='<div class="error-box">'+message+'</div>';setTimeout(closeAlert,4000);}
-function showPass(){
-  var input=document.getElementById("loginPass");
-  var eye=document.getElementsByClassName("show-password")[0];
+function showPass(inputId,eye){
+  var input=document.getElementById(inputId);
+  if(!input||!eye)return;
   if(input.type==="text"){input.type="password";eye.src="images/fa-eye-slash.png";}
   else{input.type="text";eye.src="images/fa-eye.png";}
 }
+
+// Allow ASCII characters only in account fields, including pasted text.
+var accountFields=["loginUser","loginPass","registerUser","registerPass","registerEmail"];
+accountFields.forEach(function(id){
+  var field=document.getElementById(id);
+  if(!field)return;
+  field.addEventListener("beforeinput",function(e){
+    if(e.data && /[^\x00-\x7F]/.test(e.data))e.preventDefault();
+  });
+  field.addEventListener("input",function(){
+    var clean=this.value.replace(/[^\x00-\x7F]/g,"");
+    if(this.value!==clean)this.value=clean;
+  });
+  field.addEventListener("paste",function(e){
+    var pasted=(e.clipboardData||window.clipboardData).getData("text");
+    if(/[^\x00-\x7F]/.test(pasted)){
+      e.preventDefault();
+      var clean=pasted.replace(/[^\x00-\x7F]/g,"");
+      if(document.execCommand)document.execCommand("insertText",false,clean);
+    }
+  });
+});
 document.addEventListener("keydown",function(e){
   if(e.key==="Enter"){
     if(document.getElementById("tab1").checked)login();else register();

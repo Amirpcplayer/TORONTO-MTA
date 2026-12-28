@@ -2,64 +2,60 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Tahoma,Arial,sans-serif;color:#eef5f7}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Tahoma,Arial,sans-serif;color:#eef6fb}
 body{display:grid;place-items:center}
-.panel{width:640px;height:390px;position:relative;overflow:hidden;border:1px solid #ffffff20;border-radius:20px;background:linear-gradient(145deg,#172633,#0c141e 72%);box-shadow:0 12px 35px #0009;opacity:0;transform:translateY(7px) scale(.99);transition:opacity 65ms ease-out,transform 85ms cubic-bezier(.16,1,.3,1)}
+.panel{width:640px;height:390px;position:relative;overflow:hidden;border:1px solid #ffffff24;border-radius:20px;background:linear-gradient(135deg,#172b3a 0%,#101b28 55%,#0b141f 100%);box-shadow:0 18px 48px #000b, inset 0 1px 0 #ffffff0d;opacity:0;transform:translateY(8px) scale(.985);transition:opacity .09s ease,transform .12s cubic-bezier(.16,1,.3,1)}
 .panel.open{opacity:1;transform:translateY(0) scale(1)}
-.accent{height:4px;background:linear-gradient(90deg,#35c4ad,#2384a1,#35c4ad)}
-.head{height:88px;padding:20px 26px;display:flex;align-items:center;justify-content:flex-start;border-bottom:1px solid #ffffff12}
+.accent{position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#35e0c0,#38a9e8,#a78bfa,#35e0c0)}
+.head{position:absolute;left:0;right:0;top:4px;height:82px;padding:17px 25px;display:flex;align-items:center;border-bottom:1px solid #ffffff16;background:linear-gradient(90deg,#ffffff08,transparent)}
 .brand{display:flex;align-items:center;gap:14px}
-.logo{width:46px;height:46px;border-radius:14px;background:#1d877f;display:grid;place-items:center;color:#eafffb;font-size:23px;font-weight:900}
-.kicker{font-size:10px;letter-spacing:2px;color:#75cbbb;font-weight:800;margin-bottom:5px}
-h1{font-size:22px;margin:0;font-weight:800;letter-spacing:.5px}
-.body{padding:22px 26px 14px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.info{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.item{min-height:78px;border:1px solid #ffffff12;background:#ffffff06;border-radius:12px;padding:13px 14px}
-.label{font-size:10px;letter-spacing:1px;color:#91a5b3;text-transform:uppercase;margin-bottom:9px}
-.value{font-size:15px;font-weight:800;color:#f2fbff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.value.green{color:#74dfc4}
-.value.gold{color:#f3d28b}
-.actions{border:1px solid #ffffff12;background:#ffffff05;border-radius:14px;padding:14px;display:flex;flex-direction:column;justify-content:center;gap:9px}
-.action-title{font-size:10px;letter-spacing:1.4px;color:#8da2b0;margin:0 0 2px 2px;font-weight:800}
-button{height:42px;border-radius:10px;border:1px solid transparent;font:800 13px Tahoma,Arial,sans-serif;cursor:pointer;transition:background 80ms ease,border-color 80ms ease,filter 80ms ease,opacity 80ms ease;box-shadow:0 0 13px #ffffff0b}
-button:active:not(:disabled){filter:brightness(1.15)}
-.enter{background:linear-gradient(110deg,#a4ffeb,#48d7b8);color:#06241e;border-color:#a4ffeb;box-shadow:0 0 16px #43d8b755}
-.enter:hover:not(:disabled){background:#c0fff1}
-.buy{background:linear-gradient(110deg,#267d68,#155b4c);color:#d5fff1;border-color:#45b99b;box-shadow:0 0 13px #36c39b35}
-.buy:hover:not(:disabled){background:#32977d}
-.sell{background:linear-gradient(110deg,#8c7138,#60491f);color:#fff1c8;border-color:#d6b66b;box-shadow:0 0 13px #d6b66b30}
-.sell:hover:not(:disabled){background:#a48749}
-.cancel{background:#343f49;color:#f0f5f8;border-color:#81909b;box-shadow:0 0 10px #ffffff12}
-.cancel:hover:not(:disabled){background:#632d35;color:#fff;border-color:#d36a76}
-button:disabled{opacity:.22;cursor:not-allowed;filter:grayscale(1);box-shadow:none;border-color:#ffffff12;color:#89939b;background:#28313a}
-.footer{position:absolute;left:26px;right:26px;bottom:13px;color:#718391;font-size:10px;letter-spacing:.4px}
-@media(prefers-reduced-motion:reduce){.panel{transition:none}}
+.logo{width:47px;height:47px;border-radius:14px;background:linear-gradient(145deg,#2cbaa5,#176c7c);display:grid;place-items:center;color:#effffb;font-size:25px;font-weight:900;box-shadow:0 5px 18px #20b99b40,inset 0 1px 0 #ffffff55}
+.kicker{font-size:10px;letter-spacing:2.2px;color:#67dfca;font-weight:800;margin-bottom:6px}
+h1{font-size:22px;margin:0;font-weight:900;letter-spacing:.5px;color:#f5fbff;text-shadow:0 2px 12px #0008;max-width:480px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.section-title{position:absolute;left:26px;top:105px;font-size:10px;letter-spacing:1.6px;color:#9eb3c3;font-weight:800}
+.info{position:absolute;left:26px;top:130px;width:286px;display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.item{height:79px;border:1px solid #ffffff18;background:linear-gradient(145deg,#ffffff0c,#ffffff04);border-radius:13px;padding:13px 14px;box-shadow:inset 0 1px 0 #ffffff08}
+.label{font-size:10px;letter-spacing:1px;color:#9aafbf;text-transform:uppercase;margin-bottom:10px;font-weight:700}
+.value{font-size:14px;font-weight:900;color:#f4faff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.value.green{color:#64f0c5;text-shadow:0 0 12px #31d9a333}
+.value.gold{color:#ffd47d;text-shadow:0 0 12px #e8ad4333}
+.actions{position:absolute;left:328px;top:101px;width:286px;height:255px;border:1px solid #ffffff18;background:linear-gradient(145deg,#ffffff0b,#ffffff04);border-radius:16px;padding:13px 14px}
+.action-title{font-size:10px;letter-spacing:1.7px;color:#a8bac8;font-weight:900;margin:0 0 10px 3px}
+button{position:absolute;left:14px;width:256px;height:42px;border-radius:11px;border:1px solid transparent;font:900 12px Tahoma,Arial,sans-serif;letter-spacing:.6px;cursor:pointer;transition:filter .1s ease,transform .1s ease,box-shadow .1s ease}
+button:hover{filter:brightness(1.13);transform:translateY(-1px)}
+button:active{filter:brightness(1.2);transform:translateY(1px)}
+.enter{top:39px;background:linear-gradient(110deg,#5ff0cf,#22c59e);color:#06251f;border-color:#8affdf;box-shadow:0 5px 16px #27d6ad55,inset 0 1px 0 #ffffff88}
+.buy{top:90px;background:linear-gradient(110deg,#3ec99b,#15966e);color:#f0fff9;border-color:#6bf0c0;box-shadow:0 5px 16px #19b98150,inset 0 1px 0 #ffffff55}
+.sell{top:141px;background:linear-gradient(110deg,#f3c66e,#d98c35);color:#30200b;border-color:#ffe0a0;box-shadow:0 5px 16px #e5a84c45,inset 0 1px 0 #ffffff77}
+.cancel{top:192px;background:linear-gradient(110deg,#ff7180,#d83d59);color:#fff;border-color:#ff9ba5;box-shadow:0 5px 16px #e34d6750,inset 0 1px 0 #ffffff55}
+.footer{position:absolute;left:26px;right:26px;bottom:15px;color:#7f94a4;font-size:10px;letter-spacing:.35px;border-top:1px solid #ffffff12;padding-top:10px}
+@media(prefers-reduced-motion:reduce){.panel,button{transition:none}}
 </style>
 </head>
 <body>
 <div class="panel" id="panel">
  <div class="accent"></div>
  <div class="head">
-  <div class="brand"><div class="logo">⌂</div><div><div class="kicker">BUSINESS ACCESS</div><h1 id="name">BUSINESS</h1></div></div>
+  <div class="brand"><div class="logo">⌂</div><div><div class="kicker">TORONTO • BUSINESS CENTER</div><h1 id="name">BUSINESS</h1></div></div>
  </div>
- <div class="body">
-  <div class="info">
-   <div class="item"><div class="label">Owner</div><div class="value" id="owner">-</div></div>
-   <div class="item"><div class="label">Location</div><div class="value" id="zone">-</div></div>
-   <div class="item"><div class="label">Business price</div><div class="value gold" id="price">$0</div></div>
-   <div class="item"><div class="label">For sale</div><div class="value green" id="forsell">Not listed</div></div>
-  </div>
-  <div class="actions">
-   <div class="action-title">BUSINESS OPTIONS</div>
-   <button class="enter" id="enter">ENTER BUSINESS</button>
-   <button class="buy" id="buy">BUY BUSINESS</button>
-   <button class="sell" id="sell">SELL BUSINESS</button>
-   <button class="cancel" id="cancel">CANCEL</button>
-  </div>
+ <div class="section-title">BUSINESS INFORMATION</div>
+ <div class="info">
+  <div class="item"><div class="label">Owner</div><div class="value" id="owner">-</div></div>
+  <div class="item"><div class="label">Location</div><div class="value" id="zone">-</div></div>
+  <div class="item"><div class="label">Business price</div><div class="value gold" id="price">$0</div></div>
+  <div class="item"><div class="label">For sale</div><div class="value green" id="forsell">Not listed</div></div>
  </div>
- <div class="footer">Select an action to continue · Business management and access</div>
+ <div class="actions">
+  <div class="action-title">AVAILABLE ACTIONS</div>
+  <button class="enter" id="enter" type="button">ENTER BUSINESS</button>
+  <button class="buy" id="buy" type="button">BUY BUSINESS</button>
+  <button class="sell" id="sell" type="button">SELL BUSINESS</button>
+  <button class="cancel" id="cancel" type="button">CLOSE PANEL</button>
+ </div>
+ <div class="footer">TORONTO ROLEPLAY  ·  Choose an action to continue</div>
 </div>
 <script>
 const panel=document.getElementById('panel');
@@ -69,9 +65,7 @@ function showBusiness(data){
  document.getElementById('zone').textContent=data.zone||'Unknown';
  document.getElementById('price').textContent='$'+(data.price||'0');
  document.getElementById('forsell').textContent=data.forsell&&data.forsell!=='0'?'$'+data.forsell:'Not listed';
- document.getElementById('enter').disabled=!data.canEnter;
- document.getElementById('buy').disabled=!data.canBuy;
- document.getElementById('sell').disabled=!data.canSell;
+ // Keep every action visibly enabled. Lua validates permissions and displays the proper warning.
  panel.classList.remove('open');
  requestAnimationFrame(()=>requestAnimationFrame(()=>panel.classList.add('open')));
 }

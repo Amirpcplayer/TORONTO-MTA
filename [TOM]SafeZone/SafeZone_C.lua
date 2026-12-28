@@ -36,7 +36,6 @@ function onSafeZoneHit (theElement)
 				toggleControl("next_weapon", false)
 				toggleControl("previous_weapon", false)
 				addEventHandler("onClientPlayerDamage", root, cancelEvent)
-				exports["[TOM]Notification"]:addNotification("Shoma Vared Safe Zone Shodid","info")
 			end
 		end
 	end
@@ -55,7 +54,6 @@ function onSafeZoneLeave (theElement)
 				toggleControl("aim_weapon", true)
 				toggleControl("next_weapon", true)
 				toggleControl("previous_weapon", true)
-				exports["[TOM]Notification"]:addNotification("Shoma Az Safe Zone Kharej Shodid","info")
 				removeEventHandler("onClientPlayerDamage", root, cancelEvent)
 			end
 		end

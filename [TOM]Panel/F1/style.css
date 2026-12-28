@@ -78,6 +78,7 @@ img{-webkit-user-drag:none;user-drag:none}
 .profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(18px,4vw,68px);max-width:980px}
 .profile-grid>div{min-height:clamp(66px,10vh,92px)}
 /* Profile details: compact 3D silver cyber-crystals matching SHOP and SPAWN. */
+.profile-grid>.profile-item{flex-direction:row;align-items:center;justify-content:flex-start}
 .profile-item{display:flex;align-items:center;gap:14px;min-width:0}
 .profile-copy{display:flex;flex-direction:column;justify-content:center;gap:7px;min-width:0}
 .profile-symbol{

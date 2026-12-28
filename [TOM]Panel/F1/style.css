@@ -77,6 +77,33 @@ img{-webkit-user-drag:none;user-drag:none}
 .main-page{height:100%;min-height:0;overflow:hidden}
 .profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(18px,4vw,68px);max-width:980px}
 .profile-grid>div{min-height:clamp(66px,10vh,92px)}
+/* Profile details: compact 3D silver cyber-crystals matching SHOP and SPAWN. */
+.profile-item{display:flex;align-items:center;gap:14px;min-width:0}
+.profile-copy{display:flex;flex-direction:column;justify-content:center;gap:7px;min-width:0}
+.profile-symbol{
+ position:relative;isolation:isolate;display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;
+ color:#f5fbff;font-size:17px;font-weight:900;line-height:1;text-shadow:0 1px 0 #fff,0 3px 1px #526b83,0 5px 5px rgba(0,0,0,.9);
+ filter:drop-shadow(0 6px 4px rgba(0,0,0,.65)) drop-shadow(0 0 7px rgba(65,164,235,.24));
+}
+.profile-symbol:before{
+ content:"";position:absolute;z-index:-1;inset:7px;border-radius:7px;transform:rotate(45deg);
+ background:linear-gradient(135deg,#405a70 0%,#1d3348 24%,#0b1724 58%,#263e53 100%);
+ border:1px solid rgba(202,230,255,.68);
+ box-shadow:inset 2px 2px 3px rgba(255,255,255,.42),inset -3px -4px 5px rgba(0,0,0,.72),0 0 0 2px rgba(91,177,216,.10),0 4px 0 #07111c;
+}
+.profile-symbol:after{position:relative;z-index:1;display:block}
+.profile-player:after{content:"♟";font-size:21px}
+.profile-id:after{content:"#";font-size:21px}
+.profile-membership:after{content:"★";font-size:19px}
+.profile-spawn:after{content:"⌖";font-size:23px}
+.profile-respect:after{content:"✦";font-size:23px}
+.profile-phone:after{content:"☎";font-size:19px}
+.profile-cars:after{content:"▰";font-size:19px;transform:scaleX(1.25)}
+.profile-warns:after{content:"!";font-size:23px}
+.profile-gender:after{content:"⚥";font-size:22px}
+.profile-registered:after{content:"◷";font-size:23px}
+.profile-item:hover .profile-symbol{filter:drop-shadow(0 6px 4px rgba(0,0,0,.65)) drop-shadow(0 0 12px rgba(71,177,255,.62))}
+.profile-item:hover .profile-symbol:before{border-color:rgba(185,230,255,.92);box-shadow:inset 2px 2px 3px rgba(255,255,255,.48),inset -3px -4px 5px rgba(0,0,0,.72),0 0 0 2px rgba(91,177,216,.18),0 4px 0 #07111c,0 0 13px rgba(72,179,255,.28)}
 .spawn-list{width:min(720px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .spawn-option{
  min-height:82px;position:relative;display:flex;align-items:center;gap:15px;padding:12px 34px 12px 14px;
@@ -266,7 +293,7 @@ img{-webkit-user-drag:none;user-drag:none}
  .dashboard{grid-template-columns:112px minmax(0,1fr) 62px;gap:7px;padding-top:9px}
  .left-column{grid-template-rows:118px minmax(0,1fr);gap:7px}.stats-card{padding:9px 7px}
  .stats-grid{grid-template-columns:1fr}.stats-grid>div{min-height:42px}
- .main-card{padding:12px 9px}.profile-grid{column-gap:10px}.profile-grid>div{min-height:58px}
+ .main-card{padding:12px 9px}.profile-grid{column-gap:10px}.profile-grid>div{min-height:58px;gap:7px}.profile-symbol{width:34px;height:34px;flex-basis:34px;font-size:14px}.profile-symbol:before{inset:6px}.profile-copy{gap:5px}
  .profile-grid small,.stats-grid small{font-size:8px}.profile-grid b,.stats-grid b{font-size:10px}
  .spawn-list{grid-template-columns:1fr;gap:8px}.spawn-option{min-height:62px;padding:8px}
  .spawn-symbol{width:34px;height:34px;flex-basis:34px}.spawn-option b{font-size:10px}

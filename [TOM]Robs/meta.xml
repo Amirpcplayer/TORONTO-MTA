@@ -3,12 +3,7 @@
     <info author='Thunderking' version='1.0' type='script' />  
 
     <script src='RobShop/RobShop_S.lua' type='server' cache="false" />  
-    <script src='RobShop/RobShop_C.lua' type='client' cache="false" /> 
-	<script src='RobMiniBank/RobMiniBank_S.lua' type='server' cache="false" />  
-    <script src='RobMiniBank/RobMiniBank_C.lua' type='client' cache="false" /> 
-	
-	
-    <script src='Model/client.lua' type='client' cache="false" />  
+    <script src='RobShop/RobShop_C.lua' type='client' cache="false" /><script src='Model/client.lua' type='client' cache="false" />  
     <file src='Model/files/posto.txd' type='client' cache="false" />  
     <file src='Model/files/posto.dff' type='client' cache="false" />  
     <file src='Model/files/posto.col' type='client' cache="false" />
@@ -20,11 +15,7 @@
     <file src='Model/files/food.col' type='client' cache="false" />
     <file src='Model/files/door.txd' type='client' cache="false" />  
     <file src='Model/files/door.dff' type='client' cache="false" />  
-    <file src='Model/files/door.col' type='client' cache="false" />
-	<file src='Model/files/MiniBank.txd' type='client' cache="false" />  
-    <file src='Model/files/MiniBank.dff' type='client' cache="false" />  
-    <file src='Model/files/MiniBank.col' type='client' cache="false" />
-    <file src='Files/Font.ttf' type='client' cache="false" />
+    <file src='Model/files/door.col' type='client' cache="false" /><file src='Files/Font.ttf' type='client' cache="false" />
     <file src='Files/Box.png' type='client' cache="false" />
     <file src='Files/Alarm.mp3' type='client' cache="false" />
 	

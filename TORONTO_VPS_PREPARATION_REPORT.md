@@ -3,7 +3,7 @@
 Changed operations: 0
 Removed confirmed unreferenced assets: 0
 Warnings / skipped ambiguous cases: 1
-Validation findings: 55
+Validation findings: 49
 
 ## Restored assets
 
@@ -15,61 +15,55 @@ Validation findings: 55
 invalid XML, cleanup skipped: [TOM]Hd/files/hdro/meta.xml: junk after document element: line 54, column 0
 
 ## Validation findings
-MISSING META SOURCE [TOM]DS/meta.xml: Data/gold.png
-MISSING META SOURCE [TOM]DS/meta.xml: Data/cash.png
-MISSING META SOURCE [TOM]Prison/meta.xml: IranSans.ttf
-MISSING META SOURCE [TOM]Staff/meta.xml: files/shootlight.dff
-MISSING META SOURCE [TOM]Staff/meta.xml: files/smoke_flare.dff
-MISSING META SOURCE [TOM]Staff/meta.xml: files/fwSound.mp3
-MISSING META SOURCE [TOM]Staff/meta.xml: files/smoke30m.dff
-MISSING META SOURCE [TOM]Staff/meta.xml: files/pop.mp3
-MISSING META SOURCE [TOM]Staff/meta.xml: files/shot.mp3
-MISSING META SOURCE [TOM]Staff/meta.xml: files/spray-start.mp3
-MISSING META SOURCE [TOM]Staff/meta.xml: files/spray.mp3
-MISSING META SOURCE [TOM]Blip/meta.xml: blip.lua
-MISSING META SOURCE [TOM]Rob/meta.xml: Data/Party.png
 MISSING META SOURCE [TOM]Accounts/meta.xml: html/images/cj_1.png
 MISSING META SOURCE [TOM]Accounts/meta.xml: html/images/cj_2.png
-MISSING META SOURCE [TOM]LoadScreen/meta.xml: Logo.png
-MISSING META SOURCE [TOM]Info/meta.xml: icon.png
-LUA SYNTAX [TOM]Dance-Floor/script.lua: luac5.1: [TOM]Dance-Floor/script.lua:1: unexpected symbol near '�'
-LUA SYNTAX [TOM]DS/script.lua: luac5.1: [TOM]DS/script.lua:19: unexpected symbol near '..'
-LUA SYNTAX [TOM]Voice/cGlobals.lua: luac5.1: [TOM]Voice/cGlobals.lua:1: unexpected symbol near '�'
-LUA SYNTAX [TOM]Voice/sDefaultChannelManager.lua: luac5.1: [TOM]Voice/sDefaultChannelManager.lua:1: unexpected symbol near '�'
-LUA SYNTAX [TOM]Voice/sGlobals.lua: luac5.1: [TOM]Voice/sGlobals.lua:1: unexpected symbol near '�'
-LUA SYNTAX [TOM]Voice/sPlayerMuting.lua: luac5.1: [TOM]Voice/sPlayerMuting.lua:1: unexpected symbol near '�'
-LUA SYNTAX [TOM]Voice/sChannelManager.lua: luac5.1: [TOM]Voice/sChannelManager.lua:1: unexpected symbol near '�'
-LUA SYNTAX [TOM]Voice/cPlayerMuting.lua: luac5.1: [TOM]Voice/cPlayerMuting.lua:1: unexpected symbol near '�'
-LUA SYNTAX parachute/openChute.lua: luac5.1: parachute/openChute.lua:1: unexpected symbol near '�'
-LUA SYNTAX parachute/parachute_cl.lua: luac5.1: parachute/parachute_cl.lua:1: unexpected symbol near '�'
-LUA SYNTAX parachute/utility.lua: luac5.1: parachute/utility.lua:1: unexpected symbol near '�'
-LUA SYNTAX parachute/skydiving_cl.lua: luac5.1: parachute/skydiving_cl.lua:1: unexpected symbol near '�'
-LUA SYNTAX parachute/parachute.lua: luac5.1: parachute/parachute.lua:1: unexpected symbol near '�'
-LUA SYNTAX parachute/client_anim.lua: luac5.1: parachute/client_anim.lua:1: unexpected symbol near '�'
-LUA SYNTAX [TOM]SkinShop/client.lua: luac5.1: [TOM]SkinShop/client.lua:1: unexpected symbol near '�'
-LUA SYNTAX [TOM]Address/client.lua: luac5.1: [TOM]Address/client.lua:1: unexpected symbol near '�'
-LUA SYNTAX [TOM]Job/Job_S.lua: luac5.1: [TOM]Job/Job_S.lua:1: unexpected symbol near '�'
-LUA SYNTAX ATM/client.lua: luac5.1: ATM/client.lua:1: unexpected symbol near '�'
-LUA SYNTAX [TOM]Hd/cl_shader.lua: luac5.1: [TOM]Hd/cl_shader.lua:1: unexpected symbol near '�'
-LUA SYNTAX [TOM]Capture/Capture_C.lua: luac5.1: [TOM]Capture/Capture_C.lua:1: unexpected symbol near '�'
-LUA SYNTAX [TOM]Capture/Capture_S.lua: luac5.1: [TOM]Capture/Capture_S.lua:1: unexpected symbol near '�'
-LUA SYNTAX [TOM]Speedo/sourceC2.lua: luac5.1: [TOM]Speedo/sourceC2.lua:1: unexpected symbol near '�'
-LUA SYNTAX [TOM]Speedo/sourceC.lua: luac5.1: [TOM]Speedo/sourceC.lua:1: unexpected symbol near '�'
-LUA SYNTAX [TOM]Speedo/hou_circle.lua: luac5.1: [TOM]Speedo/hou_circle.lua:1: unexpected symbol near '�'
-LUA SYNTAX DS/script.lua: luac5.1: DS/script.lua:1: unexpected symbol near '�'
-LUA SYNTAX [TOM]Admin/admin_definitions.lua: luac5.1: [TOM]Admin/admin_definitions.lua:33: ambiguous syntax (function call x new statement) near '('
-LUA SYNTAX GarageM/script.lua: luac5.1: GarageM/script.lua:1: unexpected symbol near '�'
-LUA SYNTAX AntiLag/toggle.lua: luac5.1: AntiLag/toggle.lua:1: unexpected symbol near '�'
-LUA SYNTAX Siren/script.lua: luac5.1: Siren/script.lua:1: unexpected symbol near '�'
-LUA SYNTAX Poop/client.lua: luac5.1: Poop/client.lua:1: unexpected symbol near '�'
-LUA SYNTAX [TOM]Core/AllCmds2.lua: luac5.1: [TOM]Core/AllCmds2.lua:1: unexpected symbol near '`'
-LUA SYNTAX [TOM]Robs/RobMiniBank/RobMiniBank_S.lua: luac5.1: [TOM]Robs/RobMiniBank/RobMiniBank_S.lua:1: unexpected symbol near '�'
-LUA SYNTAX [TOM]Robs/RobMiniBank/RobMiniBank_C.lua: luac5.1: [TOM]Robs/RobMiniBank/RobMiniBank_C.lua:1: unexpected symbol near '�'
-LUA SYNTAX [TOM]Robs/RobShop/RobShop_C.lua: luac5.1: [TOM]Robs/RobShop/RobShop_C.lua:1: unexpected symbol near '�'
-LUA SYNTAX [TOM]Robs/RobShop/RobShop_S.lua: luac5.1: [TOM]Robs/RobShop/RobShop_S.lua:1: unexpected symbol near '�'
-LUA SYNTAX [TOM]Robs/Model/client.lua: luac5.1: [TOM]Robs/Model/client.lua:1: unexpected symbol near '�'
-LUA SYNTAX hedit/client/gui/languages/russian.lua: luac5.1: hedit/client/gui/languages/russian.lua:1: unexpected symbol near '�'
-LUA SYNTAX hedit/client/gui/languages/spanish.lua: luac5.1: hedit/client/gui/languages/spanish.lua:1: unexpected symbol near '�'
+LEGACY BRAND TEXT [TOM]Robtest/server.lua:51: outputChatBox("#cccccc(( #ffa500(**[By iAmirM]): #ccccccBaraye Ertebat Ba Helper Az Dastoor #ffa500/helpme #ccccccEstefade Konid ))", root, 255, 255, 255, true)
+LEGACY BRAND TEXT [TOM]Robtest/server.lua:53: outputChatBox("#cccccc(( #ffa500(**[By iAmirM]): #ccccccBaraye Enteghal Kilid Mashin #ffa500/givekey #ccccccEstefade Konid ))", root, 255, 255, 255, true)
+LEGACY BRAND TEXT [TOM]Robtest/server.lua:55: outputChatBox("#cccccc(( #ffa500(**[By iAmirM]): #ccccccBaraye Taghir Recoil Khod Az Dastoor #ffa500/recoil #ccccccEstefade Konid ))", root, 255, 255, 255, true
+LEGACY BRAND TEXT [TOM]Robtest/server.lua:57: outputChatBox("#cccccc(( #ffa500(**[By iAmirM]): #ccccccBaraye Leveup Kardan Az Dastoor #ffa500/buylevel #ccccccEstefade Konid ))", root, 255, 255, 255, true)
+LEGACY BRAND TEXT [TOM]Robtest/server.lua:59: outputChatBox("#cccccc(( #ffa500(**[By iAmirM]): #ccccccBaraye Didan List Job Ha Az Dastoor #ffa500/locations #ccccccEstefade Konid ))", root, 255, 255, 255, tr
+LEGACY BRAND TEXT [TOM]Robtest/server.lua:61: outputChatBox("#cccccc(( #ffa500(**[By iAmirM]): #ccccccBaraye Set Kardan Walkstyle Az Dastoor #ffa500/walkstyle #ccccccEstefade Konid ))", root, 255, 255, 255,
+LEGACY BRAND TEXT [TOM]Robtest/server.lua:63: outputChatBox("#cccccc(( #ffa500(**[By iAmirM]): #ccccccBaraye Benzin Zadan Az Dastoor #ffa500/fill #ccccccEstefade Konid ))", root, 255, 255, 255, true)
+LEGACY BRAND TEXT [TOM]Robtest/server.lua:65: outputChatBox("#cccccc(( #ffa500(**[By iAmirM]): #ccccccBaraye Be Eshterak Gozashtan GPS Az Dastoor #ffa500/gps #ccccccEstefade Konid #cccccc))", root, 255, 255
+LEGACY BRAND TEXT [TOM]Staff/Admin_S.lua:3441: outputChatBox ( "#ff0000(**[By iAmirM]): #ffffff".. message.." #ff0000",  allpl,255, 255, 255, true )
+LEGACY BRAND TEXT [TOM]Tune/Tune_G.lua:396: DataBaseName = 'mysv'
+LEGACY BRAND TEXT [TOM]Event/events_s.lua:280: outputChatBox("#FF0000[Event] "..getPlayerName(thePlayer)..": #00FA9A Salam Khedmat Player Haye Khobe iAmirM , Lotfan Ta Aamade Sazi Event Sabor Bashid . [ /eve
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1142: <change_nick>Player 4LMPlayer-1 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 17 : 24 : 35 ) | ( 126 / 11 / 23 ) </
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1144: <change_nick>Player 4LMPlayer-2 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 17 : 31 : 26 ) | ( 126 / 11 / 23 ) </
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1146: <change_nick>Player 4LMPlayer-3 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 17 : 34 : 2 ) | ( 126 / 11 / 23 ) </c
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1148: <change_nick>Player 4LMPlayer-4 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 17 : 35 : 37 ) | ( 126 / 11 / 23 ) </
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1150: <change_nick>Player 4LMPlayer-5 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 17 : 36 : 13 ) | ( 126 / 11 / 23 ) </
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1152: <change_nick>Player 4LMPlayer-6 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 17 : 36 : 48 ) | ( 126 / 11 / 23 ) </
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1154: <change_nick>Player 4LMPlayer-7 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 17 : 42 : 19 ) | ( 126 / 11 / 23 ) </
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1156: <change_nick>Player 4LMPlayer-1 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 18 : 27 : 16 ) | ( 126 / 11 / 23 ) </
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1158: <change_nick>Player 4LMPlayer-2 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 18 : 46 : 7 ) | ( 126 / 11 / 23 ) </c
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1160: <change_nick>Player 4LMPlayer-1 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 19 : 9 : 44 ) | ( 126 / 11 / 23 ) </c
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1162: <change_nick>Player 4LMPlayer-1 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 21 : 21 : 7 ) | ( 126 / 11 / 23 ) </c
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1164: <change_nick>Player 4LMPlayer-1 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 21 : 21 : 49 ) | ( 126 / 11 / 23 ) </
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1166: <change_nick>Player 4LMPlayer-2 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 21 : 22 : 40 ) | ( 126 / 11 / 23 ) </
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1168: <change_nick>Player 4LMPlayer-1 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 21 : 26 : 32 ) | ( 126 / 11 / 23 ) </
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1170: <change_nick>Player 4LMPlayer-2 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 21 : 42 : 18 ) | ( 126 / 11 / 23 ) </
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1172: <change_nick>Player 4LMPlayer-1 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 23 : 55 : 35 ) | ( 126 / 11 / 23 ) </
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1174: <change_nick>Player 4LMPlayer-1 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 0 : 5 : 59 ) | ( 126 / 11 / 24 ) </ch
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1176: <change_nick>Player 4LMPlayer-1 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 16 : 46 : 9 ) | ( 126 / 11 / 24 ) </c
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1178: <change_nick>Player 4LMPlayer-1 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 20 : 1 : 55 ) | ( 126 / 11 / 24 ) </c
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1181: <change_nick>Player 4LMPlayer-1 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 20 : 22 : 38 ) | ( 126 / 11 / 24 ) </
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1182: <change_nick>Player iAmirM Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: CIVILIAN_104) | ( 20 : 41 : 11 ) | ( 126 / 11 / 24 ) <
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1183: <change_nick>Player CIVILIAN_104 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 20 : 42 : 16 ) | ( 126 / 11 / 24 ) <
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1184: <change_nick>Player iAmirM Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: CIVILIAN_104) | ( 20 : 47 : 34 ) | ( 126 / 11 / 24 ) <
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1185: <change_nick>Player CIVILIAN_104 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 20 : 52 : 34 ) | ( 126 / 11 / 24 ) <
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1187: <change_nick>Player 4LMPlayer-1 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 10 : 17 : 37 ) | ( 126 / 11 / 25 ) </
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1189: <change_nick>Player 4LMPlayer-2 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 10 : 31 : 46 ) | ( 126 / 11 / 25 ) </
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1191: <change_nick>Player 4LMPlayer-3 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 10 : 32 : 51 ) | ( 126 / 11 / 25 ) </
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1193: <change_nick>Player 4LMPlayer-1 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 11 : 23 : 19 ) | ( 126 / 11 / 25 ) </
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1195: <change_nick>Player 4LMPlayer-2 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 12 : 24 : 18 ) | ( 126 / 11 / 25 ) </
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1200: <change_nick>Player 4LMPlayer-5 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 19 : 19 : 8 ) | ( 126 / 11 / 25 ) </c
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1202: <change_nick>Player 4LMPlayer-6 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 19 : 59 : 46 ) | ( 126 / 11 / 25 ) </
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1204: <change_nick>Player 4LMPlayer-7 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 20 : 19 : 31 ) | ( 126 / 11 / 25 ) </
+LEGACY BRAND TEXT [TOM]Log/Log.xml:1206: <change_nick>Player 4LMPlayer-8 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | ( 20 : 21 : 2 ) | ( 126 / 11 / 25 ) </c
+LEGACY BRAND TEXT [TOM]House/server.lua:8: local mysqldatabase1 = "mysv"
+LEGACY BRAND TEXT [TOM]House/server.lua:22: local mysqldatabase2 = "mysv"
+LEGACY BRAND TEXT database/updates/005_speaker_subscription_expiry.sql:1: -- Run this once on the database used by [TOM]Accounts (currently: mysv).
 
 ## Safety notes
 - Account database settings and player account records were not modified.

@@ -401,6 +401,13 @@ addEventHandler("showHousePage",getLocalPlayer(),function(thePlayer,State,ID,Own
 		local function cleanCoordinate(value)
 			return string.format("%.4f", tonumber(value) or 0)
 		end
+		local displayForSale = tonumber(Forsells)
+		if displayForSale == nil then displayForSale = tonumber(businessData.bForSell) or 0 end
+		local displayPrice = tonumber(Price)
+		if displayPrice == nil then displayPrice = tonumber(businessData.bPrice) or 0 end
+		-- اگر قیمت پایه خالی باشد ولی بیز برای فروش ثبت شده باشد، همان مبلغ خرید نمایش داده شود.
+		if displayPrice <= 0 and displayForSale > 0 then displayPrice = displayForSale end
+
 		local data={
 			id=tostring(nowBizID or 0),
 			name=tostring(BizName or businessData.bName or ("BUSINESS "..tostring(nowBizID or ""))),
@@ -409,9 +416,9 @@ addEventHandler("showHousePage",getLocalPlayer(),function(thePlayer,State,ID,Own
 			x=cleanCoordinate(BizX or businessData.bX),
 			y=cleanCoordinate(BizY or businessData.bY),
 			z=cleanCoordinate(BizZ or businessData.bZ),
-			price=cleanNumber(Price or businessData.bPrice),
+			price=cleanNumber(displayPrice),
 			entry=cleanNumber(EntryFee or businessData.bEnter),
-			forsell=cleanNumber(Forsells or businessData.bForSell),
+			forsell=cleanNumber(displayForSale),
 			canEnter=canEnter,
 			canBuy=canPurchase,
 			canSell=canSell

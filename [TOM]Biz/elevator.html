@@ -2,53 +2,57 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Tahoma,Arial,sans-serif;color:#f5f7fb}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Tahoma,Arial,sans-serif;color:#f4fbff}
 body{display:grid;place-items:center}
-.panel{width:500px;height:268px;position:relative;overflow:hidden;border:1px solid #ffffff20;border-radius:18px;background:#101923;box-shadow:0 5px 12px #0008;opacity:0;transform:translate3d(0,6px,0) scale(.99);transition:opacity 65ms ease-out,transform 90ms cubic-bezier(.16,1,.3,1);will-change:opacity,transform}
-.panel.is-open{opacity:1;transform:translate3d(0,0,0) scale(1)}
-.panel.is-closing{opacity:0;transform:translate3d(0,3px,0) scale(.995);transition:opacity 55ms ease-in,transform 70ms cubic-bezier(.4,0,1,1)}
-.glow{position:absolute;width:150px;height:100px;border-radius:50%;background:#32a99a12;top:-75px;left:-35px;pointer-events:none}
-.content{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px}
-.mark{width:44px;height:44px;border-radius:13px;background:#197c78;display:grid;place-items:center;margin-bottom:12px}
-.mark svg{width:27px;height:27px;display:block}
-#title{font-size:23px;font-weight:800;letter-spacing:1.5px;color:#eaf8f6;margin:0 0 20px;direction:ltr}
-.actions{display:flex;align-items:center;justify-content:center;gap:12px}
-button{height:46px;min-width:145px;border-radius:12px;font-family:Tahoma,Arial,sans-serif;font-size:14px;font-weight:800;cursor:pointer;outline:none}
-.primary{border:1px solid #70d8ca;background:linear-gradient(110deg,#83dfd0,#42b7a7);color:#071b1a;box-shadow:none}
-.primary:hover{background:linear-gradient(110deg,#b0fff2,#50dfcb);box-shadow:0 0 6px #58e3d2}
-.secondary{border:1px solid #ffffff24;background:#ffffff0b;color:#b8c2ce}
-.secondary:hover{color:#fff;background:#ef45452b;border-color:#ff6969;box-shadow:0 0 6px #ff4545}
-button:active{filter:brightness(1.08)}
-@media(prefers-reduced-motion:reduce){.panel,.panel.is-open,.panel.is-closing{transition:none}}
+.panel{width:560px;height:300px;position:relative;overflow:hidden;border:1px solid #6be4d44a;border-radius:22px;background:linear-gradient(145deg,#172b3b 0%,#101b29 58%,#0b1420 100%);box-shadow:0 18px 48px #000b,0 0 26px #23c8b31c;opacity:0;transform:translateY(9px) scale(.985);transition:opacity 110ms ease,transform 150ms cubic-bezier(.16,1,.3,1)}
+.panel.is-open{opacity:1;transform:translateY(0) scale(1)}
+.panel.is-closing{opacity:0;transform:translateY(5px) scale(.99);transition:opacity 80ms ease,transform 90ms ease}
+.topline{height:4px;background:linear-gradient(90deg,#35d9c0,#54a9e8,#35d9c0)}
+.glow{position:absolute;width:230px;height:160px;left:-85px;top:-112px;border-radius:50%;background:#32d9c52b;filter:blur(5px);pointer-events:none}
+.content{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;padding-top:37px}
+.mark{width:54px;height:54px;border-radius:17px;background:linear-gradient(145deg,#1caa9b,#176b79);border:1px solid #8bfff0a8;display:grid;place-items:center;margin-bottom:12px;box-shadow:0 8px 22px #18bba43b}
+.mark svg{width:31px;height:31px;display:block}
+.kicker{font-size:10px;font-weight:800;letter-spacing:3px;color:#75dccc;margin-bottom:5px}
+#title{max-width:470px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:23px;font-weight:900;letter-spacing:1.1px;color:#f2fbff;margin:0;text-align:center}
+.actions{position:absolute;left:0;right:0;bottom:30px;display:flex;align-items:center;justify-content:center;gap:14px}
+button{height:50px;width:176px;border-radius:13px;font:900 13px Tahoma,Arial,sans-serif;letter-spacing:.5px;cursor:pointer;outline:none;transition:transform 100ms ease,filter 100ms ease,box-shadow 100ms ease}
+button:hover{transform:translateY(-2px);filter:brightness(1.13)}
+button:active{transform:translateY(1px);filter:brightness(1.05)}
+.primary{border:1px solid #a4fff0;background:linear-gradient(115deg,#9bffea,#42d8bf);color:#06241f;box-shadow:0 7px 20px #39d9bf40}
+.secondary{border:1px solid #ff9a9f;background:linear-gradient(115deg,#ff858d,#d94b60);color:#fff;background-color:#d94b60;box-shadow:0 7px 20px #e6536740}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.panel,.panel.is-open,.panel.is-closing,button{transition:none}}
 </style>
 </head>
 <body>
-<div class="panel" id="panel"><div class="glow"></div><div class="content">
-<div class="mark" id="mark" aria-hidden="true"></div>
-<h1 id="title">PD</h1>
-<div class="actions">
-<button class="primary" onclick="enterElevator()">Vorod</button>
-<button class="secondary" onclick="closeElevator()">Cancel</button>
+<div class="panel" id="panel">
+ <div class="topline"></div><div class="glow"></div>
+ <div class="content">
+  <div class="mark" id="mark" aria-hidden="true"></div>
+  <div class="kicker">TORONTO • SECURE ACCESS</div>
+  <h1 id="title">ELEVATOR</h1>
+  <div class="actions">
+   <button class="primary" id="enterButton" type="button" onclick="startClosing()">ENTER</button>
+   <button class="secondary" id="cancelButton" type="button" onclick="startClosing()">CLOSE</button>
+  </div>
+ </div>
 </div>
-</div></div>
 <script>
 const panel=document.getElementById('panel');
 const policeMark='<svg viewBox="0 0 32 32" fill="none"><path d="M16 2.8 27 7v8.2c0 7-4.8 11.6-11 14-6.2-2.4-11-7-11-14V7l11-4.2Z" stroke="#f1fffd" stroke-width="1.8" stroke-linejoin="round"/><path d="m16 8 1.8 4 4.3.5-3.2 2.9.9 4.2-3.8-2.1-3.8 2.1.9-4.2-3.2-2.9 4.3-.5L16 8Z" fill="#f1fffd"/></svg>';
 const businessMark='<svg viewBox="0 0 32 32" fill="none"><path d="M5 27V9l11-5 11 5v18H5Z" stroke="#f1fffd" stroke-width="1.8" stroke-linejoin="round"/><path d="M11 12h3v3h-3zm7 0h3v3h-3zm-7 6h3v3h-3zm7 0h3v3h-3zm-2 9v-5h4v5" fill="#f1fffd"/></svg>';
-function showElevator(name,kind){
+function showElevator(name,kind,mode){
  panel.classList.remove('is-closing','is-open');
  document.getElementById('title').textContent=name||'ELEVATOR';
  document.getElementById('mark').innerHTML=kind==='business'?businessMark:policeMark;
+ document.getElementById('enterButton').textContent=mode==='business-exit'?'EXIT BUSINESS':(kind==='business'?'ENTER BUSINESS':'ENTER HQ');
+ document.getElementById('cancelButton').textContent='CLOSE';
  requestAnimationFrame(()=>requestAnimationFrame(()=>panel.classList.add('is-open')));
 }
-function startClosing(){
- panel.classList.remove('is-open');
- panel.classList.add('is-closing');
-}
-function enterElevator(){startClosing()}
-function closeElevator(){startClosing()}
+function startClosing(){panel.classList.remove('is-open');panel.classList.add('is-closing')}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();startClosing()}});
 </script>
 </body></html>

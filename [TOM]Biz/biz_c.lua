@@ -382,7 +382,7 @@ addEventHandler("closeBizPage",getLocalPlayer(),function(p)
 end)
 
 addEvent("showHousePage",true)
-addEventHandler("showHousePage",getLocalPlayer(),function(thePlayer,State,ID,Owner,Zone,Price,LockState,Forsells)
+addEventHandler("showHousePage",getLocalPlayer(),function(thePlayer,State,ID,Owner,Zone,Price,LockState,Forsells,BizName,BizX,BizY,BizZ,EntryFee)
 	if thePlayer == localPlayer then
 		if closeTimer[localPlayer] then
 			killTimer(closeTimer[localPlayer])
@@ -403,14 +403,14 @@ addEventHandler("showHousePage",getLocalPlayer(),function(thePlayer,State,ID,Own
 		end
 		local data={
 			id=tostring(nowBizID or 0),
-			name=tostring(businessData.bName or ("BUSINESS "..tostring(nowBizID or ""))),
+			name=tostring(BizName or businessData.bName or ("BUSINESS "..tostring(nowBizID or ""))),
 			owner=tostring(Owner or businessData.bOwnerName or "No Owner"),
 			zone=tostring(Zone or "Unknown"),
-			x=cleanCoordinate(businessData.bX),
-			y=cleanCoordinate(businessData.bY),
-			z=cleanCoordinate(businessData.bZ),
+			x=cleanCoordinate(BizX or businessData.bX),
+			y=cleanCoordinate(BizY or businessData.bY),
+			z=cleanCoordinate(BizZ or businessData.bZ),
 			price=cleanNumber(Price or businessData.bPrice),
-			entry=cleanNumber(businessData.bEnter),
+			entry=cleanNumber(EntryFee or businessData.bEnter),
 			forsell=cleanNumber(Forsells or businessData.bForSell),
 			canEnter=canEnter,
 			canBuy=canPurchase,

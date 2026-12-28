@@ -1,164 +1,75 @@
 # TORONTO VPS preparation report
 
-Changed operations: 12
+Changed operations: 0
 Removed confirmed unreferenced assets: 0
-Warnings / skipped ambiguous cases: 5
+Warnings / skipped ambiguous cases: 1
+Validation findings: 55
 
 ## Restored assets
-RESTORED [TOM]Admin/client/images/flags/ac.png
-RESTORED [TOM]Admin/client/images/flags/ae.png
-RESTORED [TOM]Admin/client/images/flags/af.png
-RESTORED [TOM]Admin/client/images/flags/ai.png
-RESTORED [TOM]Admin/client/images/flags/ao.png
-RESTORED [TOM]Admin/client/images/flags/aq.png
-RESTORED [TOM]Admin/client/images/flags/as.png
-RESTORED [TOM]Admin/client/images/flags/au.png
-RESTORED [TOM]Admin/client/images/flags/ax.png
-RESTORED [TOM]Admin/client/images/flags/az.png
-RESTORED [TOM]Admin/client/images/flags/ba.png
-RESTORED [TOM]Admin/client/images/flags/bb.png
-RESTORED [TOM]Admin/client/images/flags/bd.png
-RESTORED [TOM]Admin/client/images/flags/be.png
-RESTORED [TOM]Admin/client/images/flags/bf.png
-RESTORED [TOM]Admin/client/images/flags/bh.png
-RESTORED [TOM]Admin/client/images/flags/bi.png
-RESTORED [TOM]Admin/client/images/flags/bj.png
-RESTORED [TOM]Admin/client/images/flags/bm.png
-RESTORED [TOM]Admin/client/images/flags/bn.png
-RESTORED [TOM]Admin/client/images/flags/bo.png
-RESTORED [TOM]Admin/client/images/flags/br.png
-RESTORED [TOM]Admin/client/images/flags/bs.png
-RESTORED [TOM]Admin/client/images/flags/bv.png
-RESTORED [TOM]Admin/client/images/flags/bw.png
-RESTORED [TOM]Admin/client/images/flags/bz.png
-RESTORED [TOM]Admin/client/images/flags/ca.png
-RESTORED [TOM]Admin/client/images/flags/cc.png
-RESTORED [TOM]Admin/client/images/flags/cd.png
-RESTORED [TOM]Admin/client/images/flags/cf.png
-RESTORED [TOM]Admin/client/images/flags/cg.png
-RESTORED [TOM]Admin/client/images/flags/ci.png
-RESTORED [TOM]Admin/client/images/flags/cl.png
-RESTORED [TOM]Admin/client/images/flags/cm.png
-RESTORED [TOM]Admin/client/images/flags/cn.png
-RESTORED [TOM]Admin/client/images/flags/cr.png
-RESTORED [TOM]Admin/client/images/flags/cu.png
-RESTORED [TOM]Admin/client/images/flags/cv.png
-RESTORED [TOM]Admin/client/images/flags/cx.png
-RESTORED [TOM]Admin/client/images/flags/cy.png
-RESTORED [TOM]Admin/client/images/flags/cz.png
-RESTORED [TOM]Admin/client/images/flags/dj.png
-RESTORED [TOM]Admin/client/images/flags/dk.png
-RESTORED [TOM]Admin/client/images/flags/dm.png
-RESTORED [TOM]Admin/client/images/flags/dz.png
-RESTORED [TOM]Admin/client/images/flags/ec.png
-RESTORED [TOM]Admin/client/images/flags/ee.png
-RESTORED [TOM]Admin/client/images/flags/eg.png
-RESTORED [TOM]Admin/client/images/flags/eh.png
-RESTORED [TOM]Admin/client/images/flags/eu.png
-RESTORED [TOM]Admin/client/images/flags/fi.png
-RESTORED [TOM]Admin/client/images/flags/fr.png
-RESTORED [TOM]Admin/client/images/flags/ga.png
-RESTORED [TOM]Admin/client/images/flags/gd.png
-RESTORED [TOM]Admin/client/images/flags/gl.png
-RESTORED [TOM]Admin/client/images/flags/gm.png
-RESTORED [TOM]Admin/client/images/flags/gw.png
-RESTORED [TOM]Admin/client/images/flags/gt.png
-RESTORED [TOM]Admin/client/images/flags/hu.png
-RESTORED [TOM]Admin/client/images/flags/iq.png
-RESTORED [TOM]Admin/client/images/flags/ja.png
-RESTORED [TOM]Admin/client/images/flags/jm.png
-RESTORED [TOM]Admin/client/images/flags/jp.png
-RESTORED [TOM]Admin/client/images/flags/kw.png
-RESTORED [TOM]Admin/client/images/flags/lu.png
-RESTORED [TOM]Admin/client/images/flags/lv.png
-RESTORED [TOM]Admin/client/images/flags/lk.png
-RESTORED [TOM]Admin/client/images/flags/ly.png
-RESTORED [TOM]Admin/client/images/flags/ma.png
-RESTORED [TOM]Admin/client/images/flags/mc.png
-RESTORED [TOM]Admin/client/images/flags/mg.png
-RESTORED [TOM]Admin/client/images/flags/mh.png
-RESTORED [TOM]Admin/client/images/flags/mt.png
-RESTORED [TOM]Admin/client/images/flags/nl.png
-RESTORED [TOM]Admin/client/images/flags/nr.png
-RESTORED [TOM]Admin/client/images/flags/pa.png
-RESTORED [TOM]Admin/client/images/flags/pe.png
-RESTORED [TOM]Admin/client/images/flags/ph.png
-RESTORED [TOM]Admin/client/images/flags/pk.png
-RESTORED [TOM]Admin/client/images/flags/pl.png
-RESTORED [TOM]Admin/client/images/flags/pr.png
-RESTORED [TOM]Admin/client/images/flags/pt.png
-RESTORED [TOM]Admin/client/images/flags/py.png
-RESTORED [TOM]Admin/client/images/flags/qa.png
-RESTORED [TOM]Admin/client/images/flags/ru.png
-RESTORED [TOM]Admin/client/images/flags/rw.png
-RESTORED [TOM]Admin/client/images/flags/sj.png
-RESTORED [TOM]Admin/client/images/flags/sl.png
-RESTORED [TOM]Admin/client/images/flags/so.png
-RESTORED [TOM]Admin/client/images/flags/sy.png
-RESTORED [TOM]Admin/client/images/flags/td.png
-RESTORED [TOM]Admin/client/images/flags/to.png
-RESTORED [TOM]Admin/client/images/flags/tn.png
-RESTORED [TOM]Admin/client/images/flags/tv.png
-RESTORED [TOM]Admin/client/images/flags/ua.png
-RESTORED [TOM]Admin/client/images/flags/uk.png
-RESTORED [TOM]Admin/client/images/flags/us.png
-RESTORED [TOM]Admin/client/images/flags/vn.png
-RESTORED [TOM]Admin/client/images/flags/wf.png
-RESTORED [TOM]Admin/client/images/flags/ws.png
-RESTORED [TOM]Admin/client/images/flags/yt.png
-RESTORED [TOM]Admin/client/images/flags/yu.png
-RESTORED [TOM]Admin/client/images/flags/gr.png
-RESTORED [TOM]Admin/client/images/flags/hk.png
-RESTORED [TOM]Admin/client/images/flags/hn.png
-RESTORED [TOM]Admin/client/images/flags/ir.png
-RESTORED [TOM]Admin/client/images/flags/jo.png
-RESTORED [TOM]Admin/client/images/flags/kg.png
-RESTORED [TOM]Admin/client/images/flags/kr.png
-RESTORED [TOM]Admin/client/images/flags/kn.png
-RESTORED [TOM]Admin/client/images/flags/kz.png
-RESTORED [TOM]Admin/client/images/flags/lb.png
-RESTORED [TOM]Admin/client/images/flags/md.png
-RESTORED [TOM]Admin/client/images/flags/mk.png
-RESTORED [TOM]Admin/client/images/flags/my.png
-RESTORED [TOM]Admin/client/images/flags/mx.png
-RESTORED [TOM]Admin/client/images/flags/np.png
-RESTORED [TOM]Admin/client/images/flags/nz.png
-RESTORED [TOM]Admin/client/images/flags/pg.png
-RESTORED [TOM]Admin/client/images/flags/sa.png
-RESTORED [TOM]Admin/client/images/flags/sg.png
-RESTORED [TOM]Admin/client/images/flags/si.png
-RESTORED [TOM]Admin/client/images/flags/sk.png
-RESTORED [TOM]Admin/client/images/flags/tk.png
-RESTORED [TOM]Admin/client/images/flags/tr.png
-RESTORED [TOM]Admin/client/images/flags/tw.png
-RESTORED [TOM]Admin/client/images/flags/tt.png
-RESTORED [TOM]Admin/client/images/flags/ve.png
-RESTORED [TOM]Admin/client/images/flags/hr.png
-RESTORED [TOM]LoadScreen/bankgothic.ttf
-RESTORED [TOM]Info/BGUser.png
 
 ## Changes
-UPDATED TORONTO_VPS_PREPARATION_REPORT.md
-UPDATED [TOM]Skin/meta.xml
-UPDATED [TOM]Tune/meta.xml
-UPDATED [TOM]Link/Link_C.lua
-UPDATED [TOM]Bank/bank_c.lua
-UPDATED Mods/meta.xml
-UPDATED [TOM]Mafia/mafia_c.lua
-UPDATED FactionSkins/meta.xml
-UPDATED [TOM]LoadScreen/index.html
-UPDATED [TOM]Core/core_s - Copy.lua
-UPDATED [TOM]Info/meta.xml
-UPDATED [TOM]Admin/client/gui/admin_main.lua
 
 ## Removed assets
 
 ## Warnings
-could not restore from main: MiniMap/SEGOEUI.ttf
-could not restore from main: MiniMap/map.png
-could not restore from main: MiniMap/px.png
-could not restore from main: Report/Image.png
 invalid XML, cleanup skipped: [TOM]Hd/files/hdro/meta.xml: junk after document element: line 54, column 0
+
+## Validation findings
+MISSING META SOURCE [TOM]DS/meta.xml: Data/gold.png
+MISSING META SOURCE [TOM]DS/meta.xml: Data/cash.png
+MISSING META SOURCE [TOM]Prison/meta.xml: IranSans.ttf
+MISSING META SOURCE [TOM]Staff/meta.xml: files/shootlight.dff
+MISSING META SOURCE [TOM]Staff/meta.xml: files/smoke_flare.dff
+MISSING META SOURCE [TOM]Staff/meta.xml: files/fwSound.mp3
+MISSING META SOURCE [TOM]Staff/meta.xml: files/smoke30m.dff
+MISSING META SOURCE [TOM]Staff/meta.xml: files/pop.mp3
+MISSING META SOURCE [TOM]Staff/meta.xml: files/shot.mp3
+MISSING META SOURCE [TOM]Staff/meta.xml: files/spray-start.mp3
+MISSING META SOURCE [TOM]Staff/meta.xml: files/spray.mp3
+MISSING META SOURCE [TOM]Blip/meta.xml: blip.lua
+MISSING META SOURCE [TOM]Rob/meta.xml: Data/Party.png
+MISSING META SOURCE [TOM]Accounts/meta.xml: html/images/cj_1.png
+MISSING META SOURCE [TOM]Accounts/meta.xml: html/images/cj_2.png
+MISSING META SOURCE [TOM]LoadScreen/meta.xml: Logo.png
+MISSING META SOURCE [TOM]Info/meta.xml: icon.png
+LUA SYNTAX [TOM]Dance-Floor/script.lua: luac5.1: [TOM]Dance-Floor/script.lua:1: unexpected symbol near '�'
+LUA SYNTAX [TOM]DS/script.lua: luac5.1: [TOM]DS/script.lua:19: unexpected symbol near '..'
+LUA SYNTAX [TOM]Voice/cGlobals.lua: luac5.1: [TOM]Voice/cGlobals.lua:1: unexpected symbol near '�'
+LUA SYNTAX [TOM]Voice/sDefaultChannelManager.lua: luac5.1: [TOM]Voice/sDefaultChannelManager.lua:1: unexpected symbol near '�'
+LUA SYNTAX [TOM]Voice/sGlobals.lua: luac5.1: [TOM]Voice/sGlobals.lua:1: unexpected symbol near '�'
+LUA SYNTAX [TOM]Voice/sPlayerMuting.lua: luac5.1: [TOM]Voice/sPlayerMuting.lua:1: unexpected symbol near '�'
+LUA SYNTAX [TOM]Voice/sChannelManager.lua: luac5.1: [TOM]Voice/sChannelManager.lua:1: unexpected symbol near '�'
+LUA SYNTAX [TOM]Voice/cPlayerMuting.lua: luac5.1: [TOM]Voice/cPlayerMuting.lua:1: unexpected symbol near '�'
+LUA SYNTAX parachute/openChute.lua: luac5.1: parachute/openChute.lua:1: unexpected symbol near '�'
+LUA SYNTAX parachute/parachute_cl.lua: luac5.1: parachute/parachute_cl.lua:1: unexpected symbol near '�'
+LUA SYNTAX parachute/utility.lua: luac5.1: parachute/utility.lua:1: unexpected symbol near '�'
+LUA SYNTAX parachute/skydiving_cl.lua: luac5.1: parachute/skydiving_cl.lua:1: unexpected symbol near '�'
+LUA SYNTAX parachute/parachute.lua: luac5.1: parachute/parachute.lua:1: unexpected symbol near '�'
+LUA SYNTAX parachute/client_anim.lua: luac5.1: parachute/client_anim.lua:1: unexpected symbol near '�'
+LUA SYNTAX [TOM]SkinShop/client.lua: luac5.1: [TOM]SkinShop/client.lua:1: unexpected symbol near '�'
+LUA SYNTAX [TOM]Address/client.lua: luac5.1: [TOM]Address/client.lua:1: unexpected symbol near '�'
+LUA SYNTAX [TOM]Job/Job_S.lua: luac5.1: [TOM]Job/Job_S.lua:1: unexpected symbol near '�'
+LUA SYNTAX ATM/client.lua: luac5.1: ATM/client.lua:1: unexpected symbol near '�'
+LUA SYNTAX [TOM]Hd/cl_shader.lua: luac5.1: [TOM]Hd/cl_shader.lua:1: unexpected symbol near '�'
+LUA SYNTAX [TOM]Capture/Capture_C.lua: luac5.1: [TOM]Capture/Capture_C.lua:1: unexpected symbol near '�'
+LUA SYNTAX [TOM]Capture/Capture_S.lua: luac5.1: [TOM]Capture/Capture_S.lua:1: unexpected symbol near '�'
+LUA SYNTAX [TOM]Speedo/sourceC2.lua: luac5.1: [TOM]Speedo/sourceC2.lua:1: unexpected symbol near '�'
+LUA SYNTAX [TOM]Speedo/sourceC.lua: luac5.1: [TOM]Speedo/sourceC.lua:1: unexpected symbol near '�'
+LUA SYNTAX [TOM]Speedo/hou_circle.lua: luac5.1: [TOM]Speedo/hou_circle.lua:1: unexpected symbol near '�'
+LUA SYNTAX DS/script.lua: luac5.1: DS/script.lua:1: unexpected symbol near '�'
+LUA SYNTAX [TOM]Admin/admin_definitions.lua: luac5.1: [TOM]Admin/admin_definitions.lua:33: ambiguous syntax (function call x new statement) near '('
+LUA SYNTAX GarageM/script.lua: luac5.1: GarageM/script.lua:1: unexpected symbol near '�'
+LUA SYNTAX AntiLag/toggle.lua: luac5.1: AntiLag/toggle.lua:1: unexpected symbol near '�'
+LUA SYNTAX Siren/script.lua: luac5.1: Siren/script.lua:1: unexpected symbol near '�'
+LUA SYNTAX Poop/client.lua: luac5.1: Poop/client.lua:1: unexpected symbol near '�'
+LUA SYNTAX [TOM]Core/AllCmds2.lua: luac5.1: [TOM]Core/AllCmds2.lua:1: unexpected symbol near '`'
+LUA SYNTAX [TOM]Robs/RobMiniBank/RobMiniBank_S.lua: luac5.1: [TOM]Robs/RobMiniBank/RobMiniBank_S.lua:1: unexpected symbol near '�'
+LUA SYNTAX [TOM]Robs/RobMiniBank/RobMiniBank_C.lua: luac5.1: [TOM]Robs/RobMiniBank/RobMiniBank_C.lua:1: unexpected symbol near '�'
+LUA SYNTAX [TOM]Robs/RobShop/RobShop_C.lua: luac5.1: [TOM]Robs/RobShop/RobShop_C.lua:1: unexpected symbol near '�'
+LUA SYNTAX [TOM]Robs/RobShop/RobShop_S.lua: luac5.1: [TOM]Robs/RobShop/RobShop_S.lua:1: unexpected symbol near '�'
+LUA SYNTAX [TOM]Robs/Model/client.lua: luac5.1: [TOM]Robs/Model/client.lua:1: unexpected symbol near '�'
+LUA SYNTAX hedit/client/gui/languages/russian.lua: luac5.1: hedit/client/gui/languages/russian.lua:1: unexpected symbol near '�'
+LUA SYNTAX hedit/client/gui/languages/spanish.lua: luac5.1: hedit/client/gui/languages/spanish.lua:1: unexpected symbol near '�'
 
 ## Safety notes
 - Account database settings and player account records were not modified.

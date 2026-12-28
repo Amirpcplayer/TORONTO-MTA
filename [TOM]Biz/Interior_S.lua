@@ -3,7 +3,9 @@ local adminSys = exports["[TOM]Staff"]
 
 local pendingElevators = {}
 local markerLabels = {
- [6]="PD", [7]="PD", [8]="PD", [9]="PD", [10]="PD", [11]="PD"
+ [6]="PD", [7]="PD", [8]="PD", [9]="PD", [10]="PD", [11]="PD",
+ -- FBI elevators use public-access markers, so their faction field is 0.
+ [105]="FBI", [106]="FBI", [127]="FBI", [128]="FBI"
 }
 local elevatorLabels = {
  [1]="PD", [2]="FBI", [3]="NG", [4]="MEDIC", [5]="ICA",

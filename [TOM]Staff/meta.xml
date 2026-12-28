@@ -30,14 +30,14 @@
 	<file src="Sounds/Engine.mp3"/>
 	<file src="Sounds/Brake.mp3"/>
 	<file src="Sounds/Brake2.mp3"/>
-	<file src="files/shootlight.dff"></file>
-    <file src="files/smoke_flare.dff"></file>
-    <file src="files/fwSound.mp3"></file>
-    <file src="files/smoke30m.dff"></file>
-    <file src="files/pop.mp3"/>
-    <file src="files/shot.mp3"/>
-    <file src="files/spray-start.mp3"/>
-    <file src="files/spray.mp3"/>
+	<file src="Files/shootlight.dff"></file>
+    <file src="Files/smoke_flare.dff"></file>
+    <file src="Files/fwSound.mp3"></file>
+    <file src="Files/smoke30m.dff"></file>
+    <file src="Files/pop.mp3"/>
+    <file src="Files/shot.mp3"/>
+    <file src="Files/spray-start.mp3"/>
+    <file src="Files/spray.mp3"/>
 		
 	<script src="Rocket_S.lua" type="server" />
     <script src="Rocket_C.lua" type="client" cache="false"/>

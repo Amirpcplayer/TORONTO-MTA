@@ -16,7 +16,7 @@ addEventHandler("onClientPlayerMapHide", root, function()
 end)
 local stateTimer = nil
 local lastPayload = nil
-local nativeComponents = {"ammo", "armour", "breath", "clock", "health", "money", "vehicle_name", "weapon", "wanted"}
+local nativeComponents = {"ammo", "armour", "breath", "clock", "health", "money", "vehicle_name", "weapon", "wanted", "radio", "area_name", "crosshair"}
 local previousHudVisibility = {}
 
 local function truthy(value)
@@ -143,9 +143,20 @@ addEventHandler("onClientResourceStart", resourceRoot, function()
 end)
 
 addEventHandler("onClientRender", root, function()
-    if getElementData(localPlayer, "loggedIn") == true
+    local isAuthenticated = getElementData(localPlayer, "loggedIn") == true
         and getElementData(localPlayer, "loginPanelActive") ~= true
-        and not fullMapVisible and browserReady and isElement(hudBrowser) then
+
+    -- Re-assert native HUD suppression after login and after any other client
+    -- resource changes component visibility. This prevents GTA HUD layers
+    -- appearing underneath the custom CEF HUD.
+    if isAuthenticated and not truthy(getElementData(localPlayer, "disAll")) then
+        for _, component in ipairs(nativeComponents) do
+            setPlayerHudComponentVisible(component, false)
+        end
+        hudEnabled = true
+    end
+
+    if isAuthenticated and not fullMapVisible and browserReady and isElement(hudBrowser) then
         dxDrawImage(0, 0, sx, sy, hudBrowser, 0, 0, 0, tocolor(255, 255, 255, 255), true)
     end
 end)

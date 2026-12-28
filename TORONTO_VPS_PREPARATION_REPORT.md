@@ -3,7 +3,7 @@
 Changed operations: 0
 Removed confirmed unreferenced assets: 0
 Warnings / skipped ambiguous cases: 1
-Validation findings: 49
+Validation findings: 59
 
 ## Restored assets
 
@@ -17,6 +17,16 @@ invalid XML, cleanup skipped: [TOM]Hd/files/hdro/meta.xml: junk after document e
 ## Validation findings
 MISSING META SOURCE [TOM]Accounts/meta.xml: html/images/cj_1.png
 MISSING META SOURCE [TOM]Accounts/meta.xml: html/images/cj_2.png
+MISSING HTML/CSS ASSET [TOM]Admin/admin.htm: server\http\images\back.png
+MISSING HTML/CSS ASSET [TOM]Admin/admin.htm: server\http\images\home.png
+MISSING HTML/CSS ASSET [TOM]LoadScreen/index.html: js/jquery-1.11.1.min.js
+MISSING HTML/CSS ASSET [TOM]Accounts/html/login.html: images/cj_1.png
+MISSING HTML/CSS ASSET [TOM]Accounts/html/login.html: images/cj_2.png
+MISSING HTML/CSS ASSET [TOM]Accounts/html/css/alert.css: ../images/info.png
+MISSING HTML/CSS ASSET [TOM]Accounts/html/css/alert.css: ../images/success.png
+MISSING HTML/CSS ASSET [TOM]Accounts/html/css/alert.css: ../images/notice.png
+MISSING HTML/CSS ASSET [TOM]Accounts/html/css/alert.css: ../images/download.png
+MISSING HTML/CSS ASSET [TOM]Admin/server/http/bans.htm: /bans.js
 LEGACY BRAND TEXT [TOM]Robtest/server.lua:51: outputChatBox("#cccccc(( #ffa500(**[By iAmirM]): #ccccccBaraye Ertebat Ba Helper Az Dastoor #ffa500/helpme #ccccccEstefade Konid ))", root, 255, 255, 255, true)
 LEGACY BRAND TEXT [TOM]Robtest/server.lua:53: outputChatBox("#cccccc(( #ffa500(**[By iAmirM]): #ccccccBaraye Enteghal Kilid Mashin #ffa500/givekey #ccccccEstefade Konid ))", root, 255, 255, 255, true)
 LEGACY BRAND TEXT [TOM]Robtest/server.lua:55: outputChatBox("#cccccc(( #ffa500(**[By iAmirM]): #ccccccBaraye Taghir Recoil Khod Az Dastoor #ffa500/recoil #ccccccEstefade Konid ))", root, 255, 255, 255, true

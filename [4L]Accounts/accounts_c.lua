@@ -319,3 +319,9 @@ addEventHandler("showWelcomeScreen",getLocalPlayer(),function()
 		addEventHandler("onClientRender",root,showwlc)
 	-- end
 end)
+
+
+addEventHandler("onClientResourceStop", resourceRoot, function()
+	setPlayerHudComponentVisible("radar", true)
+	if isElement(mainMusic) then stopSound(mainMusic) end
+end)

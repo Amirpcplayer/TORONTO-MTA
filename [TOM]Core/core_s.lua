@@ -127,7 +127,8 @@ function (thePlayer, command, posX, posY, posZ, intID, dimID)
 	end
 end)
 
-setServerName("TORONTO")
+-- Set the advertised server name through the supported server config API.
+setServerConfigSetting("servername", "TORONTO", true)
 setGameType("TORONTO")
 --setDevelopmentMode(true)
 

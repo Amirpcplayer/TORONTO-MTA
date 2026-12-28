@@ -7,7 +7,14 @@ safezones = {
 function createSafeZonesAroundSanAndreas ()
 	for i, v in ipairs (safezones) do
 		x, y, z, w, d, h = unpack(v)
+		-- محدوده‌ی گیم‌پلی و محدوده‌ی قابل مشاهده روی هر دو نقشه از یک مختصات ساخته می‌شوند.
 		safezone = createColCuboid(x, y, z - 1, w, d, h)
+		-- Radar area از گوشه‌ی شمال‌غربی با ارتفاع منفی ساخته می‌شود تا دقیقاً
+		-- با مستطیل createColCuboid (x, y, w, d) هم‌پوشانی داشته باشد.
+		local mapArea = createRadarArea(x, y + d, w, -d, 55, 235, 145, 30)
+		if isElement(mapArea) then
+			setElementData(mapArea, "toronto:safeZone", true, false)
+		end
 		addEventHandler("onClientColShapeHit", safezone, onSafeZoneHit)
 		addEventHandler("onClientColShapeLeave", safezone, onSafeZoneLeave)
 	end

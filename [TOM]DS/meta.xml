@@ -28,8 +28,8 @@
 	<file src="Data/font1.ttf"/>	
 	
 	<file src="Data/bg1.png"/>	
-	<file src="Data/gold.png"/>	
-	<file src="Data/cash.png"/>	
+	<file src="Data/Gold.png"/>	
+	<file src="Data/Cash.png"/>	
 	<file src="Data/test.png"/>	
 	<file src="Data/close.png"/>	
 	<file src="Data/bg2.png"/>	

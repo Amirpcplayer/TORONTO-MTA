@@ -1,4 +1,5 @@
 <meta>
+	<include resource="[4L]Accounts" />
 	<script src="Admin_S.lua" type="server" cache="false"/>
 	<script src="Admin_C.lua" type="client" cache="false"/>
 	

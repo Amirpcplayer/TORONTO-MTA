@@ -63,7 +63,7 @@ addEventHandler("onClientResourceStop",getRootElement(),unloadImageOnOwnerResour
 
 function drawMap()
 	-- The legacy full-map renderer must also stay hidden until authentication succeeds.
-	if getElementData(localPlayer, "loggedIn") ~= true then
+	if getElementData(localPlayer, "loggedIn") ~= true or getElementData(localPlayer, "toronto:loadingScreen") == true then
 		if toggle then
 			toggle = false
 			setMapChatVisibility(false)

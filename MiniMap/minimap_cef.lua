@@ -102,6 +102,7 @@ local function collectMapData()
     -- Never expose the custom minimap to guests; the server sets loggedIn=true only after successful authentication.
     local visible = getElementData(localPlayer, "loggedIn") == true
         and getElementData(localPlayer, "loginPanelActive") ~= true
+        and getElementData(localPlayer, "toronto:loadingScreen") ~= true
         and not isPedDead(localPlayer)
     if type(isPlayerMapVisible) == "function" and isPlayerMapVisible() then visible = false end
 
@@ -177,6 +178,7 @@ addEventHandler("onClientRender", root, function()
     setPlayerHudComponentVisible("radar", false)
     if getElementData(localPlayer, "loggedIn") == true
         and getElementData(localPlayer, "loginPanelActive") ~= true
+        and getElementData(localPlayer, "toronto:loadingScreen") ~= true
         and not fullMapVisible and not f1PanelVisible and browserReady and isElement(mapBrowser) then
         local sw, sh = guiGetScreenSize()
         dxDrawImage(20, sh - 270, 440, 250, mapBrowser, 0, 0, 0, tocolor(255, 255, 255, 255), true)

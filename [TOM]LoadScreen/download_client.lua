@@ -28,7 +28,6 @@ local function updateBrowser()
         percent = math.max(0, math.min(downloadedBytes / totalBytes, 1)) * 100
     end
 
-    local mode = testMode and "CONNECTION TEST" or "LIVE SERVER UPDATE"
     local js = string.format(
         "window.TorontoUI&&window.TorontoUI.update(%s,%s,%s,%s);",
         string.format("%.3f", percent),
@@ -37,11 +36,11 @@ local function updateBrowser()
         string.format("%.2f", tonumber(totalBytes) or 0)
     )
     runJS(js)
-    runJS("window.TorontoUI&&window.TorontoUI.setMode('" .. mode .. "');")
 end
 
 local function setVisible(state)
     visible = state == true
+    if isElement(localPlayer) then setElementData(localPlayer, "toronto:loadingScreen", visible, false) end
     if isElement(browserGUI) then
         guiSetVisible(browserGUI, visible)
     end
@@ -192,6 +191,7 @@ addEventHandler("onClientRender", root, function()
 end)
 
 addEventHandler("onClientResourceStart", resourceRoot, function()
+    if isElement(localPlayer) then setElementData(localPlayer, "toronto:loadingScreen", false, false) end
     createDownloadBrowser()
     if isTransferBoxVisible() then
         showDownloadUI()

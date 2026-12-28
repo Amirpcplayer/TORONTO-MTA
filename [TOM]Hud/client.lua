@@ -16,7 +16,7 @@ addEventHandler("onClientPlayerMapHide", root, function()
 end)
 local stateTimer = nil
 local lastPayload = nil
-local nativeComponents = {"ammo", "armour", "breath", "clock", "health", "money", "vehicle_name", "weapon", "wanted", "radio", "area_name", "crosshair"}
+local nativeComponents = {"ammo", "armour", "breath", "clock", "health", "money", "vehicle_name", "weapon", "wanted", "radio", "area_name", "crosshair", "radar"}
 local previousHudVisibility = {}
 
 local function truthy(value)
@@ -156,7 +156,7 @@ addEventHandler("onClientRender", root, function()
         hudEnabled = true
     end
 
-    if isAuthenticated and not fullMapVisible and browserReady and isElement(hudBrowser) then
+    if isAuthenticated and getElementData(localPlayer, "toronto:loadingScreen") ~= true and not fullMapVisible and browserReady and isElement(hudBrowser) then
         dxDrawImage(0, 0, sx, sy, hudBrowser, 0, 0, 0, tocolor(255, 255, 255, 255), true)
     end
 end)

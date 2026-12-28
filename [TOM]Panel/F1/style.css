@@ -82,6 +82,8 @@ img{-webkit-user-drag:none;user-drag:none}
 .profile-item{display:flex;align-items:center;gap:14px;min-width:0}
 .profile-copy{display:flex;flex-direction:column;justify-content:center;gap:7px;min-width:0}
 .profile-symbol{
+ text-align:center;font-family:Arial,sans-serif;font-size:19px!important;font-weight:900;
+
  position:relative!important;isolation:isolate;display:grid!important;place-items:center;flex:0 0 42px!important;width:42px!important;height:42px!important;min-width:42px;min-height:42px;
  color:#f5fbff;font-size:17px;font-weight:900;line-height:1;text-shadow:0 1px 0 #fff,0 3px 1px #526b83,0 5px 5px rgba(0,0,0,.9);
  filter:drop-shadow(0 6px 4px rgba(0,0,0,.65)) drop-shadow(0 0 7px rgba(65,164,235,.24));
@@ -92,17 +94,17 @@ img{-webkit-user-drag:none;user-drag:none}
  border:1px solid rgba(202,230,255,.68);
  box-shadow:inset 2px 2px 3px rgba(255,255,255,.42),inset -3px -4px 5px rgba(0,0,0,.72),0 0 0 2px rgba(91,177,216,.10),0 4px 0 #07111c;
 }
-.profile-symbol:after{position:relative;z-index:2;display:block!important;line-height:1;color:#f5fbff!important;}
-.profile-player:after{content:"♟";font-size:21px}
-.profile-id:after{content:"#";font-size:21px}
-.profile-membership:after{content:"★";font-size:19px}
-.profile-spawn:after{content:"⌖";font-size:23px}
-.profile-respect:after{content:"✦";font-size:23px}
-.profile-phone:after{content:"☎";font-size:19px}
-.profile-cars:after{content:"▰";font-size:19px;transform:scaleX(1.25)}
-.profile-warns:after{content:"!";font-size:23px}
-.profile-gender:after{content:"⚥";font-size:22px}
-.profile-registered:after{content:"◷";font-size:23px}
+.profile-symbol:after{content:none!important;display:none!important}
+
+
+
+
+
+
+
+
+
+
 .profile-item:hover .profile-symbol{filter:drop-shadow(0 6px 4px rgba(0,0,0,.65)) drop-shadow(0 0 12px rgba(71,177,255,.62))}
 .profile-item:hover .profile-symbol:before{border-color:rgba(185,230,255,.92);box-shadow:inset 2px 2px 3px rgba(255,255,255,.48),inset -3px -4px 5px rgba(0,0,0,.72),0 0 0 2px rgba(91,177,216,.18),0 4px 0 #07111c,0 0 13px rgba(72,179,255,.28)}
 .spawn-list{width:min(720px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}

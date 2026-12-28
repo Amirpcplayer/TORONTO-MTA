@@ -99,7 +99,8 @@ local function collectMapData()
     if not isElement(localPlayer) then return nil end
     local x, y, z = getElementPosition(localPlayer)
     local dimension, interior = getElementDimension(localPlayer), getElementInterior(localPlayer)
-    local visible = not isPedDead(localPlayer)
+    -- Never expose the custom minimap to guests; the server sets loggedIn=true only after successful authentication.
+    local visible = getElementData(localPlayer, "loggedIn") == true and not isPedDead(localPlayer)
     if type(isPlayerMapVisible) == "function" and isPlayerMapVisible() then visible = false end
 
     local payload = {
@@ -172,7 +173,8 @@ end)
 addEventHandler("onClientRender", root, function()
     -- Permanently suppress GTA native radar; the CEF minimap is its replacement.
     setPlayerHudComponentVisible("radar", false)
-    if not fullMapVisible and not f1PanelVisible and browserReady and isElement(mapBrowser) then
+    if getElementData(localPlayer, "loggedIn") == true
+        and not fullMapVisible and not f1PanelVisible and browserReady and isElement(mapBrowser) then
         local sw, sh = guiGetScreenSize()
         dxDrawImage(20, sh - 270, 440, 250, mapBrowser, 0, 0, 0, tocolor(255, 255, 255, 255), true)
     end

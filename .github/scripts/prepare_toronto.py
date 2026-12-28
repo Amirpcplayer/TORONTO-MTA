@@ -267,7 +267,7 @@ for p in ROOT.rglob("*"):
 
 # Catch stale visible branding while allowing the intentional MySQL database name.
 for p in ROOT.rglob("*"):
-    if not p.is_file() or not is_text(p) or p.name == "TORONTO_VPS_PREPARATION_REPORT.md" or p.as_posix().endswith("/Log/Log.xml") or p.as_posix().startswith("database/updates/"):
+    if not p.is_file() or not is_text(p) or p.name == "TORONTO_VPS_PREPARATION_REPORT.md" or (p.name == "Log.xml" and p.parent.name.endswith("Log")) or p.as_posix().startswith("database/updates/"):
         continue
     data = read_text(p)
     if data is None:
@@ -312,7 +312,7 @@ report = [
     *validation,
     "",
     "## Safety notes",
-    "- Account database settings and player account records were not modified.",
+    "- Account database settings, player account records, and historical nickname logs were not modified.",
     "- [4LM] and [4LP] resource names were not renamed.",
     "- References are normalized for both slash styles, including dynamic directory references.",
     "- Dynamic/unresolved references are intentionally preserved.",

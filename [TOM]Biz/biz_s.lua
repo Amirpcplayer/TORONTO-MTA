@@ -249,12 +249,11 @@ function SetupBusiness()
 			local normalizedBusinessName = string.lower(tostring(row["bName"] or ""))
 			normalizedBusinessName = normalizedBusinessName:gsub("%s+", ""):gsub("[^%w]", "")
 			if id and normalizedBusinessName:find("4life", 1, true) then
-				local deleteQuery = dbQuery(connection, "DELETE FROM business WHERE bID = ?", id)
-				if deleteQuery then
-					dbFree(deleteQuery)
+				local deleted = dbExec(connection, "DELETE FROM business WHERE bID = ?", id)
+				if deleted then
 					bizDebug("Permanently removed retired business id="..tostring(id).." name="..tostring(row["bName"]))
 				else
-					bizDebug("ERROR: failed to queue removal for retired business id="..tostring(id))
+					bizDebug("ERROR: failed to remove retired business id="..tostring(id))
 				end
 			else
 				if id and id > lastID then lastID = id end

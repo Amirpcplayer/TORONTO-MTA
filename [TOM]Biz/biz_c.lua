@@ -5,6 +5,10 @@ player = getLocalPlayer()
 
 streamedDisplays = {}
 
+local function bizClientDebug(message)
+	outputDebugString("[BIZ-DEBUG][CLIENT] "..tostring(message), 3)
+end
+
 -- ورودی‌های بیز را از سیستم distance streaming خارج می‌کنیم تا از فاصله دور هم لود بمانند.
 -- فقط Marker و Pickup هایی که خود ریسورس بیز ساخته است پین می‌شوند.
 local function keepBusinessEntranceVisible(element)
@@ -193,6 +197,7 @@ end)
 addEvent("streamBusinessDisplay",true)
 addEventHandler("streamBusinessDisplay", getRootElement(), function(ID,Table)
 	streamedDisplays[ID] = Table
+	bizClientDebug("streamBusinessDisplay id="..tostring(ID).." table="..tostring(type(Table)).." name="..tostring(Table and Table.bName).." price="..tostring(Table and Table.bPrice).." forsell="..tostring(Table and Table.bForSell))
 end)
 --[[
 addEventHandler("onClientRender", getRootElement(), function()
@@ -311,6 +316,7 @@ end
 
 local function showBusinessPanel(data)
 	if not businessBrowserReady or not isElement(businessBrowser) then
+		bizClientDebug("CEF not ready; queue panel data="..tostring(toJSON(data)))
 		pendingBusinessData=data
 		return
 	end
@@ -319,16 +325,25 @@ local function showBusinessPanel(data)
 	guiSetProperty(HouseBG1,"Visible","False")
 	showCursor(true)
 	focusBrowser(businessBrowser)
-	executeBrowserJavascript(businessBrowser,"showBusiness("..toJSON(data)..")")
+	local js = "showBusiness("..toJSON(data)..")"
+	bizClientDebug("Sending data to CEF: "..tostring(toJSON(data)))
+	local executed = executeBrowserJavascript(businessBrowser,js)
+	bizClientDebug("executeBrowserJavascript result="..tostring(executed))
 end
 
 addEventHandler("onClientResourceStart",resourceRoot,function()
 	businessBrowser=createBrowser(businessPanelSizeW,businessPanelSizeH,true,true)
+	addEventHandler("biz:cefDebug",businessBrowser,function(kind,message,sourceFile,lineNumber)
+		bizClientDebug("CEF "..tostring(kind)..": "..tostring(message).." file="..tostring(sourceFile).." line="..tostring(lineNumber))
+	end)
 	addEventHandler("onClientBrowserCreated",businessBrowser,function()
-		loadBrowserURL(source,"http://mta/local/business.html")
+		bizClientDebug("CEF browser created")
+		local loaded = loadBrowserURL(source,"http://mta/local/business.html")
+		bizClientDebug("loadBrowserURL result="..tostring(loaded))
 	end)
 	addEventHandler("onClientBrowserDocumentReady",businessBrowser,function()
 		businessBrowserReady=true
+		bizClientDebug("CEF document ready")
 		if pendingBusinessData then showBusinessPanel(pendingBusinessData) end
 	end)
 end)
@@ -383,6 +398,7 @@ end)
 
 addEvent("showHousePage",true)
 addEventHandler("showHousePage",getLocalPlayer(),function(thePlayer,State,ID,Owner,Zone,Price,LockState,Forsells,BizName,BizX,BizY,BizZ,EntryFee)
+	bizClientDebug("showHousePage received source="..tostring(source).." playerArg="..tostring(thePlayer).." localPlayer="..tostring(localPlayer).." state="..tostring(State).." ID="..tostring(ID).." owner="..tostring(Owner).." zone="..tostring(Zone).." price="..tostring(Price).." lock="..tostring(LockState).." forsell="..tostring(Forsells).." name="..tostring(BizName).." xyz="..tostring(BizX)..","..tostring(BizY)..","..tostring(BizZ).." entry="..tostring(EntryFee))
 	if thePlayer == localPlayer then
 		if closeTimer[localPlayer] then
 			killTimer(closeTimer[localPlayer])
@@ -395,6 +411,7 @@ addEventHandler("showHousePage",getLocalPlayer(),function(thePlayer,State,ID,Own
 		canPurchase=true
 		canSell=Owner==getPlayerName(localPlayer)
 		local businessData=streamedDisplays[nowBizID] or {}
+		bizClientDebug("Matched streamed data for ID="..tostring(nowBizID).." exists="..tostring(streamedDisplays[nowBizID]~=nil).." streamedName="..tostring(businessData.bName).." streamedPrice="..tostring(businessData.bPrice).." streamedOwner="..tostring(businessData.bOwner).." streamedEntry="..tostring(businessData.bEnter))
 		local function cleanNumber(value)
 			return convertNumber(tostring(tonumber(value) or 0))
 		end
@@ -423,6 +440,7 @@ addEventHandler("showHousePage",getLocalPlayer(),function(thePlayer,State,ID,Own
 			canBuy=canPurchase,
 			canSell=canSell
 		}
+		bizClientDebug("Final panel payload="..tostring(toJSON(data)))
 		showBusinessPanel(data)
 		closeTimer[localPlayer]=setTimer(function()
 			closeTimer[localPlayer]=nil

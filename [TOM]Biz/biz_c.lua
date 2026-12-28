@@ -341,8 +341,8 @@ end
 
 addEventHandler("onClientResourceStart",resourceRoot,function()
 	businessBrowser=createBrowser(businessPanelSizeW,businessPanelSizeH,true,true)
-	addEventHandler("biz:cefDebug",businessBrowser,function(kind,message,sourceFile,lineNumber)
-		bizClientDebug("CEF "..tostring(kind)..": "..tostring(message).." file="..tostring(sourceFile).." line="..tostring(lineNumber))
+	addEventHandler("biz:cefDebug",root,function(kind,message,sourceFile,lineNumber)
+		bizClientDebug("CEF "..tostring(kind)..": "..tostring(message).." file="..tostring(sourceFile).." line="..tostring(lineNumber).." source="..tostring(source))
 	end)
 	addEventHandler("onClientBrowserCreated",businessBrowser,function()
 		bizClientDebug("CEF browser created")

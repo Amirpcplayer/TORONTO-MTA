@@ -1,11 +1,13 @@
 (function(){
   const $=id=>document.getElementById(id);
   const fill=$('fill'),percent=$('percent'),transferred=$('transferred'),total=$('total'),speed=$('speed'),status=$('status');
+  // Lua sends raw byte counts for transferred and total download size.
   const mb=value=>{
-    const amount=Math.max(0,Number(value)||0);
-    if(amount<1024)return Math.round(amount)+' MB';
-    const gigs=Math.floor(amount/1024);
-    const remainder=Math.round(amount-(gigs*1024));
+    const megabytes=Math.max(0,Number(value)||0)/1048576;
+    const rounded=Math.round(megabytes);
+    if(rounded<1024)return rounded+' MB';
+    const gigs=Math.floor(rounded/1024);
+    const remainder=rounded-(gigs*1024);
     return remainder>0?gigs+'G - '+remainder+'MB':gigs+'G';
   };
   const speedText=value=>{

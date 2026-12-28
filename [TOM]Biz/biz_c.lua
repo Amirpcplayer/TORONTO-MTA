@@ -323,6 +323,10 @@ local function hideBusinessPanel()
 end
 
 local function showBusinessPanel(data)
+	if type(data) ~= "table" then
+		bizClientDebug("Invalid business panel data: "..tostring(data))
+		return
+	end
 	if not businessBrowserReady or not isElement(businessBrowser) then
 		bizClientDebug("CEF not ready; queue panel data="..tostring(toJSON(data)))
 		pendingBusinessData=data
@@ -333,13 +337,15 @@ local function showBusinessPanel(data)
 	guiSetProperty(HouseBG1,"Visible","False")
 	showCursor(true)
 	focusBrowser(businessBrowser)
-	local js = "showBusiness("..toJSON(data)..")"
-	bizClientDebug("Sending data to CEF: "..tostring(toJSON(data)))
+	local encoded = toJSON(data)
+	local js = "if(typeof window.showBusiness === 'function'){window.showBusiness("..tostring(encoded)..");}else{console.log('TORONTO BIZ: showBusiness is not ready');}"
+	bizClientDebug("Sending data to CEF: "..tostring(encoded))
 	local executed = executeBrowserJavascript(businessBrowser,js)
-	bizClientDebug("executeBrowserJavascript result="..tostring(executed))
+	bizClientDebug("CEF execute result="..tostring(executed).." url="..tostring(getBrowserURL(businessBrowser)))
 end
 
 addEventHandler("onClientResourceStart",resourceRoot,function()
+	addEvent("biz:cefDebug",true)
 	businessBrowser=createBrowser(businessPanelSizeW,businessPanelSizeH,true,true)
 	addEventHandler("biz:cefDebug",root,function(kind,message,sourceFile,lineNumber)
 		bizClientDebug("CEF "..tostring(kind)..": "..tostring(message).." file="..tostring(sourceFile).." line="..tostring(lineNumber).." source="..tostring(source))

@@ -649,11 +649,11 @@ end
 
 
 function SpawnThatPlayer(thePlayer)
-	if tonumber(accSys:GetPlayerData(thePlayer,"pJail")) >= 1 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pJail")) or 0) >= 1 then
 		tempSpawnJail(thePlayer)
 		return
 	end
-	if tonumber(accSys:GetPlayerData(thePlayer,"pCS")) >= 1 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pCS")) or 0) >= 1 then
 		spawnPlayer(thePlayer,math.random(653,660),788,-30.2)
 		setElementDimension(thePlayer,5)
 		setElementInterior(thePlayer,0)

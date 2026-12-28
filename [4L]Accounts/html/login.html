@@ -111,7 +111,7 @@ function register(){
   if(!regCheck){showLocalError("Lotfan aval ghavanin-e server ra ghabool konid.");return;}
   mta.triggerEvent("accounts:requestRegister",username,password,email,regCheck);
 }
-function showLocalError(message){document.getElementById("alert").innerHTML='<div class="error-box">'+message+'</div>';setTimeout(closeAlert,4000);}
+function showLocalError(message){closeAlert();if(window.mta&&typeof mta.triggerEvent==="function"){mta.triggerEvent("accounts:showNotification",String(message),"error");}}
 function showPass(inputId,eye){
   var input=document.getElementById(inputId);
   if(!input||!eye)return;

@@ -711,9 +711,9 @@ addCommandHandler("repair",function(thePlayer,cmd,target)
 end,false,false)
 --]]
 
+-- MTA automatically closes dbConnect handles when the resource stops.
+-- dbDisconnect is not an MTA:SA database API function.
 addEventHandler("onResourceStop", resourceRoot, function()
-	if Connection then
-		dbDisconnect(Connection)
-		Connection = nil
-	end
+	Connection = nil
+	joinAllowed = false
 end)

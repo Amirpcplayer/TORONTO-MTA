@@ -7,7 +7,13 @@ tempElement = {}
 addEvent("onPlayerLoggedIn",true)
 
 -- Tables
-Database = {"localhost","root","","mysv",80}
+-- VPS/XAMPP database settings are configured in this resource's meta.xml settings.
+local dbHost = tostring(get("dbHost") or "127.0.0.1")
+local dbUser = tostring(get("dbUser") or "root")
+local dbPassword = tostring(get("dbPassword") or "")
+local dbName = tostring(get("dbName") or "mysv")
+local dbPort = tonumber(get("dbPort")) or 3306
+Database = {dbHost, dbUser, dbPassword, dbName, dbPort}
 MultiAccountSerials = {}
 AccountsTable = {}
 loggedIn = {}
@@ -22,7 +28,13 @@ joinAllowed = false
 
 addEventHandler("onResourceStart",resourceRoot,function(defaultResource)
 	if defaultResource == getThisResource() then
-		Connection = dbConnect("mysql", "dbname=" .. Database[4] .. ";host=" .. Database[1], Database[2], Database[3])
+		Connection = dbConnect(
+            "mysql",
+            "dbname=" .. Database[4] .. ";host=" .. Database[1] .. ";port=" .. Database[5] .. ";charset=utf8mb4",
+            Database[2],
+            Database[3],
+            "share=1;autoreconnect=1;tag=Accounts"
+        )
 		if Connection then
 			joinAllowed = true
 			print("(( Database Connect Shod ))")
@@ -64,7 +76,10 @@ function OnPlayerLogin(thePlayer,username, password, checkbox)
 	end
 end
 addEvent("accounts:onLogin",true)
-addEventHandler("accounts:onLogin",getRootElement(),OnPlayerLogin)
+addEventHandler("accounts:onLogin",getRootElement(),function(target, username, password, checkbox)
+    if not client or target ~= client then return end
+    OnPlayerLogin(client, username, password, checkbox)
+end)
 
 
 function isValidMail( mail )
@@ -124,7 +139,11 @@ function OnPlayerRegister(thePlayer,username, password, email)
 	end
 end
 addEvent("accounts:onRegister",true)
-addEventHandler("accounts:onRegister",getRootElement(),OnPlayerRegister)
+addEventHandler("accounts:onRegister",getRootElement(),function(target, username, password, email, rules)
+    if not client or target ~= client then return end
+    if rules ~= true and rules ~= 1 and rules ~= "1" then return end
+    OnPlayerRegister(client, username, password, email)
+end)
 
 
 function IsMultiName(Name)

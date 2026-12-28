@@ -1,13 +1,13 @@
 # MaketShop install
 
-1. Import `database/updates/004_maket_shop.sql` into the same MySQL database used by `[4L]Accounts`.
+1. Import `database/updates/004_maket_shop.sql` into the same MySQL database used by `[TOM]Accounts`.
 2. Copy the complete `MaketShop` folder into the server's `resources` directory.
-3. Ensure `[4L]Accounts`, `[4L]Gold-System`, `[4L]Attach`, `[4L]Notification`, and `[4L]Biz` are running.
+3. Ensure `[TOM]Accounts`, `[TOM]Gold-System`, `[TOM]Attach`, `[TOM]Notification`, and `[TOM]Biz` are running.
 4. Start or restart `MaketShop`.
 
 ## Entrance and exit
 
-MaketShop does not create its own elevator or teleport markers. Entry and exit are registered in `[4L]Biz/Interior_S.lua` and use the Biz interior-marker system.
+MaketShop does not create its own elevator or teleport markers. Entry and exit are registered in `[TOM]Biz/Interior_S.lua` and use the Biz interior-marker system.
 
 - Outside entrance: `2085.1189, 2074.0269, 11.0547` (Interior 0, Dimension 0).
 - Inside arrival: `206.4627, -137.7076, 1003.0938` (Interior 3, Dimension 0).
@@ -24,5 +24,5 @@ MaketShop does not create its own elevator or teleport markers. Entry and exit a
 
 - Purchases are stored in `player_makets` using account `pID`.
 - Multiple purchased accessories can be equipped simultaneously; each item has its own ON/OFF state.
-- If `/bag` reports a missing table, import SQL step 1 and verify the database configured in `[4L]Accounts`.
+- If `/bag` reports a missing table, import SQL step 1 and verify the database configured in `[TOM]Accounts`.
 - Test on a staging server before merging this branch into `main`.

@@ -1,4 +1,4 @@
-local accSys = exports["[4L]Accounts"]
+local accSys = exports["[TOM]Accounts"]
 
 -- /id uses the live account fields maintained by the Accounts resource.
 -- The old script queried obsolete pMember/pRank fields and used getPlayerAcc,

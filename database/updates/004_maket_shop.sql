@@ -1,5 +1,5 @@
 -- MaketShop: persistent purchased accessories
--- Import this file into the existing MySQL database used by [4L]Accounts.
+-- Import this file into the existing MySQL database used by [TOM]Accounts.
 CREATE TABLE IF NOT EXISTS `player_makets` (
   `player_id` BIGINT UNSIGNED NOT NULL,
   `item_key` VARCHAR(24) NOT NULL,

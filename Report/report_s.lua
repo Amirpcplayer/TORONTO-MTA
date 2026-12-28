@@ -1,5 +1,5 @@
-local accSys = exports["[4L]Accounts"]
-local miscSys = exports["[4L]Core"]
+local accSys = exports["[TOM]Accounts"]
+local miscSys = exports["[TOM]Core"]
 
 addCommandHandler("report",function(thePlayer)
 	--if tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) <= 0 then

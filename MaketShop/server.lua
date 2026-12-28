@@ -1,7 +1,7 @@
-local accSys = exports["[4L]Accounts"]
-local goldSys = exports["[4L]Gold-System"]
-local attachSys = exports["[4L]Attach"]
-local notify = exports["[4L]Notification"]
+local accSys = exports["[TOM]Accounts"]
+local goldSys = exports["[TOM]Gold-System"]
+local attachSys = exports["[TOM]Attach"]
+local notify = exports["[TOM]Notification"]
 
 -- The Biz resource handles all entrance/exit teleport markers.
 local SHOP = { x=207.1016, y=-127.6844, z=1003.5078, int=3, dim=0 }
@@ -218,7 +218,7 @@ local posEditorSelected = {}
 local function getAdminRank(player)
     -- Use the same exported account API used by the Staff resource.
     local ok, value = pcall(function()
-        return exports["[4L]Accounts"]:GetPlayerData(player, "pAdmin")
+        return exports["[TOM]Accounts"]:GetPlayerData(player, "pAdmin")
     end)
     if ok then return tonumber(value) or 0 end
     outputDebugString("[MaketShop/posbag] GetPlayerData failed: "..tostring(value), 1)

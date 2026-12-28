@@ -1,4 +1,4 @@
--- [4L] CEF Minimap
+-- [TOM] CEF Minimap
 -- CEF renders the complete UI; Lua only supplies live GTA world state.
 -- The map texture is geographical data. All UI, markers and effects are vector/canvas.
 

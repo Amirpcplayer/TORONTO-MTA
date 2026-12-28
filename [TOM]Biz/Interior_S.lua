@@ -5,7 +5,7 @@ local pendingElevators = {}
 local markerLabels = {
  [6]="PD", [7]="PD", [8]="PD", [9]="PD", [10]="PD", [11]="PD",
  -- FBI LS entrance/exit and upper-floor elevators (actual InteriorsTable indexes).
- [21]="FBI", [22]="FBI", [33]="FBI", [34]="FBI"
+ [12]="FBI", [13]="FBI", [34]="FBI", [35]="FBI"
 }
 local elevatorLabels = {
  [1]="PD", [2]="FBI", [3]="NG", [4]="MEDIC", [5]="ICA",

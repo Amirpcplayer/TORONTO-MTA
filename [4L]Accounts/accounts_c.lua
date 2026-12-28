@@ -160,21 +160,27 @@ end
 addEvent("useLoginFile", true)
 addEventHandler("useLoginFile", resourceRoot, loginFile)
 
-addEvent("setNotification",true)
-addEventHandler("setNotification",getLocalPlayer(),
-	function(text)
-		local js = "<div class='error-box alert'> <div class='msg'>"..tostring(text).."</div> <p><a class='toggle-alert' href='#' onclick='closeAlert()'></a></p> </div>"
-		executeBrowserJavascript(browser, 'document.getElementById("alert").innerHTML = "' .. js ..'"')
-		if isTimer ( notification ) then killTimer ( notification ) end
-		notification = setTimer(
-			executeBrowserJavascript,
-			5000,
-			1,
-			browser,
-			'document.getElementById("alert").innerHTML = ""'
-		)
+-- Send account errors through the shared Notification resource, not inside the CEF panel.
+local function sendAccountNotification(message, notificationType)
+	message = tostring(message or "")
+	if message == "" then return false end
+	local notificationResource = getResourceFromName("[4L]Notification")
+	if notificationResource and getResourceState(notificationResource) == "running" then
+		return exports["[4L]Notification"]:addNotification(message, notificationType or "error")
 	end
-)
+	outputDebugString("[Accounts] Notification resource is unavailable: "..message, 2)
+	return false
+end
+
+addEvent("accounts:showNotification", true)
+addEventHandler("accounts:showNotification", resourceRoot, function(message, notificationType)
+	sendAccountNotification(message, notificationType or "error")
+end)
+
+addEvent("setNotification", true)
+addEventHandler("setNotification", getLocalPlayer(), function(message)
+	sendAccountNotification(message, "error")
+end)
 
 function PlayClickSound()
 	local sound = playSound("sounds/click.wav",false)

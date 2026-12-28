@@ -22,7 +22,7 @@
       transferred.textContent=mb(d);
       total.textContent=mb(t);
       speed.textContent=speedText(s);
-      if(p>=100)status.textContent='Update complete — welcome to TORONTO.';
+      if(p>=100)status.textContent='Download complete — welcome to TORONTO.';
       else if(p>0)status.textContent='Downloading server files. Please wait...';
     },
     setMode:function(mode){
@@ -30,7 +30,7 @@
       if(mode==='CONNECTION TEST')status.textContent='Testing your connection with a real data transfer...';
     },
     setComplete:function(done){
-      if(done){fill.style.width='100%';percent.textContent='100%';status.textContent='Update complete — welcome to TORONTO.';}
+      if(done){fill.style.width='100%';percent.textContent='100%';status.textContent='Download complete — welcome to TORONTO.';}
     },
     reset:function(){this.update(0,0,0,0);status.textContent='Preparing your TORONTO experience';}
   };

@@ -70,7 +70,7 @@ function buildBusiness(id, x, y, z, interior,dim, intx, inty, intz, money, locke
 	Business[id]["bID"] = id
 	Business[id]["bOwner"] = owner
 	Business[id]["bName"] = name
-	Business[id]["bOwnerName"] = GetPlayerNameFromReferralID(owner)
+	Business[id]["bOwnerName"] = (tonumber(owner) or 0) <= 0 and "Malek" or GetPlayerNameFromReferralID(owner)
 	Business[id]["bX"] = x
 	Business[id]["bY"] = y
 	Business[id]["bZ"] = z
@@ -203,7 +203,7 @@ function ExitFromBiz(thePlayer)
 				TeleportTimer[thePlayer] = nil
 			end,1000,1)
 		else
-			notfSys:addNotification(thePlayer,"Lotfan Spam Nakonid!","warning")
+			-- درخواست تکراری بی‌صدا نادیده گرفته می‌شود.
 		end
 	else
 		unbindKey(thePlayer,"E","down",ExitFromBiz)
@@ -249,7 +249,11 @@ function SetupBusiness()
 			local price = row['bPrice']
 			local owner = row['bOwner']
 			local lock = row['bLock']
-			local enter = row['bEnter']
+			local enter = 1000
+			if tonumber(row['bEnter']) ~= 1000 then
+				local feeUpdate = dbQuery(connection, "UPDATE business SET bEnter = 1000 WHERE bID = ?", id)
+				if feeUpdate then dbFree(feeUpdate) end
+			end
 			local forsell = row['bForSell']
 			local money = tonumber(row['bMoney'])
 
@@ -270,7 +274,7 @@ function SetBusinessData(ID, Column, Value)
 	dbFree(query)
 	
 	if Column == "bOwner" then
-		Business[ID]["bOwnerName"] = GetPlayerNameFromReferralID(Value)
+		Business[ID]["bOwnerName"] = (tonumber(Value) or 0) <= 0 and "Malek" or GetPlayerNameFromReferralID(Value)
 	end
 	
 	triggerClientEvent("streamBusinessDisplay",getRootElement(),ID,Business[ID])
@@ -283,7 +287,7 @@ addEventHandler("createNewBusiness", getRootElement(), function(x, y, z, int, in
 	if(result) then
 		local newid = lastID+1
 		sendPlayerMessage("CREATED", source, 0, 255, 0)
-		buildBusiness(newid, x, y, z, int,0, intx, inty, intz, 0, 0, price, 0, 50, 0)
+		buildBusiness(newid, x, y, z, int,0, intx, inty, intz, 0, 0, price, 0, 1000, 0)
 	end
 end)
 
@@ -313,7 +317,7 @@ function OpenHouseMenu(thePlayer)
 			displayPrice = forSalePrice
 		end
 
-		local ownerName = tostring(biz["bOwnerName"] or "No Owner")
+		local ownerName = (ownerID <= 0) and "Malek" or tostring(biz["bOwnerName"] or "Malek")
 		local zoneName = getZoneName(tonumber(biz["bX"]) or 0, tonumber(biz["bY"]) or 0, tonumber(biz["bZ"]) or 0)
 		local state = getElementInterior(thePlayer) == 0 and 0 or 1
 
@@ -322,7 +326,7 @@ function OpenHouseMenu(thePlayer)
 		local sent = triggerClientEvent(thePlayer, "showHousePage", thePlayer,
 			thePlayer, state, ID, ownerName, zoneName, displayPrice,
 			biz["bLock"], forSalePrice, biz["bName"],
-			biz["bX"], biz["bY"], biz["bZ"], biz["bEnter"])
+			biz["bX"], biz["bY"], biz["bZ"], 1000)
 		bizDebug("showHousePage trigger result="..tostring(sent).." for="..getPlayerName(thePlayer))
 		--unbindKey(thePlayer,HouseKey,"down",OpenHouseMenu)
 	else
@@ -335,7 +339,7 @@ addEvent("requestTeleportToBiz",true)
 addEventHandler("requestTeleportToBiz",getRootElement(),function(thePlayer,ID)
 	local ID = tonumber(ID)
 	if Business[ID] then
-		local voroodi = tonumber(Business[ID]["bEnter"])
+		local voroodi = 1000
 		if tonumber(Business[ID]["bOwner"]) >= 1 then
 			if getPlayerMoney(thePlayer) < voroodi then
 				notfSys:addNotification(thePlayer,"Baraye Vorood Be Biz Bayad $"..voroodi.." Dashte Bashid!","warning")
@@ -390,8 +394,8 @@ addCommandHandler("bizfee",function(thePlayer,cmd,meghdar)
 					local meqdar = math.floor(tonumber(meghdar))
 					if meqdar then
 						if meqdar >= feeMin and meqdar <= feeMax then
-							Business[ID]["bEnter"] = meqdar
-							SetBusinessData(ID,"bEnter",meqdar)
+							Business[ID]["bEnter"] = 1000
+							SetBusinessData(ID,"bEnter",1000)
 							
 							sendPlayerMessage("#00ff00Hazine Vorood Be Biz Ba Movafaghiat Be "..meqdar.." Set Shod!",thePlayer)
 						else
@@ -604,8 +608,8 @@ addEventHandler("requestBuyBiz",getRootElement(),function(thePlayer,ID)
 					Business[ID]["bForSell"] = 0
 					SetBusinessData(ID,"bForSell",0)
 					
-					Business[ID]["bEnter"] = 50
-					SetBusinessData(ID,"bEnter",50)
+					Business[ID]["bEnter"] = 1000
+					SetBusinessData(ID,"bEnter",1000)
 					
 					takePlayerMoney(thePlayer,bizprice)
 					
@@ -695,7 +699,7 @@ addEventHandler("requestSellSvBiz",getRootElement(),function(thePlayer,ID)
 				SetBusinessData(ID,"bOwner",0)
 				
 				Business[ID]["bOwner"] = 0
-				Business[ID]["bOwnerName"] = "no-one"
+				Business[ID]["bOwnerName"] = "Malek"
 				
 				givePlayerMoney(thePlayer,bizprice)
 				
@@ -860,8 +864,8 @@ addCommandHandler("spray",function(thePlayer,cmd)
 				local VehID = getElementModel(Veh)
 				if not IsBicycle[VehID] then
 					local nID = 4
-					local voroodi = tonumber(Business[nID]["bEnter"])
-					if getPlayerMoney(thePlayer) >= tonumber(Business[nID]["bEnter"]) then
+					local voroodi = 1000
+					if getPlayerMoney(thePlayer) >= 1000 then
 						if tonumber(Business[nID]["bOwner"]) >= 1 then
 							local nowBox = tonumber(Business[nID]["bMoney"])
 							local nextBox = tonumber(nowBox) + tonumber(voroodi)
@@ -1230,8 +1234,8 @@ addCommandHandler("abizfee",function(thePlayer,cmd,meghdar)
 					local meqdar = math.floor(tonumber(meghdar))
 					if meqdar then
 						if meqdar >= feeMin and meqdar <= feeMax then
-							Business[ID]["bEnter"] = meqdar
-							SetBusinessData(ID,"bEnter",meqdar)
+							Business[ID]["bEnter"] = 1000
+							SetBusinessData(ID,"bEnter",1000)
 							
 							sendPlayerMessage("#00ff00Hazine Vorood Be Biz Ba Movafaghiat Be "..meqdar.." Set Shod!",thePlayer)
 						else

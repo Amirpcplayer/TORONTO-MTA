@@ -3108,11 +3108,11 @@ end)
 
 
 addCommandHandler("unmutep",function(thePlayer,cmd,target)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 5 then 
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 5 then 
 	if target then
 		local taraf = miscSys:findPlayer(thePlayer,target)
 		if taraf then
-			if tonumber(accSys:GetPlayerData(taraf,"pMuted")) >= 1 then
+			if (tonumber(accSys:GetPlayerData(taraf,"pMuted")) or 0) >= 1 then
 				sendPlayerMessage("#00FF00Shoma "..getPlayerName(taraf).." ra Unmute Kardi!",thePlayer)
 				sendPlayerMessage("#00FF00Admin "..getPlayerName(thePlayer).." Shoma ra Unmute Kard!",taraf)
 				accSys:SetPlayerData(taraf,"pMuted",math.floor(tonumber(0)))

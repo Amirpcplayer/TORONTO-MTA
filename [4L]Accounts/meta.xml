@@ -1,5 +1,5 @@
 <meta>
-<info author="Thunderking" version="1.0" name="Account-System" description="MasterMTA"/>
+<info author="Thunderking" version="1.0" name="TORONTO Accounts" description="TORONTO Roleplay Account System"/>
 	<script src="accounts_s.lua" type="server" cache="false"/>
 	<script src="accounts_c.lua" type="client" cache="false"/>
 	

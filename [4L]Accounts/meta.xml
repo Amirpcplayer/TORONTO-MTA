@@ -17,6 +17,14 @@
 	
 	<file src="sounds/click.wav" />
 	<file src="sounds/login.mp3" />
+
+	<settings>
+		<setting name="*dbHost" value="127.0.0.1" />
+		<setting name="*dbUser" value="root" />
+		<setting name="*dbPassword" value="" />
+		<setting name="*dbName" value="mysv" />
+		<setting name="*dbPort" value="3306" />
+	</settings>
 	
 	
 	<export function="getMySQLC" type="server"/>

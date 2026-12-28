@@ -24,6 +24,8 @@ welcomeBG = guiCreateStaticImage(0.25, 0.22, 0.49, 0.55, "assets/welcome.png", t
 guiSetVisible(welcomeBG,false)
 mainMusic = nil
 inLogin = true
+-- Local client-side gate shared with the custom HUD and minimap resources.
+setElementData(localPlayer, "loginPanelActive", true, false)
 soundstatus = "stopped"
 
 initBrowser = guiCreateBrowser(0, 0, sx, sy, true, false, false)
@@ -120,6 +122,7 @@ addEventHandler("onClientPlayerLoginX", resourceRoot,
 			setPlayerHudComponentVisible(component, component ~= "radar")
 		end
 		inLogin = nil
+		setElementData(localPlayer, "loginPanelActive", false, false)
 		if isElement(mainMusic) then
 			stopSound(mainMusic)
 			soundstatus = "end"

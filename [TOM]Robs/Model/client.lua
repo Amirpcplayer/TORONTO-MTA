@@ -29,11 +29,4 @@ engineReplaceModel ( dff, 1502 )
 col = engineLoadCOL ( "Model/files/door.col" )
 engineReplaceCOL ( col, 1502 )
 
-txd = engineLoadTXD ( "Model/files/MiniBank.txd" )
-engineImportTXD ( txd, 1902 )
-dff = engineLoadDFF ( "Model/files/MiniBank.dff" )
-engineReplaceModel ( dff, 1902 )
-col = engineLoadCOL ( "Model/files/MiniBank.col" )
-engineReplaceCOL ( col, 1902 )
-
 -- -- -- -- -- -- -- -- -- -- -- -- [Thunderking] -- -- -- -- -- -- -- -- -- -- -- --

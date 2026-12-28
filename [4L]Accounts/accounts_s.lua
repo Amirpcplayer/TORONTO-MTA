@@ -111,9 +111,12 @@ function OnPlayerRegister(thePlayer,username, password, email)
 										exports["[4L]Notification"]:addNotification(thePlayer, "In Account Dar Server Vojood Darad" , 'error')
 										return
 									else
-										local RegQuery = dbQuery( getMySQLC(), "INSERT INTO `accounts` SET `pName` = ?, `pPassword` = ?, `pEmail` = ?, `pSkin` = ?, `pRegisterDate` = NOW(), `pLevel` = ?, `pSpawn` = ?, `pSerial` = ?, `pTemp` = ?, `pMoney` = ? ",username,password,email,309,1,1,getPlayerSerial(thePlayer),0,50000 )
-										dbFree(RegQuery)
+										local RegQuery = dbExec(getMySQLC(), "INSERT INTO `accounts` (`pName`,`pPassword`,`pEmail`,`pSkin`,`pRegisterDate`,`pLevel`,`pSpawn`,`pSerial`,`pTemp`,`pMoney`) VALUES (?,?,?, ?,NOW(),?,?,?,?,?)",username,password,email,309,1,1,getPlayerSerial(thePlayer),0,50000)
+										if RegQuery then
 										notfSys:addNotification(thePlayer,"Accounte Shoma Sakhte Shod!","success")
+									else
+										notfSys:addNotification(thePlayer,"Sakht Account Movafagh Nashod. Database Ra Check Konid.","error")
+									end
 									end
 								end, getMySQLC(), "SELECT `pID` FROM `accounts` WHERE `pName`=?", username)
 							else
@@ -126,9 +129,12 @@ function OnPlayerRegister(thePlayer,username, password, email)
 									exports["[4L]Notification"]:addNotification(thePlayer, "In Account Dar Server Vojood Darad" , 'error')
 									return
 								else
-									local RegQuery = dbQuery( getMySQLC(), "INSERT INTO `accounts` SET `pName` = ?, `pPassword` = ?, `pEmail` = ?, `pSkin` = ?, `pRegisterDate` = NOW(), `pLevel` = ?, `pSpawn` = ?, `pSerial` = ?, `pTemp` = ?, `pMoney` = ? ",username,password,email,309,1,1,getPlayerSerial(thePlayer),0,50000 )
-									dbFree(RegQuery)
+									local RegQuery = dbExec(getMySQLC(), "INSERT INTO `accounts` (`pName`,`pPassword`,`pEmail`,`pSkin`,`pRegisterDate`,`pLevel`,`pSpawn`,`pSerial`,`pTemp`,`pMoney`) VALUES (?,?,?, ?,NOW(),?,?,?,?,?)",username,password,email,309,1,1,getPlayerSerial(thePlayer),0,50000)
+									if RegQuery then
 									notfSys:addNotification(thePlayer,"Account Shoma Ba Movafaghiat Sakhte Shod!","success")
+								else
+									notfSys:addNotification(thePlayer,"Sakht Account Movafagh Nashod. Database Ra Check Konid.","error")
+								end
 								end
 							end, getMySQLC(), "SELECT `pID` FROM `accounts` WHERE `pName`=?", username)
 						end

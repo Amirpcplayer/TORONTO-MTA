@@ -398,13 +398,20 @@ addEventHandler("showHousePage",getLocalPlayer(),function(thePlayer,State,ID,Own
 		local function cleanNumber(value)
 			return convertNumber(tostring(tonumber(value) or 0))
 		end
+		local function cleanCoordinate(value)
+			return string.format("%.4f", tonumber(value) or 0)
+		end
 		local data={
 			id=tostring(nowBizID or 0),
-			name=tostring(businessData.bName or "BUSINESS"),
-			owner=tostring(Owner or "Unknown"),
+			name=tostring(businessData.bName or ("BUSINESS "..tostring(nowBizID or ""))),
+			owner=tostring(Owner or businessData.bOwnerName or "No Owner"),
 			zone=tostring(Zone or "Unknown"),
-			price=cleanNumber(Price),
-			forsell=cleanNumber(Forsells),
+			x=cleanCoordinate(businessData.bX),
+			y=cleanCoordinate(businessData.bY),
+			z=cleanCoordinate(businessData.bZ),
+			price=cleanNumber(Price or businessData.bPrice),
+			entry=cleanNumber(businessData.bEnter),
+			forsell=cleanNumber(Forsells or businessData.bForSell),
 			canEnter=canEnter,
 			canBuy=canPurchase,
 			canSell=canSell

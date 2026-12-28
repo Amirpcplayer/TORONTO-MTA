@@ -376,7 +376,7 @@ addEventHandler("requestTeleportToBiz",getRootElement(),function(thePlayer,ID)
 				end,1000,1)
 			end
 		else
-			notfSys:addNotification(thePlayer,"Lotfan Spam Nakonid!","warning")
+			-- درخواست تکراری بی‌صدا نادیده گرفته می‌شود.
 		end
 	end
 end)
@@ -641,8 +641,8 @@ addEventHandler("requestBuyBiz",getRootElement(),function(thePlayer,ID)
 							Business[ID]["bForSell"] = 0
 							SetBusinessData(ID,"bForSell",0)
 							
-							Business[ID]["bEnter"] = 50
-							SetBusinessData(ID,"bEnter",50)
+							Business[ID]["bEnter"] = 1000
+							SetBusinessData(ID,"bEnter",1000)
 							
 							takePlayerMoney(thePlayer,forsell)
 							
@@ -901,8 +901,8 @@ addCommandHandler("spray",function(thePlayer,cmd)
 				local VehID = getElementModel(Veh)
 				if not IsBicycle[VehID] then
 					local nID = 5
-					local voroodi = tonumber(Business[nID]["bEnter"])
-					if getPlayerMoney(thePlayer) >= tonumber(Business[nID]["bEnter"]) then
+					local voroodi = 1000
+					if getPlayerMoney(thePlayer) >= 1000 then
 						if tonumber(Business[nID]["bOwner"]) >= 1 then
 							local nowBox = tonumber(Business[nID]["bMoney"])
 							local nextBox = tonumber(nowBox) + tonumber(voroodi)

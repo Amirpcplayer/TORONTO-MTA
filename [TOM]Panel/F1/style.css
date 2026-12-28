@@ -105,8 +105,6 @@ img{-webkit-user-drag:none;user-drag:none}
 
 
 
-.profile-item:hover .profile-symbol{filter:drop-shadow(0 6px 4px rgba(0,0,0,.65)) drop-shadow(0 0 12px rgba(71,177,255,.62))}
-.profile-item:hover .profile-symbol:before{border-color:rgba(185,230,255,.92);box-shadow:inset 2px 2px 3px rgba(255,255,255,.48),inset -3px -4px 5px rgba(0,0,0,.72),0 0 0 2px rgba(91,177,216,.18),0 4px 0 #07111c,0 0 13px rgba(72,179,255,.28)}
 .spawn-list{width:min(720px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .spawn-option{
  min-height:82px;position:relative;display:flex;align-items:center;gap:15px;padding:12px 34px 12px 14px;
@@ -285,6 +283,25 @@ img{-webkit-user-drag:none;user-drag:none}
 .dialog-actions button:last-child{border-color:rgba(121,201,232,.38);background:linear-gradient(135deg,#28647d,#1b455b)}
 .dialog-actions button:hover{filter:brightness(1.15)}
 .name-error{display:block;min-height:14px;margin-top:7px;color:#e49b9b;font-size:10px}
+/* Profile data is informational, not selectable: keep icons visually static. */
+.profile-grid>.profile-item{cursor:default!important}
+.profile-grid>.profile-item .profile-symbol,
+.profile-grid>.profile-item .profile-symbol:before,
+.profile-grid>.profile-item .profile-symbol:after{transition:none!important}
+.profile-grid>.profile-item:hover .profile-symbol{filter:drop-shadow(0 6px 4px rgba(0,0,0,.65)) drop-shadow(0 0 7px rgba(65,164,235,.24))!important}
+.profile-grid>.profile-item:hover .profile-symbol:before{border-color:rgba(202,230,255,.68)!important;box-shadow:inset 2px 2px 3px rgba(255,255,255,.42),inset -3px -4px 5px rgba(0,0,0,.72),0 0 0 2px rgba(91,177,216,.10),0 4px 0 #07111c!important}
+/* The PROFILE spawn icon reuses the SPAWN navigation pin artwork, scaled to its 42px crystal. */
+.profile-spawn-match i{
+ position:absolute;z-index:2;left:11px;top:6px;width:20px;height:20px;
+ border:2px solid #f4faff;border-radius:52% 52% 52% 8%;transform:rotate(-45deg);
+ background:linear-gradient(135deg,#fff 0%,#dceafa 35%,#8ca8c2 72%,#49647e 100%);
+ box-shadow:inset 1px 1px 3px #fff,2px 3px 0 #405a74,0 5px 7px rgba(0,0,0,.75);
+}
+.profile-spawn-match b{
+ position:absolute;z-index:3;left:18px;top:13px;width:7px;height:7px;border:2px solid #54718d;border-radius:50%;
+ background:radial-gradient(circle at 30% 25%,#fff,#d5e8fa 52%,#6e8aa6);box-shadow:0 1px 3px #000;
+}
+
 /* Reuse the exact SHOP Slot Car crystal artwork inside PROFILE. */
 .profile-symbol.service-icon.car:after{
  content:""!important;display:block!important;position:absolute;z-index:2;left:10px;top:17px;width:24px;height:16px;
@@ -296,8 +313,6 @@ img{-webkit-user-drag:none;user-drag:none}
   linear-gradient(180deg,#f8fcff 0%,#c4d9eb 24%,#7896b1 62%,#263f58 100%);
  border:0;filter:drop-shadow(0 1px 1px #07111c);
 }
-.profile-item:hover .profile-symbol.service-icon.car{filter:drop-shadow(0 6px 4px rgba(0,0,0,.65)) drop-shadow(0 0 12px rgba(71,177,255,.62))}
-
 @media(max-width:900px){
  #f1{padding:16px 16px 18px}.dashboard{grid-template-columns:190px minmax(0,1fr) 92px;gap:10px}
  .left-column{grid-template-rows:minmax(150px,30%) minmax(0,1fr)}.main-card{padding:18px}

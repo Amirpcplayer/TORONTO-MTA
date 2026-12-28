@@ -3,6 +3,8 @@ local sx, sy = guiGetScreenSize()
 local notification = false
 local link = "http://mta/[4L]Accounts/html/login.html"
 guiSetInputMode("no_binds_when_editing")
+-- Hide the GTA radar while the account CEF is open.
+setPlayerHudComponentVisible("radar", false)
 welcomeBG = guiCreateStaticImage(0.25, 0.22, 0.49, 0.55, "assets/welcome.png", true)    
 guiSetVisible(welcomeBG,false)
 mainMusic = nil
@@ -79,6 +81,7 @@ addEventHandler("onClientPlayerLoginX", resourceRoot,
 			destroyElement(initBrowser)
 		end
 		showCursor(false)
+		setPlayerHudComponentVisible("radar", true)
 		inLogin = nil
 		if isElement(mainMusic) then
 			stopSound(mainMusic)
@@ -112,11 +115,10 @@ function loginFile(action, username, password)
 	if not passwordNode then passwordNode = xmlCreateChild(xml, "password") end	
 	
 	if (action == "get") then
-		if usernameNode and passwordNode then
-			return xmlNodeGetValue(usernameNode), xmlNodeGetValue(passwordNode)
-		else
-			return "", ""
-		end
+		local savedUser = usernameNode and xmlNodeGetValue(usernameNode) or ""
+		local savedPass = passwordNode and xmlNodeGetValue(passwordNode) or ""
+		xmlUnloadFile(xml)
+		return savedUser, savedPass
 	elseif (action == "set") then
 		xmlNodeSetValue (usernameNode, tostring(username))
 		xmlNodeSetValue (passwordNode, tostring(password))
@@ -219,8 +221,8 @@ addEventHandler("accounts:requestRegister",resourceRoot,function(user,pass,email
 	
 		
 	
-	if rules and rules == "1" then
-		triggerServerEvent("accounts:onRegister", getLocalPlayer(),getLocalPlayer(), user, pass, email,rules)
+	if rules == true or rules == 1 or rules == "1" then
+		triggerServerEvent("accounts:onRegister", getLocalPlayer(),getLocalPlayer(), user, pass, email,true)
 	else
 		exports["[4L]Notification"]:addNotification("Lotfan Tick'e 'I Have Read The Rules' Ra Bezanid!","error")
 	end

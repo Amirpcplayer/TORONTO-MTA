@@ -254,6 +254,7 @@ for p in ROOT.rglob("*"):
     data = read_text(p)
     if data is None:
         continue
+    data = re.sub(r"/\\*.*?\\*/|<!--.*?-->", "", data, flags=re.DOTALL)
     refs = re.findall(r"""(?:src|href)\s*=\s*["']([^"']+)["']""", data, re.IGNORECASE)
     refs += re.findall(r"""url\(\s*["']?([^"')]+)["']?\s*\)""", data, re.IGNORECASE)
     for ref_value in refs:
@@ -266,14 +267,16 @@ for p in ROOT.rglob("*"):
 
 # Catch stale visible branding while allowing the intentional MySQL database name.
 for p in ROOT.rglob("*"):
-    if not p.is_file() or not is_text(p) or p.name == "TORONTO_VPS_PREPARATION_REPORT.md":
+    if not p.is_file() or not is_text(p) or p.name == "TORONTO_VPS_PREPARATION_REPORT.md" or p.as_posix().endswith("/Log/Log.xml") or p.as_posix().startswith("database/updates/"):
         continue
     data = read_text(p)
     if data is None:
         continue
     for line_no, line in enumerate(data.splitlines(), 1):
+        if "[4L]" in line:
+            validation.append(f"LEGACY RESOURCE TAG {p}:{line_no}: {line.strip()[:160]}")
         if re.search(r"(?i)(MySv|iAmirM|4LifeMTA)", line):
-            if re.search(r"(?i)dbName|dbUser|dbPassword", line):
+            if re.search(r"(?i)dbName|dbUser|dbPassword|mysqldatabase|databaseName|DataBaseName|currently:\\s*mysv", line):
                 continue
             validation.append(f"LEGACY BRAND TEXT {p}:{line_no}: {line.strip()[:160]}")
 

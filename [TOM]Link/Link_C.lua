@@ -3,7 +3,7 @@ local screenWidth, screenHeight = guiGetScreenSize()
 local theBrowser = guiCreateBrowser(0, 0, screenWidth, screenHeight, true, true, false)
 local Page = "http://mta/[TOM]Link/Panel.html"
 local DiscordLink = "discord.gg/evjk7jqUC2"
-local InstagramLink = "instagram.com/4lifemta"
+local InstagramLink = "instagram.com/TORONTO"
 local TelegramLink = "t.me/@ForLifeMTA"
 local show = 0
 

@@ -4,7 +4,7 @@
 
 sx, sy = guiGetScreenSize()
 
-PanelCreateMafia = guiCreateWindow(sx*0.25, sy*0.2, sx*0.5, sy*0.6, "4Life MTA Mafia System - V2.0", false) -- PanelCreateMafia
+PanelCreateMafia = guiCreateWindow(sx*0.25, sy*0.2, sx*0.5, sy*0.6, "TORONTO Mafia System - V2.0", false) -- PanelCreateMafia
 guiSetProperty(PanelCreateMafia, "HoverTextColour", "FFFE0000" )
 guiSetVisible(PanelCreateMafia,false)
 ButBastan = guiCreateButton(sx*0.015, sy*0.548, sx*0.468, sy*0.033, "Bastan", false,PanelCreateMafia) -- Dokme Bastan
@@ -164,7 +164,7 @@ GhavaninLabelMatn3 = guiCreateLabel(0.02, 0.29, 1, 0.17, "Mishavad , Monteha Bar
 GhavaninLabelMatn4 = guiCreateLabel(0.02, 0.37, 1, 0.17, "Tamdid Mafia Pardakht Konid. Tavajoh Dashte Bashid Ke Pas Az Sakht Mafia Mibayest Yeki Az Admin Haye", true, ShakhtMTab) -- Ghavanin
 GhavaninLabelMatn5 = guiCreateLabel(0.02, 0.45, 1, 0.17, "Faal Dar Server Mafia Shomara Taeid Konad, Hamchenin Pas Az Sakht Mafia Khane Shoma Be Onvane HQ", true, ShakhtMTab) -- Ghavanin
 GhavaninLabelMatn6 = guiCreateLabel(0.02, 0.53, 1, 0.17, "Mafia Set Mishavad. Baraye Kharid Gold Be Shop Server Moraje'e Konid,", true, ShakhtMTab) -- Ghavanin
-GhavaninLabelMatn7 = guiCreateLabel(0.02, 0.61, 1, 0.17, "Lahazate Khoobi Ra Baraye Shoma Dar Server 4LifeMTA Arezoomandim.", true, ShakhtMTab) -- Ghavanin
+GhavaninLabelMatn7 = guiCreateLabel(0.02, 0.61, 1, 0.17, "Lahazate Khoobi Ra Baraye Shoma Dar Server TORONTO Arezoomandim.", true, ShakhtMTab) -- Ghavanin
 
 GhavaninLabelTik = guiCreateLabel(0.045, 0.69, 1, 0.17, "Matn Balara (Ghavanin) Motale Kardam Va Mipaziram", true, ShakhtMTab) -- Ghavanin
 guiLabelSetColor(GhavaninLabelTik,200,255,170)
@@ -512,7 +512,7 @@ end)
 ---------------------------------------------------------------------------Mafias-------------------------------------------------------------------------------------------
 
 PanelMafias = guiCreateStaticImage(sx*0.25, sy*0.19, sx*0.5, sy*0.62, "Files/Box.png", false) -- PanelMafias
-NameMafias = guiCreateLabel(0.325, 0.05, 1, 0.17, "4LifeMTA Mafias", true, PanelMafias) -- Onlines
+NameMafias = guiCreateLabel(0.325, 0.05, 1, 0.17, "TORONTO Mafias", true, PanelMafias) -- Onlines
 local FontMafias = guiCreateFont("IranSans.ttf", 25)
 guiSetFont(NameMafias, FontMafias)
 guiSetProperty(PanelMafias,"Visible","False")
@@ -616,7 +616,7 @@ end)
 PanelGarageMafia = guiCreateStaticImage(sx*0.385, sy*0.225, sx*0.22, sy*0.55, "Files/BoxMini.png", false) -- PanelGarageMafia
 guiSetVisible(PanelGarageMafia, false)
 
-GarageName = guiCreateLabel(0.0, 0.05 ,1, 0.17, "4LifeMTA Garage", true, PanelGarageMafia) -- GarageName
+GarageName = guiCreateLabel(0.0, 0.05 ,1, 0.17, "TORONTO Garage", true, PanelGarageMafia) -- GarageName
 guiLabelSetHorizontalAlign(GarageName,"center")
 
 DokmeBastan = guiCreateButton(sx*0.19, sy*0.025, sx*0.02, sy*0.035, "X", false,PanelGarageMafia) -- Dokme Bastan
@@ -698,7 +698,7 @@ end)
 PanelGarageMafiaVorood = guiCreateStaticImage(sx*0.445, sy*0.33, sx*0.11, sy*0.25, "Files/BoxMini.png", false) -- PanelGarageMafiaVorood
 guiSetVisible(PanelGarageMafiaVorood, false)
 
-GarageVoroodName = guiCreateLabel(0.0, 0.075 ,1, 0.17, "4LifeMTA Garage", true, PanelGarageMafiaVorood) -- GarageVoroodName
+GarageVoroodName = guiCreateLabel(0.0, 0.075 ,1, 0.17, "TORONTO Garage", true, PanelGarageMafiaVorood) -- GarageVoroodName
 guiLabelSetHorizontalAlign(GarageVoroodName,"center")
 
 DokmeBastanVorood = guiCreateButton(sx*0.01, sy*0.19, sx*0.09, sy*0.04, "Bastan", false,PanelGarageMafiaVorood) -- Dokme Bastan

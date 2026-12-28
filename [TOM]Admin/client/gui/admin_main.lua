@@ -30,7 +30,7 @@ function aAdminMenu ()
 		local x, y = guiGetScreenSize()
 		aAdminForm			= guiCreateWindow ( x / 2 - 310, y / 2 - 260, 620, 520, "", false )
 							guiWindowSetSizable ( aAdminForm, false )
-						  guiSetText ( aAdminForm, "Admin Panel - V".._version.." - 4LifeMTA - Thunderking")
+						  guiSetText ( aAdminForm, "Admin Panel - V".._version.." - TORONTO - Thunderking")
 						  guiCreateLabel ( 0.765, 0.05, 0.45, 0.04, "Edit By Thunderking", true, aAdminForm )
 		aTabPanel			= guiCreateTabPanel ( 0.01, 0.05, 0.98, 0.95, true, aAdminForm )
 		aTab1 = {}

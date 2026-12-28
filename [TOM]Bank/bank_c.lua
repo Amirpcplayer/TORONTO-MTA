@@ -10,7 +10,7 @@ local SayHi = {}
 
 
 BankBG[1] = guiCreateStaticImage(sx*0.2, sy*0.19, sx*0.6, sy*0.62, "Files/BankBG.png", false) -- BankBG
-NameBank[1] = guiCreateLabel(0.345, 0.05, 1, 0.17, "4LifeMTA Bank", true, BankBG[1])
+NameBank[1] = guiCreateLabel(0.345, 0.05, 1, 0.17, "TORONTO Bank", true, BankBG[1])
 guiSetProperty(BankBG[1],"Visible","False")
 SayHi[1] = guiCreateLabel(0.075, 0.1, 1, 0.17, "Salam", true, BankBG[1])
 
@@ -22,7 +22,7 @@ Bazgasht = guiCreateStaticImage(sx*0.225, sy*0.43, sx*0.15, sy*0.09, "Files/Bazg
 
  -------- Variz Page --------
 BankBG[2] = guiCreateStaticImage(sx*0.2, sy*0.19, sx*0.6, sy*0.62, "Files/BankBG.png", false) -- BankBG
-NameBank[2] = guiCreateLabel(0.345, 0.05, 1, 0.17, "4LifeMTA Bank", true, BankBG[2])
+NameBank[2] = guiCreateLabel(0.345, 0.05, 1, 0.17, "TORONTO Bank", true, BankBG[2])
 guiSetProperty(BankBG[2],"Visible","False")
 SayHi[2] = guiCreateLabel(0.075, 0.1, 1, 0.17, "Salam", true, BankBG[2])
 
@@ -34,7 +34,7 @@ guiSetFont(VarizEditV, guiCreateFont("IranSans.ttf", 25))
 
 -------- Bardasht Page --------
 BankBG[3] = guiCreateStaticImage(sx*0.2, sy*0.19, sx*0.6, sy*0.62, "Files/BankBG.png", false) -- BankBG
-NameBank[3] = guiCreateLabel(0.345, 0.05, 1, 0.17, "4LifeMTA Bank", true, BankBG[3])
+NameBank[3] = guiCreateLabel(0.345, 0.05, 1, 0.17, "TORONTO Bank", true, BankBG[3])
 guiSetProperty(BankBG[3],"Visible","False")
 SayHi[3] = guiCreateLabel(0.075, 0.1, 1, 0.17, "Salam", true, BankBG[3])
 
@@ -46,7 +46,7 @@ guiSetFont(BardashtEditB, guiCreateFont("IranSans.ttf", 25))
 
 -------- Mojoodi Page --------
 BankBG[4] = guiCreateStaticImage(sx*0.2, sy*0.19, sx*0.6, sy*0.62, "Files/BankBG.png", false) -- BankBG
-NameBank[4] = guiCreateLabel(0.345, 0.05, 1, 0.17, "4LifeMTA Bank", true, BankBG[4])
+NameBank[4] = guiCreateLabel(0.345, 0.05, 1, 0.17, "TORONTO Bank", true, BankBG[4])
 guiSetProperty(BankBG[4],"Visible","False")
 SayHi[4] = guiCreateLabel(0.075, 0.1, 1, 0.17, "Salam", true, BankBG[4])
 
@@ -63,7 +63,7 @@ end)
 
 -------- Enteghal Page --------
 BankBG[5] = guiCreateStaticImage(sx*0.2, sy*0.19, sx*0.6, sy*0.62, "Files/BankBG.png", false) -- BankBG
-NameBank[5] = guiCreateLabel(0.345, 0.05, 1, 0.17, "4LifeMTA Bank", true, BankBG[5])
+NameBank[5] = guiCreateLabel(0.345, 0.05, 1, 0.17, "TORONTO Bank", true, BankBG[5])
 guiSetProperty(BankBG[5],"Visible","False")
 SayHi[5] = guiCreateLabel(0.075, 0.1, 1, 0.17, "Salam", true, BankBG[5])
 

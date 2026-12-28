@@ -1421,8 +1421,8 @@ addCommandHandler("abizowner",function(thePlayer,cmd,target)
 						Business[ID]["bForSell"] = 0
 						SetBusinessData(ID,"bForSell",0)
 						
-						Business[ID]["bEnter"] = 50
-						SetBusinessData(ID,"bEnter",50)
+						Business[ID]["bEnter"] = 1000
+						SetBusinessData(ID,"bEnter",1000)
 						
 						sendPlayerMessage("#00FF00In Business Dige Owner Nadare!",thePlayer)
 					end

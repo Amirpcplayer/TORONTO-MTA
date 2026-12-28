@@ -6,7 +6,9 @@ rewrites textual resource references, and removes only asset files that
 have no static references outside meta.xml. Ambiguous/dynamic assets stay.
 """
 from pathlib import Path
+import copy
 import re
+import subprocess
 import xml.etree.ElementTree as ET
 
 ROOT = Path(".")
@@ -18,6 +20,66 @@ KEEP_NAMES = {"cj_1.png", "cj_2.png"}
 changed = []
 removed = []
 warnings = []
+restored = []
+
+# Restore assets removed by the first pass before rescanning. The first pass did
+# not normalize Windows-style backslashes, so dynamic country flags looked unused.
+previous_report = ROOT / "TORONTO_VPS_PREPARATION_REPORT.md"
+if previous_report.exists():
+    for line in previous_report.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("REMOVED "):
+            continue
+        raw = Path(line[len("REMOVED "):])
+        parts = raw.parts
+        if "MTA" in parts:
+            last_repo = len(parts) - 1 - list(reversed(parts)).index("MTA")
+            rel = Path(*parts[last_repo + 1:])
+        else:
+            rel = raw
+        if not rel.parts:
+            continue
+        original_parts = ["[4L]" + p[5:] if p.startswith("[TOM]") else p for p in rel.parts]
+        original_rel = Path(*original_parts)
+        try:
+            payload = subprocess.check_output(
+                ["git", "show", f"origin/main:{original_rel.as_posix()}"],
+                stderr=subprocess.DEVNULL
+            )
+        except subprocess.CalledProcessError:
+            warnings.append(f"could not restore from main: {original_rel}")
+            continue
+        rel.parent.mkdir(parents=True, exist_ok=True)
+        rel.write_bytes(payload)
+        restored.append(f"RESTORED {rel}")
+
+    # Re-add only matching <file> declarations from original resource meta.xml.
+    by_resource = {}
+    for entry in restored:
+        rel = Path(entry[len("RESTORED "):])
+        by_resource.setdefault(rel.parent, set()).add(rel.as_posix().lower())
+    for resource, restored_paths in by_resource.items():
+        meta = resource / "meta.xml"
+        old_resource_parts = ["[4L]" + p[5:] if p.startswith("[TOM]") else p for p in resource.parts]
+        old_meta = Path(*old_resource_parts) / "meta.xml"
+        try:
+            original_meta = subprocess.check_output(
+                ["git", "show", f"origin/main:{old_meta.as_posix()}"],
+                stderr=subprocess.DEVNULL, text=True
+            )
+            original_root = ET.fromstring(original_meta)
+            current_root = ET.parse(meta).getroot()
+        except (subprocess.CalledProcessError, ET.ParseError, OSError):
+            continue
+        existing = {node.attrib.get("src") for node in current_root if node.tag.lower() == "file"}
+        for node in original_root:
+            src = node.attrib.get("src") if node.tag.lower() == "file" else None
+            if src and (resource / src).as_posix().lower() in restored_paths and src not in existing:
+                current_root.append(copy.deepcopy(node))
+                existing.add(src)
+        ET.indent(current_root, space="    ")
+        meta.write_text(ET.tostring(current_root, encoding="unicode") + "\n", encoding="utf-8", newline="")
+        changed.append(f"RESTORED META ENTRIES {meta}")
+
 
 def is_text(p):
     return p.suffix.lower() in TEXT_EXTS or p.name in {"LICENSE", "README"}
@@ -66,6 +128,8 @@ for p in text_files:
     updated = re.sub(r"(?i)MySviAmirM", "TORONTO", updated)
     updated = re.sub(r"(?i)Welcome\s+To\s+MySv[^\"'\r\n]*", "Welcome To TORONTO MTA !", updated)
     updated = re.sub(r"(?i)MySv\s*-\s*Iranian\s+RPG\s+Server", "TORONTO Roleplay Server", updated)
+    updated = re.sub(r"(?i)4Life\s*MTA", "TORONTO", updated)
+    updated = re.sub(r"(?i)Your Server Here", "TORONTO", updated)
     if updated != data:
         p.write_text(updated, encoding="utf-8", newline="")
         changed.append(f"UPDATED {p}")
@@ -76,7 +140,7 @@ for p in ROOT.rglob("*"):
     if p.is_file() and is_text(p) and p.name.lower() != "meta.xml":
         content = read_text(p)
         if content is not None:
-            sources.append((p.as_posix().lower(), content.lower()))
+            sources.append((p.as_posix().lower(), content.lower().replace("\\", "/")) )
 
 # Asset deletion is limited to declared resource assets with no evidence of use.
 # If source code references a directory (e.g. "weapons/"), retain all files in it.
@@ -144,6 +208,9 @@ report = [
     f"Removed confirmed unreferenced assets: {len(removed)}",
     f"Warnings / skipped ambiguous cases: {len(warnings)}",
     "",
+    "## Restored assets",
+    *restored,
+    "",
     "## Changes",
     *changed,
     "",
@@ -156,7 +223,7 @@ report = [
     "## Safety notes",
     "- Account database settings and player account records were not modified.",
     "- [4LM] and [4LP] resource names were not renamed.",
-    "- Assets with any static or directory-level reference were retained.",
+    "- References are normalized for both slash styles, including dynamic directory references.",
     "- Dynamic/unresolved references are intentionally preserved.",
 ]
 Path("TORONTO_VPS_PREPARATION_REPORT.md").write_text("\n".join(report) + "\n", encoding="utf-8")

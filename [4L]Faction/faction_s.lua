@@ -3043,7 +3043,7 @@ setTimer(jailtiming,1000,0)
 function jailtiming2()
 	for i,v in ipairs(getElementsByType("player")) do
 		if getElementData(v,"loggedIn") == true then
-			if tonumber(accSys:GetPlayerData(v,"pJail")) >= 1 then
+			if (tonumber(accSys:GetPlayerData(v,"pJail")) or 0) >= 1 then
 				local jailtime = getElementData(v,"jtime")
 				if jailtime and tonumber(jailtime) then
 					accSys:SetPlayerData(v,"pJailTime",tonumber(jailtime))
@@ -3058,8 +3058,8 @@ setTimer(jailtiming2,5000,0)
 
 
 function SpawnPlayerInJail(thePlayer)
-	if	tonumber(accSys:GetPlayerData(thePlayer,"pJail")) >= 1 then
-		local Jail = tonumber(accSys:GetPlayerData(thePlayer,"pJail"))
+	local Jail = tonumber(accSys:GetPlayerData(thePlayer,"pJail")) or 0
+	if Jail >= 1 then
 		local RandomValue = math.random(1,#jailPositions[tonumber(Jail)])
 		local x,y,z = jailPositions[tonumber(Jail)][RandomValue][1],jailPositions[tonumber(Jail)][RandomValue][2],jailPositions[tonumber(Jail)][RandomValue][3]
 		local rot = jailPositions[tonumber(Jail)][RandomValue][4]
@@ -3076,7 +3076,7 @@ function SpawnPlayerInJail(thePlayer)
 		if Jail >= 2 then
 			setElementModel(thePlayer,1)
 		else
-			if tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) >= 1 then
+			if (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) >= 1 then
 				setElementModel(thePlayer,getFactionRespawnSkin(thePlayer))
 			else
 				setElementModel(thePlayer,accSys:GetPlayerData(thePlayer,"pSkin"))

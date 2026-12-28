@@ -340,19 +340,16 @@ addEventHandler("requestTeleportToBiz",getRootElement(),function(thePlayer,ID)
 	local ID = tonumber(ID)
 	if Business[ID] then
 		local voroodi = 1000
-		if tonumber(Business[ID]["bOwner"]) >= 1 then
-			if getPlayerMoney(thePlayer) < voroodi then
-				notfSys:addNotification(thePlayer,"Baraye Vorood Be Biz Bayad $"..voroodi.." Dashte Bashid!","warning")
-				return
-			end
-			takePlayerMoney(thePlayer,voroodi)
-			outputChatBox("#ff0000-"..voroodi.."",thePlayer,255,255,255,true)
-			local nowBox = tonumber(Business[ID]["bMoney"])
-			local nextBox = tonumber(nowBox) + tonumber(voroodi)
-			
-			Business[ID]["bMoney"] = nextBox
-			SetBusinessData(ID,"bMoney",nextBox)
+		if getPlayerMoney(thePlayer) < voroodi then
+			notfSys:addNotification(thePlayer,"Baraye Vorood Be Biz Bayad $"..voroodi.." Dashte Bashid!","warning")
+			return
 		end
+		takePlayerMoney(thePlayer,voroodi)
+		outputChatBox("#ff0000-"..voroodi.."",thePlayer,255,255,255,true)
+		local nowBox = tonumber(Business[ID]["bMoney"]) or 0
+		local nextBox = nowBox + voroodi
+		Business[ID]["bMoney"] = nextBox
+		SetBusinessData(ID,"bMoney",nextBox)
 		if not TeleportTimer[thePlayer] then
 			if tonumber(Business[ID]["bID"]) == 10 then
 				triggerClientEvent("hideHousePage",thePlayer,thePlayer,1)
@@ -1408,15 +1405,15 @@ addCommandHandler("abizowner",function(thePlayer,cmd,target)
 						Business[ID]["bForSell"] = 0
 						SetBusinessData(ID,"bForSell",0)
 						
-						Business[ID]["bEnter"] = 50
-						SetBusinessData(ID,"bEnter",50)
+						Business[ID]["bEnter"] = 1000
+						SetBusinessData(ID,"bEnter",1000)
 						
 						sendPlayerMessage("#00FF00In Business Be "..getPlayerName(thePlayer).." Dade Shod!",thePlayer)
 					else
 						SetBusinessData(ID,"bOwner",0)
 						
 						Business[ID]["bOwner"] = 0
-						Business[ID]["bOwnerName"] = "no-one"
+						Business[ID]["bOwnerName"] = "Malek"
 						
 						Business[ID]["bLock"] = 0
 						SetBusinessData(ID,"bLock",0)

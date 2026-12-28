@@ -1727,3 +1727,18 @@ addCommandHandler("setpvid",function(thePlayer,cmd,Pelak,IDVeh)
 		end
 	end
 end)
+
+
+-- TORONTO NEWS: rotating server tips
+local torontoNewsMessages = {
+    "Baraye Enteghal Kilid Mashin az Dastoor #62D8E8/givekey #F4F7FA Estefade Konid.",
+    "Baraye Peyda Kardan Mashin Khod az GPS va Dastoor #62D8E8/locatecar #F4F7FA Estefade Konid.",
+    "Ghabl az Tark Kardan Mashin, Az Ghofl An Baraye Amniat Bishtar Estefade Konid.",
+    "Baraye Kharid Mashin, Az Mahale Mashin Forooshi Didan Konid."
+}
+local torontoNewsIndex = 0
+setTimer(function()
+    if #torontoNewsMessages == 0 then return end
+    torontoNewsIndex = (torontoNewsIndex % #torontoNewsMessages) + 1
+    outputChatBox("#48C9D8[ Toronto-News ] #EAF4F7"..torontoNewsMessages[torontoNewsIndex], root, 255, 255, 255, true)
+end, 30 * 60 * 1000, 0)

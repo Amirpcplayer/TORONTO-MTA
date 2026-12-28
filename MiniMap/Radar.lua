@@ -111,7 +111,16 @@ function drawRadarAreas()
 			local width   = hx2-hx1
 			local height  = hy2-hy1
 			
+			-- لایه‌ی نیمه‌شفاف داخل محدوده
 			dxDrawRectangle(hx1,hy1,width,height,tocolor(r,g,b,a),false)
+			-- کادر واضح دور محدوده برای تشخیص دقیق مرز Safe Zone روی F11
+			local borderAlpha = math.max(190, a)
+			local borderColor = tocolor(r,g,b,borderAlpha)
+			local thickness = math.max(1.5, math.min(3, zoom * 1.8))
+			dxDrawLine(hx1, hy1, hx2, hy1, borderColor, thickness, false)
+			dxDrawLine(hx2, hy1, hx2, hy2, borderColor, thickness, false)
+			dxDrawLine(hx2, hy2, hx1, hy2, borderColor, thickness, false)
+			dxDrawLine(hx1, hy2, hx1, hy1, borderColor, thickness, false)
 		end
 	end
 end

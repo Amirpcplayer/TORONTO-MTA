@@ -274,11 +274,25 @@ setTimer(SetupBusiness,500,1)
 
 function OpenHouseMenu(thePlayer)
 	if lastVisit[thePlayer] then
-		local ID = lastVisit[thePlayer]
+		local ID = tonumber(lastVisit[thePlayer])
+		local biz = Business[ID]
+		if not biz then return end
+
+		-- نمایش قیمت واقعی خرید: بیز آزاد = bPrice، بیز متعلق به بازیکن = bForSell
+		local ownerID = tonumber(biz["bOwner"]) or 0
+		local forSalePrice = tonumber(biz["bForSell"]) or 0
+		local displayPrice = tonumber(biz["bPrice"]) or 0
+		if ownerID > 0 then
+			displayPrice = forSalePrice
+		end
+
+		local ownerName = tostring(biz["bOwnerName"] or "No Owner")
+		local zoneName = getZoneName(tonumber(biz["bX"]) or 0, tonumber(biz["bY"]) or 0, tonumber(biz["bZ"]) or 0)
+		local args = {ID, ownerName, zoneName, displayPrice, biz["bLock"], forSalePrice, biz["bName"], biz["bX"], biz["bY"], biz["bZ"], biz["bEnter"]}
 		if getElementInterior(thePlayer) == 0 then
-			triggerClientEvent("showHousePage",thePlayer,thePlayer,0,ID,Business[ID]["bOwnerName"],getZoneName(Business[ID]["bX"],Business[ID]["bY"],Business[ID]["bZ"]),Business[ID]["bPrice"],Business[ID]["bLock"],Business[ID]["bForSell"],Business[ID]["bName"],Business[ID]["bX"],Business[ID]["bY"],Business[ID]["bZ"],Business[ID]["bEnter"])
+			triggerClientEvent("showHousePage", thePlayer, thePlayer, 0, unpack(args))
 		else
-			triggerClientEvent("showHousePage",thePlayer,thePlayer,1,ID,Business[ID]["bOwnerName"],getZoneName(Business[ID]["bX"],Business[ID]["bY"],Business[ID]["bZ"]),Business[ID]["bPrice"],Business[ID]["bLock"],Business[ID]["bForSell"],Business[ID]["bName"],Business[ID]["bX"],Business[ID]["bY"],Business[ID]["bZ"],Business[ID]["bEnter"])
+			triggerClientEvent("showHousePage", thePlayer, thePlayer, 1, unpack(args))
 		end
 		--unbindKey(thePlayer,HouseKey,"down",OpenHouseMenu)
 	else

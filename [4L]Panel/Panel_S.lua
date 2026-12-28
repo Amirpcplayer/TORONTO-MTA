@@ -50,19 +50,42 @@ addEventHandler("requestDataFromServer",root,function()
         return
     end
 
+    -- Fallback to one complete account-row read if the live Accounts cache is
+    -- temporarily unavailable. The ID is assigned by Accounts at successful login.
+    local fallbackAccount, fallbackAccountLoaded = nil, false
     local function readAccount(key)
         local ok,value=pcall(function()
             return accSys:GetPlayerData(player,key)
         end)
+        if ok and value~=false and value~=nil then
+            return value
+        end
+
+        if not fallbackAccountLoaded then
+            fallbackAccountLoaded = true
+            local accountID = tonumber(getElementData(player,"ID"))
+            local connection
+            pcall(function() connection = accSys:getMySQLC() end)
+            if accountID and connection then
+                local query = dbQuery(connection,
+                    "SELECT * FROM `accounts` WHERE `pID` = ? LIMIT 1", accountID)
+                if query then
+                    local rows = dbPoll(query,500)
+                    dbFree(query)
+                    if rows and rows[1] then fallbackAccount = rows[1] end
+                end
+            end
+        end
+
+        if fallbackAccount and fallbackAccount[key]~=nil then
+            return fallbackAccount[key]
+        end
         if not ok then
             outputDebugString("[4L]Panel SERVER: GetPlayerData error for "..key..": "..tostring(value),1)
-            return nil
-        end
-        if value==false or value==nil then
+        else
             outputDebugString("[4L]Panel SERVER: account field unavailable: "..key.." for "..getPlayerName(player),2)
-            return nil
         end
-        return value
+        return nil
     end
     local function number(key,default)
         local value=tonumber(readAccount(key))

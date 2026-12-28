@@ -382,6 +382,7 @@ local function refreshCachedAccountField(account, Data)
 		accountID)
 	if not query then return false end
 	local rows = dbPoll(query, 500)
+	dbFree(query)
 	if rows and rows[1] and rows[1][Data] ~= nil then
 		account[Data] = rows[1][Data]
 		return true

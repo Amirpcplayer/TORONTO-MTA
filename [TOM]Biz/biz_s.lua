@@ -183,8 +183,8 @@ end
 
 addEvent("loadbizzesfromsv",true)
 addEventHandler("loadbizzesfromsv",getRootElement(),function(thePlayer)
-	for i=1,#Business do
-		triggerClientEvent("streamBusinessDisplay",thePlayer,i,Business[i])
+	for id,businessData in pairs(Business) do
+		triggerClientEvent("streamBusinessDisplay",thePlayer,id,businessData)
 	end
 end)
 
@@ -243,8 +243,22 @@ function SetupBusiness()
 	bizDebug("Database result="..tostring(result).." rows="..tostring(numrows))
 	if (result and numrows > 0) then
 		for index, row in pairs(result) do
-			local id = row['bID']
-			local x, y, z = row['bX'], row['bY'], row['bZ']
+			local id = tonumber(row['bID'])
+			-- 4Life Club has been permanently retired: remove its DB record
+			-- and do not recreate any entrance markers, pickups or client display.
+			local normalizedBusinessName = string.lower(tostring(row["bName"] or ""))
+			normalizedBusinessName = normalizedBusinessName:gsub("%s+", ""):gsub("[^%w]", "")
+			if id and normalizedBusinessName:find("4life", 1, true) then
+				local deleteQuery = dbQuery(connection, "DELETE FROM business WHERE bID = ?", id)
+				if deleteQuery then
+					dbFree(deleteQuery)
+					bizDebug("Permanently removed retired business id="..tostring(id).." name="..tostring(row["bName"]))
+				else
+					bizDebug("ERROR: failed to queue removal for retired business id="..tostring(id))
+				end
+			else
+				if id and id > lastID then lastID = id end
+				local x, y, z = row['bX'], row['bY'], row['bZ']
 			local int, intx, inty, intz, dim = row['bInterior'], row['bIntX'], row['bIntY'], row['bIntZ'],row["bDimension"]
 			local price = row['bPrice']
 			local owner = row['bOwner']
@@ -257,8 +271,9 @@ function SetupBusiness()
 			local forsell = row['bForSell']
 			local money = tonumber(row['bMoney'])
 
-			bizDebug("DB row id="..tostring(id).." name="..tostring(row["bName"]).." owner="..tostring(owner).." price="..tostring(price).." forsell="..tostring(forsell).." entry="..tostring(enter))
-			buildBusiness(id, x, y, z, int,dim, intx, inty, intz, money, lock, price, owner, enter, forsell,row["bName"])
+				bizDebug("DB row id="..tostring(id).." name="..tostring(row["bName"]).." owner="..tostring(owner).." price="..tostring(price).." forsell="..tostring(forsell).." entry="..tostring(enter))
+				buildBusiness(id, x, y, z, int,dim, intx, inty, intz, money, lock, price, owner, enter, forsell,row["bName"])
+			end
 		end
 		dbFree(query)
 	else

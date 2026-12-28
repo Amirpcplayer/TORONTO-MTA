@@ -1,7 +1,7 @@
 local resoureName = getResourceName(getThisResource())
 local sx, sy = guiGetScreenSize()
 local notification = false
-local link = "http://mta/[4L]Accounts/html/login.html"
+local link = "http://mta/local/html/login.html"
 guiSetInputMode("no_binds_when_editing")
 -- Hide the GTA radar while the account CEF is open.
 setPlayerHudComponentVisible("radar", false)
@@ -34,11 +34,11 @@ function checkTransfer()
 	if isTransferBoxActive() then
 		setTimer(checkTransfer, 2000, 1)
 	else 
-		fadeCamera(false,0)
-		loadBrowserURL(source, link)
+		-- Keep the game camera available if CEF fails; the login browser covers it when loaded.
+		loadBrowserURL(browser, link)
 		exports["[4L]Notification"]:addNotification("Baraye Mute Kardan Music Az Dokme ((Space)) Estefade Konid","warning")
 		mainMusic = playSound("sounds/login.mp3",true)
-		setSoundVolume(mainMusic,1.00)
+		if isElement(mainMusic) then setSoundVolume(mainMusic,1.00) end
 		inLogin = true
 		soundstatus = "played"
 	end
@@ -47,7 +47,8 @@ end
 addEventHandler("onClientBrowserCreated", browser, checkTransfer)
 	
 addEventHandler("onClientBrowserDocumentReady", browser,function ()
-	fadeCamera(true)
+	outputDebugString("[Accounts] Login CEF page loaded successfully.", 3)
+	fadeCamera(true, 0.35)
 	showCursor(true)
 	local username, password = loginFile("get")
 	if not (username == "" or password == "") then
@@ -57,6 +58,12 @@ addEventHandler("onClientBrowserDocumentReady", browser,function ()
 	else
 		executeBrowserJavascript(source, "document.getElementById('loginSave').checked = false");
 	end
+end)
+
+addEventHandler("onClientBrowserLoadingFailed", browser, function(failedBrowser, url, errorCode, errorDescription)
+	outputDebugString("[Accounts] CEF failed to load "..tostring(url).." ("..tostring(errorCode).."): "..tostring(errorDescription), 1)
+	fadeCamera(true, 0.35)
+	showCursor(false)
 end)
 
 bindKey("space","down",function()
@@ -240,6 +247,7 @@ end)
 --[[addEvent("showWelcomeScreen",true)
 addEventHandler("showWelcomeScreen",getLocalPlayer(),function()
 	if not isEventHandlerAdded("onClientRender",root,showwlc) then
+		if not isElement(welcomeBG) then return end
 		guiSetAlpha(welcomeBG,0.00)
 		guiSetVisible(welcomeBG,true)
 		addEventHandler("onClientRender",root,showwlc)
@@ -247,6 +255,10 @@ addEventHandler("showWelcomeScreen",getLocalPlayer(),function()
 end)
 
 function showwlc()
+	if not isElement(welcomeBG) then
+		removeEventHandler("onClientRender", root, showwlc)
+		return
+	end
 	local nowAlpha = guiGetAlpha(welcomeBG)
 	local nextAlpha = tonumber(nowAlpha) + 0.01
 	guiSetAlpha(welcomeBG,nextAlpha)
@@ -265,6 +277,10 @@ end
 
 
 function hidewlc()
+	if not isElement(welcomeBG) then
+		removeEventHandler("onClientRender", root, hidewlc)
+		return
+	end
 	local nowAlpha = guiGetAlpha(welcomeBG)
 	local nextAlpha = tonumber(nowAlpha) - 0.01
 	guiSetAlpha(welcomeBG,nextAlpha)
@@ -277,8 +293,11 @@ function hidewlc()
 		guiSetVisible(welcomeBG,false)
 	end
 end]]
-welcomeBG = guiCreateStaticImage(0.25, 0.22, 0.49, 0.55, "assets/Welcome.png", true)    
-guiSetVisible(welcomeBG,false)
+-- Linux VPS paths are case-sensitive; the packaged file is welcome.png.
+if not isElement(welcomeBG) then
+	welcomeBG = guiCreateStaticImage(0.25, 0.22, 0.49, 0.55, "assets/welcome.png", true)
+end
+if isElement(welcomeBG) then guiSetVisible(welcomeBG, false) end
 function showwlc()
 	local nowAlpha = guiGetAlpha(welcomeBG)
 	local nextAlpha = tonumber(nowAlpha) + 0.01

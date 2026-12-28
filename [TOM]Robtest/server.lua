@@ -48,21 +48,21 @@ end)
 function OneBot()
 	local Shansi = math.random(1,9)
 	if Shansi == 1 then
-		outputChatBox("#cccccc(( #ffa500(**[By iAmirM]): #ccccccBaraye Ertebat Ba Helper Az Dastoor #ffa500/helpme #ccccccEstefade Konid ))", root, 255, 255, 255, true)    
+		outputChatBox("#cccccc(( #ffa500(**[By TORONTO]): #ccccccBaraye Ertebat Ba Helper Az Dastoor #ffa500/helpme #ccccccEstefade Konid ))", root, 255, 255, 255, true)    
 	elseif Shansi == 2 then
-		outputChatBox("#cccccc(( #ffa500(**[By iAmirM]): #ccccccBaraye Enteghal Kilid Mashin #ffa500/givekey #ccccccEstefade Konid ))", root, 255, 255, 255, true)   
+		outputChatBox("#cccccc(( #ffa500(**[By TORONTO]): #ccccccBaraye Enteghal Kilid Mashin #ffa500/givekey #ccccccEstefade Konid ))", root, 255, 255, 255, true)   
 	elseif Shansi == 3 then
-		outputChatBox("#cccccc(( #ffa500(**[By iAmirM]): #ccccccBaraye Taghir Recoil Khod Az Dastoor #ffa500/recoil #ccccccEstefade Konid ))", root, 255, 255, 255, true) 
+		outputChatBox("#cccccc(( #ffa500(**[By TORONTO]): #ccccccBaraye Taghir Recoil Khod Az Dastoor #ffa500/recoil #ccccccEstefade Konid ))", root, 255, 255, 255, true) 
 	elseif Shansi == 4 then
-		outputChatBox("#cccccc(( #ffa500(**[By iAmirM]): #ccccccBaraye Leveup Kardan Az Dastoor #ffa500/buylevel #ccccccEstefade Konid ))", root, 255, 255, 255, true)
+		outputChatBox("#cccccc(( #ffa500(**[By TORONTO]): #ccccccBaraye Leveup Kardan Az Dastoor #ffa500/buylevel #ccccccEstefade Konid ))", root, 255, 255, 255, true)
 	elseif Shansi == 5 then
-		outputChatBox("#cccccc(( #ffa500(**[By iAmirM]): #ccccccBaraye Didan List Job Ha Az Dastoor #ffa500/locations #ccccccEstefade Konid ))", root, 255, 255, 255, true)
+		outputChatBox("#cccccc(( #ffa500(**[By TORONTO]): #ccccccBaraye Didan List Job Ha Az Dastoor #ffa500/locations #ccccccEstefade Konid ))", root, 255, 255, 255, true)
     elseif Shansi == 6 then
-		outputChatBox("#cccccc(( #ffa500(**[By iAmirM]): #ccccccBaraye Set Kardan Walkstyle Az Dastoor #ffa500/walkstyle #ccccccEstefade Konid ))", root, 255, 255, 255, true)		
+		outputChatBox("#cccccc(( #ffa500(**[By TORONTO]): #ccccccBaraye Set Kardan Walkstyle Az Dastoor #ffa500/walkstyle #ccccccEstefade Konid ))", root, 255, 255, 255, true)		
 	elseif Shansi == 7 then
-		outputChatBox("#cccccc(( #ffa500(**[By iAmirM]): #ccccccBaraye Benzin Zadan Az Dastoor #ffa500/fill #ccccccEstefade Konid ))", root, 255, 255, 255, true)
+		outputChatBox("#cccccc(( #ffa500(**[By TORONTO]): #ccccccBaraye Benzin Zadan Az Dastoor #ffa500/fill #ccccccEstefade Konid ))", root, 255, 255, 255, true)
     elseif Shansi == 8 then
-		outputChatBox("#cccccc(( #ffa500(**[By iAmirM]): #ccccccBaraye Be Eshterak Gozashtan GPS Az Dastoor #ffa500/gps #ccccccEstefade Konid #cccccc))", root, 255, 255, 255, true)	
+		outputChatBox("#cccccc(( #ffa500(**[By TORONTO]): #ccccccBaraye Be Eshterak Gozashtan GPS Az Dastoor #ffa500/gps #ccccccEstefade Konid #cccccc))", root, 255, 255, 255, true)	
 	end
 	setTimer( OneBot, math.random( 150000*2, 150000*2 ), 1 )
 end

@@ -229,7 +229,7 @@ function SetupBusiness()
 			local forsell = row['bForSell']
 			local money = tonumber(row['bMoney'])
 
-			buildBusiness(id, x, y, z, int,dim, intx, inty, intz, money, locked, price, owner, enter, forsell,row["bName"])
+			buildBusiness(id, x, y, z, int,dim, intx, inty, intz, money, lock, price, owner, enter, forsell,row["bName"])
 		end
 		dbFree(query)
 	else

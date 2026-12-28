@@ -3,7 +3,7 @@
     <script src="Drop.luac" type="client" />
     <file src="index.html" />
     <file src="keks.css" />
-    <file src="Logo.png" />
+    <file src="logo.png" />
     <file src="lalala.mp3" />
     <file src="Discord.png" />
     <file src="jquery.particleground.js" />

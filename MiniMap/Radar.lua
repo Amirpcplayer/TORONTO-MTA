@@ -212,6 +212,15 @@ addEvent("onClientPlayerMapHide")
 addEvent("onClientPlayerMapShow")
 
 function toggleMap()
+	-- Guests must not open the full map while the account/login interface is active.
+	if getElementData(localPlayer, "loggedIn") ~= true then
+		if toggle then
+			toggle = false
+			showCursor(false)
+			setMapChatVisibility(false)
+		end
+		return
+	end
 	if toggle then
 		if triggerEvent("onClientPlayerMapHide",getRootElement(),false) then
 			toggle=false

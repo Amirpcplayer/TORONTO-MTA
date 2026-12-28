@@ -9,9 +9,9 @@ function createSafeZonesAroundSanAndreas ()
 		x, y, z, w, d, h = unpack(v)
 		-- محدوده‌ی گیم‌پلی و محدوده‌ی قابل مشاهده روی هر دو نقشه از یک مختصات ساخته می‌شوند.
 		safezone = createColCuboid(x, y, z - 1, w, d, h)
-		-- Radar area از گوشه‌ی شمال‌غربی با ارتفاع منفی ساخته می‌شود تا دقیقاً
-		-- با مستطیل createColCuboid (x, y, w, d) هم‌پوشانی داشته باشد.
-		local mapArea = createRadarArea(x, y + d, w, -d, 55, 235, 145, 30)
+		-- مختصات RadarArea باید دقیقاً با گوشه و ابعاد ColCuboid یکسان باشد.
+		-- استفاده از y + d و ارتفاع منفی، محدوده را 50 متر به سمت شمال جابه‌جا می‌کرد.
+		local mapArea = createRadarArea(x, y, w, d, 55, 235, 145, 30)
 		if isElement(mapArea) then
 			setElementData(mapArea, "toronto:safeZone", true, false)
 		end

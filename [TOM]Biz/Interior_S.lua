@@ -24,7 +24,7 @@ function Interior(hitElement,matchingDimension)
  if elevatorIndex==1 or elevatorIndex==2 or elevatorIndex==10 then
   actionLabel="PARKING"
  elseif elevatorIndex==8 then
-  actionLabel="BAM FAKTION"
+  actionLabel="POSHTE-BAM"
  elseif tonumber(d.int)==0 and tonumber(d.dim)==0 then
   actionLabel="KHOROOJ"
  end

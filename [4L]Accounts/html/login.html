@@ -3,16 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MySv | Account Access</title>
+<title>TORONTO | Account Access</title>
 <style>
 :root{color-scheme:dark;--gold:#e8b44d;--gold2:#ffda82;--panel:rgba(12,18,27,.94);--muted:#9ba8b8}
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Segoe UI,Arial,sans-serif;background:transparent;color:#f5f7fb}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;-webkit-user-select:none;user-select:none;width:100%;height:100%;overflow:hidden;font-family:Segoe UI,Arial,sans-serif;background:transparent;color:#f5f7fb}
 body{display:flex;align-items:center;justify-content:center}
 .backdrop{position:absolute;inset:0;background:radial-gradient(ellipse at 18% 50%,rgba(28,91,107,.26),transparent 42%),radial-gradient(ellipse at 82% 45%,rgba(192,133,41,.16),transparent 42%),linear-gradient(135deg,rgba(5,9,15,.88),rgba(8,14,22,.92))}
 .shell{position:relative;width:min(1040px,94vw);height:min(610px,88vh);min-height:470px;display:grid;grid-template-columns:1.04fr .96fr;border:1px solid rgba(232,180,77,.32);border-radius:22px;overflow:hidden;background:var(--panel);box-shadow:0 28px 90px rgba(0,0,0,.58),0 0 42px rgba(232,180,77,.08)}
 .visual{position:relative;overflow:hidden;background:#101b27}
 .visual:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,10,16,.12),rgba(5,10,16,.68)),linear-gradient(0deg,rgba(5,10,16,.8),transparent 55%);z-index:1}
+img{ -webkit-user-drag:none; user-drag:none; pointer-events:none; }
 .cj{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;opacity:.94;transition:opacity .2s,transform .45s}
 .cj.register-art{opacity:0;transform:scale(1.035)}
 #tab2:checked~.shell .visual .login-art{opacity:0}
@@ -66,36 +67,39 @@ input[type=radio]{position:absolute;opacity:0;pointer-events:none}
   <section class="visual">
     <img class="cj login-art" src="images/cj_1.png" alt="">
     <img class="cj register-art" src="images/cj_2.png" alt="">
-    <div class="visual-mark"><div class="mark">M</div><div class="mark-text">MYSV ROLEPLAY</div></div>
+    <div class="visual-mark"><div class="mark">T</div><div class="mark-text">TORONTO<small>MTA ROLEPLAY</small></div></div>
   </section>
   <section class="content">
-    <h2 class="heading">Welcome back</h2>
-    <div class="tabs"><label for="tab1">SIGN IN</label><label for="tab2">CREATE ACCOUNT</label></div>
+    <h2 class="heading">Khosh Oumadi!</h2>
+    <div class="tabs"><label for="tab1">VOROOD</label><label for="tab2">SAKHT-E HESAB</label></div>
     <div id="alert"></div>
     <div class="forms">
       <div class="form login-form">
-        <div class="field"><label for="loginUser">Username</label><input id="loginUser" type="text" placeholder="Enter your username" autocomplete="off"></div>
-        <div class="field"><label for="loginPass">Password</label><div class="password-wrap"><input id="loginPass" type="password" placeholder="Enter your password"><img class="show-password" src="images/fa-eye-slash.png" onclick="showPass()" alt="Show password"></div></div>
-        <div class="options"><label class="checkline"><input id="loginSave" type="checkbox"> Remember me</label></div>
-        <button type="button" class="action" onclick="login()">SIGN IN TO SERVER</button>
+        <div class="field"><label for="loginUser">Nam-e Karbari</label><input id="loginUser" type="text" placeholder="Nam-e karbari ra vared konid" autocomplete="off"></div>
+        <div class="field"><label for="loginPass">Ramz-e Obur</label><div class="password-wrap"><input id="loginPass" type="password" placeholder="Ramz-e obur ra vared konid"><img class="show-password" src="images/fa-eye-slash.png" onclick="showPass()" alt="Namayesh-e ramz-e obur"></div></div>
+        <div class="options"><label class="checkline"><input id="loginSave" type="checkbox"> Mara be khater bespar</label></div>
+        <button type="button" class="action" onclick="login()">VOROOD BE SERVER</button>
       </div>
       <div class="form register-form">
-        <div class="field"><label for="registerUser">Username</label><input id="registerUser" type="text" placeholder="Choose a username" autocomplete="off"></div>
-        <div class="field"><label for="registerPass">Password</label><input id="registerPass" type="password" placeholder="Create a password"></div>
-        <div class="field"><label for="registerEmail">Email address</label><input id="registerEmail" type="email" placeholder="name@example.com"></div>
-        <div class="options"><label class="checkline"><input id="rulesRead" type="checkbox"> I have read and accept the rules</label></div>
-        <button type="button" class="action" onclick="register()">CREATE MY ACCOUNT</button>
+        <div class="field"><label for="registerUser">Username</label><input id="registerUser" type="text" placeholder="Yek nam-e karbari entekhab konid" autocomplete="off"></div>
+        <div class="field"><label for="registerPass">Password</label><input id="registerPass" type="password" placeholder="Yek ramz-e obur besazid"></div>
+        <div class="field"><label for="registerEmail">Email</label><input id="registerEmail" type="email" placeholder="name@example.com"></div>
+        <div class="options"><label class="checkline"><input id="rulesRead" type="checkbox"> Ghavanin ra khande-am va ghabool daram</label></div>
+        <button type="button" class="action" onclick="register()">SABT NAM-E HESAB</button>
       </div>
     </div>
   </section>
 </div>
 <script>
+document.addEventListener("selectstart",function(e){e.preventDefault();});
+document.addEventListener("dragstart",function(e){e.preventDefault();});
+document.addEventListener("contextmenu",function(e){e.preventDefault();});
 function closeAlert(){var el=document.getElementById("alert");if(el)el.innerHTML="";}
 function login(){
   var username=document.getElementById("loginUser").value.trim();
   var password=document.getElementById("loginPass").value;
   var checksave=document.getElementById("loginSave").checked;
-  if(!username||!password){showLocalError("Please enter your username and password.");return;}
+  if(!username||!password){showLocalError("Lotfan nam-e karbari va ramz-e obur ra vared konid.");return;}
   mta.triggerEvent("accounts:requestLogin",username,password,checksave);
 }
 function register(){
@@ -103,8 +107,8 @@ function register(){
   var password=document.getElementById("registerPass").value;
   var email=document.getElementById("registerEmail").value.trim();
   var regCheck=document.getElementById("rulesRead").checked;
-  if(!username||!password||!email){showLocalError("Please complete all fields.");return;}
-  if(!regCheck){showLocalError("Please accept the server rules first.");return;}
+  if(!username||!password||!email){showLocalError("Lotfan tamam-e ghesmat-ha ra por konid.");return;}
+  if(!regCheck){showLocalError("Lotfan aval ghavanin-e server ra ghabool konid.");return;}
   mta.triggerEvent("accounts:requestRegister",username,password,email,regCheck);
 }
 function showLocalError(message){document.getElementById("alert").innerHTML='<div class="error-box">'+message+'</div>';setTimeout(closeAlert,4000);}

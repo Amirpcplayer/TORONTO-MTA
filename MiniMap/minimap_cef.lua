@@ -64,6 +64,7 @@ local function refreshMapObjects(dimension, interior)
 
     for _, area in ipairs(getElementsByType("radararea")) do
         if isElement(area)
+            and getElementData(area, "toronto:safeZone") == true
             and getElementDimension(area) == dimension
             and getElementInterior(area) == interior then
             local ax, ay = getElementPosition(area)

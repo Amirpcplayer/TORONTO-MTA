@@ -330,6 +330,19 @@ function onLoginStepThree(res,user,pass,checkbox,thePlayer)
 			setElementInterior(thePlayer, 0)
 			setElementDimension(thePlayer, 0)
 			exports["[4L]Core"]:SpawnThatPlayer(thePlayer)
+
+			-- Apply the personal skin directly from the account row loaded by
+			-- this login query. This avoids a stale/missing Core export cache
+			-- causing spawnPlayer to fall back to GTA's default skin (0).
+			local savedPersonalSkin = tonumber(AccountsTable[tonumber(ID)] and AccountsTable[tonumber(ID)]["pSkin"])
+			local isJailed = (tonumber(AccountsTable[tonumber(ID)] and AccountsTable[tonumber(ID)]["pJail"]) or 0) >= 1
+			local isInCommunityService = (tonumber(AccountsTable[tonumber(ID)] and AccountsTable[tonumber(ID)]["pCS"]) or 0) >= 1
+			if not isJailed and not isInCommunityService
+				and savedPersonalSkin and savedPersonalSkin >= 0 and savedPersonalSkin <= 312 then
+				setElementModel(thePlayer, savedPersonalSkin)
+			else
+				outputDebugString("[Accounts] Personal skin was not applied for "..tostring(dbName).."; pSkin="..tostring(savedPersonalSkin), 2)
+			end
 			setElementFrozen(thePlayer, false)
 			
 			tempElement[thePlayer] = createColSphere( Vector3(getElementPosition(thePlayer)), 20)

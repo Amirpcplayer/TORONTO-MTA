@@ -5,6 +5,10 @@ local miscSys = exports["[TOM]Core"]
 local dbpTime = 500
 local inventory = exports["[TOM]Inventory"]
 
+local function bizDebug(message)
+	outputDebugString("[BIZ-DEBUG][SERVER] "..tostring(message), 3)
+end
+
 function convertNumber( number )  
 	local formatted = number  
 	while true do      
@@ -215,8 +219,19 @@ function SetupBusiness()
 		error("Business ha Az Ghabl Create Shode Boodand!")
 		return
 	end
-	local query = dbQuery(accSys:getMySQLC(), "SELECT * FROM business;" )
+	local connection = accSys:getMySQLC()
+	bizDebug("SetupBusiness started; connection="..tostring(connection))
+	if not connection then
+		bizDebug("ERROR: Accounts:getMySQLC() returned nil")
+		return
+	end
+	local query = dbQuery(connection, "SELECT * FROM business;" )
+	if not query then
+		bizDebug("ERROR: dbQuery failed for SELECT * FROM business")
+		return
+	end
 	local result, numrows = dbPoll(query, dbpTime)
+	bizDebug("Database result="..tostring(result).." rows="..tostring(numrows))
 	if (result and numrows > 0) then
 		for index, row in pairs(result) do
 			local id = row['bID']
@@ -229,6 +244,7 @@ function SetupBusiness()
 			local forsell = row['bForSell']
 			local money = tonumber(row['bMoney'])
 
+			bizDebug("DB row id="..tostring(id).." name="..tostring(row["bName"]).." owner="..tostring(owner).." price="..tostring(price).." forsell="..tostring(forsell).." entry="..tostring(enter))
 			buildBusiness(id, x, y, z, int,dim, intx, inty, intz, money, lock, price, owner, enter, forsell,row["bName"])
 		end
 		dbFree(query)
@@ -236,6 +252,7 @@ function SetupBusiness()
 		error("Houses Table not Found/empty!")
 	end
 	businessCreated = true
+	bizDebug("SetupBusiness completed; loaded="..tostring(numrows).." lastID="..tostring(lastID))
 end
 
 function SetBusinessData(ID, Column, Value)
@@ -291,11 +308,13 @@ function OpenHouseMenu(thePlayer)
 		local zoneName = getZoneName(tonumber(biz["bX"]) or 0, tonumber(biz["bY"]) or 0, tonumber(biz["bZ"]) or 0)
 		local state = getElementInterior(thePlayer) == 0 and 0 or 1
 
+		bizDebug("OpenHouseMenu player="..getPlayerName(thePlayer).." bizID="..tostring(ID).." owner="..ownerName.." zone="..tostring(zoneName).." price="..tostring(displayPrice).." forsell="..tostring(forSalePrice).." name="..tostring(biz["bName"]).." xyz="..tostring(biz["bX"])..","..tostring(biz["bY"])..","..tostring(biz["bZ"]).." entry="..tostring(biz["bEnter"]).." lock="..tostring(biz["bLock"]))
 		-- امضای صحیح triggerClientEvent در MTA: target, eventName, source, arguments...
-		triggerClientEvent(thePlayer, "showHousePage", thePlayer,
+		local sent = triggerClientEvent(thePlayer, "showHousePage", thePlayer,
 			thePlayer, state, ID, ownerName, zoneName, displayPrice,
 			biz["bLock"], forSalePrice, biz["bName"],
 			biz["bX"], biz["bY"], biz["bZ"], biz["bEnter"])
+		bizDebug("showHousePage trigger result="..tostring(sent).." for="..getPlayerName(thePlayer))
 		--unbindKey(thePlayer,HouseKey,"down",OpenHouseMenu)
 	else
 		unbindKey(thePlayer,HouseKey,"down",OpenHouseMenu)

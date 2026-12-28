@@ -6,10 +6,18 @@ guiSetInputMode("no_binds_when_editing")
 -- Hide the GTA radar while the account CEF is open.
 setPlayerHudComponentVisible("radar", false)
 
--- Keep the GTA minimap hidden for the entire login session. Other HUD resources may try to re-enable it.
+-- Hide GTA HUD components while the login panel is open. The custom minimap
+-- also stays hidden because loggedIn is false until authentication succeeds.
+local loginHudComponents = {
+	"ammo", "armour", "breath", "clock", "health", "money",
+	"radar", "vehicle_name", "weapon", "radio", "area_name",
+	"wanted", "crosshair"
+}
 addEventHandler("onClientRender", root, function()
 	if inLogin then
-		setPlayerHudComponentVisible("radar", false)
+		for _, component in ipairs(loginHudComponents) do
+			setPlayerHudComponentVisible(component, false)
+		end
 	end
 end)
 welcomeBG = guiCreateStaticImage(0.25, 0.22, 0.49, 0.55, "assets/welcome.png", true)    
@@ -42,17 +50,6 @@ end
 
 
 function checkTransfer()
-	-- Accounts can be restarted while the player is already authenticated.
-	-- In that case, never reopen the login UI over the live HUD/minimap.
-	if getElementData(localPlayer, "loggedIn") == true then
-		inLogin = false
-		if isElement(initBrowser) then guiSetVisible(initBrowser, false) end
-		if isElement(welcomeBG) then guiSetVisible(welcomeBG, false) end
-		showCursor(false)
-		setPlayerHudComponentVisible("radar", false)
-		if isElement(mainMusic) then stopSound(mainMusic) end
-		return
-	end
 	if isTransferBoxActive() then
 		setTimer(checkTransfer, 2000, 1)
 	else 
@@ -78,12 +75,6 @@ end
 addEventHandler("onClientBrowserCreated", browser, checkTransfer)
 	
 addEventHandler("onClientBrowserDocumentReady", browser,function ()
-	if getElementData(localPlayer, "loggedIn") == true then
-		inLogin = false
-		if isElement(initBrowser) then guiSetVisible(initBrowser, false) end
-		showCursor(false)
-		return
-	end
 	outputDebugString("[Accounts] Login CEF page loaded successfully.", 3)
 	fadeCamera(true, 0.35)
 	showCursor(true)
@@ -125,7 +116,9 @@ addEventHandler("onClientPlayerLoginX", resourceRoot,
 			destroyElement(initBrowser)
 		end
 		showCursor(false)
-		setPlayerHudComponentVisible("radar", true)
+		for _, component in ipairs(loginHudComponents) do
+			setPlayerHudComponentVisible(component, component ~= "radar")
+		end
 		inLogin = nil
 		if isElement(mainMusic) then
 			stopSound(mainMusic)

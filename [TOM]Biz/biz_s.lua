@@ -278,7 +278,8 @@ function OpenHouseMenu(thePlayer)
 		local biz = Business[ID]
 		if not biz then return end
 
-		-- نمایش قیمت واقعی خرید: بیز آزاد = bPrice، بیز متعلق به بازیکن = bForSell
+		-- قیمت مطابق منطق واقعی خرید:
+		-- بیز بدون مالک از bPrice و بیزِ قابل فروش از bForSell خوانده می‌شود.
 		local ownerID = tonumber(biz["bOwner"]) or 0
 		local forSalePrice = tonumber(biz["bForSell"]) or 0
 		local displayPrice = tonumber(biz["bPrice"]) or 0
@@ -288,18 +289,18 @@ function OpenHouseMenu(thePlayer)
 
 		local ownerName = tostring(biz["bOwnerName"] or "No Owner")
 		local zoneName = getZoneName(tonumber(biz["bX"]) or 0, tonumber(biz["bY"]) or 0, tonumber(biz["bZ"]) or 0)
-		local args = {ID, ownerName, zoneName, displayPrice, biz["bLock"], forSalePrice, biz["bName"], biz["bX"], biz["bY"], biz["bZ"], biz["bEnter"]}
-		if getElementInterior(thePlayer) == 0 then
-			triggerClientEvent("showHousePage", thePlayer, thePlayer, 0, unpack(args))
-		else
-			triggerClientEvent("showHousePage", thePlayer, thePlayer, 1, unpack(args))
-		end
+		local state = getElementInterior(thePlayer) == 0 and 0 or 1
+
+		-- امضای صحیح triggerClientEvent در MTA: target, eventName, source, arguments...
+		triggerClientEvent(thePlayer, "showHousePage", thePlayer,
+			thePlayer, state, ID, ownerName, zoneName, displayPrice,
+			biz["bLock"], forSalePrice, biz["bName"],
+			biz["bX"], biz["bY"], biz["bZ"], biz["bEnter"])
 		--unbindKey(thePlayer,HouseKey,"down",OpenHouseMenu)
 	else
 		unbindKey(thePlayer,HouseKey,"down",OpenHouseMenu)
 	end
 end
-
 
 
 addEvent("requestTeleportToBiz",true)

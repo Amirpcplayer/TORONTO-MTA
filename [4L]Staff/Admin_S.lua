@@ -63,7 +63,7 @@ function GetPlayerDataOffline(pID,data)
 end
 
 addCommandHandler("f2z",function(thePlayer)
-	if tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) >= 1 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 1 then
 		if getElementData(thePlayer,"inFZP") == nil then
 			setElementData(thePlayer,"inFZP",true)
 			outputChatBox("#00ff00Halat FZP Baraye Shoma On Shod!",thePlayer,255,255,255,true)
@@ -120,7 +120,7 @@ function sendAdminWarn(Message,AdminLevel)
 	if not AdminLevel then
 		for index,admins in ipairs(getElementsByType("player")) do
 			if getElementData(admins,"loggedIn") and getElementData(admins,"loggedIn") == true then
-				if tonumber(accSys:GetPlayerData(admins,"pAdmin")) >= 1 then
+				if (tonumber(accSys:GetPlayerData(admins,"pAdmin")) or 0) >= 1 then
 					sendPlayerMessage("#FF0000[ADM-WARN]:#ffffff"..Message.."",admins)
 				end
 			end
@@ -130,7 +130,7 @@ function sendAdminWarn(Message,AdminLevel)
 			for index,admins in ipairs(getElementsByType("player")) do
 				if getElementData(admins,"loggedIn") and getElementData(admins,"loggedIn") == true then
 					if tonumber(accSys:GetPlayerData(admins,"pAdmin")) then
-					if tonumber(accSys:GetPlayerData(admins,"pAdmin")) >= 1 then
+					if (tonumber(accSys:GetPlayerData(admins,"pAdmin")) or 0) >= 1 then
 						sendPlayerMessage("#FF0000[ADM-WARN]:#ffffff"..Message.."",admins)
 					end
 					end
@@ -140,7 +140,7 @@ function sendAdminWarn(Message,AdminLevel)
 			for index,admins in ipairs(getElementsByType("player")) do
 				if getElementData(admins,"loggedIn") and getElementData(admins,"loggedIn") == true then
 					if tonumber(accSys:GetPlayerData(admins,"pAdmin")) then
-					if tonumber(accSys:GetPlayerData(admins,"pAdmin")) >= AdminLevel then
+					if (tonumber(accSys:GetPlayerData(admins,"pAdmin")) or 0) >= AdminLevel then
 						sendPlayerMessage("#FF0000[ADM-WARN]:#ffffff"..Message.."",admins)
 					end
 					end
@@ -183,7 +183,7 @@ function CanUseCommands(thePlayer,taraf)
 end
 
 addCommandHandler("kickp",function(thePlayer,cmd,target,...)
-	if tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) > 1 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) > 1 then
 	if target and ... then
 		local dalil = table.concat({...}," ")
 		local taraf = miscSys:findPlayer(thePlayer,target)
@@ -209,7 +209,7 @@ banflood = {}
 
 addCommandHandler( "setpassword", -- add a command handler for the command
    function( thePlayer, command, password )
-if tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) > 7 then
+if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) > 7 then
       if #password < 3 then -- check if the password is shorter than 3 letters
          outputChatBox( "The password needs to be atleast 3 letters long!", thePlayer ) -- tell the player that password was too short
          return -- abort command
@@ -226,7 +226,7 @@ end
 
 addCommandHandler( "removepassword", -- add a command handler for the command
    function( thePlayer, command )
-if tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) > 7 then
+if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) > 7 then
       local success = setServerPassword( nil ) -- check whether removing password worked
       if success then
          outputChatBox( "Server password removed successfully", thePlayer ) -- if it did, tell the player
@@ -239,11 +239,11 @@ end
 
 
 function banSerial( source, command, noob, reason , seconds )
-	if tonumber(accSys:GetPlayerData(source,"pAdmin")) >= 1 then
+	if (tonumber(accSys:GetPlayerData(source,"pAdmin")) or 0) >= 1 then
 		if ( noob ) and (reason) and (seconds) then
 			theNoob = coreSys:findPlayer(source,noob)
 			if theNoob then
-				if tonumber(accSys:GetPlayerData(theNoob,"pAdmin")) >= 1 then
+				if (tonumber(accSys:GetPlayerData(theNoob,"pAdmin")) or 0) >= 1 then
 					outputChatBox("#ff0000(Error): In Fard Admin Ast",source,255,255,255,true)
 				else
 					local timeban = seconds*86400
@@ -478,7 +478,7 @@ addCommandHandler("mypos",function(thePlayer,cmd)
 end)
 
 addCommandHandler("makeadmin",function(thePlayer,cmd,target,Rank)
-	if tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) >= 13 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 13 then
 		if target and tonumber(Rank) then
 			local AdminRank = tonumber(Rank)
 			local RankKhodesh = tonumber(accSys:GetPlayerData(thePlayer,"pAdmin"))
@@ -909,7 +909,7 @@ addCommandHandler("asetfskin",function(thePlayer,cmd,target,skinID)
 						sendPlayerMessage("#00FF00Shoma Faction-Skine #ffffff"..getPlayerName(taraf).."#00ff00 Ra Be #ffffff"..math.floor(skinIDs).."#00ff00 Set Kardid!",thePlayer,255,255,255,true)
 						sendPlayerMessage("#00FF00Admin #FFFFFF"..getPlayerName(thePlayer).."#00FF00 Faction-Skine Shoma ra Be #ffffff"..math.floor(skinIDs).."#00FF00 Set Kard!",taraf,255,255,255,true)
 						
-						if tonumber(accSys:GetPlayerData(taraf,"pFaction")) >= 1 then
+						if (tonumber(accSys:GetPlayerData(taraf,"pFaction")) or 0) >= 1 then
 							setElementModel(taraf,skinIDs)
 						end
 						accSys:SetPlayerData(taraf,"pFactionSkin",skinIDs)
@@ -1560,7 +1560,7 @@ function GetAllAdmins()
 	admTable = {}
 	for i,v in ipairs(getElementsByType("player")) do
 		if getElementData(v,"loggedIn") == true then
-			if tonumber(accSys:GetPlayerData(v,"pAdmin")) >= 1 and tonumber(accSys:GetPlayerData(v,"pAdmin")) <= 15 then
+			if (tonumber(accSys:GetPlayerData(v,"pAdmin")) or 0) >= 1 and (tonumber(accSys:GetPlayerData(v,"pAdmin")) or 0) <= 15 then
 				table.insert(admTable,{player = accSys:GetPlayerData(v,"pName"), adminlevel = tonumber(accSys:GetPlayerData(v,"pAdmin"))})
 			end
 		end
@@ -1682,7 +1682,7 @@ addCommandHandler("aduty",function(thePlayer,cmd)
 			sendPlayerMessage("#ffffff** Admin Duty #ff0000Qeyre Fa'al#ffffff Shod!",thePlayer,255,255,255,true)
 			sendAdminWarn(""..adminRanks[rank][1].." #ffa700"..getPlayerName(thePlayer).."#FFFFFF Halate #ffa700Admin Duty#ffffff ra #FF0000Qeyre Fa'al#FFFFFF Kard!",1)
 			
-			if tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) >= 1 then
+			if (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) >= 1 then
 				setElementModel(thePlayer,tonumber(accSys:GetPlayerData(thePlayer,"pFactionSkin")))
 			else
 				setElementModel(thePlayer,tonumber(accSys:GetPlayerData(thePlayer,"pSkin")))
@@ -1881,7 +1881,7 @@ end)
 
 addCommandHandler("aglall",
 function ( thePlayer, command, player)
-	if tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) >= 3 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 3 then
 		if player then
 			local find = miscSys:findPlayer(thePlayer,player)
 			if find then
@@ -1904,7 +1904,7 @@ end,false,false)
 
 addCommandHandler("rglall",
 function ( thePlayer, command, player)
-	if tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) >= 9 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 9 then
 		if player then
 			local find = miscSys:findPlayer(thePlayer,player)
 			if find then
@@ -2199,7 +2199,7 @@ function LoadAccountOfPlayer(qh,thePlayer)
 	tablesToClient[thePlayer] = {}
 	tablesToClient[thePlayer][1] = "Name: "..res[1]["pName"]..""
 	tablesToClient[thePlayer][2] = "Serial: "..res[1]["pSerial"]..""
-	if tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) >= 13 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 13 then
 		tablesToClient[thePlayer][3] = "Password: "..res[1]["pPassword"]..""
 	else
 		tablesToClient[thePlayer][3] = "Password: *CENSORED*"
@@ -2375,7 +2375,7 @@ end, false, false)
 
 addEventHandler("onPlayerCommand",root,function(CMD)
 	if locations[string.lower(CMD)] then
-		if tonumber(accSys:GetPlayerData(source,"pAdmin")) >= 1 or tonumber(accSys:GetPlayerData(source,"pHoster")) >= 2 then
+		if (tonumber(accSys:GetPlayerData(source,"pAdmin")) or 0) >= 1 or (tonumber(accSys:GetPlayerData(source,"pHoster")) or 0) >= 2 then
 			local x,y,z = locations[string.lower(CMD)][2],locations[string.lower(CMD)][3],locations[string.lower(CMD)][4]
 			local rot = locations[string.lower(CMD)][5]
 			local int,dim = locations[string.lower(CMD)][6],locations[string.lower(CMD)][7]
@@ -2757,7 +2757,7 @@ addEventHandler("submitNewReport",getRootElement(),function(thePlayer,reptext)
 	sendPlayerMessage("#00FF00Reporte Shoma Baraye Admin Haye Online Ersal Shod!",thePlayer)
 	
 	for index,avazi in ipairs(getElementsByType("player")) do
-		if getElementData(avazi,"loggedIn") == true and tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) >= 1 then
+		if getElementData(avazi,"loggedIn") == true and (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 1 then
 			sendAdminWarn("New Report From #ffa700"..getPlayerName(thePlayer).." #ffffffMessage:#ffa700 "..reptext:gsub("\n"," ").."",1)
 		end
 	end
@@ -3067,7 +3067,7 @@ addEventHandler("onPlayerChat", getRootElement(), function ( message )
 	for _, word in ipairs(Words) do
 		if (string.find(string.lower(message),word)) then
 			for _, player in pairs(getElementsByType('player')) do
-				if getElementData(player,"loggedIn") == true and tonumber(accSys:GetPlayerData(player,"pAdmin")) >= 1 then
+				if getElementData(player,"loggedIn") == true and (tonumber(accSys:GetPlayerData(player,"pAdmin")) or 0) >= 1 then
 					if getElementData(player,"inFZP") == true then
 						sendPlayerMessage("#ff0000[ADM-WARN]: #ffffff" ..getPlayerName(source).. " Chat Kard: #ffa700" ..message, player, 255, 255, 255, true )
 					end
@@ -3148,7 +3148,7 @@ setTimer(muteHandler,60000,0)
 
 addEventHandler("onPlayerVoiceStart", getRootElement(),function()
 	if getElementData(source,"loggedIn") then
-		if tonumber(accSys:GetPlayerData(source,"pMuted")) >= 1 then
+		if (tonumber(accSys:GetPlayerData(source,"pMuted")) or 0) >= 1 then
 			cancelEvent()
 		end
 	end
@@ -3304,7 +3304,7 @@ addEventHandler("onPlayerCommand", root, FalseCommandNotLog)
 local SpamLogs = nil
 addCommandHandler("spamlogs",
 function ( thePlayer, command, daghighe)
-	if tonumber(accSys:GetPlayerData(thePlayer, "pAdmin")) < 11 then
+	if (tonumber(accSys:GetPlayerData(thePlayer, "pAdmin")) or 0) < 11 then
 		outputChatBox("#ff0000✖️ Shoma Dastresi Be In Dastoor Ra Nadarid!", thePlayer, 255, 255, 255, true)
 		return false
 	end
@@ -3328,7 +3328,7 @@ function ( thePlayer, command, daghighe)
 end)
 addCommandHandler("spamlogsoff",
 function (thePlayer, command)
-	if tonumber(accSys:GetPlayerData(thePlayer, "pAdmin")) < 11 then
+	if (tonumber(accSys:GetPlayerData(thePlayer, "pAdmin")) or 0) < 11 then
 		outputChatBox("#ff0000✖️ Shoma Dastresi Be In Dastoor Ra Nadarid!", thePlayer, 255, 255, 255, true)
 		return false
 	end
@@ -3412,7 +3412,7 @@ addEventHandler("onPlayerQuit", root, function()
 end)
 
 function setsvslot ( thePlayer, command, Number )
-    if tonumber(accSys:GetPlayerData(thePlayer, "pAdmin")) < 11 then
+    if (tonumber(accSys:GetPlayerData(thePlayer, "pAdmin")) or 0) < 11 then
       outputChatBox("#ff0000✖️ #ffffffShoma Dastresi Be In Dastoor Nadarid!", thePlayer, 255, 255, 255, true)
       return false
     end
@@ -3427,7 +3427,7 @@ addCommandHandler("setsvslot", setsvslot )
 
 
 function PmForAll3 ( thePlayer, _, ... )
-    if tonumber(accSys:GetPlayerData(thePlayer, "pAdmin")) < 11 then
+    if (tonumber(accSys:GetPlayerData(thePlayer, "pAdmin")) or 0) < 11 then
 		return false
 	end
     local message = table.concat ( { ... }, " " )
@@ -3689,7 +3689,7 @@ end)
 
 addCommandHandler("makeveh",
 function (thePlayer, cmd, factionID, Model, ...)
-	if tonumber(accSys:GetPlayerData(thePlayer, "pAdmin")) < 11 then
+	if (tonumber(accSys:GetPlayerData(thePlayer, "pAdmin")) or 0) < 11 then
 	--if accSys:getPlayerData(thePlayer, "pAdmin") < 5 then
 		outputChatBox("#ff0000Shoma Dastresi Be In Dastoor Nadarid!", thePlayer, 255, 255, 255, true)
 		return false
@@ -3712,7 +3712,7 @@ end)
 
 addCommandHandler("delveh",
 function (thePlayer)
-if tonumber(accSys:GetPlayerData(thePlayer, "pAdmin")) < 11 then
+if (tonumber(accSys:GetPlayerData(thePlayer, "pAdmin")) or 0) < 11 then
 		outputChatBox("#ff0000Shoma Dastresi Be In Dastoor Nadarid!", thePlayer, 255, 255, 255, true)
 		return false
 	end
@@ -3730,7 +3730,7 @@ end)
 
 addCommandHandler("parkveh",
 function (thePlayer)
-if tonumber(accSys:GetPlayerData(thePlayer, "pAdmin")) < 11 then
+if (tonumber(accSys:GetPlayerData(thePlayer, "pAdmin")) or 0) < 11 then
 		outputChatBox("#ff0000Shoma Dastresi Be In Dastoor Nadarid!", thePlayer, 255, 255, 255, true)
 		return false
 	end
@@ -3750,7 +3750,7 @@ end)
 
 addCommandHandler("colorveh",
 function (thePlayer, cmd, r, g, b)
-if tonumber(accSys:GetPlayerData(thePlayer, "pAdmin")) < 11 then
+if (tonumber(accSys:GetPlayerData(thePlayer, "pAdmin")) or 0) < 11 then
 		outputChatBox("#ff0000Shoma Dastresi Be In Dastoor Nadarid!", thePlayer, 255, 255, 255, true)
 		return false
 	end
@@ -4230,7 +4230,7 @@ function GetPlayerDataOffline(pID,data)
 end
 
 addCommandHandler("aoffjail",function(thePlayer,cmd,pID,minute,...)
-	if	tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) >= 2 then
+	if	(tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 2 then
 		local pIDp = tonumber(pID)
 		if pIDp then
 			local minute = math.floor(tonumber(minute))

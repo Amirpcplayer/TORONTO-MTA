@@ -62,7 +62,51 @@ window.onerror=function(message,source,line,column,error){
 window.addEventListener('unhandledrejection',function(event){
  try{if(window.mta&&typeof mta.triggerEvent==='function')mta.triggerEvent('biz:cefDebug','PROMISE',String(event.reason),'business.html',0)}catch(_){}
 });
-function money(value){const s=String(value===undefined||value===null?'0':value).trim();return '$'+(s.startsWith('$')?s.slice(1):s)}
+function money(value){const s=String(value===undefined||value===null?'0':value).trim();return '
+function showBusiness(data){
+ try{
+ data=data||{};
+ if(!document.getElementById('id'))throw new Error('Missing #id element');
+ if(!document.getElementById('price'))throw new Error('Missing #price element');
+ document.getElementById('name').textContent=data.name||('BUSINESS '+(data.id||''));
+ document.getElementById('location').textContent=data.zone||'Unknown';
+ document.getElementById('id').textContent=(data.id!==undefined&&data.id!==null)?data.id:'-';
+ document.getElementById('owner').textContent=data.owner||'No Owner';
+ document.getElementById('price').textContent=money(data.price);
+ document.getElementById('entry').textContent=money(data.entry);
+ document.getElementById('forsell').textContent=(Number(String(data.forsell||'0').replace(/,/g,''))>0)?money(data.forsell):'NO';
+ document.getElementById('coordinates').textContent=[data.x,data.y,data.z].every(v=>v!==undefined&&v!==null&&v!=='')?[data.x,data.y,data.z].join(' , '):'-';
+ panel.classList.remove('open');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>panel.classList.add('open')));
+ }catch(error){
+  try{if(window.mta&&typeof mta.triggerEvent==='function')mta.triggerEvent('biz:cefDebug','SHOW_BUSINESS',String(error&&error.message||error),'business.html',0)}catch(_){}
+ }
+}
+cefDebug('SCRIPT_READY','showBusiness='+typeof window.showBusiness+'; readyState='+document.readyState);
+</script>
+</body></html>+(s.startsWith('
+function showBusiness(data){
+ try{
+ data=data||{};
+ if(!document.getElementById('id'))throw new Error('Missing #id element');
+ if(!document.getElementById('price'))throw new Error('Missing #price element');
+ document.getElementById('name').textContent=data.name||('BUSINESS '+(data.id||''));
+ document.getElementById('location').textContent=data.zone||'Unknown';
+ document.getElementById('id').textContent=(data.id!==undefined&&data.id!==null)?data.id:'-';
+ document.getElementById('owner').textContent=data.owner||'No Owner';
+ document.getElementById('price').textContent=money(data.price);
+ document.getElementById('entry').textContent=money(data.entry);
+ document.getElementById('forsell').textContent=(Number(String(data.forsell||'0').replace(/,/g,''))>0)?money(data.forsell):'NO';
+ document.getElementById('coordinates').textContent=[data.x,data.y,data.z].every(v=>v!==undefined&&v!==null&&v!=='')?[data.x,data.y,data.z].join(' , '):'-';
+ panel.classList.remove('open');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>panel.classList.add('open')));
+ }catch(error){
+  try{if(window.mta&&typeof mta.triggerEvent==='function')mta.triggerEvent('biz:cefDebug','SHOW_BUSINESS',String(error&&error.message||error),'business.html',0)}catch(_){}
+ }
+}
+</script>
+</body></html>)?s.slice(1):s)}
+function cefDebug(kind,message){try{if(window.mta&&typeof window.mta.triggerEvent==='function'){window.mta.triggerEvent('biz:cefDebug',String(kind),String(message),'business.html',0)}}catch(e){}}
 function showBusiness(data){
  try{
  data=data||{};

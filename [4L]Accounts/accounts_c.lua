@@ -5,6 +5,13 @@ local link = "http://mta/local/html/login.html"
 guiSetInputMode("no_binds_when_editing")
 -- Hide the GTA radar while the account CEF is open.
 setPlayerHudComponentVisible("radar", false)
+
+-- Keep the GTA minimap hidden for the entire login session. Other HUD resources may try to re-enable it.
+addEventHandler("onClientRender", root, function()
+	if inLogin then
+		setPlayerHudComponentVisible("radar", false)
+	end
+end)
 welcomeBG = guiCreateStaticImage(0.25, 0.22, 0.49, 0.55, "assets/welcome.png", true)    
 guiSetVisible(welcomeBG,false)
 mainMusic = nil

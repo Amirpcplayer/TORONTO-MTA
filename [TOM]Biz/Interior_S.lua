@@ -27,6 +27,9 @@ function Interior(hitElement,matchingDimension)
   actionLabel="PARKING"
  elseif elevatorIndex==8 then
   actionLabel="POSHTE-BAM"
+ elseif elevatorIndex==35 then
+  -- FBI ground-floor entrance marker: this is the way INTO the building.
+  actionLabel="VOROOD"
  elseif tonumber(d.int)==0 and tonumber(d.dim)==0 then
   actionLabel="KHOROOJ"
  end

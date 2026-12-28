@@ -19,14 +19,14 @@ setElementInterior(mGM, 6)
 
 addEventHandler("onMarkerHit",mGM,
 function(thePlayer)
-	if accSys:GetPlayerData(thePlayer,"pFaction") >= 10 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) >= 10 then
 		takeAllWeapons(thePlayer)
 	end
 end)
 
 addEventHandler("onMarkerHit",mGM,
 function(thePlayer)
-	if accSys:GetPlayerData(thePlayer,"pFaction") <= 0 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) <= 0 then
 		takeAllWeapons(thePlayer)
 	end
 end)
@@ -38,7 +38,7 @@ end)
 
 addEventHandler("onMarkerHit",mGM,
 function(thePlayer)
-	if accSys:GetPlayerData(thePlayer,"pWanted") >= 1 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pWanted")) or 0) >= 1 then
 		setElementData ( thePlayer, "invincible", false )
 	end
 end)
@@ -156,7 +156,7 @@ function getAllLeaders()
 	leadertables = {}
 	for i,v in ipairs(getElementsByType("player")) do
 		if getElementData(v,"loggedIn") == true then
-			if tonumber(accSys:GetPlayerData(v,"pFactionRank")) >= 7 and isFactionActive(accSys:GetPlayerData(v,"pFaction")) then
+			if tonumber(accSys:GetPlayerData(v,"pFactionRank")) >= 7 and isFactionActive((tonumber(accSys:GetPlayerData(v,"pFaction")) or 0)) then
 				table.insert(leadertables,{player = accSys:GetPlayerData(v,"pName"), adminlevel = tonumber(accSys:GetPlayerData(v,"pFaction"))})
 			end
 		end
@@ -180,7 +180,7 @@ end,false,false)
 
 
 addCommandHandler("makemember",function(thePlayer,cmd,target,facid)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 8 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 8 then
 		if target and tonumber(facid) then
 			local fID = tonumber(facid)
 			local taraf = miscSys:findPlayer(thePlayer,target)
@@ -238,7 +238,7 @@ end)
 
 
 function MakeTheLeaders(thePlayer,cmd,target,facid)
-	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 3 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 3 then
 		if target and tonumber(facid) then
 			local fID = tonumber(facid)
 			local taraf = miscSys:findPlayer(thePlayer,target)
@@ -319,13 +319,13 @@ addEventHandler("onPlayerSpawn",getRootElement(), changeFactionColorSpawn)
 addCommandHandler("setfskin",
 function (thePlayer, command, target, skinID)
 	if isFactionActive(accSys:GetPlayerData(thePlayer,"pFaction")) then
-		if accSys:GetPlayerData(thePlayer,"pFactionRank") >= 6 then
+		if (tonumber(accSys:GetPlayerData(thePlayer,"pFactionRank")) or 0) >= 6 then
 			if target and tonumber(skinID) then
 				local find = miscSys:findPlayer(thePlayer,target)
 				if find then
 				local skinID = tonumber(skinID)
 				if skinID then
-					if accSys:GetPlayerData(thePlayer,"pFaction") == accSys:GetPlayerData(find,"pFaction")  then
+					if (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) == (tonumber(accSys:GetPlayerData(find,"pFaction")) or 0)  then
 						local myFac = accSys:GetPlayerData(thePlayer,"pFaction")
 						if factionSkins[myFac] then
 							if factionSkins[myFac][skinID] then
@@ -363,13 +363,13 @@ requestTimer = {}
 
 addCommandHandler("invite",function(thePlayer,cmd,target)
 	if isFactionActive(accSys:GetPlayerData(thePlayer,"pFaction")) then
-		if accSys:GetPlayerData(thePlayer,"pFactionRank") >= 6 then
+		if (tonumber(accSys:GetPlayerData(thePlayer,"pFactionRank")) or 0) >= 6 then
 			if target then
 				local taraf = miscSys:findPlayer(thePlayer,target)
 				if taraf then
 					if thePlayer ~= taraf then
-						if accSys:GetPlayerData(thePlayer,"pFaction") ~= accSys:GetPlayerData(taraf,"pFaction") then
-							if accSys:GetPlayerData(taraf,"pFaction") == 0 then
+						if (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) ~= (tonumber(accSys:GetPlayerData(taraf,"pFaction")) or 0) then
+							if (tonumber(accSys:GetPlayerData(taraf,"pFaction")) or 0) == 0 then
 								if not haveRequest[taraf] then
 									if tonumber(accSys:GetPlayerData(taraf,"pFactionPunish")) == 0 then
 									local x,y,z = getElementPosition(thePlayer)
@@ -522,7 +522,7 @@ end
 
 
 addCommandHandler("ainv",function(thePlayer)
-	if accSys:GetPlayerData(thePlayer,"pFaction") == 0 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) == 0 then
 		if haveRequest[thePlayer] then
 			local fID = accSys:GetPlayerData(haveRequest[thePlayer],"pFaction")
 			accSys:SetPlayerData(thePlayer,"pFaction",fID)
@@ -544,14 +544,14 @@ end)
 addCommandHandler("setfrank",
 function (thePlayer, command, target, skinID)
 	if isFactionActive(accSys:GetPlayerData(thePlayer,"pFaction")) then
-		if accSys:GetPlayerData(thePlayer,"pFactionRank") >= 7 then
+		if (tonumber(accSys:GetPlayerData(thePlayer,"pFactionRank")) or 0) >= 7 then
 			local rooz = tonumber(getRealTime().weekday)
 				if target and tonumber(skinID) then
 					local find = miscSys:findPlayer(thePlayer,target)
 					if find then
 					local skinID = tonumber(skinID)
 					if skinID and skinID >= 1 and skinID <= 7 and skinID == math.floor(skinID) then
-						if accSys:GetPlayerData(thePlayer,"pFaction") == accSys:GetPlayerData(find,"pFaction")
+						if (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) == (tonumber(accSys:GetPlayerData(find,"pFaction")) or 0)
 							and (tonumber(accSys:GetPlayerData(find,"pFactionRank")) or 0) < (tonumber(accSys:GetPlayerData(thePlayer,"pFactionRank")) or 0) then
 							if thePlayer ~= find then
 							local myFac = accSys:GetPlayerData(thePlayer,"pFaction")
@@ -598,7 +598,7 @@ function factionchat(thePlayer,cmd,...)
 				for index,allplayers in ipairs(getElementsByType("player")) do
 					if getElementData(allplayers,"loggedIn") == true then
 						if tonumber(accSys:GetPlayerData(allplayers,"pFaction")) == fac or getElementData(allplayers,"inFZP") == true then
-							sendPlayerMessage(""..factions[fac][2].."<<["..rankNames[accSys:GetPlayerData(thePlayer,"pFactionRank")].."] "..getPlayerName(thePlayer)..": #ffffff"..Text..""..factions[fac][2]..">>",allplayers)
+							sendPlayerMessage(""..factions[fac][2].."<<["..rankNames[(tonumber(accSys:GetPlayerData(thePlayer,"pFactionRank")) or 0)].."] "..getPlayerName(thePlayer)..": #ffffff"..Text..""..factions[fac][2]..">>",allplayers)
 						end
 					end
 				end
@@ -623,7 +623,7 @@ function depchat(thePlayer,cmd,...)
 				for index,allplayers in ipairs(getElementsByType("player")) do
 					if getElementData(allplayers,"loggedIn") == true then
 						if tonumber(accSys:GetPlayerData(allplayers,"pFaction")) >= 1 and tonumber(accSys:GetPlayerData(allplayers,"pFaction")) <= 4 or getElementData(allplayers,"inFZP") == true then
-							sendPlayerMessage("#035ae3<<[Department] "..getPlayerName(thePlayer).." ( #ff0000"..rankNames[accSys:GetPlayerData(thePlayer,"pFactionRank")].." - "..factions[fac][1].."#035ae3 ): #ffffff"..Text.."#035ae3>>",allplayers)
+							sendPlayerMessage("#035ae3<<[Department] "..getPlayerName(thePlayer).." ( #ff0000"..rankNames[(tonumber(accSys:GetPlayerData(thePlayer,"pFactionRank")) or 0)].." - "..factions[fac][1].."#035ae3 ): #ffffff"..Text.."#035ae3>>",allplayers)
 						end
 					end
 				end
@@ -648,7 +648,7 @@ function depchat(thePlayer,cmd,...)
 				for index,allplayers in ipairs(getElementsByType("player")) do
 					if getElementData(allplayers,"loggedIn") == true then
 						if tonumber(accSys:GetPlayerData(allplayers,"pFaction")) == fac or getElementData(allplayers,"inFZP") == true then
-							sendPlayerMessage("#0964ce<<[Bisim] "..rankNames[accSys:GetPlayerData(thePlayer,"pFactionRank")].." "..getPlayerName(thePlayer).." : #ffffff"..Text.."#0964ce>>",allplayers)
+							sendPlayerMessage("#0964ce<<[Bisim] "..rankNames[(tonumber(accSys:GetPlayerData(thePlayer,"pFactionRank")) or 0)].." "..getPlayerName(thePlayer).." : #ffffff"..Text.."#0964ce>>",allplayers)
 						end
 					end
 				end
@@ -875,14 +875,14 @@ function sendDepartment(msg)
 end
 addCommandHandler("lc",function(thePlayer,cmd,...)
 	if isFactionActive(accSys:GetPlayerData(thePlayer,"pFaction")) then
-		if accSys:GetPlayerData(thePlayer,"pFactionRank") >= 7 then
+		if (tonumber(accSys:GetPlayerData(thePlayer,"pFactionRank")) or 0) >= 7 then
 			local fac = tonumber(accSys:GetPlayerData(thePlayer,"pFaction"))
 			if ... then
 				local message = table.concat({...}," ")
 				for index,leaders in ipairs(getElementsByType("player")) do
 					if getElementData(leaders,"loggedIn") == true then
 						if isFactionActive(accSys:GetPlayerData(leaders,"pFaction")) then
-							if accSys:GetPlayerData(leaders,"pFactionRank") >= 7 then
+							if (tonumber(accSys:GetPlayerData(leaders,"pFactionRank")) or 0) >= 7 then
 								sendPlayerMessage(""..factions[fac][2].."<[LC] "..factions[fac][1].." "..getPlayerName(thePlayer)..": #FFFFFF"..message..""..factions[fac][2]..">",leaders)
 							end
 						end
@@ -1991,7 +1991,7 @@ WeaponsTable = {}
 
 addCommandHandler("frisk",
 function(thePlayer, cmd, player)
-	if accSys:GetPlayerData(thePlayer,"pFaction") == 2 or accSys:GetPlayerData(thePlayer,"pFaction") == 1 and accSys:GetPlayerData(thePlayer,"pFactionRank") == 7 or accSys:GetPlayerData(thePlayer,"pFaction") == 3 and accSys:GetPlayerData(thePlayer,"pFactionRank") == 7  then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) == 2 or (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) == 1 and (tonumber(accSys:GetPlayerData(thePlayer,"pFactionRank")) or 0) == 7 or (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) == 3 and (tonumber(accSys:GetPlayerData(thePlayer,"pFactionRank")) or 0) == 7  then
 		if player then
 			local find = miscSys:findPlayer ( thePlayer,player )
 			if find then
@@ -2075,28 +2075,28 @@ function ( player, seat, jacked )
 		local vehicleElementID = tostring(getElementID(source) or "")
 		local vehModel = getElementModel(source)
 		if bikes[vehModel] then
-			if accSys:GetPlayerData(player,"pBikeLic") == 0 then
+			if (tonumber(accSys:GetPlayerData(player,"pBikeLic")) or 0) == 0 then
 				--cancelEvent()
 				outputChatBox("#ff0000 Shoma Govahiname Motor Savari Nadarid",source,255,255,255,true)
 				return false
 			end
 		end
 		if aircrafts[vehModel] then
-			if accSys:GetPlayerData(player,"pFlightLic") == 0 then
+			if (tonumber(accSys:GetPlayerData(player,"pFlightLic")) or 0) == 0 then
 			--	cancelEvent()
 				outputChatBox("#ff0000 Shoma Govahiname Parvaz Nadarid",source,255,255,255,true)
 				return false
 			end
 		end
 		if boats[vehModel] then
-			if accSys:GetPlayerData(player,"pSailLic") == 0 then
+			if (tonumber(accSys:GetPlayerData(player,"pSailLic")) or 0) == 0 then
 			--	cancelEvent()
 				outputChatBox("#ff0000 Shoma Govahiname Ghayegh Savari Nadarid",source,255,255,255,true)
 				return false
 			end
 		end
 		if not boats[vehModel] and not aircrafts[vehModel] and not bikes[vehModel] and not docharkhe[vehModel] then
-			if accSys:GetPlayerData(player,"pCarLic") == 0 then
+			if (tonumber(accSys:GetPlayerData(player,"pCarLic")) or 0) == 0 then
 			--	cancelEvent()
 				outputChatBox("#ff0000 Shoma Govahiname Mashin Savari Nadarid",source,255,255,255,true)
 				return false
@@ -2108,7 +2108,7 @@ end)
 
 addCommandHandler("rv",
 function(thePlayer, cmd)
-if isFactionActive(accSys:GetPlayerData(thePlayer,"pFaction")) and accSys:GetPlayerData(thePlayer,"pFactionRank") > 5 then 
+if isFactionActive((tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0)) and (tonumber(accSys:GetPlayerData(thePlayer,"pFactionRank")) or 0) > 5 then 
 local MyFactionID = tonumber(accSys:GetPlayerData(thePlayer,"pFaction"))
 local myVehiclePrefixes = {}
 for _, factionVehicle in ipairs(FactionCars) do
@@ -2118,7 +2118,7 @@ for _, factionVehicle in ipairs(FactionCars) do
 end
 if #myVehiclePrefixes > 0 then
 	for index, FactionMembers in ipairs(getElementsByType("player")) do 
-		if accSys:GetPlayerData(FactionMembers,"pFaction") == MyFactionID then
+		if (tonumber(accSys:GetPlayerData(FactionMembers,"pFaction")) or 0) == MyFactionID then
 			adminSys:OutPutChat(""..factions[MyFactionID][2].."[Faction]: #FFFFFF Khodro Haye Faction Tavasote "..factions[MyFactionID][2]..""..getPlayerName(thePlayer).." #ffffffRespawn Shodand!", FactionMembers, 255, 255, 255, true)
 		end
 	end
@@ -3242,7 +3242,7 @@ end)
 
 
 addCommandHandler("news",function(thePlayer,cmd,...)
-	if accSys:GetPlayerData(thePlayer,"pFaction") == 7 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) == 7 then
 		if ... then
 			if isPedInVehicle(thePlayer) then
 				local car = getPedOccupiedVehicle(thePlayer)
@@ -3252,7 +3252,7 @@ addCommandHandler("news",function(thePlayer,cmd,...)
 					
 					sendPlayerMessage("#00ff00[Done]:#FFFFFF Shoma In Khabar ra Pakhsh Kardid!",thePlayer,255,255,255,true)
 					for index,allplayers in ipairs(getElementsByType("player")) do
-						if accSys:GetPlayerData(allplayers,"pFaction") ==  8 then
+						if (tonumber(accSys:GetPlayerData(allplayers,"pFaction")) or 0) ==  8 then
 							sendPlayerMessage("#cd5c5c**[KhabarNegar] "..getPlayerName(thePlayer)..":#ffffff "..Text.."#cd5c5c **",allplayers,255,255,255,true)
 						else
 							sendPlayerMessage("#cd5c5c**[KhabarNegar] "..getPlayerName(thePlayer)..":#ffffff "..Text.."#cd5c5c **",allplayers,255,255,255,true)
@@ -3279,7 +3279,7 @@ mojri = false
 isMH = {}
 
 addCommandHandler("live",function(thePlayer,cmd)
-if accSys:GetPlayerData(thePlayer,"pFaction") == 7 then
+if (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) == 7 then
 if islive == false then
 	local car = getPedOccupiedVehicle(thePlayer)
 	local vehid = getElementID(car)
@@ -3299,7 +3299,7 @@ end)
 
 
 addCommandHandler("addmh",function(thePlayer,cmd,target)
-if accSys:GetPlayerData(thePlayer,"pFaction") == 7 then
+if (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) == 7 then
 	if islive == true then
 		if mojri == thePlayer then
 			if target then
@@ -3326,7 +3326,7 @@ if accSys:GetPlayerData(thePlayer,"pFaction") == 7 then
 end)
 
 addCommandHandler("remmh",function(thePlayer,cmd,target)
-if accSys:GetPlayerData(thePlayer,"pFaction") == 7 then
+if (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) == 7 then
 	if islive == true then
 		if mojri == thePlayer then
 			if target then
@@ -3375,7 +3375,7 @@ addCommandHandler("mh",function(thePlayer,cmd,...)
 end)
 
 addCommandHandler("stoplive",function(thePlayer,cmd,...)
-if accSys:GetPlayerData(thePlayer,"pFaction") == 7 then
+if (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) == 7 then
 	if islive == true then
 		if mojri == thePlayer then
 			islive = false
@@ -3519,7 +3519,7 @@ addCommandHandler("gl",function(thePlayer,cmd,target,lic)
 				local dbName = lics[lic][2]
 				local licName = lics[lic][3]
 				local neededAmount = tonumber(lics[lic][1])
-				if accSys:GetPlayerData(taraf,dbName) <= neededAmount then
+				if (tonumber(accSys:GetPlayerData(taraf,dbName)) or 0) <= neededAmount then
 					accSys:SetPlayerData(taraf,dbName,300)
 					sendPlayerMessage("#00FF00[Done]:#FFFFFF Shoma Be #00ff00"..getPlayerName(taraf).."#FFFFFF Mojaveze #00ff00"..licName.."#FFFFFF Dadid! (300 Saat)",thePlayer)
 					sendPlayerMessage("#00FF00[SchoolInstructor]:#FFFFFF Moalem #00ff00"..getPlayerName(thePlayer).."#FFFFFF Mojaveze #00ff00"..licName.."#FFFFFF Ra Be Shoma Dad! (300 Saat)",taraf)
@@ -3911,7 +3911,7 @@ local NGBalabarMarker2 = createMarker(3444.8283691406,-316.5615234375,0, 'cylind
 local easing = "InOutQuad"
 
 addEventHandler("onMarkerHit",NGBalabarMarker1,function(thePlayer)
-	if accSys:GetPlayerData(thePlayer,"pFaction") == 3 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) == 3 then
 		outputChatBox("#0000ff(NG): #ffffffBaraye Paeen Raftan #0000ff/paeen",thePlayer,255,255,255,true)
 		addCommandHandler("paeen",function(thePlayer)
 			local x,y,z = getElementPosition(thePlayer)
@@ -3924,7 +3924,7 @@ addEventHandler("onMarkerHit",NGBalabarMarker1,function(thePlayer)
 end)
 
 addEventHandler("onMarkerHit",NGBalabarMarker2,function(thePlayer)
-	if accSys:GetPlayerData(thePlayer,"pFaction") == 3 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) == 3 then
 		outputChatBox("#0000ff(NG): #ffffffBaraye Bala Raftan #0000ff/bala",thePlayer,255,255,255,true)
 		addCommandHandler("bala",function(thePlayer)
 			local x,y,z = getElementPosition(thePlayer)

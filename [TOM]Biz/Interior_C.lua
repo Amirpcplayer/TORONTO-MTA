@@ -2,7 +2,8 @@ local sw,sh=guiGetScreenSize()
 local browser,ready,visible=nil,false,false
 local activeMode,activeBusinessID=nil,nil
 local actionPending=false
-local bw,bh=500,268
+local pendingElevatorOpen=nil
+local bw,bh=560,300
 local function toggle(state)
  visible=state
  if state then actionPending=false end
@@ -12,40 +13,49 @@ end
 addEventHandler("onClientResourceStart",resourceRoot,function()
  browser=createBrowser(500,268,true,true)
  addEventHandler("onClientBrowserCreated",browser,function() loadBrowserURL(source,"http://mta/local/elevator.html") end)
- addEventHandler("onClientBrowserDocumentReady",browser,function() ready=true end)
+ addEventHandler("onClientBrowserDocumentReady",browser,function()
+  ready=true
+  if pendingElevatorOpen then
+   local p=pendingElevatorOpen
+   pendingElevatorOpen=nil
+   activeMode=p.mode
+   activeBusinessID=p.businessID
+   toggle(true)
+   executeBrowserJavascript(browser,"showElevator("..toJSON(p.name)..","..toJSON(p.kind)..","..toJSON(p.mode)..")")
+  end
+ end)
 end)
 addEvent("bizElevator:open",true)
 addEventHandler("bizElevator:open",resourceRoot,function(name)
- if not ready then
-  outputChatBox("Elevator is loading. Try again.",255,190,90)
-  triggerServerEvent("bizElevator:cancel",resourceRoot)
+ activeMode="faction"; activeBusinessID=nil
+ if not ready or not isElement(browser) then
+  pendingElevatorOpen={name=tostring(name or "ELEVATOR"),kind="faction",mode="faction"}
   return
  end
  toggle(true)
- activeMode="faction"; activeBusinessID=nil
- executeBrowserJavascript(browser,"showElevator("..toJSON(tostring(name or "ELEVATOR"))..",'faction')")
+ executeBrowserJavascript(browser,"showElevator("..toJSON(tostring(name or "ELEVATOR"))..",'faction','faction')")
 end)
 addEvent("businessElevator:open",true)
 addEventHandler("businessElevator:open",resourceRoot,function(name,mode,businessID)
- if not ready or not isElement(browser) then
-  outputChatBox("Business elevator is loading. Try again.",255,190,90)
-  return
- end
  activeMode=mode=="exit" and "business-exit" or "business-enter"
  activeBusinessID=tonumber(businessID)
+ if not ready or not isElement(browser) then
+  pendingElevatorOpen={name=tostring(name or "BUSINESS"),kind="business",mode=activeMode,businessID=activeBusinessID}
+  return
+ end
  toggle(true)
- executeBrowserJavascript(browser,"showElevator("..toJSON(tostring(name or "BUSINESS"))..",'business')")
+ executeBrowserJavascript(browser,"showElevator("..toJSON(tostring(name or "BUSINESS"))..",'business',"..toJSON(activeMode)..")")
 end)
 addEvent("businessElevator:openLocal",false)
 addEventHandler("businessElevator:openLocal",root,function(name,businessID)
- if not ready or not isElement(browser) then
-  outputChatBox("Business elevator is loading. Try again.",255,190,90)
-  return
- end
  activeMode="business-enter"
  activeBusinessID=tonumber(businessID)
+ if not ready or not isElement(browser) then
+  pendingElevatorOpen={name=tostring(name or "BUSINESS"),kind="business",mode=activeMode,businessID=activeBusinessID}
+  return
+ end
  toggle(true)
- executeBrowserJavascript(browser,"showElevator("..toJSON(tostring(name or "BUSINESS"))..",'business')")
+ executeBrowserJavascript(browser,"showElevator("..toJSON(tostring(name or "BUSINESS"))..",'business','business-enter')")
 end)
 
 addEvent("bizElevator:enter",true)
@@ -99,12 +109,12 @@ addEventHandler("onClientClick",root,function(btn,state,ax,ay)
  if ax<x or ax>x+bw or ay<y or ay>y+bh then return end
  local bx,by=ax-x,ay-y
  -- Handle the two visible buttons in Lua so CEF mouse injection cannot swallow clicks.
- if by>=158 and by<=216 then
-  if bx>=90 and bx<=248 then
+ if by>=210 and by<=276 then
+  if bx>=90 and bx<=280 then
    requestElevatorAction("bizElevator:enter")
    cancelEvent()
    return
-  elseif bx>=252 and bx<=410 then
+  elseif bx>=280 and bx<=470 then
    requestElevatorAction("bizElevator:cancel")
    cancelEvent()
    return
@@ -118,7 +128,7 @@ addEventHandler("onClientClick",root,function(btn,state,ax,ay)
   local x,y=(sw-bw)/2,(sh-bh)/2
   if ax>=x and ax<=x+bw and ay>=y and ay<=y+bh then
    local bx,by=ax-x,ay-y
-   if not (by>=158 and by<=216 and ((bx>=90 and bx<=248) or (bx>=252 and bx<=410))) then
+   if not (by>=210 and by<=276 and ((bx>=90 and bx<=280) or (bx>=280 and bx<=470))) then
     injectBrowserMouseUp(browser,"left")
    end
   end
@@ -136,6 +146,7 @@ addEventHandler("onClientKey",root,function(key,press)
 end)
 addEventHandler("onClientResourceStop",resourceRoot,function()
  if isElement(browser) then destroyElement(browser) end
+ pendingElevatorOpen=nil
  showCursor(false)
 end)
 function EnterSound(p) if p==localPlayer then playSound("Enter.mp3",false) end end

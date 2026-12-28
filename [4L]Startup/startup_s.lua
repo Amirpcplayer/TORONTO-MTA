@@ -131,7 +131,7 @@ addEventHandler("onResourceStart",resourceRoot,function(resource)
 								end
 							end
 							setTimer(function() --  Final Timer
-								print("4Life MTA Was Loaded Successfully!")
+								print("TORONTO MTA Was Loaded Successfully!")
 								running = false
 							end,10000,1)
 						end,10000,1)

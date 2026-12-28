@@ -285,6 +285,19 @@ img{-webkit-user-drag:none;user-drag:none}
 .dialog-actions button:last-child{border-color:rgba(121,201,232,.38);background:linear-gradient(135deg,#28647d,#1b455b)}
 .dialog-actions button:hover{filter:brightness(1.15)}
 .name-error{display:block;min-height:14px;margin-top:7px;color:#e49b9b;font-size:10px}
+/* Reuse the exact SHOP Slot Car crystal artwork inside PROFILE. */
+.profile-symbol.service-icon.car:after{
+ content:""!important;display:block!important;position:absolute;z-index:2;left:10px;top:17px;width:24px;height:16px;
+ clip-path:polygon(0 42%,13% 42%,28% 2%,68% 2%,84% 42%,100% 50%,100% 76%,83% 76%,78% 100%,65% 100%,60% 76%,39% 76%,34% 100%,21% 100%,16% 76%,0 76%);
+ background:
+  radial-gradient(circle at 27% 82%,#101b27 0 2px,#e6f4ff 2.4px 3.4px,#526d87 3.8px 4.2px,transparent 4.5px),
+  radial-gradient(circle at 73% 82%,#101b27 0 2px,#e6f4ff 2.4px 3.4px,#526d87 3.8px 4.2px,transparent 4.5px),
+  linear-gradient(135deg,transparent 0 31%,#dff5ff 32% 63%,transparent 64%) 8px 1px/13px 7px no-repeat,
+  linear-gradient(180deg,#f8fcff 0%,#c4d9eb 24%,#7896b1 62%,#263f58 100%);
+ border:0;filter:drop-shadow(0 1px 1px #07111c);
+}
+.profile-item:hover .profile-symbol.service-icon.car{filter:drop-shadow(0 6px 4px rgba(0,0,0,.65)) drop-shadow(0 0 12px rgba(71,177,255,.62))}
+
 @media(max-width:900px){
  #f1{padding:16px 16px 18px}.dashboard{grid-template-columns:190px minmax(0,1fr) 92px;gap:10px}
  .left-column{grid-template-rows:minmax(150px,30%) minmax(0,1fr)}.main-card{padding:18px}

@@ -203,6 +203,7 @@ for meta in list(ROOT.rglob("meta.xml")):
 
 # Validate root-level resource metadata, declared paths, and Lua syntax.
 validation = []
+declared_lua = set()
 for resource in [p for p in ROOT.iterdir() if p.is_dir()]:
     meta = resource / "meta.xml"
     if not meta.is_file():
@@ -220,16 +221,44 @@ for resource in [p for p in ROOT.iterdir() if p.is_dir()]:
             target = resource / src.replace("\\", "/")
             if not target.is_file():
                 validation.append(f"MISSING META SOURCE {meta}: {src}")
+            elif node.tag.lower() == "script" and target.suffix.lower() == ".lua":
+                declared_lua.add(target)
 
-lua_files = [p for p in ROOT.rglob("*.lua") if p.is_file()]
 if subprocess.run(["bash", "-lc", "command -v luac5.1 >/dev/null 2>&1"]).returncode == 0:
-    for lua_file in lua_files:
-        check = subprocess.run(["luac5.1", "-p", str(lua_file)], capture_output=True)
-        if check.returncode:
-            detail = (check.stderr or check.stdout).decode("utf-8", "replace").strip()
-            validation.append(f"LUA SYNTAX {lua_file}: {detail}")
+    temp_lua = ROOT / ".toronto_lua_validation.tmp"
+    for lua_file in sorted(declared_lua):
+        try:
+            payload = lua_file.read_bytes()
+            if payload.startswith(b"\xef\xbb\xbf"):
+                payload = payload[3:]
+            elif payload.startswith(b"\xff\xfe"):
+                payload = payload[2:].decode("utf-16le").encode("utf-8")
+            elif payload.startswith(b"\xfe\xff"):
+                payload = payload[2:].decode("utf-16be").encode("utf-8")
+            temp_lua.write_bytes(payload)
+            check = subprocess.run(["luac5.1", "-p", str(temp_lua)], capture_output=True)
+            if check.returncode:
+                detail = (check.stderr or check.stdout).decode("utf-8", "replace").strip()
+                validation.append(f"LUA SYNTAX {lua_file}: {detail}")
+        except (OSError, UnicodeError) as exc:
+            validation.append(f"LUA VALIDATION FAILED {lua_file}: {exc}")
+    if temp_lua.exists():
+        temp_lua.unlink()
 else:
     validation.append("Lua syntax validation skipped: luac5.1 is not installed.")
+
+# Catch stale visible branding while allowing the intentional MySQL database name.
+for p in ROOT.rglob("*"):
+    if not p.is_file() or not is_text(p) or p.name == "TORONTO_VPS_PREPARATION_REPORT.md":
+        continue
+    data = read_text(p)
+    if data is None:
+        continue
+    for line_no, line in enumerate(data.splitlines(), 1):
+        if re.search(r"(?i)(MySv|iAmirM|4LifeMTA)", line):
+            if re.search(r"(?i)dbName|dbUser|dbPassword", line):
+                continue
+            validation.append(f"LEGACY BRAND TEXT {p}:{line_no}: {line.strip()[:160]}")
 
 for binary in ROOT.rglob("*.luac"):
     try:

@@ -51,6 +51,7 @@ window.setF1Data=data=>{
 window.setF1Profile=data=>{
  $("playerName").textContent=data?.name||"—";
  $("playerId").textContent=data?.id??"—";
+ if(data?.skin!==undefined&&data?.skin!==null)setAvatar(data.skin);
 };
 window.openF1Animation=()=>{setPage("profile");root.classList.remove("hidden","closing","opening");root.classList.add("opening");};
 window.closeF1Animation=()=>{root.classList.remove("opening");root.classList.add("closing");setTimeout(()=>root.classList.add("hidden"),140);};

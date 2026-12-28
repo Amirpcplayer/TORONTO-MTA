@@ -118,9 +118,9 @@ addEventHandler("onClientPlayerLoginX", resourceRoot,
 			destroyElement(initBrowser)
 		end
 		showCursor(false)
-		for _, component in ipairs(loginHudComponents) do
-			setPlayerHudComponentVisible(component, component ~= "radar")
-		end
+		-- Do not re-enable GTA's native HUD here. [4L]Hud owns the
+		-- replacement HUD and hides the native components after its CEF is ready.
+		-- MiniMap separately keeps the native radar disabled.
 		inLogin = nil
 		setElementData(localPlayer, "loginPanelActive", false, false)
 		if isElement(mainMusic) then

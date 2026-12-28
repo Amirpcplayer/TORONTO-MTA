@@ -21,9 +21,9 @@ function Interior(hitElement,matchingDimension)
  local elevatorIndex=tonumber(getElementData(source,"Elevator:Index")) or -1
  local label=getElementData(source,"ElevatorLabel") or markerLabels[elevatorIndex] or elevatorLabels[fac] or getElementData(source,"Biz:Name") or getElementData(source,"bName") or getElementData(source,"BusinessName") or "ELEVATOR"
  local actionLabel="VOROOD"
- if elevatorIndex==1 or elevatorIndex==2 then
+ if elevatorIndex==1 or elevatorIndex==2 or elevatorIndex==10 then
   actionLabel="PARKING"
- elseif elevatorIndex==8 or elevatorIndex==10 then
+ elseif elevatorIndex==8 then
   actionLabel="BAM FAKTION"
  elseif tonumber(d.int)==0 and tonumber(d.dim)==0 then
   actionLabel="KHOROOJ"

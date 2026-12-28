@@ -1,5 +1,5 @@
 local b1 = createBlip ( 1315.4619140625,-898.1826171875,39.578125, 48) --Shop
-local b2 = createBlip ( 1836.4013671875,-1682.3115234375,13.349491119385, 49) --Bar
+-- 4Life Club / old Bar location permanently removed.
 local b3 = createBlip ( 1553.4814453125,-1675.625,16.1953125, 30) --PD
 local b4 = createBlip ( 2041.1513671875,-1410.6357421875,17.1640625, 22) --Medic
 local b5 = createBlip ( 909.9951171875,-1040.369140625,31.223920822144, 30) --FBI
@@ -23,7 +23,6 @@ local b19 = createBlip ( 1713.525390625,-1910.998046875,13.566920280457 , 43) --
 --local b20 = createBlip (  2453.09375,-1786.98828125,13.546875 , 43) -- Shooti
 
 setBlipVisibleDistance(b1,200)
-setBlipVisibleDistance(b2,200)
 setBlipVisibleDistance(b3,200)
 setBlipVisibleDistance(b4,200)
 setBlipVisibleDistance(b5,200)

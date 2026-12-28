@@ -21,6 +21,7 @@ addEventHandler("onClientResourceStart",resourceRoot,function()
    pendingElevatorOpen=nil
    activeMode=p.mode
    activeBusinessID=p.businessID
+   activeActionLabel=p.actionLabel or 'VOROOD'
    toggle(true)
    executeBrowserJavascript(browser,"showElevator("..toJSON(p.name)..","..toJSON(p.kind)..","..toJSON(p.mode)..","..toJSON(activeActionLabel)..")")
   end
@@ -34,7 +35,7 @@ addEventHandler("bizElevator:open",resourceRoot,function(name,actionLabel)
   return
  end
  toggle(true)
- executeBrowserJavascript(browser,"showElevator("..toJSON(tostring(name or "ELEVATOR"))..",'faction','faction')")
+ executeBrowserJavascript(browser,"showElevator("..toJSON(tostring(name or "ELEVATOR"))..",'faction','faction',"..toJSON(activeActionLabel)..")")
 end)
 addEvent("businessElevator:open",true)
 addEventHandler("businessElevator:open",resourceRoot,function(name,mode,businessID)
@@ -51,13 +52,14 @@ end)
 addEvent("businessElevator:openLocal",false)
 addEventHandler("businessElevator:openLocal",root,function(name,businessID)
  activeMode="business-enter"
+ activeActionLabel="VOROOD"
  activeBusinessID=tonumber(businessID)
  if not ready or not isElement(browser) then
   pendingElevatorOpen={name=tostring(name or "BUSINESS"),kind="business",mode=activeMode,businessID=activeBusinessID}
   return
  end
  toggle(true)
- executeBrowserJavascript(browser,"showElevator("..toJSON(tostring(name or "BUSINESS"))..",'business','business-enter')")
+ executeBrowserJavascript(browser,"showElevator("..toJSON(tostring(name or "BUSINESS"))..",'business','business-enter',"..toJSON(activeActionLabel)..")")
 end)
 
 addEvent("bizElevator:enter",true)

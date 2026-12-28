@@ -318,6 +318,7 @@ function onLoginStepThree(res,user,pass,checkbox,thePlayer)
 			triggerEvent("onPlayerLoggedIn",thePlayer,thePlayer)
 			
 			exports["[4L]Core"]:SpawnThatPlayer(thePlayer)
+			setElementFrozen(thePlayer, false)
 			
 			tempElement[thePlayer] = createColSphere( Vector3(getElementPosition(thePlayer)), 20)
 			attachElements(tempElement[thePlayer],thePlayer)
@@ -711,9 +712,16 @@ addCommandHandler("repair",function(thePlayer,cmd,target)
 end,false,false)
 --]]
 
--- MTA automatically closes dbConnect handles when the resource stops.
--- dbDisconnect is not an MTA:SA database API function.
+-- When Accounts is restarted, require every online player to authenticate again.
+-- Their account data remains in MySQL; the normal login flow will load it and respawn them.
 addEventHandler("onResourceStop", resourceRoot, function()
+	for _, player in ipairs(getElementsByType("player")) do
+		if getElementData(player, "loggedIn") == true then
+			setElementData(player, "loggedIn", false, true)
+			setElementFrozen(player, true)
+		end
+		loggedIn[player] = nil
+	end
 	Connection = nil
 	joinAllowed = false
 end)

@@ -60,6 +60,11 @@ end
 
 
 function OnPlayerLogin(thePlayer,username, password, checkbox)
+	if not isElement(thePlayer) or type(username) ~= "string" or type(password) ~= "string" then return end
+	if not getMySQLC() then
+		notfSys:addNotification(thePlayer,"Database Vasl Nist. Lotfan Be Modir Etela Dahid.","error")
+		return
+	end
 	if not loginSpamTimer[thePlayer] then
 		if #username >= 1 then
 			if #password >= 1 then
@@ -88,6 +93,11 @@ function isValidMail( mail )
 end
 
 function OnPlayerRegister(thePlayer,username, password, email)
+	if not isElement(thePlayer) or type(username) ~= "string" or type(password) ~= "string" or type(email) ~= "string" then return end
+	if not getMySQLC() then
+		notfSys:addNotification(thePlayer,"Database Vasl Nist. Lotfan Be Modir Etela Dahid.","error")
+		return
+	end
 	if not string.find(string.lower(username)," ") then
 		if #username >= 1 then
 			if #password >= 1 and not string.find(string.lower(password)," ") then
@@ -96,7 +106,7 @@ function OnPlayerRegister(thePlayer,username, password, email)
 						if IsMultiAccount(getPlayerSerial(thePlayer)) then
 							if MultiAccountSerials[getPlayerSerial(thePlayer)] then
 								dbQuery(function (qh)
-									local res = dbPoll(qh, 0)
+									local res = dbPoll(qh, 0) or {}
 									if type(res[1]) ~= "nil" then
 										exports["[4L]Notification"]:addNotification(thePlayer, "In Account Dar Server Vojood Darad" , 'error')
 										return
@@ -111,7 +121,7 @@ function OnPlayerRegister(thePlayer,username, password, email)
 							end
 						else
 							dbQuery(function (qh)
-								local res = dbPoll(qh, 0)
+								local res = dbPoll(qh, 0) or {}
 								if type(res[1]) ~= "nil" then
 									exports["[4L]Notification"]:addNotification(thePlayer, "In Account Dar Server Vojood Darad" , 'error')
 									return
@@ -217,7 +227,7 @@ end
 
 
 function onLoginStepTwo(qh,Username,Password,Checkbox,thePlayer)
-	local res = dbPoll(qh, 0)
+	local res = dbPoll(qh, 0) or {}
 	if type(res[1]) ~= "nil" then
 		if not IsMultiName(Username) then
 			if IsAccountSerialLocked(Username) then
@@ -238,11 +248,16 @@ function onLoginStepTwo(qh,Username,Password,Checkbox,thePlayer)
 end
 
 function onLoginStepThree(res,user,pass,checkbox,thePlayer)
+	if type(res) ~= "table" or not res[1] then
+		notfSys:addNotification(thePlayer,"Account Dar Database Peyda Nashod!","error")
+		return
+	end
 	if pass == res[1]["pPassword"] then
 		if not getElementData(thePlayer,"loggedIn") then
 			local dbName = res[1]["pName"]
 			local NameCheck = tostring(res[1]["pName"])
 			local ID = tonumber(res[1]["pID"])
+			wrongpass[thePlayer] = 0
 			setPlayerName(thePlayer, dbName)
 			setPlayerNametagText(thePlayer,""..getPlayerName(thePlayer).. "("..getElementData(thePlayer,"ID")..")")
 			playerID[thePlayer] = tonumber(ID)

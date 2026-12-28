@@ -3285,7 +3285,7 @@ if islive == false then
 	local vehid = getElementID(car)
 	if string.find(vehid,"NewsReporter") then
 		islive = true
-		sendPlayerMessage(""..livecolor.."[LIVE]:#FFFFFF Ham Aknoon Barnameye Zende Az Shabake "..livecolor.."4Life-TV#FFFFFF Dar Hale Ejra Ast!",getRootElement())
+		sendPlayerMessage(""..livecolor.."[LIVE]:#FFFFFF Ham Aknoon Barnameye Zende Az Shabake "..livecolor.."TORONTO-TV#FFFFFF Dar Hale Ejra Ast!",getRootElement())
 		sendPlayerMessage(""..livecolor.."[LIVE]:#FFFFFF Mojrie Barname: "..livecolor..""..getPlayerName(thePlayer).."#FFFFFF",getRootElement())
 		mojri = thePlayer
 		else

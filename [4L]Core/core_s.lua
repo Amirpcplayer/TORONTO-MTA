@@ -224,9 +224,9 @@ function getPayCheck(thePlayer)
 			local Yaraneh = math.random(500,1000)
 			local Maliyat = math.random(20,30)
 		
-			if tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) >= 1 and tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) <= 9 then
+			if (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) >= 1 and (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) <= 9 then
 				Yaraneh = math.random(100000,200000)
-			elseif tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) >= 10 and tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) <= 15 then
+			elseif (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) >= 10 and (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) <= 15 then
 				Yaraneh = math.random(70000,160000)
 			end
 			outputChatBox("#ffffff________________[ #00ff004#ffffffLi#ff0000fe#ffffffMTA ]________________",thePlayer,255,255,255,true)
@@ -243,7 +243,7 @@ function getPayCheck(thePlayer)
 			if practicePoint <= 3 then
 				accSys:SetPlayerData(thePlayer,"pPracticePoint",practicePoint+1)
 			end
-			if tonumber(accSys:GetPlayerData(thePlayer,"pPracticePoint")) >= 5 then
+			if (tonumber(accSys:GetPlayerData(thePlayer,"pPracticePoint")) or 0) >= 5 then
 				accSys:SetPlayerData(thePlayer,"pPracticePoint",4)
 			end
 			
@@ -274,7 +274,7 @@ function getPayCheck(thePlayer)
 			if practicePoint <= 1 then
 				accSys:SetPlayerData(thePlayer,"pPracticePoint",practicePoint+1)
 			end
-			if tonumber(accSys:GetPlayerData(thePlayer,"pPracticePoint")) >= 3 then
+			if (tonumber(accSys:GetPlayerData(thePlayer,"pPracticePoint")) or 0) >= 3 then
 				accSys:SetPlayerData(thePlayer,"pPracticePoint",2)
 			end
 			
@@ -374,7 +374,7 @@ soodtimer = {}
 -- end)
 
 addCommandHandler("payday",function(thePlayer,cmd,who)
-	if tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) >= 10 then
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 10 then
 		if who then
 			local finalWho = string.lower(tostring(who))
 			if finalWho == "me" then
@@ -1093,7 +1093,7 @@ addCommandHandler("ad",function(thePlayer,cmd,...)
 			if (tonumber(accSys:GetPlayerData(thePlayer,"pLevel")) or 0) >= CNNLevel then
 				local x,y,z = getElementPosition(thePlayer)
 				if getDistanceBetweenPoints3D(x,y,z,1209.15234375,-1752.1455078125,13.593542098999) <= CNN_Distance then
-					if tonumber(accSys:GetPlayerData(thePlayer,"pNumber")) >= 1 then
+					if (tonumber(accSys:GetPlayerData(thePlayer,"pNumber")) or 0) >= 1 then
 						if ... then
 							local text = table.concat({...}," ")
 							if text then
@@ -1115,7 +1115,7 @@ addCommandHandler("ad",function(thePlayer,cmd,...)
 											end,math.random(50000,80000),1,thePlayer)
 											--triggerClientEvent("playCNN",thePlayer)
 											for index,ppl in ipairs(getElementsByType("player")) do
-												if getElementData(ppl,"loggedIn") and tonumber(accSys:GetPlayerData(ppl,"pAdmin")) >= 1 then
+												if getElementData(ppl,"loggedIn") and (tonumber(accSys:GetPlayerData(ppl,"pAdmin")) or 0) >= 1 then
 													sendPlayerMessage("#FF0000[CNN-DEMO]:#FFFFFF Ad From #FF0000"..getPlayerName(thePlayer).."#FFFFFF: "..text.."",ppl)
 													if thePlayer ~= ppl then
 														--triggerClientEvent("playCNN",ppl)
@@ -1153,7 +1153,7 @@ end)
 
 addCommandHandler("rjad",
 function (thePlayer, command, player)
-	if getElementData(thePlayer,"loggedIn") and tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) >= 1 then
+	if getElementData(thePlayer,"loggedIn") and (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 1 then
 	local find = miscSys:findPlayer ( thePlayer,player )
 	if player then
 	if find then
@@ -1531,7 +1531,7 @@ function(thePlayer, cmd, player,  ...)
 		local find = findPlayer (thePlayer, player )
 		if find then
 			if getElementData(find, "loggedIn") == true then
-				if tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) >= 3 then
+				if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 3 then
 					if (...) then
 						local message = string.sub( table.concat({...}, " "), 1, 90 )
 						if ( string.find( string.sub ( message, 1, 1 ), " " ) ) then 
@@ -1549,7 +1549,7 @@ function(thePlayer, cmd, player,  ...)
 							end
 					end
 					
-				elseif tonumber(accSys:GetPlayerData(thePlayer,"pHelper")) >= 3  then
+				elseif (tonumber(accSys:GetPlayerData(thePlayer,"pHelper")) or 0) >= 3  then
 					if (...) then
 						local message = string.sub( table.concat({...}, " "), 1, 90 )
 						if ( string.find( string.sub ( message, 1, 1 ), " " ) ) then 
@@ -2104,7 +2104,7 @@ function sendAdminWarn(Message,AdminLevel)
 	if not AdminLevel then
 		for index,admins in ipairs(getElementsByType("player")) do
 			if getElementData(admins,"loggedIn") and getElementData(admins,"loggedIn") == true then
-				if tonumber(accSys:GetPlayerData(admins,"pAdmin")) >= 1 then
+				if (tonumber(accSys:GetPlayerData(admins,"pAdmin")) or 0) >= 1 then
 					sendPlayerMessage("#FF0000[ADM-WARN]:#ffffff"..Message.."",admins)
 				end
 			end
@@ -2112,7 +2112,7 @@ function sendAdminWarn(Message,AdminLevel)
 	else
 		for index,admins in ipairs(getElementsByType("player")) do
 			if getElementData(admins,"loggedIn") and getElementData(admins,"loggedIn") == true then
-				if tonumber(accSys:GetPlayerData(admins,"pAdmin")) >= AdminLevel then
+				if (tonumber(accSys:GetPlayerData(admins,"pAdmin")) or 0) >= AdminLevel then
 					sendPlayerMessage("#FF0000[ADM-WARN]:#ffffff"..Message.."",admins)
 				end
 			end

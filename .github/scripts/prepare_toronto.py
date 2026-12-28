@@ -201,12 +201,50 @@ for meta in list(ROOT.rglob("meta.xml")):
         meta.write_text(ET.tostring(root, encoding="unicode") + "\n", encoding="utf-8", newline="")
         changed.append(f"CLEANED {meta}")
 
+# Validate root-level resource metadata, declared paths, and Lua syntax.
+validation = []
+for resource in [p for p in ROOT.iterdir() if p.is_dir()]:
+    meta = resource / "meta.xml"
+    if not meta.is_file():
+        continue
+    try:
+        meta_root = ET.parse(meta).getroot()
+    except ET.ParseError as exc:
+        validation.append(f"INVALID ROOT META {meta}: {exc}")
+        continue
+    for node in meta_root:
+        if node.tag.lower() not in {"script", "file", "config"}:
+            continue
+        src = node.attrib.get("src")
+        if src:
+            target = resource / src.replace("\\", "/")
+            if not target.is_file():
+                validation.append(f"MISSING META SOURCE {meta}: {src}")
+
+lua_files = [p for p in ROOT.rglob("*.lua") if p.is_file()]
+if subprocess.run(["bash", "-lc", "command -v luac5.1 >/dev/null 2>&1"]).returncode == 0:
+    for lua_file in lua_files:
+        check = subprocess.run(["luac5.1", "-p", str(lua_file)], capture_output=True, text=True)
+        if check.returncode:
+            validation.append(f"LUA SYNTAX {lua_file}: {(check.stderr or check.stdout).strip()}")
+else:
+    validation.append("Lua syntax validation skipped: luac5.1 is not installed.")
+
+for binary in ROOT.rglob("*.luac"):
+    try:
+        payload = binary.read_bytes()
+        if b"[4L]" in payload or b"MySv" in payload or b"4LifeMTA" in payload:
+            validation.append(f"COMPILED BYTECODE CONTAINS LEGACY BRAND/RESOURCE STRING: {binary}")
+    except OSError as exc:
+        validation.append(f"BYTECODE READ FAILED {binary}: {exc}")
+
 report = [
     "# TORONTO VPS preparation report",
     "",
     f"Changed operations: {len(changed)}",
     f"Removed confirmed unreferenced assets: {len(removed)}",
     f"Warnings / skipped ambiguous cases: {len(warnings)}",
+    f"Validation findings: {len(validation)}",
     "",
     "## Restored assets",
     *restored,
@@ -219,6 +257,9 @@ report = [
     "",
     "## Warnings",
     *warnings,
+    "",
+    "## Validation findings",
+    *validation,
     "",
     "## Safety notes",
     "- Account database settings and player account records were not modified.",

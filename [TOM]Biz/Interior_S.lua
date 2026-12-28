@@ -18,8 +18,17 @@ function Interior(hitElement,matchingDimension)
  local d={x=tonumber(getElementData(source,"X")),y=tonumber(getElementData(source,"Y")),z=tonumber(getElementData(source,"Z")),rx=tonumber(getElementData(source,"RotX")) or 0,ry=tonumber(getElementData(source,"RotY")) or 0,rz=tonumber(getElementData(source,"RotZ")) or 0,int=tonumber(getElementData(source,"Int")) or 0,dim=tonumber(getElementData(source,"Dim")) or 0,marker=source}
  if not d.x or not d.y or not d.z then return end
  pendingElevators[hitElement]=d
- local label=getElementData(source,"ElevatorLabel") or markerLabels[tonumber(getElementData(source,"Elevator:Index")) or -1] or elevatorLabels[fac] or getElementData(source,"Biz:Name") or getElementData(source,"bName") or getElementData(source,"BusinessName") or "ELEVATOR"
- triggerClientEvent(hitElement,"bizElevator:open",resourceRoot,tostring(label))
+ local elevatorIndex=tonumber(getElementData(source,"Elevator:Index")) or -1
+ local label=getElementData(source,"ElevatorLabel") or markerLabels[elevatorIndex] or elevatorLabels[fac] or getElementData(source,"Biz:Name") or getElementData(source,"bName") or getElementData(source,"BusinessName") or "ELEVATOR"
+ local actionLabel="VOROOD"
+ if elevatorIndex==1 or elevatorIndex==2 then
+  actionLabel="PARKING"
+ elseif elevatorIndex==8 or elevatorIndex==10 then
+  actionLabel="BAM FAKTION"
+ elseif tonumber(d.int)==0 and tonumber(d.dim)==0 then
+  actionLabel="KHOROOJ"
+ end
+ triggerClientEvent(hitElement,"bizElevator:open",resourceRoot,tostring(label),actionLabel)
 end
 addEvent("bizElevator:enter",true)
 addEventHandler("bizElevator:enter",resourceRoot,function()

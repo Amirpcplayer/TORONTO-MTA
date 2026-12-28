@@ -288,14 +288,16 @@ function onLoginStepThree(res,user,pass,checkbox,thePlayer)
 				outputChatBox(" ",thePlayer)
 			end
 
+			local adminRank = tonumber(GetPlayerData(thePlayer,"pAdmin")) or 0
+			local helperRank = tonumber(GetPlayerData(thePlayer,"pHelper")) or 0
+			if adminRank >= 1 then
+				outputChatBox("#8068c1** Admin Rank "..adminRank.." #ffffff(( "..getPlayerName(thePlayer).." ))#00ff00 , Be Game Server TORONTO - Staff Khosh Omadi! **",thePlayer,255,255,255,true)
+			elseif helperRank >= 1 then
+				outputChatBox("##0a7761** Helper #ffffff(( "..getPlayerName(thePlayer).." ))#00ff00 , Be Game Server TORONTO - Staff Khosh Omadi! **",thePlayer,255,255,255,true)
+			elseif tonumber(GetPlayerData(thePlayer,"pInfo")) >= 1 then
+				outputChatBox("#ff0000** Playere Aziz #ffffff(( "..getPlayerName(thePlayer).." ))#00ff00 , Be Game Server TORONTO - Staff Khosh Omadi! **",thePlayer,255,255,255,true)
+			end
 			if tonumber(GetPlayerData(thePlayer,"pInfo")) >= 1 then
-				if tonumber(GetPlayerData(thePlayer,"pAdmin")) >= 1 then 
-					outputChatBox("#8068c1** Admin #ffffff(( "..getPlayerName(thePlayer).." ))#00ff00 , Be Game Server MySv - Staff Khosh Omadi! **",thePlayer,255,255,255,true)
-				elseif tonumber(GetPlayerData(thePlayer,"pHelper")) >= 1 then
-					outputChatBox("##0a7761** Helper #ffffff(( "..getPlayerName(thePlayer).." ))#00ff00 , Be Game Server MySv - Staff Khosh Omadi! **",thePlayer,255,255,255,true)
-				else
-					outputChatBox("#ff0000** Playere Aziz #ffffff(( "..getPlayerName(thePlayer).." ))#00ff00 , Be Game Server MySv - Staff Khosh Omadi! **",thePlayer,255,255,255,true)
-				end
 				local Hour = getRealTime().hour
 				if Hour >= 6 and Hour <= 18 then
 					outputChatBox("#00ff00** Roze Khobi Dashte Bashid! **",thePlayer,255,255,255,true)

@@ -76,7 +76,7 @@ end)
 local function clearPreview()
     for _, object in ipairs(previewObjects) do
         if isElement(object) then
-            exports["[4L]Attach"]:detachElementFromBone(object)
+            exports["[TOM]Attach"]:detachElementFromBone(object)
             destroyElement(object)
         end
     end
@@ -97,7 +97,7 @@ local function createPreview(key)
             setElementInterior(object, getElementInterior(localPlayer))
             setElementDimension(object, getElementDimension(localPlayer))
             local p, r = part.pos, part.rot
-            local ok = exports["[4L]Attach"]:attachElementToBone(
+            local ok = exports["[TOM]Attach"]:attachElementToBone(
                 object, localPlayer, part.bone,
                 p[1],p[2],p[3],r[1],r[2],r[3]
             )
@@ -124,7 +124,7 @@ local function restoreHud()
     hiddenPlayers = {}
     showChat(true)
     -- Restore only the components that were visible before opening the shop.
-    -- Never enable the whole GTA HUD here: the custom [4L]Hud intentionally
+    -- Never enable the whole GTA HUD here: the custom [TOM]Hud intentionally
     -- keeps native components hidden, and enabling "all" makes them reappear.
     if savedHud then
         for component, wasVisible in pairs(savedHud) do
@@ -133,7 +133,7 @@ local function restoreHud()
     end
     savedHud = nil
 
-    -- [4L]Hud reads disAll and skips its custom DX drawing while this is true.
+    -- [TOM]Hud reads disAll and skips its custom DX drawing while this is true.
     if savedDisAll ~= nil then
         setElementData(localPlayer, "disAll", savedDisAll, false)
         savedDisAll = nil
@@ -197,7 +197,7 @@ addEventHandler("maket:open", resourceRoot, function(mode, data, ownedData)
     if savedDisAll == nil then
         savedDisAll = getElementData(localPlayer, "disAll")
     end
-    -- Hide the custom [4L]Hud as well as GTA's native HUD.
+    -- Hide the custom [TOM]Hud as well as GTA's native HUD.
     setElementData(localPlayer, "disAll", true, false)
     hiddenPlayers = {}
     for _, player in ipairs(getElementsByType("player", root, true)) do

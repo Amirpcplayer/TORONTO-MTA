@@ -1,6 +1,6 @@
 const h = React.createElement;
 
-// Faghat item haye tarif-shode dar ItemsTable resource [4L]Inventory.
+// Faghat item haye tarif-shode dar ItemsTable resource [TOM]Inventory.
 // Tedad ha sample hastand; in preview be inventory vagheii vasl nist.
 const inventory = [
   {id:1,name:"Bandage",emoji:"🩹",qty:4,type:"Pezeshki",rarity:"Adi",desc:"Baraye ezafe kardan HP estefade mishavad."},

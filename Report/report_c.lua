@@ -32,7 +32,7 @@ addEventHandler("onClientGUIClick", getRootElement(),
 function ()
 	if source == Sabt then
 		if guiGetText(BoxReport) == "" then
-			exports["[4L]Notification"]:addNotification("Shoma Nemitavanid Report Khali Sabt Konid!","error")
+			exports["[TOM]Notification"]:addNotification("Shoma Nemitavanid Report Khali Sabt Konid!","error")
 		else
 			local MatnReport = tostring(guiGetText(BoxReport))
 			triggerServerEvent("ReportErsalKon",getLocalPlayer(),getLocalPlayer(),MatnReport)

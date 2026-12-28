@@ -1,0 +1,60 @@
+<meta>
+	<script src="Admin_S.lua" type="server" cache="false"/>
+	<script src="Admin_C.lua" type="client" cache="false"/>
+	
+	<script src="Helper_S.lua" type="server" cache="false"/>
+	<script src="Helper_C.lua" type="client" cache="false"/>
+	
+	<script src="Streamer_S.lua" type="server" cache="false"/>
+	<script src="Hoster_S.lua" type="server" cache="false"/>
+	
+	<script src="CFly_C.lua" type="client" cache="false"/>
+	<script src="CFly_S.lua" type="server" cache="false"/>
+	
+	<file src="Files/Sounds/Submit.mp3"/>
+	<file src="Files/Sounds/Click.mp3"/>
+	<file src="Files/Sounds/Error.mp3"/>
+	<file src="Files/Alarm.mp3"/>
+	<file src="Files/sound.mp3"/>
+	<file src="Files/font4.ttf"/>
+
+
+
+
+
+
+	<file src="Files/Images/bg.png"/>
+	
+	<file src="Files/Fonts/Font.ttf"/>
+	
+	<file src="Sounds/Engine.mp3"/>
+	<file src="Sounds/Brake.mp3"/>
+	<file src="Sounds/Brake2.mp3"/>
+	<file src="Files/shootlight.dff"></file>
+    <file src="Files/smoke_flare.dff"></file>
+    <file src="Files/fwSound.mp3"></file>
+    <file src="Files/smoke30m.dff"></file>
+    <file src="Files/pop.mp3"/>
+    <file src="Files/shot.mp3"/>
+    <file src="Files/spray-start.mp3"/>
+    <file src="Files/spray.mp3"/>
+		
+	<script src="Rocket_S.lua" type="server" />
+    <script src="Rocket_C.lua" type="client" cache="false"/>
+	<export function="CreateCrClient" type="server" />
+	
+	<export function="OutPutChat" type="server"/>
+	<export function="SendAdminLog" type="server"/>
+	
+		<!-- Gravity Gun -->
+		<script src="Gravity_Gun/ggun.lua" />
+		<script src="Gravity_Gun/ggunc.lua" type="client" cache="false" />
+		<export function="togglePlayerGravityGun" type="server" />
+		<export function="isGravityGunEnabled" type="server" />
+		<script src="Gravity_Gun/ggun_toggle.lua" type="server" />
+	
+	<script src="Fly_S.lua" type="server" />
+	<script src="Fly_C.lua" type="client" />
+	
+	<min_mta_version server="1.5.7-9.19626"/>
+</meta>

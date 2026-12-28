@@ -1,0 +1,11 @@
+<meta>
+    <include resource="[TOM]Accounts" />
+    <include resource="[TOM]Core" />
+    <include resource="[TOM]Faction" />
+	<info name="Cuff" author="Thunderking" version="1.0.0" type="script" />
+	
+	<!-- Scripts -->
+	<script src="Cuff_S.lua" type="server" />
+	<script src="Cuff_C.lua" type="client" />
+
+</meta>

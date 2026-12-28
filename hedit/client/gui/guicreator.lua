@@ -1,4 +1,4 @@
-local accSys = exports["[4L]Accounts"]
+local accSys = exports["[TOM]Accounts"]
 local function toggleEvents ( window, bool )
     local func = removeEventHandler
     if bool then

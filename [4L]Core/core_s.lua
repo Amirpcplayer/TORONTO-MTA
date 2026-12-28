@@ -582,11 +582,11 @@ end
 
 addEventHandler("onPlayerWasted",getRootElement(),function()
 	if source then
-		if tonumber(accSys:GetPlayerData(source,"pJail")) >= 1 then
+		if (tonumber(accSys:GetPlayerData(source,"pJail")) or 0) >= 1 then
 			setTimer(tempSpawnJail,3000,1,source)
 		return
 		end
-		if getElementData(source,"inCapture") >= 1 or getElementData(source,"joinCapture") == true then
+		if (tonumber(getElementData(source,"inCapture")) or 0) >= 1 or getElementData(source,"joinCapture") == true then
 			setTimer(SpawnThatPlayer, 3000, 1, source)
 		end
 	end

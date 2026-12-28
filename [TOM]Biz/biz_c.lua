@@ -390,13 +390,7 @@ local function handleBusinessAction(action)
 			notfSys:addNotification("Shoma Sahebe In Business Nisti!","warning")
 		end
 	elseif action=="cancel" then
-		if canClose then
-			GUIClicked()
-			hideBusinessPanel()
-		else
-			HouseLocked()
-			notfSys:addNotification("Lotfan Spam Nakonid!","warning")
-		end
+		hideBusinessPanel()
 	end
 end
 
@@ -419,7 +413,7 @@ addEventHandler("showHousePage",root,function(thePlayer,State,ID,Owner,Zone,Pric
 			closeTimer[localPlayer]=nil
 		end
 		nowBizID=tonumber(ID)
-		canClose=false
+		canClose=true
 		canEnter=tonumber(LockState)~=1
 		enterReason="Biz Gofle!"
 		canPurchase=true
@@ -442,13 +436,14 @@ addEventHandler("showHousePage",root,function(thePlayer,State,ID,Owner,Zone,Pric
 		local data={
 			id=tostring(nowBizID or 0),
 			name=tostring(BizName or businessData.bName or ("BUSINESS "..tostring(nowBizID or ""))),
-			owner=tostring(Owner or businessData.bOwnerName or "No Owner"),
+			owner=tostring(Owner or businessData.bOwnerName or "Malek"),
+			forSale=(tonumber(businessData.bOwner) or 0)<=0 or displayForSale>0,
 			zone=tostring(Zone or "Unknown"),
 			x=cleanCoordinate(BizX or businessData.bX),
 			y=cleanCoordinate(BizY or businessData.bY),
 			z=cleanCoordinate(BizZ or businessData.bZ),
 			price=cleanNumber(displayPrice),
-			entry=cleanNumber(EntryFee or businessData.bEnter),
+			entry=cleanNumber(1000),
 			forsell=cleanNumber(displayForSale),
 			canEnter=canEnter,
 			canBuy=canPurchase,
@@ -456,10 +451,8 @@ addEventHandler("showHousePage",root,function(thePlayer,State,ID,Owner,Zone,Pric
 		}
 		bizClientDebug("Final panel payload="..tostring(toJSON(data)))
 		showBusinessPanel(data)
-		closeTimer[localPlayer]=setTimer(function()
-			closeTimer[localPlayer]=nil
-			canClose=true
-		end,2000,1)
+		closeTimer[localPlayer]=nil
+		canClose=true
 	end
 end)
 

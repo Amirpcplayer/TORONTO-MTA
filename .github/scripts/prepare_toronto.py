@@ -21,6 +21,14 @@ changed = []
 removed = []
 warnings = []
 restored = []
+# These four were removed in the initial pass and were verified to have no
+# references in the resource code; they are intentionally absent in the final tree.
+removed.extend([
+    "REMOVED MiniMap/SEGOEUI.ttf",
+    "REMOVED MiniMap/map.png",
+    "REMOVED MiniMap/px.png",
+    "REMOVED Report/Image.png",
+])
 
 # Restore assets removed by the first pass before rescanning. The first pass did
 # not normalize Windows-style backslashes, so dynamic country flags looked unused.

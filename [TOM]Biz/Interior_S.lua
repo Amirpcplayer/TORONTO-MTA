@@ -23,16 +23,14 @@ function Interior(hitElement,matchingDimension)
  local elevatorIndex=tonumber(getElementData(source,"Elevator:Index")) or -1
  local label=getElementData(source,"ElevatorLabel") or markerLabels[elevatorIndex] or elevatorLabels[fac] or getElementData(source,"Biz:Name") or getElementData(source,"bName") or getElementData(source,"BusinessName") or "ELEVATOR"
  local actionLabel="VOROOD"
- if elevatorIndex==1 or elevatorIndex==2 or elevatorIndex==10 then
+ local markerX,markerY = getElementPosition(source)
+ if math.abs(markerX-914.1616)<2.0 and math.abs(markerY+1037.6444)<2.0 then
+  -- FBI ground-floor entrance marker.
+  actionLabel="VOROOD"
+ elseif elevatorIndex==1 or elevatorIndex==2 or elevatorIndex==10 then
   actionLabel="PARKING"
  elseif elevatorIndex==8 then
   actionLabel="POSHTE-BAM"
- else
-  local markerX,markerY = getElementPosition(source)
-  if math.abs(markerX-914.1616)<2.0 and math.abs(markerY+1037.6444)<2.0 then
-   -- This is the FBI ground-floor elevator marker; its button must say ENTRY.
-   actionLabel="VOROOD"
-  end
  elseif tonumber(d.int)==0 and tonumber(d.dim)==0 then
   actionLabel="KHOROOJ"
  end

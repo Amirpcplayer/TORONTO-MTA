@@ -33,6 +33,7 @@ local function updateProfile()
     local payload = {
         name = getPlayerName(localPlayer),
         id = getElementData(localPlayer, "ID") or "-",
+        skin = tonumber(getElementModel(localPlayer)) or 0,
         logged = getElementData(localPlayer, "loggedIn") == true
     }
     runJS("if (typeof window.setF1Profile === 'function') window.setF1Profile(" .. toJSON(payload) .. ")")

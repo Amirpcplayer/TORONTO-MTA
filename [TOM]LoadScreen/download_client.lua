@@ -65,13 +65,15 @@ local function createDownloadBrowser()
     if isElement(browserGUI) then return end
 
     screenW, screenH = guiGetScreenSize()
-    browserGUI = guiCreateBrowser(0, 0, 1, 1, true, true, false)
+    -- Use the actual screen dimensions. Relative 1x1 created an invisible 1-pixel CEF surface.
+    browserGUI = guiCreateBrowser(0, 0, screenW, screenH, true, true, false)
     if not isElement(browserGUI) then
         outputDebugString("[TORONTO Update] Could not create CEF browser.", 1)
         return
     end
 
     guiSetVisible(browserGUI, false)
+    guiSetAlpha(browserGUI, 1)
     webBrowser = guiGetBrowser(browserGUI)
     addEventHandler("onClientBrowserCreated", webBrowser, function()
         loadBrowserURL(source, "http://mta/local/index.html")

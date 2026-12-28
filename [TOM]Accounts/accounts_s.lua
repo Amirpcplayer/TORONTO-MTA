@@ -331,6 +331,11 @@ function onLoginStepThree(res,user,pass,checkbox,thePlayer)
 			CheckInventory(thePlayer)
 			triggerEvent("onPlayerLoggedIn", thePlayer, thePlayer)
 
+			-- Keep the camera black during the short hand-off so clients never see
+			-- the default sky camera while the character is waiting to spawn.
+			fadeCamera(thePlayer, false, 0)
+			setElementFrozen(thePlayer, true)
+
 			-- Prepare the login transition after all login listeners have run.
 			setElementInterior(thePlayer, 0)
 			setElementDimension(thePlayer, 0)
@@ -387,7 +392,7 @@ function onLoginStepThree(res,user,pass,checkbox,thePlayer)
 				else
 					outputDebugString("[Accounts] CRITICAL: spawn failed for " .. tostring(accountName), 1)
 				end
-			end, 1200, 1, thePlayer, ID, dbName)
+			end, 250, 1, thePlayer, ID, dbName)
 		end
 	else
 		if not spamkick[thePlayer] then

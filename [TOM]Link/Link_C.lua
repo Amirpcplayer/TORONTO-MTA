@@ -23,15 +23,15 @@ addEvent("showSocialPanel", true)
 addEventHandler("showSocialPanel",getRootElement(),function(target)
 	if target == "instagram" then
 		setClipboard(""..InstagramLink.."")
-		outputChatBox("#ffa500(4Life-Links): #ffffffId Instagram #00ffff [#00ff00 "..InstagramLink.." #00ffff]#ffffff Ba Movafaghiat Copy Shod.",255,255,255,true)
+		outputChatBox("#ffa500(TORONTO-Links): #ffffffId Instagram #00ffff [#00ff00 "..InstagramLink.." #00ffff]#ffffff Ba Movafaghiat Copy Shod.",255,255,255,true)
 	end
 	if target == "telegram" then
 		setClipboard(""..TelegramLink.."")
-		outputChatBox("#ffa500(4Life-Links): #ffffffId Telegram #00ffff [#00ff00 "..TelegramLink.." #00ffff]#ffffff Ba Movafaghiat Copy Shod.",255,255,255,true)
+		outputChatBox("#ffa500(TORONTO-Links): #ffffffId Telegram #00ffff [#00ff00 "..TelegramLink.." #00ffff]#ffffff Ba Movafaghiat Copy Shod.",255,255,255,true)
 	end
 	if target == "discord" then
 		setClipboard(""..DiscordLink.."")
-		outputChatBox("#ffa500(4Life-Links): #ffffffLink Discord #00ffff [#00ff00 "..DiscordLink.." #00ffff]#ffffff Ba Movafaghiat Copy Shod.",255,255,255,true)
+		outputChatBox("#ffa500(TORONTO-Links): #ffffffLink Discord #00ffff [#00ff00 "..DiscordLink.." #00ffff]#ffffff Ba Movafaghiat Copy Shod.",255,255,255,true)
 	end
 end)
 

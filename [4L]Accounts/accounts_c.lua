@@ -42,6 +42,17 @@ end
 
 
 function checkTransfer()
+	-- Accounts can be restarted while the player is already authenticated.
+	-- In that case, never reopen the login UI over the live HUD/minimap.
+	if getElementData(localPlayer, "loggedIn") == true then
+		inLogin = false
+		if isElement(initBrowser) then guiSetVisible(initBrowser, false) end
+		if isElement(welcomeBG) then guiSetVisible(welcomeBG, false) end
+		showCursor(false)
+		setPlayerHudComponentVisible("radar", false)
+		if isElement(mainMusic) then stopSound(mainMusic) end
+		return
+	end
 	if isTransferBoxActive() then
 		setTimer(checkTransfer, 2000, 1)
 	else 
@@ -67,6 +78,12 @@ end
 addEventHandler("onClientBrowserCreated", browser, checkTransfer)
 	
 addEventHandler("onClientBrowserDocumentReady", browser,function ()
+	if getElementData(localPlayer, "loggedIn") == true then
+		inLogin = false
+		if isElement(initBrowser) then guiSetVisible(initBrowser, false) end
+		showCursor(false)
+		return
+	end
 	outputDebugString("[Accounts] Login CEF page loaded successfully.", 3)
 	fadeCamera(true, 0.35)
 	showCursor(true)

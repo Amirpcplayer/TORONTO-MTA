@@ -127,6 +127,7 @@ function (thePlayer, command, posX, posY, posZ, intID, dimID)
 	end
 end)
 
+setServerName("TORONTO")
 setGameType("TORONTO")
 --setDevelopmentMode(true)
 

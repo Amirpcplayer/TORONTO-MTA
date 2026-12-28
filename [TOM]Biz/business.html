@@ -7,28 +7,28 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Tahoma,Arial,sans-serif;color:#eef6fb}
 body{display:grid;place-items:center}
-.panel{width:640px;height:390px;position:relative;overflow:hidden;border:1px solid #ffffff24;border-radius:20px;background:linear-gradient(135deg,#172b3a 0%,#101b28 55%,#0b141f 100%);box-shadow:0 18px 48px #000b,inset 0 1px 0 #ffffff0d;opacity:0;transform:translateY(8px) scale(.985);transition:opacity .09s ease,transform .12s cubic-bezier(.16,1,.3,1)}
+.panel{width:640px;height:390px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.14);border-radius:20px;background:linear-gradient(135deg,#172b3a 0%,#101b28 55%,#0b141f 100%);box-shadow:0 18px 48px rgba(0,0,0,.73),inset 0 1px 0 rgba(255,255,255,.05);opacity:0;transform:translateY(8px) scale(.985);transition:opacity .12s ease,transform .15s ease}
 .panel.open{opacity:1;transform:translateY(0) scale(1)}
 .accent{position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#35e0c0,#38a9e8,#a78bfa,#35e0c0)}
-.head{position:absolute;left:0;right:0;top:4px;height:91px;padding:13px 25px;display:flex;align-items:center;border-bottom:1px solid #ffffff16}
+.head{position:absolute;left:0;right:0;top:4px;height:91px;padding:13px 25px;display:flex;align-items:center;border-bottom:1px solid rgba(255,255,255,.09)}
 .brand{display:flex;align-items:center;gap:14px;min-width:0}
-.logo{width:47px;height:47px;flex:0 0 47px;border-radius:14px;background:linear-gradient(145deg,#2cbaa5,#176c7c);display:grid;place-items:center;color:#effffb;font-size:25px;font-weight:900;box-shadow:0 5px 18px #20b99b40,inset 0 1px 0 #ffffff55}
+.logo{width:47px;height:47px;flex:0 0 47px;border-radius:14px;background:linear-gradient(145deg,#2cbaa5,#176c7c);display:grid;place-items:center;color:#effffb;font-size:25px;font-weight:900;box-shadow:0 5px 18px rgba(32,185,155,.25),inset 0 1px 0 rgba(255,255,255,.33)}
 h1{font-size:21px;margin:0 0 7px;font-weight:900;letter-spacing:.3px;color:#f5fbff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:500px}
 .location{font-size:11px;color:#75dfcf;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:500px}
 .info{position:absolute;left:25px;top:108px;width:286px;display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.item{height:70px;border:1px solid #ffffff18;background:linear-gradient(145deg,#ffffff0c,#ffffff04);border-radius:12px;padding:10px 12px;box-shadow:inset 0 1px 0 #ffffff08;min-width:0}
+.item{height:70px;border:1px solid rgba(255,255,255,.10);background:linear-gradient(145deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border-radius:12px;padding:10px 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.03);min-width:0}
 .label{font-size:9px;letter-spacing:.8px;color:#9aafbf;text-transform:uppercase;margin-bottom:8px;font-weight:700}
 .value{font-size:13px;font-weight:900;color:#f4faff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .value.green{color:#64f0c5}.value.gold{color:#ffd47d}
 .coords{position:absolute;left:25px;right:25px;bottom:15px;color:#91a7b7;font-size:10px;letter-spacing:.2px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.actions{position:absolute;left:328px;top:101px;width:286px;height:255px;border:1px solid #ffffff18;background:linear-gradient(145deg,#ffffff0b,#ffffff04);border-radius:16px;padding:13px 14px}
+.actions{position:absolute;left:328px;top:101px;width:286px;height:255px;border:1px solid rgba(255,255,255,.10);background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border-radius:16px;padding:13px 14px}
 button{position:absolute;left:14px;width:256px;height:42px;border-radius:11px;border:1px solid transparent;font:900 12px Tahoma,Arial,sans-serif;letter-spacing:.6px;cursor:pointer;transition:filter .1s ease,transform .1s ease,box-shadow .1s ease}
 button:hover{filter:brightness(1.13);transform:translateY(-1px)}
 button:active{filter:brightness(1.2);transform:translateY(1px)}
-.enter{top:39px;background:linear-gradient(110deg,#5ff0cf,#22c59e);color:#06251f;border-color:#8affdf;box-shadow:0 5px 16px #27d6ad55,inset 0 1px 0 #ffffff88}
-.buy{top:90px;background:linear-gradient(110deg,#3ec99b,#15966e);color:#f0fff9;border-color:#6bf0c0;box-shadow:0 5px 16px #19b98150,inset 0 1px 0 #ffffff55}
-.sell{top:141px;background:linear-gradient(110deg,#f3c66e,#d98c35);color:#30200b;border-color:#ffe0a0;box-shadow:0 5px 16px #e5a84c45,inset 0 1px 0 #ffffff77}
-.cancel{top:192px;background:linear-gradient(110deg,#ff7180,#d83d59);color:#fff;border-color:#ff9ba5;box-shadow:0 5px 16px #e34d6750,inset 0 1px 0 #ffffff55}
+.enter{top:39px;background:linear-gradient(110deg,#5ff0cf,#22c59e);color:#06251f;border-color:#8affdf;box-shadow:0 5px 16px rgba(39,214,173,.33),inset 0 1px 0 rgba(255,255,255,.53)}
+.buy{top:90px;background:linear-gradient(110deg,#3ec99b,#15966e);color:#f0fff9;border-color:#6bf0c0;box-shadow:0 5px 16px rgba(25,185,129,.31),inset 0 1px 0 rgba(255,255,255,.33)}
+.sell{top:141px;background:linear-gradient(110deg,#f3c66e,#d98c35);color:#30200b;border-color:#ffe0a0;box-shadow:0 5px 16px rgba(229,168,76,.27),inset 0 1px 0 rgba(255,255,255,.47)}
+.cancel{top:192px;background:linear-gradient(110deg,#ff7180,#d83d59);color:#fff;border-color:#ff9ba5;box-shadow:0 5px 16px rgba(227,77,103,.31),inset 0 1px 0 rgba(255,255,255,.33)}
 @media(prefers-reduced-motion:reduce){.panel,button{transition:none}}
 </style>
 </head>
@@ -36,7 +36,7 @@ button:active{filter:brightness(1.2);transform:translateY(1px)}
 <div class="panel" id="panel">
  <div class="accent"></div>
  <div class="head">
-  <div class="brand"><div class="logo">⌂</div><div style="min-width:0"><h1 id="name">BUSINESS</h1><div class="location" id="location">-</div></div></div>
+  <div class="brand"><div class="logo">&#8962;</div><div style="min-width:0"><h1 id="name">BUSINESS</h1><div class="location" id="location">-</div></div></div>
  </div>
  <div class="info">
   <div class="item"><div class="label">ID</div><div class="value" id="id">-</div></div>
@@ -53,78 +53,52 @@ button:active{filter:brightness(1.2);transform:translateY(1px)}
   <button class="cancel" id="cancel" type="button">CLOSE</button>
  </div>
 </div>
-<script>
-const panel=document.getElementById('panel');
-window.onerror=function(message,source,line,column,error){
- try{if(window.mta&&typeof mta.triggerEvent==='function')mta.triggerEvent('biz:cefDebug','ERROR',String(message),String(source),Number(line)||0)}catch(_){}
- return false;
-};
-window.addEventListener('unhandledrejection',function(event){
- try{if(window.mta&&typeof mta.triggerEvent==='function')mta.triggerEvent('biz:cefDebug','PROMISE',String(event.reason),'business.html',0)}catch(_){}
-});
-function money(value){const s=String(value===undefined||value===null?'0':value).trim();return '
-function showBusiness(data){
- try{
- data=data||{};
- if(!document.getElementById('id'))throw new Error('Missing #id element');
- if(!document.getElementById('price'))throw new Error('Missing #price element');
- document.getElementById('name').textContent=data.name||('BUSINESS '+(data.id||''));
- document.getElementById('location').textContent=data.zone||'Unknown';
- document.getElementById('id').textContent=(data.id!==undefined&&data.id!==null)?data.id:'-';
- document.getElementById('owner').textContent=data.owner||'No Owner';
- document.getElementById('price').textContent=money(data.price);
- document.getElementById('entry').textContent=money(data.entry);
- document.getElementById('forsell').textContent=(Number(String(data.forsell||'0').replace(/,/g,''))>0)?money(data.forsell):'NO';
- document.getElementById('coordinates').textContent=[data.x,data.y,data.z].every(v=>v!==undefined&&v!==null&&v!=='')?[data.x,data.y,data.z].join(' , '):'-';
- panel.classList.remove('open');
- requestAnimationFrame(()=>requestAnimationFrame(()=>panel.classList.add('open')));
- }catch(error){
-  try{if(window.mta&&typeof mta.triggerEvent==='function')mta.triggerEvent('biz:cefDebug','SHOW_BUSINESS',String(error&&error.message||error),'business.html',0)}catch(_){}
+<script type="text/javascript">
+(function(){
+ var panel=document.getElementById('panel');
+ function cefDebug(kind,message){
+  try{
+   if(window.mta && typeof window.mta.triggerEvent==='function'){
+    window.mta.triggerEvent('biz:cefDebug',String(kind),String(message),'business.html',0);
+   }
+  }catch(e){}
  }
-}
-cefDebug('SCRIPT_READY','showBusiness='+typeof window.showBusiness+'; readyState='+document.readyState);
-</script>
-</body></html>+(s.startsWith('
-function showBusiness(data){
- try{
- data=data||{};
- if(!document.getElementById('id'))throw new Error('Missing #id element');
- if(!document.getElementById('price'))throw new Error('Missing #price element');
- document.getElementById('name').textContent=data.name||('BUSINESS '+(data.id||''));
- document.getElementById('location').textContent=data.zone||'Unknown';
- document.getElementById('id').textContent=(data.id!==undefined&&data.id!==null)?data.id:'-';
- document.getElementById('owner').textContent=data.owner||'No Owner';
- document.getElementById('price').textContent=money(data.price);
- document.getElementById('entry').textContent=money(data.entry);
- document.getElementById('forsell').textContent=(Number(String(data.forsell||'0').replace(/,/g,''))>0)?money(data.forsell):'NO';
- document.getElementById('coordinates').textContent=[data.x,data.y,data.z].every(v=>v!==undefined&&v!==null&&v!=='')?[data.x,data.y,data.z].join(' , '):'-';
- panel.classList.remove('open');
- requestAnimationFrame(()=>requestAnimationFrame(()=>panel.classList.add('open')));
- }catch(error){
-  try{if(window.mta&&typeof mta.triggerEvent==='function')mta.triggerEvent('biz:cefDebug','SHOW_BUSINESS',String(error&&error.message||error),'business.html',0)}catch(_){}
+ window.onerror=function(message,source,line){
+  cefDebug('ERROR',String(message)+' | '+String(source)+' | line '+String(line));
+  return false;
+ };
+ function money(value){
+  var s=String(value===undefined||value===null?'0':value).replace(/,/g,'').replace(/^\s+|\s+$/g,'');
+  if(s.charAt(0)==='$')s=s.substring(1);
+  if(s==='')s='0';
+  var number=Number(s);
+  if(!isFinite(number))return '$'+s;
+  var rounded=Math.floor(number).toString();
+  return '$'+rounded.replace(/\B(?=(\d{3})+(?!\d))/g,',');
  }
-}
+ window.showBusiness=function(data){
+  try{
+   data=data||{};
+   cefDebug('SHOW_CALLED','id='+data.id+' name='+data.name+' price='+data.price);
+   document.getElementById('name').textContent=data.name||('BUSINESS '+(data.id||''));
+   document.getElementById('location').textContent=data.zone||'Unknown';
+   document.getElementById('id').textContent=(data.id!==undefined&&data.id!==null)?String(data.id):'-';
+   document.getElementById('owner').textContent=data.owner||'No Owner';
+   document.getElementById('price').textContent=money(data.price);
+   document.getElementById('entry').textContent=money(data.entry);
+   var sale=String(data.forsell===undefined||data.forsell===null?'0':data.forsell).replace(/,/g,'');
+   document.getElementById('forsell').textContent=Number(sale)>0?money(sale):'NO';
+   var coords=[data.x,data.y,data.z];
+   document.getElementById('coordinates').textContent=(coords[0]!==undefined&&coords[1]!==undefined&&coords[2]!==undefined)?coords.join(' , '):'-';
+   panel.classList.remove('open');
+   window.setTimeout(function(){panel.classList.add('open');},20);
+   cefDebug('SHOW_DONE','id='+data.id+' name='+data.name+' price='+data.price);
+  }catch(error){
+   cefDebug('SHOW_BUSINESS',String(error&&error.message?error.message:error));
+  }
+ };
+ cefDebug('SCRIPT_READY','showBusiness='+typeof window.showBusiness+'; readyState='+document.readyState);
+})();
 </script>
-</body></html>)?s.slice(1):s)}
-function cefDebug(kind,message){try{if(window.mta&&typeof window.mta.triggerEvent==='function'){window.mta.triggerEvent('biz:cefDebug',String(kind),String(message),'business.html',0)}}catch(e){}}
-function showBusiness(data){
- try{
- data=data||{};
- if(!document.getElementById('id'))throw new Error('Missing #id element');
- if(!document.getElementById('price'))throw new Error('Missing #price element');
- document.getElementById('name').textContent=data.name||('BUSINESS '+(data.id||''));
- document.getElementById('location').textContent=data.zone||'Unknown';
- document.getElementById('id').textContent=(data.id!==undefined&&data.id!==null)?data.id:'-';
- document.getElementById('owner').textContent=data.owner||'No Owner';
- document.getElementById('price').textContent=money(data.price);
- document.getElementById('entry').textContent=money(data.entry);
- document.getElementById('forsell').textContent=(Number(String(data.forsell||'0').replace(/,/g,''))>0)?money(data.forsell):'NO';
- document.getElementById('coordinates').textContent=[data.x,data.y,data.z].every(v=>v!==undefined&&v!==null&&v!=='')?[data.x,data.y,data.z].join(' , '):'-';
- panel.classList.remove('open');
- requestAnimationFrame(()=>requestAnimationFrame(()=>panel.classList.add('open')));
- }catch(error){
-  try{if(window.mta&&typeof mta.triggerEvent==='function')mta.triggerEvent('biz:cefDebug','SHOW_BUSINESS',String(error&&error.message||error),'business.html',0)}catch(_){}
- }
-}
-</script>
-</body></html>
+</body>
+</html>

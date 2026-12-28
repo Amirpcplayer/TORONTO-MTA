@@ -101,14 +101,19 @@
       const r = Number(area.r) || 55;
       const g = Number(area.g) || 235;
       const b = Number(area.b) || 145;
-      const alpha = Math.max(24, Math.min(90, Number(area.a) || 30));
       mapCtx.save();
-      mapCtx.fillStyle = `rgba(${r},${g},${b},${alpha / 255})`;
+      // رنگ سبز روشن و قابل تشخیص؛ پرشدگی قوی‌تر برای دیده‌شدن در زوم عادی.
+      mapCtx.fillStyle = "rgba(35,255,115,.30)";
       mapCtx.fillRect(left, top, width, height);
-      mapCtx.strokeStyle = `rgba(${r},${g},${b},.96)`;
-      mapCtx.lineWidth = 3;
-      mapCtx.shadowColor = `rgba(${r},${g},${b},.7)`;
-      mapCtx.shadowBlur = 7;
+      // هاله‌ی بیرونی به‌علاوه‌ی خط سفید-سبز ضخیم برای مرز واضح.
+      mapCtx.shadowColor = "rgba(35,255,115,.95)";
+      mapCtx.shadowBlur = 13;
+      mapCtx.strokeStyle = "rgba(35,255,115,.55)";
+      mapCtx.lineWidth = 8;
+      mapCtx.strokeRect(left, top, width, height);
+      mapCtx.shadowBlur = 3;
+      mapCtx.strokeStyle = "rgba(225,255,235,1)";
+      mapCtx.lineWidth = 3.5;
       mapCtx.strokeRect(left, top, width, height);
       mapCtx.restore();
     }

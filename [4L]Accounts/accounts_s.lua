@@ -162,9 +162,16 @@ addEventHandler("accounts:onRegister",getRootElement(),function(target, username
 end)
 
 
-function IsMultiName(Name)
-	for index,allplayers in ipairs(getElementsByType("player")) do
-		if string.lower(Name) == string.lower(getPlayerName(allplayers)) then
+-- A matching player name only means the account is online when it belongs
+-- to a different player who is currently authenticated. After an Accounts
+-- resource restart, the same player's GTA nickname remains unchanged while
+-- their session is deliberately cleared; that must not block their own login.
+function IsMultiName(Name, requester)
+	local wantedName = string.lower(tostring(Name or ""))
+	for _, allplayers in ipairs(getElementsByType("player")) do
+		if allplayers ~= requester
+			and getElementData(allplayers, "loggedIn") == true
+			and string.lower(getPlayerName(allplayers)) == wantedName then
 			return true
 		end
 	end
@@ -206,7 +213,7 @@ end
 function onLoginStepTwo(qh,Username,Password,Checkbox,thePlayer)
 	local res = dbPoll(qh, 0) or {}
 	if type(res[1]) ~= "nil" then
-		if not IsMultiName(Username) then
+		if not IsMultiName(Username, thePlayer) then
 			if IsAccountSerialLocked(Username) then
 				if getAccountSerialFromName(Username) == getPlayerSerial(thePlayer) then
 					onLoginStepThree(res,Username,Password,Checkbox,thePlayer)
@@ -317,6 +324,11 @@ function onLoginStepThree(res,user,pass,checkbox,thePlayer)
 			CheckInventory(thePlayer)
 			triggerEvent("onPlayerLoggedIn",thePlayer,thePlayer)
 			
+			-- A resource restart can leave the connected player in a temporary
+			-- instance dimension (65000). Reset the staging location first so
+			-- Core can apply the saved pSpawn choice: civilian, faction, or house.
+			setElementInterior(thePlayer, 0)
+			setElementDimension(thePlayer, 0)
 			exports["[4L]Core"]:SpawnThatPlayer(thePlayer)
 			setElementFrozen(thePlayer, false)
 			

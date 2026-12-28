@@ -60,7 +60,7 @@ function showBusiness(data){
  data=data||{};
  document.getElementById('name').textContent=data.name||('BUSINESS '+(data.id||''));
  document.getElementById('location').textContent=data.zone||'Unknown';
- document.getElementById('id').textContent=data.id??'-';
+ document.getElementById('id').textContent=(data.id!==undefined&&data.id!==null)?data.id:'-';
  document.getElementById('owner').textContent=data.owner||'No Owner';
  document.getElementById('price').textContent=money(data.price);
  document.getElementById('entry').textContent=money(data.entry);

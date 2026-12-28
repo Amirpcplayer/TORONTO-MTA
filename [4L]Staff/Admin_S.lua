@@ -301,9 +301,9 @@ function CheckBanWhenJoins (playerNick, playerIP, playerUsername, playerSerial, 
 			local days = tonumber(row["bDays"]) or 0
 			local message
 			if days == 0 then
-				message = "Shoma Tavasote "..adminName.." Az Server Permanent Ban Shodid!\\n\\nDalil: "..reason
+				message = "Shoma Tavasote "..adminName.." Az Server Permanent Ban Shodid!\n\nDalil: "..reason
 			else
-				message = "Shoma Tavasote "..adminName.." Az Server Ban Shodid!\\nDalil: "..reason.."\\nShoma "..days.." Rooz Digar Unban Mishavid!"
+				message = "Shoma Tavasote "..adminName.." Az Server Ban Shodid!\nDalil: "..reason.."\nShoma "..days.." Rooz Digar Unban Mishavid!"
 			end
 			cancelEvent(true, message)
 			banflood[playerSerial] = message

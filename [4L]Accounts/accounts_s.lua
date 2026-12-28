@@ -504,8 +504,8 @@ addEventHandler("onPlayerJoin", root, function()
 		outputChatBox(" ",source)
 	end]]
 	--triggerClientEvent ( source, "SteSheSkillGunHa2", source )
-	exports["[4L]Notification"]:addNotification(source,"Welcome To MySv iAmirMM - MTA !","info")
-	outputChatBox("Welcome To MySv iAmirMM : Iranian RPG Server",source,255,255,255)
+	exports["[4L]Notification"]:addNotification(source,"Welcome To TORONTO MTA !","info")
+	outputChatBox("Welcome To TORONTO : Roleplay Server",source,255,255,255)
 	outputChatBox("#5c071aLoading Game, Please Wait ...",source,255,255,255,true) 
 	
 	wrongpass[source] = 0

@@ -206,7 +206,11 @@ addCommandHandler("makemember",function(thePlayer,cmd,target,facid)
 					if getPlayerDutyStatus(taraf) then
 						setElementModel(taraf,accSys:GetPlayerData(taraf,"pFactionSkin"))
 					end
-					setPlayerNametagColor(taraf,x,y,z)
+					if getPlayerDutyStatus(taraf) then
+						setPlayerNametagColor(taraf,x,y,z)
+					else
+						setPlayerNametagColor(taraf,255,255,255)
+					end
 					else
 						sendPlayerMessage("#FF0000[Error]:#FFFFFF In Player Fp Dare!",thePlayer)
 					end
@@ -298,19 +302,20 @@ addCommandHandler("ml",MakeTheLeaders,false,false)
 
 local dbpTime = 500
 
-function changeFactionColorSpawn()
-	if tonumber(accSys:GetPlayerData(source,"pFaction")) == 0 then
-		setPlayerNametagColor ( source, 255, 255, 255 )
+local function updateFactionScoreboardColor(player)
+	if not isElement(player) then return end
+	local factionID = tonumber(accSys:GetPlayerData(player,"pFaction")) or 0
+	-- Faction colors are visible only while the player is on faction duty.
+	-- Off-duty players (including civilian players) remain white.
+	if getPlayerDutyStatus and getPlayerDutyStatus(player) and factions[factionID] and factionID > 0 then
+		setPlayerNametagColor(player, factions[factionID][3] or 255, factions[factionID][4] or 255, factions[factionID][5] or 255)
 	else
-		local ID = tonumber(accSys:GetPlayerData(source,"pFaction"))
-		if ID == 5 then
-			setPlayerNametagColor(source,255,255,255)
-		elseif factions[ID] then
-			setPlayerNametagColor ( source, factions[ID][3],factions[ID][4],factions[ID][5] )
-		else
-			setPlayerNametagColor ( source, 255, 255, 255 )
-		end
+		setPlayerNametagColor(player, 255, 255, 255)
 	end
+end
+
+function changeFactionColorSpawn()
+	updateFactionScoreboardColor(source)
 end
 addEventHandler("onPlayerSpawn",getRootElement(), changeFactionColorSpawn)
 
@@ -798,6 +803,7 @@ addCommandHandler("duty",function(player)
 
 	if dutyStatus[player] == true then
 		dutyStatus[player] = false
+		updateFactionScoreboardColor(player)
 		setElementData(player,"Faction:TaserMode",false,false)
 		if factionID >= 1 and factionID <= 3 then
 			takeAllWeapons(player)
@@ -820,6 +826,7 @@ addCommandHandler("duty",function(player)
 		end
 		dutyOriginalSkin[player] = personalSkin
 		dutyStatus[player] = true
+		updateFactionScoreboardColor(player)
 		playDutyChangeAnimation(player,function(p)
 			if factionSkin and factionSkin > 0 then setElementModel(p,factionSkin) end
 		end)

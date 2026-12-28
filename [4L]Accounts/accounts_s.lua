@@ -389,6 +389,31 @@ local function refreshCachedAccountField(account, Data)
 	return false
 end
 
+-- Resolve the logged-in account from the live cache. If a resource restart or
+-- an early login callback left the cache empty, rebuild it from the account ID
+-- published on the player instead of returning nil for every account field.
+local function getPlayerAccountCache(Player)
+	local accountID = tonumber(playerID[Player]) or tonumber(getElementData(Player, "ID"))
+	if not accountID then return false end
+
+	local account = AccountsTable[accountID]
+	if not account and getMySQLC() then
+		local query = dbQuery(getMySQLC(),
+			"SELECT * FROM `accounts` WHERE `pID` = ? LIMIT 1", accountID)
+		if query then
+			local rows = dbPoll(query, 500)
+			dbFree(query)
+			if rows and rows[1] then
+				account = rows[1]
+				account["Player"] = Player
+				AccountsTable[accountID] = account
+				playerID[Player] = accountID
+			end
+		end
+	end
+	return account or false
+end
+
 function GetPlayerData(Player,Data)
 	if not Player or not isElement(Player) or getElementType(Player) ~= "player"
 		or getElementData(Player,"loggedIn") ~= true then
@@ -396,8 +421,7 @@ function GetPlayerData(Player,Data)
 	end
 	Data = tostring(Data or "")
 	if not Data:match("^[%w_]+$") then return false end
-	local tempID = tonumber(playerID[Player])
-	local account = tempID and AccountsTable[tempID]
+	local account = getPlayerAccountCache(Player)
 	if not account then return false end
 	if account[Data] == nil and not refreshCachedAccountField(account, Data) then
 		return false
@@ -413,16 +437,16 @@ function SetPlayerData(Player,Data,Value)
 	Data = tostring(Data or "")
 	if not Data:match("^[%w_]+$") then return false end
 
-	local tempID = tonumber(playerID[Player])
-	local account = tempID and AccountsTable[tempID]
+	local account = getPlayerAccountCache(Player)
 	if not account then return false end
 	if account[Data] == nil and not refreshCachedAccountField(account, Data) then
 		return false
 	end
 
 	local accountID = tonumber(account["pID"])
-	if not accountID or not getMySQLC() then return false end
-	if not dbExec(getMySQLC(),
+	local connection = getMySQLC()
+	if not accountID or not connection then return false end
+	if not dbExec(connection,
 		"UPDATE `accounts` SET `" .. Data .. "` = ? WHERE `pID` = ?",
 		Value, accountID) then
 		return false

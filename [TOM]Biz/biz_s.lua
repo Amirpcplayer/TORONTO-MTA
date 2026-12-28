@@ -9,6 +9,15 @@ local function bizDebug(message)
 	outputDebugString("[BIZ-DEBUG][SERVER] "..tostring(message), 3)
 end
 
+-- دریافت لاگ‌های کلاینت بیز و نمایش آن‌ها در کنسول سرور
+addEvent("biz:clientDebug", true)
+addEventHandler("biz:clientDebug", root, function(message)
+	if not client or source ~= client then return end
+	if type(message) ~= "string" then return end
+	message = string.sub(message, 1, 1500)
+	bizDebug("[CLIENT->SERVER] player="..getPlayerName(client).." "..message)
+end)
+
 function convertNumber( number )  
 	local formatted = number  
 	while true do      

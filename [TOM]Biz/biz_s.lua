@@ -276,9 +276,9 @@ function OpenHouseMenu(thePlayer)
 	if lastVisit[thePlayer] then
 		local ID = lastVisit[thePlayer]
 		if getElementInterior(thePlayer) == 0 then
-			triggerClientEvent("showHousePage",thePlayer,thePlayer,0,ID,Business[ID]["bOwnerName"],getZoneName(Business[ID]["bX"],Business[ID]["bY"],Business[ID]["bZ"]),Business[ID]["bPrice"],Business[ID]["bLock"],Business[ID]["bForSell"])
+			triggerClientEvent("showHousePage",thePlayer,thePlayer,0,ID,Business[ID]["bOwnerName"],getZoneName(Business[ID]["bX"],Business[ID]["bY"],Business[ID]["bZ"]),Business[ID]["bPrice"],Business[ID]["bLock"],Business[ID]["bForSell"],Business[ID]["bName"],Business[ID]["bX"],Business[ID]["bY"],Business[ID]["bZ"],Business[ID]["bEnter"])
 		else
-			triggerClientEvent("showHousePage",thePlayer,thePlayer,1,ID,Business[ID]["bOwnerName"],getZoneName(Business[ID]["bX"],Business[ID]["bY"],Business[ID]["bZ"]),Business[ID]["bPrice"],Business[ID]["bLock"],Business[ID]["bForSell"])
+			triggerClientEvent("showHousePage",thePlayer,thePlayer,1,ID,Business[ID]["bOwnerName"],getZoneName(Business[ID]["bX"],Business[ID]["bY"],Business[ID]["bZ"]),Business[ID]["bPrice"],Business[ID]["bLock"],Business[ID]["bForSell"],Business[ID]["bName"],Business[ID]["bX"],Business[ID]["bY"],Business[ID]["bZ"],Business[ID]["bEnter"])
 		end
 		--unbindKey(thePlayer,HouseKey,"down",OpenHouseMenu)
 	else

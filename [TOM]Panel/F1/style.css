@@ -290,6 +290,26 @@ img{-webkit-user-drag:none;user-drag:none}
 .profile-grid>.profile-item .profile-symbol:after{transition:none!important}
 .profile-grid>.profile-item:hover .profile-symbol{filter:drop-shadow(0 6px 4px rgba(0,0,0,.65)) drop-shadow(0 0 7px rgba(65,164,235,.24))!important}
 .profile-grid>.profile-item:hover .profile-symbol:before{border-color:rgba(202,230,255,.68)!important;box-shadow:inset 2px 2px 3px rgba(255,255,255,.42),inset -3px -4px 5px rgba(0,0,0,.72),0 0 0 2px rgba(91,177,216,.10),0 4px 0 #07111c!important}
+/* Modern smartphone icon for PROFILE — metallic glass phone, not a landline. */
+.profile-phone-smart i{
+ position:absolute;z-index:2;left:13px;top:5px;width:16px;height:31px;
+ border:1.5px solid #f5fbff;border-radius:4px;
+ background:linear-gradient(110deg,#526b83 0%,#dceafa 22%,#f8fcff 43%,#8ca8c2 70%,#344b63 100%);
+ box-shadow:inset 1px 1px 2px rgba(255,255,255,.95),inset -2px -2px 3px rgba(26,46,66,.72),0 2px 0 #405a74,0 4px 6px rgba(0,0,0,.8);
+}
+.profile-phone-smart i:before{
+ content:"";position:absolute;left:3px;right:3px;top:4px;bottom:6px;border-radius:1px;
+ background:linear-gradient(145deg,#b9eaff 0%,#4b91b9 38%,#142e49 100%);
+ box-shadow:inset 0 0 4px rgba(255,255,255,.55);
+}
+.profile-phone-smart i:after{
+ content:"";position:absolute;left:6px;bottom:2px;width:3px;height:3px;border-radius:50%;
+ background:#f7fbff;box-shadow:0 0 2px #fff;
+}
+.profile-phone-smart b{
+ position:absolute;z-index:3;left:18px;top:9px;width:6px;height:1.5px;border-radius:2px;background:#dceafa;
+}
+
 /* The PROFILE spawn icon reuses the SPAWN navigation pin artwork, scaled to its 42px crystal. */
 .profile-spawn-match i{
  position:absolute;z-index:2;left:11px;top:6px;width:20px;height:20px;

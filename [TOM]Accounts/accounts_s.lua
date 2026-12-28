@@ -285,78 +285,109 @@ function onLoginStepThree(res,user,pass,checkbox,thePlayer)
 			setPedStat (thePlayer, 75, tonumber(res[1]["pSkill32"]))
 			setPedStat (thePlayer, 76, tonumber(res[1]["pSkill29"]))
 			
-			-- Spawning
-			setElementData(thePlayer, "levelPlayer", tonumber(AccountsTable[tonumber(ID)]["pLevel"])) 
+			-- Complete account/session setup first. Spawn is deferred until every
+			-- onPlayerLoggedIn handler has finished, so another resource cannot
+			-- overwrite the login camera or move the player before the spawn.
+			setElementData(thePlayer, "levelPlayer", tonumber(AccountsTable[tonumber(ID)]["pLevel"]))
 			dbExec(getMySQLC(), "UPDATE `accounts` SET `pLastLogin` = NOW(), `pIp` = ? WHERE `pName` = ?", getPlayerIP(thePlayer), dbName)
-			
+
 			triggerClientEvent(thePlayer, "onClientPlayerLoginX", resourceRoot)
 			if checkbox == true or checkbox == 1 or checkbox == "1" then
-				triggerClientEvent(thePlayer,"useLoginFile",resourceRoot,"set",user,pass)
+				triggerClientEvent(thePlayer, "useLoginFile", resourceRoot, "set", user, pass)
 			else
-				triggerClientEvent(thePlayer,"useLoginFile",resourceRoot,"remove",user,pass)
-			end
-			
-			setElementData(thePlayer,"loggedIn",true)
-			
-			for i=1,20 do
-				outputChatBox(" ",thePlayer)
+				triggerClientEvent(thePlayer, "useLoginFile", resourceRoot, "remove", user, pass)
 			end
 
-			local adminRank = tonumber(GetPlayerData(thePlayer,"pAdmin")) or 0
-			local helperRank = tonumber(GetPlayerData(thePlayer,"pHelper")) or 0
+			setElementData(thePlayer, "loggedIn", true)
+
+			for i = 1, 20 do outputChatBox(" ", thePlayer) end
+
+			local adminRank = tonumber(GetPlayerData(thePlayer, "pAdmin")) or 0
+			local helperRank = tonumber(GetPlayerData(thePlayer, "pHelper")) or 0
 			if adminRank >= 1 then
-				outputChatBox("#8068c1** Admin Rank "..adminRank.." #ffffff(( "..getPlayerName(thePlayer).." ))#00ff00 , Be Game Server TORONTO - Staff Khosh Omadi! **",thePlayer,255,255,255,true)
+				outputChatBox("#8068c1** Admin Rank " .. adminRank .. " #ffffff(( " .. getPlayerName(thePlayer) .. " ))#00ff00 , Be Game Server TORONTO - Staff Khosh Omadi! **", thePlayer, 255, 255, 255, true)
 			elseif helperRank >= 1 then
-				outputChatBox("##0a7761** Helper #ffffff(( "..getPlayerName(thePlayer).." ))#00ff00 , Be Game Server TORONTO - Staff Khosh Omadi! **",thePlayer,255,255,255,true)
-			elseif tonumber(GetPlayerData(thePlayer,"pInfo")) >= 1 then
-				outputChatBox("#ff0000** Playere Aziz #ffffff(( "..getPlayerName(thePlayer).." ))#00ff00 , Be Game Server TORONTO - Staff Khosh Omadi! **",thePlayer,255,255,255,true)
+				outputChatBox("##0a7761** Helper #ffffff(( " .. getPlayerName(thePlayer) .. " ))#00ff00 , Be Game Server TORONTO - Staff Khosh Omadi! **", thePlayer, 255, 255, 255, true)
+			elseif tonumber(GetPlayerData(thePlayer, "pInfo")) >= 1 then
+				outputChatBox("#ff0000** Playere Aziz #ffffff(( " .. getPlayerName(thePlayer) .. " ))#00ff00 , Be Game Server TORONTO - Staff Khosh Omadi! **", thePlayer, 255, 255, 255, true)
 			end
-			if tonumber(GetPlayerData(thePlayer,"pInfo")) >= 1 then
+
+			if tonumber(GetPlayerData(thePlayer, "pInfo")) >= 1 then
 				local Hour = getRealTime().hour
 				if Hour >= 6 and Hour <= 18 then
-					outputChatBox("#00ff00** Roze Khobi Dashte Bashid! **",thePlayer,255,255,255,true)
+					outputChatBox("#00ff00** Roze Khobi Dashte Bashid! **", thePlayer, 255, 255, 255, true)
 				else
-					outputChatBox("#00ff00** Shabe Khobi Dashte Bashid! **",thePlayer,255,255,255,true)
+					outputChatBox("#00ff00** Shabe Khobi Dashte Bashid! **", thePlayer, 255, 255, 255, true)
 				end
 				if tonumber(GetPlayerData(thePlayer, "pColorDays")) <= 0 then
-		            SetPlayerData(thePlayer, "pColor", "#FFFFFF")
-	           end
-				
+					SetPlayerData(thePlayer, "pColor", "#FFFFFF")
+				end
 			else
-				fadeCamera(thePlayer,false,1.00)
+				fadeCamera(thePlayer, false, 1.00)
 				exports["[TOM]Register"]:OpenRegisterMenu(thePlayer)
-				exports["[TOM]Notification"]:addNotification(thePlayer,"Lotfan Etela'ate Khod ra Vared Konid!","info")
+				exports["[TOM]Notification"]:addNotification(thePlayer, "Lotfan Etela'ate Khod ra Vared Konid!", "info")
 			end
-			
+
 			CheckInventory(thePlayer)
-			triggerEvent("onPlayerLoggedIn",thePlayer,thePlayer)
-			
-			-- A resource restart can leave the connected player in a temporary
-			-- instance dimension (65000). Reset the staging location first so
-			-- Core can apply the saved pSpawn choice: civilian, faction, or house.
+			triggerEvent("onPlayerLoggedIn", thePlayer, thePlayer)
+
+			-- Prepare the login transition after all login listeners have run.
 			setElementInterior(thePlayer, 0)
 			setElementDimension(thePlayer, 0)
-			exports["[TOM]Core"]:SpawnThatPlayer(thePlayer)
 
-			-- Apply the personal skin directly from the account row loaded by
-			-- this login query. This avoids a stale/missing Core export cache
-			-- causing spawnPlayer to fall back to GTA's default skin (0).
-			local savedPersonalSkin = tonumber(AccountsTable[tonumber(ID)] and AccountsTable[tonumber(ID)]["pSkin"])
-			local isJailed = (tonumber(AccountsTable[tonumber(ID)] and AccountsTable[tonumber(ID)]["pJail"]) or 0) >= 1
-			local isInCommunityService = (tonumber(AccountsTable[tonumber(ID)] and AccountsTable[tonumber(ID)]["pCS"]) or 0) >= 1
-			if not isJailed and not isInCommunityService
-				and savedPersonalSkin and savedPersonalSkin >= 0 and savedPersonalSkin <= 312 then
-				setElementModel(thePlayer, savedPersonalSkin)
-			else
-				outputDebugString("[Accounts] Personal skin was not applied for "..tostring(dbName).."; pSkin="..tostring(savedPersonalSkin), 2)
+			tempElement[thePlayer] = createColSphere(Vector3(getElementPosition(thePlayer)), 20)
+			if isElement(tempElement[thePlayer]) then
+				attachElements(tempElement[thePlayer], thePlayer)
+				setElementData(thePlayer, "chatCol", tempElement[thePlayer])
 			end
-			setElementFrozen(thePlayer, false)
-			
-			tempElement[thePlayer] = createColSphere( Vector3(getElementPosition(thePlayer)), 20)
-			attachElements(tempElement[thePlayer],thePlayer)
-			setElementData(thePlayer,"chatCol",tempElement[thePlayer])
-			
-			triggerClientEvent("showWelcomeScreen",thePlayer)
+			triggerClientEvent("showWelcomeScreen", thePlayer)
+
+			-- Finalize the actual spawn slightly later than the login event.
+			-- This prevents other resources' login handlers from leaving the
+			-- player attached to the sky camera after a successful authentication.
+			setTimer(function(player, accountID, accountName)
+				if not isElement(player) or loggedIn[player] ~= true then return end
+
+				local coreResource = getResourceFromName("[TOM]Core")
+				local spawnOK = false
+				if coreResource and getResourceState(coreResource) == "running" then
+					local callOK, result = pcall(function()
+						return exports["[TOM]Core"]:SpawnThatPlayer(player)
+					end)
+					spawnOK = callOK and result == true
+					if not callOK then
+						outputDebugString("[Accounts] Core spawn export error for " .. tostring(accountName) .. ": " .. tostring(result), 1)
+					end
+				else
+					outputDebugString("[Accounts] [TOM]Core is not running; using emergency spawn for " .. tostring(accountName), 1)
+				end
+
+				if not spawnOK then
+					local account = AccountsTable[tonumber(accountID)]
+					local skin = tonumber(account and account["pSkin"]) or 0
+					if skin < 0 or skin > 312 then skin = 0 end
+					spawnOK = spawnPlayer(player, 1284.7275, -1329.3115, 13.5458, 90, skin, 0, 0) == true
+					if spawnOK then
+						setElementRotation(player, 0, 0, 90, "default", true)
+						setElementDimension(player, 0)
+						setElementInterior(player, 0)
+						outputDebugString("[Accounts] Emergency ground spawn used for " .. tostring(accountName), 2)
+					end
+				end
+
+				if spawnOK and isElement(player) then
+					setElementAlpha(player, 255)
+					setElementFrozen(player, false)
+					fadeCamera(player, true, 0.5)
+					setCameraTarget(player, player)
+					outputDebugString("[Accounts] Login spawn finalized for " .. tostring(accountName)
+						.. " at " .. table.concat({getElementPosition(player)}, ",")
+						.. " / interior " .. tostring(getElementInterior(player))
+						.. " / dimension " .. tostring(getElementDimension(player)), 3)
+				else
+					outputDebugString("[Accounts] CRITICAL: spawn failed for " .. tostring(accountName), 1)
+				end
+			end, 1200, 1, thePlayer, ID, dbName)
 		end
 	else
 		if not spamkick[thePlayer] then

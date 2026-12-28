@@ -1,6 +1,9 @@
 <meta>
     <script src="download_server.lua" type="server" />
-    <download_priority_group>0</download_priority_group>
     <script src="download_client.lua" type="client" />
+    <file src="index.html" />
+    <file src="style.css" />
+    <file src="app.js" />
+    <download_priority_group>0</download_priority_group>
     <min_mta_version server="1.5.9-9.20815" client="1.5.9-9.20815" />
 </meta>

@@ -42,7 +42,7 @@ if previous_report.exists():
         original_rel = Path(*original_parts)
         try:
             payload = subprocess.check_output(
-                ["git", "show", f"origin/main:{original_rel.as_posix()}"],
+                ["git", "show", f"4a2c4c43161a22c7d8473028558db4daf3a513c2:{original_rel.as_posix()}"],
                 stderr=subprocess.DEVNULL
             )
         except subprocess.CalledProcessError:
@@ -63,7 +63,7 @@ if previous_report.exists():
         old_meta = Path(*old_resource_parts) / "meta.xml"
         try:
             original_meta = subprocess.check_output(
-                ["git", "show", f"origin/main:{old_meta.as_posix()}"],
+                ["git", "show", f"4a2c4c43161a22c7d8473028558db4daf3a513c2:{old_meta.as_posix()}"],
                 stderr=subprocess.DEVNULL, text=True
             )
             original_root = ET.fromstring(original_meta)
@@ -246,6 +246,23 @@ if subprocess.run(["bash", "-lc", "command -v luac5.1 >/dev/null 2>&1"]).returnc
         temp_lua.unlink()
 else:
     validation.append("Lua syntax validation skipped: luac5.1 is not installed.")
+
+# Validate local HTML/CSS asset references (external URLs and anchors are ignored).
+for p in ROOT.rglob("*"):
+    if not p.is_file() or p.suffix.lower() not in {".html", ".htm", ".css"}:
+        continue
+    data = read_text(p)
+    if data is None:
+        continue
+    refs = re.findall(r"""(?:src|href)\s*=\s*["']([^"']+)["']""", data, re.IGNORECASE)
+    refs += re.findall(r"""url\(\s*["']?([^"')]+)["']?\s*\)""", data, re.IGNORECASE)
+    for ref_value in refs:
+        ref_value = ref_value.strip()
+        if not ref_value or ref_value.startswith(("#", "http://", "https://", "data:", "javascript:", "//")):
+            continue
+        target = (p.parent / ref_value.split("?", 1)[0].split("#", 1)[0].replace("\\", "/"))
+        if not target.is_file():
+            validation.append(f"MISSING HTML/CSS ASSET {p}: {ref_value}")
 
 # Catch stale visible branding while allowing the intentional MySQL database name.
 for p in ROOT.rglob("*"):

@@ -1,123 +1,128 @@
 <!DOCTYPE html>
-<html lang="pt-br">
-
+<html lang="en">
 <head>
-	<title>iAmirM SV</title>
-	<meta charset="UTF-8">
-	<link rel="stylesheet" href="css/login.css">
-	<link rel="stylesheet" href="css/alert.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MySv | Account Access</title>
+<style>
+:root{color-scheme:dark;--gold:#e8b44d;--gold2:#ffda82;--panel:rgba(12,18,27,.94);--muted:#9ba8b8}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Segoe UI,Arial,sans-serif;background:transparent;color:#f5f7fb}
+body{display:flex;align-items:center;justify-content:center}
+.backdrop{position:absolute;inset:0;background:radial-gradient(ellipse at 18% 50%,rgba(28,91,107,.26),transparent 42%),radial-gradient(ellipse at 82% 45%,rgba(192,133,41,.16),transparent 42%),linear-gradient(135deg,rgba(5,9,15,.88),rgba(8,14,22,.92))}
+.shell{position:relative;width:min(1040px,94vw);height:min(610px,88vh);min-height:470px;display:grid;grid-template-columns:1.04fr .96fr;border:1px solid rgba(232,180,77,.32);border-radius:22px;overflow:hidden;background:var(--panel);box-shadow:0 28px 90px rgba(0,0,0,.58),0 0 42px rgba(232,180,77,.08)}
+.visual{position:relative;overflow:hidden;background:#101b27}
+.visual:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,10,16,.12),rgba(5,10,16,.68)),linear-gradient(0deg,rgba(5,10,16,.8),transparent 55%);z-index:1}
+.cj{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;opacity:.94;transition:opacity .2s,transform .45s}
+.cj.register-art{opacity:0;transform:scale(1.035)}
+#tab2:checked~.shell .visual .login-art{opacity:0}
+#tab2:checked~.shell .visual .register-art{opacity:.94;transform:scale(1)}
+.visual-copy{position:absolute;z-index:2;left:42px;right:35px;bottom:40px}
+.eyebrow{font-size:11px;letter-spacing:4px;color:var(--gold2);font-weight:700}
+.visual h1{font-size:38px;line-height:1.08;margin:13px 0 12px;letter-spacing:.3px}
+.visual p{max-width:390px;color:#c1cad5;font-size:13px;line-height:1.7;margin:0}
+.visual-mark{position:absolute;z-index:2;top:30px;left:34px;display:flex;align-items:center;gap:12px}
+.mark{width:38px;height:38px;border:1px solid rgba(255,218,130,.7);border-radius:11px;display:grid;place-items:center;color:var(--gold2);font-weight:900;font-size:17px}
+.mark-text{font-size:12px;letter-spacing:2px;font-weight:800}
+.mark-text small{display:block;color:#aab5c2;font-size:9px;letter-spacing:3px;margin-top:3px}
+.content{padding:42px 54px;display:flex;flex-direction:column;justify-content:center;position:relative}
+.brand{font-size:10px;letter-spacing:3px;color:var(--gold);font-weight:800;margin-bottom:12px}
+.heading{font-size:29px;font-weight:750;margin:0 0 8px}
+.subheading{font-size:12px;color:var(--muted);margin:0 0 30px}
+.tabs{display:flex;gap:7px;padding:5px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.035);border-radius:12px;margin-bottom:27px}
+.tabs label{flex:1;text-align:center;padding:11px 8px;border-radius:8px;font-size:12px;font-weight:700;color:#9da9b7;cursor:pointer;transition:.18s}
+#tab1:checked~.shell label[for=tab1],#tab2:checked~.shell label[for=tab2]{background:linear-gradient(135deg,#f0c66f,#bd8730);color:#151922;box-shadow:0 5px 16px rgba(214,157,58,.2)}
+input[type=radio]{position:absolute;opacity:0;pointer-events:none}
+.forms{position:relative;min-height:290px}
+.form{display:none;animation:appear .2s ease}
+#tab1:checked~.shell .login-form{display:block}
+#tab2:checked~.shell .register-form{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.field{margin-bottom:17px}
+.field label{display:block;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#b8c2ce;margin:0 0 8px 2px;font-weight:700}
+.field input{width:100%;height:47px;border:1px solid rgba(255,255,255,.11);border-radius:9px;background:rgba(255,255,255,.055);padding:0 14px;color:#fff;font-size:13px;outline:none;transition:.18s}
+.field input:focus{border-color:rgba(232,180,77,.75);box-shadow:0 0 0 3px rgba(232,180,77,.1)}
+.password-wrap{position:relative}
+.password-wrap input{padding-right:48px}
+.show-password{position:absolute;right:15px;top:15px;width:18px;height:18px;object-fit:contain;opacity:.72;cursor:pointer}
+.options{display:flex;align-items:center;justify-content:space-between;margin:1px 0 21px;color:#aeb8c4;font-size:11px}
+.checkline{display:flex;align-items:center;gap:8px;cursor:pointer}
+.checkline input{accent-color:#dba846;width:14px;height:14px}
+.action{width:100%;height:48px;border:0;border-radius:9px;background:linear-gradient(105deg,#f1c96f,#c18b35);color:#151922;font-size:12px;font-weight:900;letter-spacing:1.7px;cursor:pointer;box-shadow:0 8px 22px rgba(194,139,53,.17);transition:transform .15s,filter .15s}
+.action:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.action:active{transform:translateY(1px)}
+.footer{position:absolute;bottom:23px;left:54px;right:54px;border-top:1px solid rgba(255,255,255,.08);padding-top:13px;display:flex;justify-content:space-between;color:#748191;font-size:9px;letter-spacing:1.1px}
+.footer strong{color:#c5a15c;font-weight:700}
+#alert{position:absolute;z-index:5;left:20px;right:20px;top:15px}
+.error-box{background:#562d30;border:1px solid #a95050;padding:10px 14px;border-radius:8px;font-size:12px;color:#fff}
+@media(max-width:720px){.shell{width:94vw;height:92vh;min-height:0;grid-template-columns:0 1fr}.visual{display:none}.content{padding:35px 28px}.footer{left:28px;right:28px}.heading{font-size:25px}}
+</style>
 </head>
-
 <body>
-	<div class="container">
-		<div class="login-container">
-			<div class="login-wrap">
-				<div class="login-html">
-					<div class="login-logo">
-						<img src="http://mta/local/html/images/Logo.png" alt="">
-					</div>
-					<input id="tab1" type="radio" name="tab" class="login" checked><label for="tab1"
-						class="tab">Login</label></input>
-					<input id="tab2" type="radio" name="tab" class="register"><label for="tab2"
-						class="tab">Register</label></input>
-
-					<div class="login-form">
-						<div class="login-contents">
-							<form action="#">
-								<div class="group">
-									<label for="loginUser" class="label">username</label>
-									<input id="loginUser" type="text" class="input" required>
-								</div>
-								<div class="group">
-									<label for="loginPass" class="label">password</label>
-									<input id="loginPass" type="password" class="input" required>
-									<img class="show-password" src="images/fa-eye-slash.png" onclick="showPass()">
-								</div>
-								<div class="group">
-									<input id="loginSave" type="checkbox" class="check">
-									<label for="loginSave" class="remember"><span class="icon"></span> remember
-										me</label>
-								</div>
-								<div class="group">
-									<input type="button" class="button" value="Login" onclick="login()">
-								</div>
-							</form>
-							<div class="login-name">
-								<span style="color: #e9a615ce;"> iAmirM My Sv MTA <span style="color: #e9a615ce;">V1</span></span>
-							</div>
-						</div>
-
-						<!-- Master-MTARegister -->
-						<div class="register-contents">
-							<form action="#">
-								<div class="group">
-									<label for="registerUser" class="label">username</label>
-									<input id="registerUser" type="text" class="input" required>
-								</div>
-								<div class="group">
-									<label for="registerPass" class="label">password</label>
-									<input id="registerPass" type="password" class="input" required>
-								</div>
-								<div class="group">
-									<label for="registerEmail" class="label">email</label>
-									<input id="registerEmail" type="email" class="input" required>
-								</div>
-								<div class="group">
-									<input id="rulesRead" type="checkbox" class="check">
-									<label for="rulesRead" class="read"><span class="icon"></span> I Have Read The
-										Rules</label>
-								</div>
-								<div class="group">
-									<input type="button" class="button" value="Register" onclick="register()">
-								</div>
-							</form>
-						</div>
-
-						<!-- Master-MTAAccount -->
-						<div class="myaccount-contents">
-							<div class="group">
-								<label for="accountEmail" class="label">Email</label>
-								<input id="accountEmail" type="text" class="input">
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-	<audio controls autoplay loop hidden="true"></audio>
-	<script>
-		function closeAlert() {
-			document.getElementById("alert").innerHTML = "";
-		}
-
-		function login() {
-			var username = document.getElementById("loginUser").value.trim();
-			var password = document.getElementById("loginPass").value;
-			var checksave = document.getElementById("loginSave").checked;
-			mta.triggerEvent("accounts:requestLogin", username, password, checksave);
-		}
-
-		function register() {
-			var username = document.getElementById("registerUser").value.trim();
-			var password = document.getElementById("registerPass").value;
-			var email = document.getElementById("registerEmail").value;
-			var regCheck = document.getElementById("rulesRead").checked;
-			mta.triggerEvent("accounts:requestRegister", username, password, email, regCheck);
-		}
-
-		function showPass() {
-			var inputpass = document.getElementById("loginPass");
-			var eyeimg = document.getElementsByClassName("show-password")[0];
-			if (inputpass.type === "text") {
-				inputpass.type = "password";
-				eyeimg.src = "images/fa-eye-slash.png";
-			} else {
-				inputpass.type = "text";
-				eyeimg.src = "images/fa-eye.png";
-			}
-		}
-	</script>
+<div class="backdrop"></div>
+<input id="tab1" type="radio" name="tab" checked>
+<input id="tab2" type="radio" name="tab">
+<div class="shell">
+  <section class="visual">
+    <img class="cj login-art" src="images/cj_1.png" alt="">
+    <img class="cj register-art" src="images/cj_2.png" alt="">
+    <div class="visual-mark"><div class="mark">M</div><div class="mark-text">MYSV ROLEPLAY<small>LOS SANTOS • SAN ANDREAS</small></div></div>
+    <div class="visual-copy"><div class="eyebrow">YOUR STORY STARTS HERE</div><h1>Enter the<br>world of MySv.</h1><p>Build your identity, meet your people and create your own story in a living roleplay world.</p></div>
+  </section>
+  <section class="content">
+    <div class="brand">MYSV • ACCOUNT PORTAL</div>
+    <h2 class="heading">Welcome back</h2>
+    <p class="subheading">Sign in or create an account to continue.</p>
+    <div class="tabs"><label for="tab1">SIGN IN</label><label for="tab2">CREATE ACCOUNT</label></div>
+    <div id="alert"></div>
+    <div class="forms">
+      <div class="form login-form">
+        <div class="field"><label for="loginUser">Username</label><input id="loginUser" type="text" placeholder="Enter your username" autocomplete="off"></div>
+        <div class="field"><label for="loginPass">Password</label><div class="password-wrap"><input id="loginPass" type="password" placeholder="Enter your password"><img class="show-password" src="images/fa-eye-slash.png" onclick="showPass()" alt="Show password"></div></div>
+        <div class="options"><label class="checkline"><input id="loginSave" type="checkbox"> Remember me</label><span>Secure connection</span></div>
+        <button type="button" class="action" onclick="login()">SIGN IN TO SERVER</button>
+      </div>
+      <div class="form register-form">
+        <div class="field"><label for="registerUser">Username</label><input id="registerUser" type="text" placeholder="Choose a username" autocomplete="off"></div>
+        <div class="field"><label for="registerPass">Password</label><input id="registerPass" type="password" placeholder="Create a password"></div>
+        <div class="field"><label for="registerEmail">Email address</label><input id="registerEmail" type="email" placeholder="name@example.com"></div>
+        <div class="options"><label class="checkline"><input id="rulesRead" type="checkbox"> I have read and accept the rules</label></div>
+        <button type="button" class="action" onclick="register()">CREATE MY ACCOUNT</button>
+      </div>
+    </div>
+    <div class="footer"><span>© MYSV ROLEPLAY</span><strong>PLAY FAIR • RESPECT EVERYONE</strong></div>
+  </section>
+</div>
+<script>
+function closeAlert(){var el=document.getElementById("alert");if(el)el.innerHTML="";}
+function login(){
+  var username=document.getElementById("loginUser").value.trim();
+  var password=document.getElementById("loginPass").value;
+  var checksave=document.getElementById("loginSave").checked;
+  if(!username||!password){showLocalError("Please enter your username and password.");return;}
+  mta.triggerEvent("accounts:requestLogin",username,password,checksave);
+}
+function register(){
+  var username=document.getElementById("registerUser").value.trim();
+  var password=document.getElementById("registerPass").value;
+  var email=document.getElementById("registerEmail").value.trim();
+  var regCheck=document.getElementById("rulesRead").checked;
+  if(!username||!password||!email){showLocalError("Please complete all fields.");return;}
+  if(!regCheck){showLocalError("Please accept the server rules first.");return;}
+  mta.triggerEvent("accounts:requestRegister",username,password,email,regCheck);
+}
+function showLocalError(message){document.getElementById("alert").innerHTML='<div class="error-box">'+message+'</div>';setTimeout(closeAlert,4000);}
+function showPass(){
+  var input=document.getElementById("loginPass");
+  var eye=document.getElementsByClassName("show-password")[0];
+  if(input.type==="text"){input.type="password";eye.src="images/fa-eye-slash.png";}
+  else{input.type="text";eye.src="images/fa-eye.png";}
+}
+document.addEventListener("keydown",function(e){
+  if(e.key==="Enter"){
+    if(document.getElementById("tab1").checked)login();else register();
+  }
+});
+</script>
 </body>
-
 </html>

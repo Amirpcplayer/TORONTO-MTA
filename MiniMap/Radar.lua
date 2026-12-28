@@ -62,6 +62,14 @@ end
 addEventHandler("onClientResourceStop",getRootElement(),unloadImageOnOwnerResourceStop)
 
 function drawMap()
+	-- The legacy full-map renderer must also stay hidden until authentication succeeds.
+	if getElementData(localPlayer, "loggedIn") ~= true then
+		if toggle then
+			toggle = false
+			setMapChatVisibility(false)
+		end
+		return
+	end
 	if not toggle then
 		dxDrawImage(0,0,0,0,mapFile,0,0,0,0,false)
 	else

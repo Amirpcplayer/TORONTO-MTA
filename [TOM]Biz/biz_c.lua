@@ -9,6 +9,10 @@ local function bizClientDebug(message)
 	outputDebugString("[BIZ-DEBUG][CLIENT] "..tostring(message), 3)
 end
 
+addEventHandler("onClientResourceStart", resourceRoot, function()
+	bizClientDebug("biz_c.lua started; localPlayer="..tostring(localPlayer))
+end)
+
 -- ورودی‌های بیز را از سیستم distance streaming خارج می‌کنیم تا از فاصله دور هم لود بمانند.
 -- فقط Marker و Pickup هایی که خود ریسورس بیز ساخته است پین می‌شوند.
 local function keepBusinessEntranceVisible(element)
@@ -397,7 +401,7 @@ addEventHandler("closeBizPage",getLocalPlayer(),function(p)
 end)
 
 addEvent("showHousePage",true)
-addEventHandler("showHousePage",getLocalPlayer(),function(thePlayer,State,ID,Owner,Zone,Price,LockState,Forsells,BizName,BizX,BizY,BizZ,EntryFee)
+addEventHandler("showHousePage",root,function(thePlayer,State,ID,Owner,Zone,Price,LockState,Forsells,BizName,BizX,BizY,BizZ,EntryFee)
 	bizClientDebug("showHousePage received source="..tostring(source).." playerArg="..tostring(thePlayer).." localPlayer="..tostring(localPlayer).." state="..tostring(State).." ID="..tostring(ID).." owner="..tostring(Owner).." zone="..tostring(Zone).." price="..tostring(Price).." lock="..tostring(LockState).." forsell="..tostring(Forsells).." name="..tostring(BizName).." xyz="..tostring(BizX)..","..tostring(BizY)..","..tostring(BizZ).." entry="..tostring(EntryFee))
 	if thePlayer == localPlayer then
 		if closeTimer[localPlayer] then

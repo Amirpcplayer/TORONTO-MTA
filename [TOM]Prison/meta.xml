@@ -20,7 +20,7 @@
 	<file src="failed.mp3"/>
 	<file src="unlock.mp3"/>
 	<file src="data/buzz.wav"/>
-	<file src="IranSans.ttf"/>
+	<file src="IRANSans.ttf"/>
 
 	<export function="TheUseMile" type="server" />
 </meta>

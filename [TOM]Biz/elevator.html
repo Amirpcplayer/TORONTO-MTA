@@ -35,8 +35,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div class="kicker">TORONTO • SECURE ACCESS</div>
   <h1 id="title">ELEVATOR</h1>
   <div class="actions">
-   <button class="primary" id="enterButton" type="button" onclick="startClosing()">ENTER</button>
-   <button class="secondary" id="cancelButton" type="button" onclick="startClosing()">CLOSE</button>
+   <button class="primary" id="enterButton" type="button" onclick="startClosing()">VOROOD</button>
+   <button class="secondary" id="cancelButton" type="button" onclick="startClosing()">BASTAN</button>
   </div>
  </div>
 </div>
@@ -44,12 +44,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 const panel=document.getElementById('panel');
 const policeMark='<svg viewBox="0 0 48 48" fill="none"><path d="M24 3 40 9v13c0 10-6.7 17.3-16 22C14.7 39.3 8 32 8 22V9L24 3Z" fill="url(#shield)" stroke="#efffff" stroke-width="1.5"/><path d="M24 11 27 18l7 1-5.3 5.1 1.4 7.3-6.1-3.7-6.1 3.7 1.4-7.3L15 19l7-1 2-7Z" fill="#f3ffff"/><defs><linearGradient id="shield" x1="8" y1="3" x2="40" y2="44"><stop stop-color="#b9f8ff"/><stop offset=".48" stop-color="#328da8"/><stop offset="1" stop-color="#10394f"/></linearGradient></defs></svg>';
 const businessMark='<svg viewBox="0 0 48 48" fill="none"><path d="M7 43V15L24 5l17 10v28H7Z" fill="url(#building)" stroke="#f4ffff" stroke-width="1.5"/><path d="M13 18h7v7h-7zm15 0h7v7h-7zM13 30h7v7h-7zm15 0h7v7h-7z" fill="#0b4357" stroke="#d9ffff" stroke-width="1"/><path d="M21 43V31h7v12" fill="#eaffff"/><defs><linearGradient id="building" x1="7" y1="5" x2="41" y2="43"><stop stop-color="#e4ffff"/><stop offset=".38" stop-color="#59b9c9"/><stop offset="1" stop-color="#15536b"/></linearGradient></defs></svg>';
-function showElevator(name,kind,mode){
+function showElevator(name,kind,mode,actionLabel){
  panel.classList.remove('is-closing','is-open');
  document.getElementById('title').textContent=name||'ELEVATOR';
  document.getElementById('mark').innerHTML=kind==='business'?businessMark:policeMark;
- document.getElementById('enterButton').textContent=mode==='business-exit'?'EXIT BUSINESS':(kind==='business'?'ENTER BUSINESS':'ENTER HQ');
- document.getElementById('cancelButton').textContent='CLOSE';
+ document.getElementById('enterButton').textContent=actionLabel||(mode==='business-exit'?'KHOROOJ':'VOROOD');
+ document.getElementById('cancelButton').textContent='BASTAN';
  panel.classList.add('is-open');
 }
 function startClosing(){panel.classList.remove('is-open');panel.classList.add('is-closing')}

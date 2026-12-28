@@ -267,17 +267,13 @@ end
 addCommandHandler( "banp", banSerial )
 
 function GetPlayerNameFromSerialNumber(serial)
-	local query = dbQuery(accSys:getMySQLC(), "SELECT * FROM accounts;" )
-	local result, numrows = dbPoll(query, 500)
-	if (result and numrows > 0) then
-		for index, row in pairs(result) do
-			if string.lower(row["pSerial"]) == string.lower(serial) then
-				return row["pName"]
-			end
-		end
-	end
+	local connection = accSys:getMySQLC()
+	if not connection or type(serial) ~= "string" then return false end
+	local query = dbQuery(connection, "SELECT `pName` FROM `accounts` WHERE `pSerial` = ? LIMIT 1", serial)
+	if not query then return false end
+	local result = dbPoll(query, 500)
 	dbFree(query)
-	return false
+	return result and result[1] and result[1].pName or false
 end
 
 floodtimer = {}
@@ -286,30 +282,36 @@ function CheckBanWhenJoins (playerNick, playerIP, playerUsername, playerSerial, 
 	if banflood[playerSerial] then
 		cancelEvent(true,banflood[playerSerial])
 	else
-		local query = dbQuery(accSys:getMySQLC(), "SELECT * FROM banlist;" )
-		local result, numrows = dbPoll(query, 500)
-		if (result and numrows > 0) then
-			for index, row in pairs(result) do
-				if string.lower(row["bSerial"]) == string.lower(playerSerial) then
-					if tonumber(row["bDays"]) == 0 then
-						cancelEvent(true,"Shoma Tavasote "..GetPlayerNameFromSerialNumber(row["aSerial"]).." Az Server Permanent Ban Shodid!\n\nDalil: "..row["bReason"].."")
-						banflood[playerSerial] = "Shoma Tavasote "..GetPlayerNameFromSerialNumber(row["aSerial"]).." Az Server Permanent Ban Shodid!\n\nDalil: "..row["bReason"]..""
-						floodtimer[playerSerial] = setTimer(function(serial)
-							banflood[serial] = nil
-							floodtimer[serial] = nil
-						end,5000,1)
-					else
-						cancelEvent(true,"Shoma Tavasote "..GetPlayerNameFromSerialNumber(row["aSerial"]).." Az Server Ban Shodid!\nDalil: "..row["bReason"].."\nShoma "..row["bDays"].." Rooz Digar Unban Mishavid!")
-						banflood[playerSerial] = "Shoma Tavasote "..GetPlayerNameFromSerialNumber(row["aSerial"]).." Az Server Ban Shodid!\nDalil: "..row["bReason"].."\nShoma "..row["bDays"].." Rooz Digar Unban Mishavid!"
-						floodtimer[playerSerial] = setTimer(function(serial)
-							banflood[serial] = nil
-							floodtimer[serial] = nil
-						end,5000,1,playerSerial)
-					end
-				end
-			end
+		local connection = accSys:getMySQLC()
+		if not connection then
+			outputDebugString("[4L]Staff: database connection unavailable during ban check; join check skipped.", 2)
+			return
 		end
+		local query = dbQuery(connection, "SELECT * FROM `banlist` WHERE `bSerial` = ? LIMIT 1", playerSerial)
+		if not query then
+			outputDebugString("[4L]Staff: banlist query could not be created.", 1)
+			return
+		end
+		local result = dbPoll(query, 500)
 		dbFree(query)
+		if result and result[1] then
+			local row = result[1]
+			local adminName = GetPlayerNameFromSerialNumber(row["aSerial"]) or "Unknown Admin"
+			local reason = tostring(row["bReason"] or "No reason")
+			local days = tonumber(row["bDays"]) or 0
+			local message
+			if days == 0 then
+				message = "Shoma Tavasote "..adminName.." Az Server Permanent Ban Shodid!\\n\\nDalil: "..reason
+			else
+				message = "Shoma Tavasote "..adminName.." Az Server Ban Shodid!\\nDalil: "..reason.."\\nShoma "..days.." Rooz Digar Unban Mishavid!"
+			end
+			cancelEvent(true, message)
+			banflood[playerSerial] = message
+			floodtimer[playerSerial] = setTimer(function(serial)
+				banflood[serial] = nil
+				floodtimer[serial] = nil
+			end, 5000, 1, playerSerial)
+		end
 	end
 end
 addEventHandler ("onPlayerConnect", getRootElement(), CheckBanWhenJoins)
@@ -3129,13 +3131,14 @@ end)
 function muteHandler()
 	for index,allpl in ipairs(getElementsByType("player")) do
 		if getElementData(allpl,"loggedIn") then
-			if tonumber(accSys:GetPlayerData(allpl,"pMuted")) >= 1 then
-				accSys:SetPlayerData(allpl,"pMuted",math.floor(tonumber(accSys:GetPlayerData(allpl,"pMuted"))) - 1)
-				if math.floor(tonumber(accSys:GetPlayerData(allpl,"pMuted"))) <= 0 then
+			local mutedMinutes = tonumber(accSys:GetPlayerData(allpl,"pMuted")) or 0
+			if mutedMinutes >= 1 then
+				accSys:SetPlayerData(allpl,"pMuted",math.floor(mutedMinutes) - 1)
+				if math.floor(tonumber(accSys:GetPlayerData(allpl,"pMuted")) or 0) <= 0 then
 					accSys:SetPlayerData(allpl,"pMuted",0)
 					sendPlayerMessage("#00FF00Zamane Mute Shoma Be Payan Resid va Ham Aknoon Unmute Shodid!",allpl)
 				else
-					notfSys:addNotification(allpl,"Shoma "..math.floor(tonumber(accSys:GetPlayerData(allpl,"pMuted"))).." Daqiqe Digar Unmute Mishavid","info")
+					notfSys:addNotification(allpl,"Shoma "..math.floor(tonumber(accSys:GetPlayerData(allpl,"pMuted")) or 0).." Daqiqe Digar Unmute Mishavid","info")
 				end
 			end
 		end
@@ -3262,16 +3265,21 @@ end
 
 function playerConnect2 (playerNick, playerIP, playerUsername, playerSerial, playerVersionNumber)
 	lastNickname = "Not Found"
-	local query = dbQuery(accSys:getMySQLC(), "SELECT * FROM accounts;" )
-	local result, numrows = dbPoll(query, 500)
-	if (result and numrows > 0) then
-		for index, row in pairs(result) do
-			if string.lower(row["pSerial"]) == string.lower(playerSerial) then
-				lastNickname = row["pName"]
+	local connection = accSys:getMySQLC()
+	if connection then
+		local query = dbQuery(connection, "SELECT `pName` FROM `accounts` WHERE `pSerial` = ? LIMIT 1", playerSerial)
+		if query then
+			local result = dbPoll(query, 500)
+			dbFree(query)
+			if result and result[1] and result[1].pName then
+				lastNickname = result[1].pName
 			end
+		else
+			outputDebugString("[4L]Staff: account lookup query failed for incoming connection.", 2)
 		end
+	else
+		outputDebugString("[4L]Staff: database unavailable for incoming connection account lookup.", 2)
 	end
-	dbFree(query)
 	
 	for index,alimatin in ipairs(getElementsByType("player")) do 
 		if getPlayerName(alimatin) == "Thunderking" or getPlayerName(alimatin) == "Taksir" or getPlayerName(alimatin) == "BaDTiMe" then

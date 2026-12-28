@@ -39,6 +39,7 @@ local function collectHudData()
     if not isElement(localPlayer) then return nil end
 
     local logged = getElementData(localPlayer, "loggedIn")
+    local loginPanelActive = getElementData(localPlayer, "loginPanelActive") == true
     local disabled = getElementData(localPlayer, "disAll")
     local weapon = getPedWeapon(localPlayer) or 0
     local clip = getPedAmmoInClip(localPlayer) or 0
@@ -48,7 +49,7 @@ local function collectHudData()
     local minute = tonumber(rt.minute) or 0
 
     return {
-        logged = truthy(logged),
+        logged = truthy(logged) and not loginPanelActive,
         disabled = truthy(disabled),
         name = cleanName(getPlayerName(localPlayer)),
         id = tostring(getElementData(localPlayer, "ID") or getDataAny({"playerid", "id"}) or "-"),
@@ -142,7 +143,9 @@ addEventHandler("onClientResourceStart", resourceRoot, function()
 end)
 
 addEventHandler("onClientRender", root, function()
-    if not fullMapVisible and browserReady and isElement(hudBrowser) then
+    if getElementData(localPlayer, "loggedIn") == true
+        and getElementData(localPlayer, "loginPanelActive") ~= true
+        and not fullMapVisible and browserReady and isElement(hudBrowser) then
         dxDrawImage(0, 0, sx, sy, hudBrowser, 0, 0, 0, tocolor(255, 255, 255, 255), true)
     end
 end)

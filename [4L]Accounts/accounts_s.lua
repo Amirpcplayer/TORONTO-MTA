@@ -172,65 +172,36 @@ function IsMultiName(Name)
 end
 
 function IsAccountSerialLocked(AccountName)
-	local CheckSerialQuery = dbQuery(getMySQLC(), "SELECT * FROM accounts;")
-	local result, numrows = dbPoll(CheckSerialQuery, 500)
-	if (result and numrows > 0) then
-		for index, row in pairs(result) do
-			if string.lower(row["pName"]) == string.lower(AccountName) then
-				if tonumber(row["pSerialLock"]) == 1 then
-					return true
-				end
-			end
-		end
-	end
-	dbFree(CheckSerialQuery)
-	return false
+	local query = dbQuery(getMySQLC(), "SELECT `pSerialLock` FROM `accounts` WHERE `pName` = ? LIMIT 1", AccountName)
+	if not query then return false end
+	local rows = dbPoll(query, 500)
+	dbFree(query)
+	return rows and rows[1] and tonumber(rows[1]["pSerialLock"]) == 1 or false
 end
 
-
 function IsMultiMail(Mail)
-	local CheckSerialQuery = dbQuery(getMySQLC(), "SELECT * FROM accounts;")
-	local result, numrows = dbPoll(CheckSerialQuery, 500)
-	if (result and numrows > 0) then
-		for index, row in pairs(result) do
-			if string.lower(row["pEmail"]) == string.lower(Mail) then
-				return true
-			end
-		end
-	end
-	dbFree(CheckSerialQuery)
-	return false
+	local query = dbQuery(getMySQLC(), "SELECT `pID` FROM `accounts` WHERE LOWER(`pEmail`) = LOWER(?) LIMIT 1", Mail)
+	if not query then return false end
+	local rows = dbPoll(query, 500)
+	dbFree(query)
+	return rows and rows[1] ~= nil or false
 end
 
 function getAccountSerialFromName(AccountName)
-	local CheckSerialQuery = dbQuery(getMySQLC(), "SELECT * FROM accounts;")
-	local result, numrows = dbPoll(CheckSerialQuery, 500)
-	if (result and numrows > 0) then
-		for index, row in pairs(result) do
-			if string.lower(row["pName"]) == string.lower(AccountName) then
-				return row["pSerial"]
-			end
-		end
-	end
-	dbFree(CheckSerialQuery)
-	return false
+	local query = dbQuery(getMySQLC(), "SELECT `pSerial` FROM `accounts` WHERE `pName` = ? LIMIT 1", AccountName)
+	if not query then return false end
+	local rows = dbPoll(query, 500)
+	dbFree(query)
+	return rows and rows[1] and rows[1]["pSerial"] or false
 end
-
 
 function IsMultiAccount(DefinedSerial)
-	local CheckSerialQuery = dbQuery(getMySQLC(), "SELECT * FROM accounts;")
-	local result, numrows = dbPoll(CheckSerialQuery, 500)
-	if (result and numrows > 0) then
-		for index, row in pairs(result) do
-			if string.lower(row["pSerial"]) == string.lower(DefinedSerial) then
-				return true
-			end
-		end
-	end
-	dbFree(CheckSerialQuery)
-	return false
+	local query = dbQuery(getMySQLC(), "SELECT `pID` FROM `accounts` WHERE `pSerial` = ? LIMIT 1", DefinedSerial)
+	if not query then return false end
+	local rows = dbPoll(query, 500)
+	dbFree(query)
+	return rows and rows[1] ~= nil or false
 end
-
 
 function onLoginStepTwo(qh,Username,Password,Checkbox,thePlayer)
 	local res = dbPoll(qh, 0) or {}
@@ -265,10 +236,10 @@ function onLoginStepThree(res,user,pass,checkbox,thePlayer)
 			local ID = tonumber(res[1]["pID"])
 			wrongpass[thePlayer] = 0
 			setPlayerName(thePlayer, dbName)
-			setPlayerNametagText(thePlayer,""..getPlayerName(thePlayer).. "("..getElementData(thePlayer,"ID")..")")
 			playerID[thePlayer] = tonumber(ID)
-			-- Publish the account ID for client-side HUD and other UI resources.
+			-- Publish the account ID before composing the nametag.
 			setElementData(thePlayer, "ID", tonumber(ID), true)
+			setPlayerNametagText(thePlayer, getPlayerName(thePlayer) .. "(" .. tostring(ID) .. ")")
 			playerName[thePlayer] = tostring(NameCheck)
 			AccountsTable[tonumber(ID)] = {}
 			for column, value in pairs(res[1]) do
@@ -305,7 +276,7 @@ function onLoginStepThree(res,user,pass,checkbox,thePlayer)
 			dbExec(getMySQLC(), "UPDATE `accounts` SET `pLastLogin` = NOW(), `pIp` = ? WHERE `pName` = ?", getPlayerIP(thePlayer), dbName)
 			
 			triggerClientEvent(thePlayer, "onClientPlayerLoginX", resourceRoot)
-			if checkbox and checkbox == "1" then
+			if checkbox == true or checkbox == 1 or checkbox == "1" then
 				triggerClientEvent(thePlayer,"useLoginFile",resourceRoot,"set",user,pass)
 			else
 				triggerClientEvent(thePlayer,"useLoginFile",resourceRoot,"remove",user,pass)

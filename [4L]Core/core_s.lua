@@ -127,7 +127,7 @@ function (thePlayer, command, posX, posY, posZ, intID, dimID)
 	end
 end)
 
-setGameType("4LifeMTA-V1")
+setGameType("TORONTO")
 --setDevelopmentMode(true)
 
 

@@ -24,6 +24,16 @@ body{display:flex;align-items:center;justify-content:center;color:#eef8ff}
 .field span{display:block;font-size:32px;font-weight:600;color:#f0f8ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 12px rgba(0,0,0,.2)}
 .field.wide{grid-column:1 / 3}
 .field.wide span{color:#8ceaff;text-shadow:0 0 16px rgba(73,211,255,.22)}
+#timerBar{position:absolute;left:68px;right:68px;bottom:28px;height:14px;padding:2px;border-radius:999px;overflow:visible;background:linear-gradient(180deg,rgba(4,15,27,.98),rgba(17,48,67,.94));border:1px solid rgba(126,220,246,.3);box-shadow:0 0 0 1px rgba(4,13,24,.8),inset 0 2px 5px rgba(0,0,0,.8),0 5px 18px rgba(0,0,0,.34)}
+#timerTrack{position:relative;width:100%;height:100%;border-radius:999px;overflow:hidden;background:linear-gradient(180deg,rgba(71,112,132,.3),rgba(7,24,39,.8))}
+#timerFill{position:relative;width:100%;height:100%;border-radius:999px;transform-origin:left center;background:linear-gradient(90deg,#087da9 0%,#16b8e4 34%,#8ceeff 68%,#26bde8 100%);box-shadow:0 0 7px rgba(48,207,255,.95),0 0 17px rgba(31,177,231,.78),0 0 32px rgba(31,177,231,.42);animation:none}
+#timerFill:before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(239,253,255,.78),rgba(128,229,255,.16) 48%,rgba(0,70,113,.25));}
+#timerFill:after{content:"";position:absolute;top:-8px;bottom:-8px;width:110px;left:-125px;background:linear-gradient(90deg,transparent,rgba(235,253,255,.05) 18%,rgba(235,253,255,.75) 50%,rgba(117,231,255,.18) 78%,transparent);filter:blur(3px);transform:skewX(-22deg);animation:timerShimmer 1.65s ease-in-out infinite}
+#timerBar:before{content:"";position:absolute;inset:-8px -4px;border-radius:999px;background:rgba(38,190,239,.28);filter:blur(10px);opacity:.8;pointer-events:none;animation:timerGlow 2.2s ease-in-out infinite}
+@keyframes timerDrain{from{width:100%}to{width:0%}}
+@keyframes timerShimmer{0%{left:-125px;opacity:0}18%{opacity:.95}78%{opacity:.85}100%{left:calc(100% + 125px);opacity:0}}
+@keyframes timerGlow{0%,100%{opacity:.48;filter:blur(8px)}50%{opacity:1;filter:blur(13px)}}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -44,6 +54,7 @@ body{display:flex;align-items:center;justify-content:center;color:#eef8ff}
   </div>
  </div>
 </div>
+ <div id="timerBar"><div id="timerTrack"><div id="timerFill"></div></div></div>
 <script>
 (function(){
  const $=id=>document.getElementById(id);
@@ -59,10 +70,18 @@ body{display:flex;align-items:center;justify-content:center;color:#eef8ff}
   $('portrait').src='Files/Avatars/'+(d.skin||'None')+'.png';
   $('portrait').onerror=function(){this.onerror=null;this.src='Files/Avatars/None.png'};
   $('card').classList.add('visible');
+  const timer=$('timerFill');
+  const timerDuration=Math.max(1000,Number(duration)||8000);
+  timer.style.animation='none';
+  void timer.offsetWidth;
+  timer.style.animation='timerDrain '+timerDuration+'ms linear forwards';
   callLua('id:cefRendered',7,String(d.skinID||d.skin||'?'));
  };
  window.hidePlayerCard=function(){
   $('card').classList.remove('visible');
+  const timer=$('timerFill');
+  timer.style.animation='none';
+  timer.style.width='100%';
  };
  callLua('id:cefReady');
 })();

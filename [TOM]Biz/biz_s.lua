@@ -1126,50 +1126,84 @@ addEventHandler("requestBuyFromMarket", root, function(_, requestedItemID)
 	local itemID = tonumber(requestedItemID)
 	local item = itemID and SHOP_CATALOG[itemID]
 	if not item then
-		sendPlayerMessage("#ff4040[Market] Invalid product selection.", player)
+		sendPlayerMessage("#ff4040[SHOP] Mahsool entekhab shode motabar nist.", player)
 		return
 	end
 	if not SHOP_DB_READY then
-		sendPlayerMessage("#ff4040[Market] Shop database is not ready. Please try again.", player)
+		sendPlayerMessage("#ff4040[SHOP] Database shop hanooz amade nist. Dobare talash konid.", player)
 		return
 	end
 
 	local accountID = getShopAccountID(player)
 	local purchasePeriod = getCurrentHourPeriod()
 	if not accountID then
-		sendPlayerMessage("#ff4040[Market] Account ID could not be verified.", player)
+		sendPlayerMessage("#ff4040[SHOP] Shenasayi account shoma anjam nashod.", player)
 		return
 	end
 
+	local playerTag = tostring(
+		accSys:GetPlayerData(player, "pTag")
+		or getElementData(player, "pTag")
+		or getElementData(player, "TAG")
+		or getElementData(player, "tag")
+		or "NONE"
+	)
+
+	-- Har account dar har saat faghat yek bar mitavanad dar lottery sherkat konad.
 	if itemID == 71 then
 		local ticketQuery = dbQuery(getShopConnection(),
 			"SELECT ticket_id FROM "..TOKEN_TICKET_TABLE.." WHERE account_id = ? AND period_start = ? LIMIT 1",
 			accountID, purchasePeriod)
 		local ticketRows = ticketQuery and dbPoll(ticketQuery, 500) or false
 		if not ticketRows then
-			sendPlayerMessage("#ff4040[Market] Token entry check failed. Please try again.", player)
+			sendPlayerMessage("#ff4040[SHOP] Check sherkat Token anjam nashod. Dobare talash konid.", player)
 			return
 		end
 		if ticketRows[1] then
-			sendPlayerMessage("#ffcc55[TOKEN] You already have an entry for this hour. Buy another after the next draw.", player)
+			sendPlayerMessage("#ffcc55Shoma Ba TAG ["..playerTag.."] Dar Ghore Keshi Kazino In Saat Az Ghabl Sherkat Kardid", player)
 			return
 		end
 	end
 
 	local balance = item.currency == "gold" and (tonumber(goldSys:getPlayerGold(player)) or 0) or getPlayerMoney(player)
 	if balance < item.price then
-		sendPlayerMessage(item.currency == "gold" and "#ff4040[Market] Not enough Gold." or "#ff4040[Market] Not enough Cash.", player)
+		sendPlayerMessage(item.currency == "gold" and "#ff4040Pool Gold Shoma Kafi Nist." or "#ff4040Pool Cash Shoma Kafi Nist.", player)
+		return
+	end
+
+	-- Token dar lahze kharid sabt mishavad va hich vaght vared Inventory nemishavad.
+	if itemID == 71 then
+		local ticketOK = dbExec(getShopConnection(),
+			"INSERT INTO "..TOKEN_TICKET_TABLE.." (account_id, player_name, period_start) VALUES (?, ?, ?)",
+			accountID, getPlayerName(player), purchasePeriod)
+		if not ticketOK then
+			sendPlayerMessage("#ff4040Sabet kardan Token anjam nashod. Pool az hesab shoma kam nashod.", player)
+			return
+		end
+		takePlayerMoney(player, item.price)
+		sendPlayerMessage("Token Shoma Ba TAG ["..playerTag.."] Dar Ghore Keshi Kazino Sabt Shod.", player)
+		bizDebug("[TOKEN] Entry saved account="..tostring(accountID).." tag="..playerTag.." period="..tostring(purchasePeriod))
+		return
+	end
+
+	-- Camera mesle /gg mostaghiman be player dade mishavad; Inventory dar in kharid estefade nemishavad.
+	if itemID == 76 then
+		if not giveWeapon(player, 43, 10, true) then
+			sendPlayerMessage("#ff4040Camera be shoma dade nashod. Pool az hesab shoma kam nashod.", player)
+			return
+		end
+		takePlayerMoney(player, item.price)
+		sendPlayerMessage("#79D6A5Camera Ba 10 Shot Ba Movafaghiat Baraye Shoma Faal Shod.", player)
 		return
 	end
 
 	local freeSlot = inventory:GetPlayerFreeSlot(player, itemID)
 	if not freeSlot or freeSlot < 1 then
-		sendPlayerMessage("#ff4040[Market] Your inventory is full.", player)
+		sendPlayerMessage("#ff4040Inventory Shoma Por Ast.", player)
 		return
 	end
-
 	if not inventory:GivePlayerItem(player, itemID, 1, freeSlot) then
-		sendPlayerMessage("#ff4040[Market] Could not add this item to your inventory.", player)
+		sendPlayerMessage("#ff4040Ezafe Kardan Item Be Inventory Movafagh Nabood.", player)
 		return
 	end
 
@@ -1179,24 +1213,7 @@ addEventHandler("requestBuyFromMarket", root, function(_, requestedItemID)
 		takePlayerMoney(player, item.price)
 	end
 
-	local extraMessage = ""
-	if itemID == 71 then
-		local ticketOK = dbExec(getShopConnection(),
-			"INSERT INTO "..TOKEN_TICKET_TABLE.." (account_id, player_name, period_start) VALUES (?, ?, ?)",
-			accountID, getPlayerName(player), purchasePeriod)
-		if not ticketOK then
-			inventory:TakePlayerItem(player, freeSlot, 1)
-			givePlayerMoney(player, item.price)
-			sendPlayerMessage("#ff4040[Market] Token entry could not be saved. Payment refunded.", player)
-			return
-		end
-		extraMessage = " You are entered in the current hourly draw."
-	end
-
-	sendPlayerMessage("#79D6A5[Market] #FFFFFFPurchased #8DB8F5"..item.name.."#FFFFFF for #79D6A5"..convertNumber(item.price).." "..string.upper(item.currency).."."..extraMessage, player)
-	if itemID == 71 then
-		sendPlayerMessage("#F0C979[TOKEN] #FFFFFFYour entry is saved to your account and survives reconnects.", player)
-	end
+	sendPlayerMessage("#79D6A5Kharid #8DB8F5"..item.name.." #79D6A5Ba Gheymat #FFFFFF"..convertNumber(item.price).." "..string.upper(item.currency).." Movafagh Bod.", player)
 end)
 
 local IsBicycle = {

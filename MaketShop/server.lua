@@ -145,7 +145,7 @@ end
 loadSavedPositions()
 
 local order = {"m4","ak47","katana","sniper","money","deagle"}
-local owned, attached, mode, nearNPC = {}, {}, {}, {}
+local owned, attached, mode, nearNPC, loadingPlayer = {}, {}, {}, {}, {}
 
 local function chat(player, text, r, g, b)
     outputChatBox("#55c8ff[Maket] #ffffff"..text, player, r or 255, g or 255, b or 255, true)
@@ -381,35 +381,51 @@ local function disableItem(player, key)
     setElementData(player, "maket:active:"..key, false, true)
 end
 
-local function loadPlayer(player)
+local function loadPlayer(player, onLoaded)
     if not validPlayer(player) then return false end
+    if loadingPlayer[player] then return false end
+
     local connection = db()
     if not connection then
         chat(player, "Database connection vojood nadarad. Resource Accounts ra check konid.", 255, 90, 90)
         return false
     end
 
-    local q = dbQuery(connection, "SELECT item_key, enabled FROM player_makets WHERE player_id = ?", playerID(player))
-    local result = q and dbPoll(q, 5000) or false
-    if result == false then
-        chat(player, "Jadval player_makets peyda nashod ya query khata dad. SQL 004 ra Import konid.", 255, 90, 90)
-        result = {}
-    end
+    loadingPlayer[player] = true
+    local query = dbQuery(function(queryHandle, target, callback)
+        loadingPlayer[target] = nil
+        if not isElement(target) or not validPlayer(target) then return end
 
-    owned[player] = {}
-    if type(result) == "table" then
-        for _, row in ipairs(result) do
-            if items[row.item_key] then
-                owned[player][row.item_key] = tonumber(row.enabled)==1
+        local result = dbPoll(queryHandle, 0)
+        if result == false then
+            chat(target, "Jadval player_makets peyda nashod ya query khata dad. SQL 004 ra Import konid.", 255, 90, 90)
+            outputDebugString("[MaketShop] Async player_makets query failed for "..getPlayerName(target), 1)
+            result = {}
+        end
+
+        owned[target] = {}
+        if type(result) == "table" then
+            for _, row in ipairs(result) do
+                if items[row.item_key] then
+                    owned[target][row.item_key] = tonumber(row.enabled)==1
+                end
             end
         end
-    end
 
-    destroyAttachments(player)
-    for _, key in ipairs(order) do
-        if owned[player][key] then applyItem(player, key) end
+        destroyAttachments(target)
+        for _, key in ipairs(order) do
+            if owned[target][key] then applyItem(target, key) end
+        end
+        triggerClientEvent(target, "maket:owned", resourceRoot, owned[target])
+        if type(callback) == "function" then callback(target) end
+    end, {player, onLoaded}, connection,
+        "SELECT item_key, enabled FROM player_makets WHERE player_id = ?", playerID(player))
+
+    if not query then
+        loadingPlayer[player] = nil
+        chat(player, "Query-e database ersal nashod. Dobare talash konid.", 255, 90, 90)
+        return false
     end
-    triggerClientEvent(player, "maket:owned", resourceRoot, owned[player])
     return true
 end
 
@@ -547,8 +563,13 @@ addEventHandler("maket:requestOpen", resourceRoot, function()
     if getElementInterior(player) ~= SHOP.int or getElementDimension(player) ~= SHOP.dim then return end
     local x,y,z = getElementPosition(player)
     if getDistanceBetweenPoints3D(x,y,z,BOT.x,BOT.y,BOT.z) > 3.2 then return end
-    if not loadPlayer(player) then return end
-    openShop(player, "shop")
+    loadPlayer(player, function(target)
+        if not validPlayer(target) or not nearNPC[target] then return end
+        if getElementInterior(target) ~= SHOP.int or getElementDimension(target) ~= SHOP.dim then return end
+        local tx,ty,tz = getElementPosition(target)
+        if getDistanceBetweenPoints3D(tx,ty,tz,BOT.x,BOT.y,BOT.z) > 3.2 then return end
+        openShop(target, "shop")
+    end)
 end)
 
 addCommandHandler("bag", function(player)
@@ -556,12 +577,14 @@ addCommandHandler("bag", function(player)
         chat(player, "Baraye estefade az /bag bayad login bashid.", 255, 90, 90)
         return
     end
-    if not loadPlayer(player) then return end
-    if not owned[player] or next(owned[player]) == nil then
-        notify:addNotification(player, "Shoma BAG nadarid.", "warning")
-        return
-    end
-    openShop(player, "bag")
+    loadPlayer(player, function(target)
+        if not validPlayer(target) then return end
+        if not owned[target] or next(owned[target]) == nil then
+            notify:addNotification(target, "Shoma BAG nadarid.", "warning")
+            return
+        end
+        openShop(target, "bag")
+    end)
 end)
 
 addEvent("maket:buy", true)

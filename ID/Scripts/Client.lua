@@ -211,9 +211,34 @@ addEventHandler("onClientRender", root, function()
     local trackY = cardY + 714 * scale
     local trackW = 1244 * scale
     local trackH = 12 * scale
+    local radius = trackH / 2
     local remaining = math.max(0, 1 - elapsed / cardDuration)
-    dxDrawRectangle(trackX, trackY, trackW, trackH, tocolor(112, 164, 190, math.floor(42 * eased)), true)
-    dxDrawRectangle(trackX, trackY, trackW * remaining, trackH, tocolor(75, 211, 245, math.floor(235 * eased)), true)
+    local fillW = trackW * remaining
+    local function drawCapsule(x, y, width, height, color, postGUI)
+        if width <= 0 or height <= 0 then return end
+        local r = height / 2
+        if width <= height then
+            dxDrawCircle(x + width / 2, y + r, math.min(r, width / 2), color, 0, 360, 24, postGUI)
+            return
+        end
+        dxDrawRectangle(x + r, y, width - height, height, color, postGUI)
+        dxDrawCircle(x + r, y + r, r, color, 0, 360, 24, postGUI)
+        dxDrawCircle(x + width - r, y + r, r, color, 0, 360, 24, postGUI)
+    end
+    -- Layered native glow keeps the capsule premium-looking without CEF animation.
+    drawCapsule(trackX - 2 * scale, trackY - 3 * scale, trackW + 4 * scale, trackH + 6 * scale,
+        tocolor(36, 174, 218, math.floor(13 * eased)), true)
+    drawCapsule(trackX, trackY, trackW, trackH,
+        tocolor(112, 164, 190, math.floor(55 * eased)), true)
+    if fillW > 0 then
+        drawCapsule(trackX, trackY, fillW, trackH,
+            tocolor(16, 133, 181, math.floor(245 * eased)), true)
+        local highlightH = math.max(1, trackH * 0.28)
+        drawCapsule(trackX + scale, trackY + scale, math.max(0, fillW - 2 * scale), highlightH,
+            tocolor(157, 241, 255, math.floor(155 * eased)), true)
+        dxDrawRectangle(trackX + radius, trackY + trackH * 0.48, math.max(0, fillW - radius), trackH * 0.18,
+            tocolor(70, 216, 248, math.floor(115 * eased)), true)
+    end
 end)
 
 bindKey("escape", "down", function()

@@ -239,3 +239,26 @@ addEventHandler("onClientClick",root,function(button,state,x,y)
  end
 end)
 
+
+
+-- Fallback listeners also accept CEF events whose source is the resource root.
+addEventHandler("Tune:VehiclePanelClose",root,function()
+ outputDebugString("[Tune CEF DEBUG] close event reached Lua; source="..tostring(source)..", open="..tostring(panelOpen),3)
+ if panelOpen then closeTuneCEF() end
+end)
+addEventHandler("Tune:LegacyApply",root,function(raw)
+ if source==root then handleLegacySubmit(raw,false) end
+end)
+addEventHandler("Tune:LegacyTest",root,function(raw)
+ if source==root then handleLegacySubmit(raw,true) end
+end)
+addEventHandler("Tune:VehiclePanelAction",root,function(action,value)
+ if source~=root or not panelOpen or not currentVehicleID then return end
+ outputDebugString("[Tune CEF DEBUG] equipment action reached Lua: "..tostring(action),3)
+ if action=="mechanicNeon" and mechanicMode then
+  triggerServerEvent("Tune:MechanicSetNeon",localPlayer,currentVehicleID,currentTargetName,value)
+ else
+  triggerServerEvent("Tune:VehiclePanelAction",localPlayer,currentVehicleID,action,value)
+ end
+end)
+

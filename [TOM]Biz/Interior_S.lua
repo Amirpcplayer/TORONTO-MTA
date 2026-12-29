@@ -140,7 +140,7 @@ local InteriorsTable = {
 	{ 238.7431640625,139.01953125,1003.0234375, 2036.9347,-1412.7458,16.9922, 0, 0, 0, 3, 0, 0, 0, 0},--Medic LS Out
 	
 	{ 3408.7763671875,67.536140441895,20.643749237061, 246.322265625, 108.970703125, 1003.21875, 0, 0, 0, 0, 0, 10, 2, 3},--NG In
-	{ 246.322265625,108.970703125,1003.21875, 3405.9944,67.5410,20.6437, 0, 0, 180, 10, 2, 0, 0, 3},--NG Out (replacement)
+	{ 246.3041,107.3034,1003.2188, 3405.9944,67.5410,20.6437, 0, 0, 180, 10, 2, 0, 0, 3},--NG Out (working replacement)
 	
 	{ -2770.7646484375,381.7919921875,27.325939178467,  -2770.7646484375,382.7919921875,27.325939178467, 0, 0, 0, 0, 2, 0, 0, 0},--Parking In
 	{ -2770.7646484375,381.7919921875,27.325939178467,  -2770.7646484375,382.7919921875,27.325939178467, 0, 0, 0, 0, 0, 0, 2, 0},--Parking Out
@@ -204,7 +204,7 @@ function CreateInteriors ()
     for i=1 , #InteriorsTable do
         local row = InteriorsTable[i]
         -- The FBI exit (index 13) is the ONLY elevator marker allowed in this area.
-        if i == FBI_EXIT_KEEP_INDEX or not isFBIExitArea(row[1], row[2], row[3]) then
+        if i == FBI_EXIT_KEEP_INDEX or not isFBIExitArea(row[1], row[2], row[3]) or (tonumber(row[14]) == 3 and tonumber(row[10]) == 10 and tonumber(row[11]) == 2) then
             InteriorMarkers[i] = createMarker(row[1], row[2], row[3] +.8, "cylinder", 1.0, 0, 0, 0, 0)
             setElementInterior(InteriorMarkers[i], row[10] or 0)
             setElementDimension(InteriorMarkers[i], row[11] or 0)
@@ -263,7 +263,7 @@ addEventHandler("bizElevator:requestVisuals", resourceRoot, function()
     local visuals = {}
     for i = 1, #InteriorsTable do
         local row = InteriorsTable[i]
-        if i == FBI_EXIT_KEEP_INDEX or not isFBIExitArea(row[1], row[2], row[3]) then
+        if i == FBI_EXIT_KEEP_INDEX or not isFBIExitArea(row[1], row[2], row[3]) or (tonumber(row[14]) == 3 and tonumber(row[10]) == 10 and tonumber(row[11]) == 2) then
             visuals[#visuals + 1] = {
                 x = row[1], y = row[2], z = row[3] + 0.3,
                 interior = row[10] or 0, dimension = row[11] or 0,

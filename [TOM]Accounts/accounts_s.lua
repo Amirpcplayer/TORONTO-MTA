@@ -35,10 +35,6 @@ local function allocateSessionID(player)
     local nextID = 1
     while used[nextID] do nextID = nextID + 1 end
     setElementData(player, "sessionID", nextID, true)
-    -- Keep every player's visible nametag on the same temporary session ID.
-    if isElement(player) then
-        setPlayerNametagText(player, getPlayerName(player) .. " [" .. tostring(nextID) .. "]")
-    end
     return nextID
 end
 
@@ -279,8 +275,6 @@ function onLoginStepThree(res,user,pass,checkbox,thePlayer)
 			-- Keep the database account ID private for internal systems; expose only a reusable session ID.
 			setElementData(thePlayer, "ID", tonumber(ID), true)
 			local sessionID = tonumber(getElementData(thePlayer, "sessionID")) or allocateSessionID(thePlayer)
-			-- setPlayerName() has just applied the database nickname; refresh the
-			-- nametag after it so every logged-in player uses name [temporary ID].
 			setPlayerNametagText(thePlayer, getPlayerName(thePlayer) .. " [" .. tostring(sessionID) .. "]")
 			playerName[thePlayer] = tostring(NameCheck)
 			AccountsTable[tonumber(ID)] = {}

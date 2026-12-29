@@ -100,7 +100,8 @@ local function setPanelAnimation(target)
 end
 local function panelRect()
     local sw, sh = guiGetScreenSize()
-    local w, h = math.min(sw*0.9, 1440), math.min(sh*0.88, 920)
+    local scale = math.min((sw * 0.9) / browserWidth, (sh * 0.88) / browserHeight)
+    local w, h = browserWidth * scale, browserHeight * scale
     return (sw-w)/2, (sh-h)/2, w, h
 end
 local function buildUiData()

@@ -17,6 +17,8 @@ const products=[
  {id:75,name:"Gasoline · 90L",price:"900,000",currency:"CASH",image:"14.png",tag:"FUEL"},
  {id:76,name:"Camera · 10 shots",price:"100,000",currency:"CASH",image:"Camera.png",tag:"EQUIPMENT"}
 ];
+window.openShop=()=>requestAnimationFrame(()=>document.getElementById("shop").classList.add("open"));
+window.closeShop=()=>requestAnimationFrame(()=>document.getElementById("shop").classList.remove("open"));
 function notifyMTA(name,...args){if(window.mta&&typeof window.mta.triggerEvent==="function")window.mta.triggerEvent(name,...args);}
 function showToast(message){toast.textContent=message;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),1700);}
 function render(){

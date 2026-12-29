@@ -1858,7 +1858,9 @@ function findPlayer(gettedBy,partofname,optional)
 			and not getElementData(player,"vanishmode") then
 			local matched = false
 			if numericID then
-				matched = tonumber(getElementData(player,"ID")) == numericID
+				-- Numeric player lookup must use the temporary online session ID.
+				-- The legacy "ID" element data remains the permanent database Account ID.
+				matched = tonumber(getElementData(player,"sessionID")) == numericID
 			else
 				matched = string.find(string.lower(getPlayerName(player)),loweredQuery,1,true) ~= nil
 			end
@@ -1872,7 +1874,7 @@ function findPlayer(gettedBy,partofname,optional)
 		if not optional then
 			sendPlayerMessage("#ff0000Chand player ba in esm peyda shod. Lotfan ID ya esm daghigh-tar vared konid:",gettedBy,255,255,255,true)
 			for index,player in ipairs(matches) do
-				local id = getElementData(player,"ID") or "?"
+				local id = getElementData(player,"sessionID") or "?"
 				sendPlayerMessage("#00ff00["..index.."] #ffffff"..getPlayerName(player).." (ID: "..tostring(id)..")",gettedBy,255,255,255,true)
 			end
 		end

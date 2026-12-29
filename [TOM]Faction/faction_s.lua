@@ -167,13 +167,13 @@ end
 
 FactionAdminA = ""
 addCommandHandler("leaders",function(thePlayer,cmd)
-	local tedad = getAllLeaders()
-	sendPlayerMessage("#00FF00**Faction Leaders**",thePlayer,255,255,255,true)
-	for i,v in ipairs(leadertables) do
-		if i >= 1 then
-			
-			local id = tonumber(v.adminlevel)
-			sendPlayerMessage(""..factions[id][2]..""..i.." - "..(v.player).." ("..factions[id][1].." ) ",thePlayer,255,255,255,true)
+	local onlineLeaders = getAllLeaders()
+	sendPlayerMessage("#00FF00**Online Faction Leaders: "..#onlineLeaders.."**",thePlayer,255,255,255,true)
+	for i,v in ipairs(onlineLeaders) do
+		local factionID = tonumber(v.adminlevel)
+		local faction = factions[factionID]
+		if faction then
+			sendPlayerMessage(tostring(faction[2])..i.." - "..tostring(v.player).." ("..tostring(faction[1])..")",thePlayer,255,255,255,true)
 		end
 	end
 end,false,false)
@@ -838,6 +838,24 @@ end,false,false)
 function getPlayerDutyStatus(player)
 	return isElement(player) and dutyStatus[player] == true
 end
+-- Faction service/action commands require the member to be on faction duty.
+local factionDutyCommands = {
+makemember=true,makeleader=true,ml=true,setfskin=true,invite=true,factionkick=true,ainv=true,setfrank=true,
+f=true,d=true,b=true,lc=true,cover=true,order=true,jarime=true,wanted=true,cwanted=true,m=true,m1=true,m2=true,m3=true,m4=true,
+take=true,find=true,frisk=true,rv=true,heal=true,aheal=true,rheal=true,ajail=true,aoffjail=true,unjail=true,arrest=true,
+gov=true,news=true,live=true,addmh=true,remmh=true,mh=true,stoplive=true,sl=true,gl=true,starttest=true,stoptest=true,
+contract=true,contracts=true,service=true,lists=true,paeen=true,bala=true,lebas=true,hide=true,chide=true,hides=true,hids=true
+}
+addEventHandler("onPlayerCommand",root,function(command)
+ command=string.lower(tostring(command or ""))
+ local factionID=tonumber(accSys:GetPlayerData(source,"pFaction")) or 0
+ if isFactionActive(factionID) and factionDutyCommands[command]
+ and getElementData(source,"loggedIn")==true and not getPlayerDutyStatus(source) then
+  cancelEvent()
+  exports["[TOM]Notification"]:addNotification(source,"Shoma Duty Faction Nistid","error")
+ end
+end)
+
 
 -- Return the correct skin for any non-standard spawn path (jail/unjail too).
 function getFactionRespawnSkin(player)

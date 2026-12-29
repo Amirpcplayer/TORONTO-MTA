@@ -1,0 +1,241 @@
+-- Unified vehicle tuning equipment. All persistent state lives in the existing tunes table.
+-- Legacy vehicle_drift_kits records are migrated once and the old table is then removed.
+local DB = CanactionMysql
+local DB_NAME = tostring(DataBaseName or "mysv")
+local TABLE = "`"..DB_NAME.."`.`tunes`"
+local KIT_NAMES = { drift = true, shoty = true, sport = true }
+local pendingSales = {}
+
+local function validVehicle(vehicle)
+    return isElement(vehicle) and getElementType(vehicle) == "vehicle"
+        and not isFactionOrGangTuneVehicle(vehicle)
+        and not isVehicleTypeMotor(getElementModel(vehicle))
+        and tonumber(getVehicleDataID(vehicle)) ~= nil
+end
+local function vehicleID(vehicle) return validVehicle(vehicle) and tonumber(getVehicleDataID(vehicle)) or false end
+local function ownerOf(vehicle) return tostring(getVehicleOwner(vehicle) or "") end
+local function isOwner(player, vehicle)
+    return isElement(player) and ownerOf(vehicle) ~= "" and ownerOf(vehicle) == getPlayerName(player)
+end
+local function nearby(a,b,d)
+    if not isElement(a) or not isElement(b) then return false end
+    if getElementDimension(a)~=getElementDimension(b) or getElementInterior(a)~=getElementInterior(b) then return false end
+    local ax,ay,az=getElementPosition(a); local bx,by,bz=getElementPosition(b)
+    return getDistanceBetweenPoints3D(ax,ay,az,bx,by,bz)<=(d or 6)
+end
+local function mechanic(p) return isPlayerinMechanicFaction(p)==true end
+local function decode(raw,fallback)
+    if type(raw)=="table" then return raw end
+    local value=raw and fromJSON(raw)
+    return type(value)=="table" and value or fallback
+end
+local function ensureTuneRow(id)
+    return dbExec(DB,"INSERT INTO "..TABLE.." (vehID, Engine) VALUES (?, 0) ON DUPLICATE KEY UPDATE vehID = VALUES(vehID)",id)
+end
+local function getTuneRow(id)
+    local q=dbQuery(DB,"SELECT * FROM "..TABLE.." WHERE vehID = ? LIMIT 1",id)
+    local rows=dbPoll(q,-1)
+    if not rows or not rows[1] then return false end
+    return rows[1]
+end
+local function saveEquipment(id,kits,neon)
+    return dbExec(DB,"UPDATE "..TABLE.." SET Kits = ?, Neon = ? WHERE vehID = ?",toJSON(kits or {}),toJSON(neon or {}),id)
+end
+local function getEquipment(vehicle)
+    local id=vehicleID(vehicle); if not id then return false end
+    local row=getTuneRow(id)
+    if not row then ensureTuneRow(id); row=getTuneRow(id) end
+    if not row then return false end
+    return decode(row.Kits,{drift={installed=false},shoty={installed=false},sport={installed=false},active=false}),
+        decode(row.Neon,{installed=false,enabled=false,color={255,255,255}})
+end
+local function setEquipmentData(vehicle,kits,neon)
+    setElementData(vehicle,"Tune:Kits",kits,true); setElementData(vehicle,"Tune:Neon",neon,true)
+end
+local function restoreDriftBase(vehicle,kits)
+    local base=kits.drift and kits.drift.base; if type(base)~="table" then return end
+    if tonumber(base.tractionMultiplier) then setVehicleHandling(vehicle,"tractionMultiplier",tonumber(base.tractionMultiplier)) end
+    if tonumber(base.tractionLoss) then setVehicleHandling(vehicle,"tractionLoss",tonumber(base.tractionLoss)) end
+end
+local function applyActiveKit(vehicle,kits)
+    local active=tostring(kits.active or "")
+    if active=="drift" and kits.drift and kits.drift.installed then
+        local base=kits.drift.base or {}
+        local h=getVehicleHandling(vehicle)
+        local traction=tonumber(base.tractionMultiplier) or tonumber(h.tractionMultiplier) or 1
+        local loss=tonumber(base.tractionLoss) or tonumber(h.tractionLoss) or 1
+        setVehicleHandling(vehicle,"tractionMultiplier",math.max(0.1,traction*0.65))
+        setVehicleHandling(vehicle,"tractionLoss",math.max(0.1,loss*1.10))
+    end
+    setElementData(vehicle,"DriftKit:Installed",kits.drift and kits.drift.installed==true or false,true)
+    setElementData(vehicle,"DriftKit:Enabled",active=="drift",true)
+    setElementData(vehicle,"Tune:ActiveKit",active~="" and active or false,true)
+end
+local function loadVehicleEquipment(vehicle)
+    if not validVehicle(vehicle) then return end
+    local kits,neon=getEquipment(vehicle); if not kits then return end
+    if kits.active=="drift" then
+        local row=getTuneRow(vehicleID(vehicle)); local base=kits.drift and kits.drift.base or {}
+        if row and row.RightPanel and row.RightPanel~="[]" then
+            local saved=decode(row.RightPanel,{})
+            base.tractionMultiplier=tonumber(saved.tractionMultiplier) or base.tractionMultiplier
+            base.tractionLoss=tonumber(saved.tractionLoss) or base.tractionLoss
+            kits.drift.base=base
+        end
+    end
+    setEquipmentData(vehicle,kits,neon); applyActiveKit(vehicle,kits)
+end
+local function migrateLegacyDrift()
+    local existsQ=dbQuery(DB,"SHOW TABLES LIKE 'vehicle_drift_kits'")
+    local exists=dbPoll(existsQ,-1)
+    if not exists or not exists[1] then return end
+    local q=dbQuery(DB,"SELECT * FROM `"..DB_NAME.."`.`vehicle_drift_kits`")
+    local rows=dbPoll(q,-1) or {}
+    for _,old in ipairs(rows) do
+        local id=tonumber(old.vehID)
+        if id and id>0 then
+            ensureTuneRow(id)
+            local row=getTuneRow(id)
+            local kits=decode(row and row.Kits,{drift={installed=false},shoty={installed=false},sport={installed=false},active=false})
+            kits.drift={installed=true,base={tractionMultiplier=tonumber(old.baseTractionMultiplier) or 1,tractionLoss=tonumber(old.baseTractionLoss) or 1}}
+            if tonumber(old.enabled)==1 then kits.active="drift" end
+            saveEquipment(id,kits,decode(row and row.Neon,{installed=false,enabled=false,color={255,255,255}}))
+        end
+    end
+    dbExec(DB,"DROP TABLE IF EXISTS `"..DB_NAME.."`.`vehicle_drift_kits`")
+    outputDebugString("[Tune] Migrated "..#rows.." legacy drift records into tunes; old table dropped.",3)
+end
+local function ensureColumns()
+    local q=dbQuery(DB,"SHOW COLUMNS FROM "..TABLE); local columns=dbPoll(q,-1) or {}; local found={}
+    for _,c in ipairs(columns) do found[tostring(c.Field)]=true end
+    if not found.Kits then dbExec(DB,"ALTER TABLE "..TABLE.." ADD COLUMN Kits JSON NULL") end
+    if not found.Neon then dbExec(DB,"ALTER TABLE "..TABLE.." ADD COLUMN Neon JSON NULL") end
+    local kq=dbQuery(DB,"SHOW INDEX FROM "..TABLE.." WHERE Key_name = 'PRIMARY'")
+    if #(dbPoll(kq,-1) or {})==0 then dbExec(DB,"ALTER TABLE "..TABLE.." ADD PRIMARY KEY (vehID)") end
+end
+addEventHandler("onResourceStart",resourceRoot,function()
+    if not DB then outputDebugString("[Tune] Missing MySQL connection.",1); return end
+    ensureColumns(); migrateLegacyDrift()
+    for _,v in ipairs(getElementsByType("vehicle")) do loadVehicleEquipment(v) end
+end)
+addEventHandler("onVehicleEnter",root,function() loadVehicleEquipment(source) end)
+addEventHandler("onVehicleRespawn",root,function() loadVehicleEquipment(source) end)
+
+-- /sellkit <drift|shoty|sport> <playerID> <price>, then customer uses /acceptkit.
+addCommandHandler("sellkit",function(seller,_,kit,targetID,price)
+    kit=tostring(kit or ""):lower(); targetID,price=tonumber(targetID),tonumber(price)
+    if not mechanic(seller) then outputChatBox("Only Mechanic faction members can sell kits.",seller,255,70,70); return end
+    if not KIT_NAMES[kit] or not targetID or not price or price<1 or price~=math.floor(price) then
+        outputChatBox("Use: /sellkit <drift|shoty|sport> <PlayerID> <Price>",seller,255,190,60); return
+    end
+    local target
+    for _,p in ipairs(getElementsByType("player")) do
+        if getElementData(p,"loggedIn")==true and tonumber(getElementData(p,"ID"))==targetID then target=p; break end
+    end
+    if not target or target==seller or not isPedInVehicle(target) or getPedOccupiedVehicleSeat(target)~=0 then
+        outputChatBox("Target must be online and driving their own vehicle.",seller,255,70,70); return
+    end
+    local v=getPedOccupiedVehicle(target)
+    if not validVehicle(v) or not isOwner(target,v) or not nearby(seller,v,6) then
+        outputChatBox("Kit sales are limited to nearby personal vehicles.",seller,255,70,70); return
+    end
+    local kits=getEquipment(v)
+    if not kits or (kits[kit] and kits[kit].installed) then outputChatBox("This vehicle already has this kit installed.",seller,255,70,70); return end
+    if pendingSales[target] then outputChatBox("This player already has a pending kit offer.",seller,255,70,70); return end
+    local offer={seller=seller,vehicle=v,kit=kit,price=price}
+    pendingSales[target]=offer
+    outputChatBox("Mechanic offered "..kit.." kit for $"..price..". Type /acceptkit within 30 seconds.",target,80,220,130)
+    outputChatBox("Kit offer sent.",seller,80,220,130)
+    setTimer(function(p,o) if pendingSales[p]==o then pendingSales[p]=nil; if isElement(p) then outputChatBox("Kit offer expired.",p,255,170,60) end; if isElement(o.seller) then outputChatBox("Kit offer expired.",o.seller,255,170,60) end end end,30000,1,target,offer)
+end)
+addCommandHandler("acceptkit",function(player)
+    local o=pendingSales[player]; if not o then outputChatBox("You have no pending kit offer.",player,255,70,70); return end
+    pendingSales[player]=nil
+    local v,seller,kit,price=o.vehicle,o.seller,o.kit,o.price
+    if not isElement(seller) or not mechanic(seller) or not isElement(v) or not isPedInVehicle(player)
+        or getPedOccupiedVehicle(player)~=v or getPedOccupiedVehicleSeat(player)~=0 or not validVehicle(v)
+        or not isOwner(player,v) or not nearby(seller,v,6) then
+        outputChatBox("Kit offer is no longer valid.",player,255,70,70); return
+    end
+    local kits,neon=getEquipment(v)
+    if not kits or (kits[kit] and kits[kit].installed) then outputChatBox("Kit is already installed.",player,255,70,70); return end
+    if getPlayerMoney(player)<price then outputChatBox("Not enough cash.",player,255,70,70); return end
+    kits[kit]=kits[kit] or {}; kits[kit].installed=true
+    if kit=="drift" then local h=getVehicleHandling(v); kits.drift.base={tractionMultiplier=tonumber(h.tractionMultiplier) or 1,tractionLoss=tonumber(h.tractionLoss) or 1} end
+    if not saveEquipment(vehicleID(v),kits,neon) then outputChatBox("Database save failed.",player,255,70,70); return end
+    if not takePlayerMoney(player,price) then outputChatBox("Payment failed.",player,255,70,70); return end
+    givePlayerMoney(seller,price); setEquipmentData(v,kits,neon); applyActiveKit(v,kits)
+    outputChatBox(kit.." kit installed. Manage it from the vehicle panel.",player,80,220,130)
+    outputChatBox("Kit sale completed for $"..price..".",seller,80,220,130)
+end)
+local function toggleKit(player,kit)
+    if not isPedInVehicle(player) or getPedOccupiedVehicleSeat(player)~=0 then outputChatBox("You must be driving your personal vehicle.",player,255,70,70); return end
+    local v=getPedOccupiedVehicle(player)
+    if not validVehicle(v) or not isOwner(player,v) then outputChatBox("This is not your personal vehicle.",player,255,70,70); return end
+    local kits,neon=getEquipment(v)
+    if not kits or not (kits[kit] and kits[kit].installed) then outputChatBox("This vehicle does not have this kit installed.",player,255,70,70); return end
+    local old=tostring(kits.active or "")
+    if old==kit then if kit=="drift" then restoreDriftBase(v,kits) end; kits.active=false
+    else
+        if old=="drift" then restoreDriftBase(v,kits) end
+        kits.active=kit
+        if kit=="drift" then local h=getVehicleHandling(v); kits.drift.base={tractionMultiplier=tonumber(h.tractionMultiplier) or 1,tractionLoss=tonumber(h.tractionLoss) or 1} end
+    end
+    saveEquipment(vehicleID(v),kits,neon); setEquipmentData(v,kits,neon); applyActiveKit(v,kits)
+    outputChatBox(kits.active==kit and (kit.." mode enabled.") or (kit.." mode disabled."),player,90,210,140)
+end
+addCommandHandler("drift",function(p) toggleKit(p,"drift") end)
+addCommandHandler("shoty",function(p) toggleKit(p,"shoty") end)
+addCommandHandler("sport",function(p) toggleKit(p,"sport") end)
+
+-- Mechanic-selected neon color. /installneon <playerID> <R> <G> <B>
+addCommandHandler("installneon",function(mech,_,targetID,r,g,b)
+    targetID,r,g,b=tonumber(targetID),tonumber(r),tonumber(g),tonumber(b)
+    if not mechanic(mech) then outputChatBox("Only mechanics can install neon.",mech,255,70,70); return end
+    if not targetID or not r or not g or not b or r<0 or r>255 or g<0 or g>255 or b<0 or b>255 then
+        outputChatBox("Use: /installneon <PlayerID> <R> <G> <B>",mech,255,190,60); return
+    end
+    local target
+    for _,p in ipairs(getElementsByType("player")) do if getElementData(p,"loggedIn")==true and tonumber(getElementData(p,"ID"))==targetID then target=p; break end end
+    if not target or not isPedInVehicle(target) or getPedOccupiedVehicleSeat(target)~=0 then outputChatBox("Target must be driving.",mech,255,70,70); return end
+    local v=getPedOccupiedVehicle(target)
+    if not validVehicle(v) or not isOwner(target,v) or not nearby(mech,v,6) then outputChatBox("Stand next to the customer's personal vehicle.",mech,255,70,70); return end
+    local kits,neon=getEquipment(v); neon={installed=true,enabled=true,color={math.floor(r),math.floor(g),math.floor(b)}}
+    if not saveEquipment(vehicleID(v),kits,neon) then outputChatBox("Could not save neon.",mech,255,70,70); return end
+    setEquipmentData(v,kits,neon)
+    outputChatBox("Neon installed / color updated.",mech,80,220,130)
+    outputChatBox("Neon installed on your vehicle. Toggle it from the vehicle panel.",target,80,220,130)
+end)
+
+addEvent("Tune:RequestVehiclePanel",true)
+addEventHandler("Tune:RequestVehiclePanel",root,function(v)
+    local p=client
+    if source~=p or not isElement(v) or not validVehicle(v) or not isOwner(p,v) or not nearby(p,v,8) then return end
+    local kits,neon=getEquipment(v); if not kits then return end
+    triggerClientEvent(p,"Tune:OpenVehiclePanel",resourceRoot,vehicleID(v),kits,neon)
+end)
+addEvent("Tune:VehiclePanelAction",true)
+addEventHandler("Tune:VehiclePanelAction",root,function(id,action,value)
+    local p=client; id=tonumber(id); if source~=p or not id then return end
+    local v
+    for _,candidate in ipairs(getElementsByType("vehicle")) do if tonumber(getVehicleDataID(candidate))==id then v=candidate; break end end
+    if not v or not validVehicle(v) or not isOwner(p,v) then return end
+    local kits,neon=getEquipment(v); if not kits then return end
+    if action=="kit" then
+        local kit=tostring(value or "")
+        if not KIT_NAMES[kit] or not (kits[kit] and kits[kit].installed) then return end
+        local old=tostring(kits.active or "")
+        if old==kit then if kit=="drift" then restoreDriftBase(v,kits) end; kits.active=false
+        else
+            if old=="drift" then restoreDriftBase(v,kits) end
+            kits.active=kit
+            if kit=="drift" then local h=getVehicleHandling(v); kits.drift.base={tractionMultiplier=tonumber(h.tractionMultiplier) or 1,tractionLoss=tonumber(h.tractionLoss) or 1} end
+        end
+    elseif action=="neon" then
+        if not neon.installed then return end
+        neon.enabled=value==true
+    else return end
+    saveEquipment(id,kits,neon); setEquipmentData(v,kits,neon); applyActiveKit(v,kits)
+    triggerClientEvent(p,"Tune:VehiclePanelUpdated",resourceRoot,id,kits,neon)
+end)
+addEventHandler("onPlayerQuit",root,function() pendingSales[source]=nil end)

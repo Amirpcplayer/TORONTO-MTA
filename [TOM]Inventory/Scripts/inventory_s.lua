@@ -215,7 +215,12 @@ local function loadInventoryForPlayer(thePlayer)
 			if Inv[player][i].Item > 0 and Inv[player][i].Amount > 0 then found = found + 1 end
 		end
 		outputDebugString("[TOM]Inventory: loaded "..found.." occupied slots for "..getPlayerName(player).." (pID "..tostring(ownerID)..").",3)
-		if inventoryRefreshPending[player] then
+		if inventoryRefreshPending[player] == "again" then
+			inventoryRefreshPending[player] = nil
+			setTimer(function(target)
+				if isElement(target) then RefreshPlayerInventoryFromDatabase(target) end
+			end,100,1,player)
+		elseif inventoryRefreshPending[player] then
 			inventoryRefreshPending[player] = nil
 			ReLoadInventoryForPlayer(player)
 		end
@@ -286,6 +291,10 @@ end
 
 function RefreshPlayerInventoryFromDatabase(thePlayer)
 	if not isElement(thePlayer) or getElementData(thePlayer,"loggedIn") ~= true then return false end
+	if inventoryLoading[thePlayer] then
+		inventoryRefreshPending[thePlayer] = "again"
+		return true
+	end
 	inventoryRefreshPending[thePlayer] = true
 	return loadInventoryForPlayer(thePlayer)
 end

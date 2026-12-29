@@ -106,6 +106,7 @@
 	<export function="GetPlayerItemSlot" type="server" />
 	<export function="ReLoadInventoryForPlayer" type="server" />
 	<export function="RefreshPlayerInventoryFromDatabase" type="server" />
+	<export function="IsPlayerInventoryLoaded" type="server" />
 
 	<file src="InventoryUI/index.html"/>
 	<file src="InventoryUI/style.css"/>

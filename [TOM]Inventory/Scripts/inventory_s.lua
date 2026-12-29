@@ -2335,8 +2335,9 @@ addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,slot)
 	end
 	
 	if elementID[source] == 20 then
-		if isPlayerHaveThisItem(thePlayer,20) and isPlayerHaveThisItem(thePlayer,21) then
-			sendPlayerMessage("#79D6A5[Smoke]:#ffffff Lighter ready. Select your cigar to start smoking.",thePlayer)
+		local cigarSlot = getPlayerItemSlotInfo(thePlayer,21)
+		if cigarSlot and cigarSlot > 0 then
+			smokePlayer(thePlayer,cigarSlot)
 		end
 	end
 	if elementID[source] == 21 then

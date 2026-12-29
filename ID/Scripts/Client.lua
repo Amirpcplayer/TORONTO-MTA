@@ -2,6 +2,9 @@ local cardVisible = false
 local cardData = {}
 local cardTimer
 local cardSession = 0
+local cardShownAt = 0
+local cardDuration = 8000
+local cardAnimatingOut = false
 local browser
 local browserReady = false
 local browserWidth, browserHeight = 1440, 840
@@ -15,10 +18,12 @@ local function hidePlayerCard(expectedSession)
     if expectedSession and expectedSession ~= cardSession then return false end
     cardSession = cardSession + 1
     cardVisible = false
+    cardAnimatingOut = false
     if isTimer(cardTimer) then killTimer(cardTimer) end
     cardTimer = nil
     if isElement(browser) then
         executeBrowserJavascript(browser, "if(typeof window.hidePlayerCard === 'function'){window.hidePlayerCard();}")
+        setBrowserRenderingPaused(browser, true)
     end
     return true
 end
@@ -101,6 +106,10 @@ function showPlayerInfo(data)
     }
 
     cardVisible = true
+    cardAnimatingOut = false
+    cardShownAt = getTickCount()
+    cardDuration = 8000
+    if isElement(browser) then setBrowserRenderingPaused(browser, false) end
     pendingCardData = cardData
     clientIDLog("CARD_DATA_READY", "name="..tostring(cardData.name).." level="..tostring(cardData.level)
         .." skinID="..tostring(cardData.skinID).." avatar="..tostring(avatarID)
@@ -188,7 +197,25 @@ addEventHandler("onClientRender", root, function()
     local sx, sy = guiGetScreenSize()
     local scale = math.min(sx / 1800, sy / 1050, 0.43)
     local w, h = browserWidth * scale, browserHeight * scale
-    dxDrawImage((sx - w) / 2, (sy - h) / 2, w, h, browser, 0, 0, 0, tocolor(255, 255, 255, 255), true)
+    local elapsed = getTickCount() - cardShownAt
+    local openProgress = math.min(1, math.max(0, elapsed / 220))
+    -- Smoothstep easing is calculated once per frame by MTA, not inside CEF.
+    local eased = openProgress * openProgress * (3 - 2 * openProgress)
+    local alpha = math.floor(255 * eased)
+    local yOffset = (1 - eased) * 18 * scale
+    local x, y = (sx - w) / 2, (sy - h) / 2 + yOffset
+    dxDrawImage(x, y, w, h, browser, 0, 0, 0, tocolor(255, 255, 255, alpha), true)
+
+    -- Native MTA timer bar: no CEF animation, layout or per-frame JavaScript.
+    local cardX = x + 30 * scale
+    local cardY = y + 40 * scale
+    local trackX = cardX + 68 * scale
+    local trackY = cardY + 714 * scale
+    local trackW = 1244 * scale
+    local trackH = 12 * scale
+    local remaining = math.max(0, 1 - elapsed / cardDuration)
+    dxDrawRectangle(trackX, trackY, trackW, trackH, tocolor(112, 164, 190, math.floor(42 * eased)), true)
+    dxDrawRectangle(trackX, trackY, trackW * remaining, trackH, tocolor(75, 211, 245, math.floor(235 * eased)), true)
 end)
 
 bindKey("escape", "down", function()

@@ -19,21 +19,32 @@ local function updateBrowserCard()
     executeBrowserJavascript(browser, "window.setPlayerCard && window.setPlayerCard(" .. toJSON(cardData) .. ");")
 end
 
-function showPlayerInfo(playerName, pLevel, pReg, pSex, pID, playerFaction, skinID)
+function showPlayerInfo(data)
     if isTimer(cardTimer) then killTimer(cardTimer) end
+    if type(data) ~= "table" then
+        outputDebugString("[ID] Invalid player-card payload received.", 2)
+        return false
+    end
 
-    local avatarID = tonumber(skinID) or 0
-    local avatarPath = "Files/Avatars/" .. tostring(avatarID) .. ".png"
-    if not fileExists(avatarPath) then avatarID = 0 end
+    local currentSkin = tonumber(data.skin)
+    local savedSkin = tonumber(data.savedSkin)
+    local avatarID = currentSkin
+    if not avatarID or not fileExists("Files/Avatars/" .. tostring(avatarID) .. ".png") then
+        avatarID = savedSkin
+    end
+    if not avatarID or not fileExists("Files/Avatars/" .. tostring(avatarID) .. ".png") then
+        avatarID = "None"
+    end
 
     cardData = {
-        name = tostring(playerName or "Unknown"):gsub("#%x%x%x%x%x%x", ""),
-        level = tostring(pLevel or "?"),
-        registered = tostring(pReg or "?"),
-        gender = tostring(pSex or "Unknown"),
-        id = tostring(pID or "?"),
-        faction = tostring(playerFaction or "Civilian"),
-        skin = avatarID
+        name = tostring(data.name or "Unknown"):gsub("#%x%x%x%x%x%x", ""),
+        level = tostring(data.level or data.levelPlayer or "?"),
+        registered = tostring(data.registered or "?"),
+        gender = tostring(data.gender or "Unknown"),
+        id = tostring(data.id or "?"),
+        faction = tostring(data.faction or "Civilian"),
+        skin = avatarID,
+        skinID = tostring(currentSkin or savedSkin or "?")
     }
 
     cardVisible = true

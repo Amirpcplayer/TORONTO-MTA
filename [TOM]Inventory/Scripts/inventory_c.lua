@@ -423,30 +423,24 @@ end)
 
 -- Inventory controls are handled by the CEF interface.
 
-LastColor = 0
+local lastLegacyAmountColor = nil
 
 addEventHandler("onClientRender",root,function()
-	if attachedGUI then
-		if isCursorShowing() then
-			local x,y = getCursorPosition()
-			if x and y then
-				guiSetPosition(attachedGUI,x*sx-30,y*sy-30,false)
-			end
+	-- Only move the legacy drag image while it is actually being dragged.
+	if attachedGUI and isElement(attachedGUI) and isCursorShowing() then
+		local x,y = getCursorPosition()
+		if x and y then
+			guiSetPosition(attachedGUI,x*sx-30,y*sy-30,false)
 		end
 	end
-	
-	LastColor = LastColor + 1
 
-	if LastColor >= 100 then
-		LastColor = 0
-	end
-	for i=1,21 do
-		if Amounts[i] then
-			if LastColor >= 0 and LastColor <= 50 then
-				guiLabelSetColor(Amounts[i], 255,255,255)  
-			elseif LastColor >= 51 and LastColor <= 100 then
-				guiLabelSetColor(Amounts[i], 255,170,0)  
-			end
+	-- Preserve the legacy label pulse, but update colors only when its phase changes.
+	local colorPhase = math.floor(getTickCount() / 850) % 2
+	if colorPhase ~= lastLegacyAmountColor then
+		lastLegacyAmountColor = colorPhase
+		local r,g,b = 255, colorPhase == 0 and 255 or 170, colorPhase == 0 and 255 or 0
+		for i=1,21 do
+			if Amounts[i] then guiLabelSetColor(Amounts[i],r,g,b) end
 		end
 	end
 end)

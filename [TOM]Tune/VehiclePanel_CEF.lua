@@ -6,6 +6,12 @@ local pendingPanelPayload=false
 local mechanicMode=false
 local currentTargetName=false
 local selectingVehicle=false
+local legacyMode=false
+local legacyTargetName=false
+local legacyVehicleID=false
+local legacySupported={}
+local legacySubmitting=false
+local closeTuneCEF
 guiSetVisible(browserGUI,false)
 local function sendPanel(id,kits,neon,mode,targetName)
  pendingPanelPayload=toJSON({id=id,kits=kits,neon=neon,mechanicMode=mode==true,targetName=targetName}) or "{}"
@@ -13,11 +19,13 @@ local function sendPanel(id,kits,neon,mode,targetName)
  executeBrowserJavascript(browser,"window.setVehicleTunePanel && window.setVehicleTunePanel("..pendingPanelPayload..");")
 end
 addEventHandler("onClientBrowserCreated",browser,function()
+ outputDebugString("[Tune CEF DEBUG] Browser created.",3)
  setBrowserProperty(source,"transparency",true)
  loadBrowserURL(source,"http://mta/local/VehiclePanel/index.html")
 end)
 addEventHandler("onClientBrowserDocumentReady",browser,function()
  browserReady=true
+ outputDebugString("[Tune CEF DEBUG] Browser document ready.",3)
  if panelOpen and pendingPanelPayload then executeBrowserJavascript(browser,"window.setVehicleTunePanel && window.setVehicleTunePanel("..pendingPanelPayload..");") end
 end)
 addEvent("Tune:OpenVehiclePanel",true)
@@ -51,6 +59,7 @@ addEventHandler("Tune:VehiclePanelAction",browser,function(action,value)
 end)
 addEvent("Tune:VehiclePanelClose",true)
 addEventHandler("Tune:VehiclePanelClose",browser,function()
+ if closeTuneCEF then closeTuneCEF() return end
  if not panelOpen then return end
  panelOpen,currentVehicleID=false,false
  mechanicMode=false; currentTargetName=false
@@ -93,13 +102,7 @@ end)
 
 -- Legacy /tune is now routed into this CEF interface. Tune_C.lua (PNG GUI)
 -- is intentionally no longer loaded by meta.xml.
-local legacyMode=false
-local legacyTargetName=false
-local legacyVehicleID=false
-local legacySupported={}
-local legacySubmitting=false
-
-local function closeTuneCEF()
+closeTuneCEF=function()
  if not panelOpen then return end
  panelOpen,currentVehicleID=false,false
  mechanicMode=false; currentTargetName=false
@@ -225,8 +228,8 @@ local function handleLegacySubmit(raw,doTest)
 end
 
 addEvent("Tune:LegacyApply",true)
-addEventHandler("Tune:LegacyApply",browser,function(raw) handleLegacySubmit(raw,false) end)
-addEventHandler("Tune:LegacyTest",browser,function(raw) handleLegacySubmit(raw,true) end)
+addEventHandler("Tune:LegacyApply",browser,function(raw) outputDebugString("[Tune CEF DEBUG] Apply event received from CEF.",3); handleLegacySubmit(raw,false) end)
+addEventHandler("Tune:LegacyTest",browser,function(raw) outputDebugString("[Tune CEF DEBUG] Test event received from CEF.",3); handleLegacySubmit(raw,true) end)
 
 -- Close button fallback: the CEF header close hitbox is handled in Lua as well.
 addEventHandler("onClientClick",root,function(button,state,x,y)
@@ -262,3 +265,5 @@ addEventHandler("Tune:VehiclePanelAction",root,function(action,value)
  end
 end)
 
+
+addEventHandler("onClientBrowserConsole",browser,function(message,sourceFile,line,priority) outputDebugString("[Tune CEF JS] "..tostring(message).." ("..tostring(sourceFile)..":"..tostring(line)..")",priority or 3) end)

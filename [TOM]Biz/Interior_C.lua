@@ -5,6 +5,13 @@ local activeActionLabel='VOROOD'
 local actionPending=false
 local pendingElevatorOpen=nil
 local elevatorVisuals={}
+local disabledFactionElevatorIndexes = {
+ [6]=true,[7]=true,[8]=true,[9]=true,[10]=true,[11]=true,
+ [12]=true,[13]=true,[24]=true,[25]=true,
+ [14]=true,[15]=true,[16]=true,[17]=true,[18]=true,[19]=true,
+ [20]=true,[21]=true,[22]=true,[23]=true,[28]=true,[29]=true,
+ [30]=true,[31]=true,[38]=true,[39]=true,[40]=true
+}
 local bw,bh=560,300
 
 -- Build visual-only elevator icons locally and keep them streamed at all distances.

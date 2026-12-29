@@ -1702,25 +1702,29 @@ end, false, false)
 
 
 addCommandHandler("aduty",function(thePlayer,cmd)
-	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) >= 1 then
-		local rank = tonumber(accSys:GetPlayerData(thePlayer,"pAdmin"))
-		if getElementData(thePlayer,"AdminDuty") then
+	local adminLevel = tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0
+	if adminLevel >= 1 then
+		local rank = adminRanks[adminLevel] and adminRanks[adminLevel][1] or "Admin"
+		if getElementData(thePlayer,"AdminDuty") == true then
 			setElementData(thePlayer,"AdminDuty",nil)
 			setElementData(thePlayer,"invincible",nil)
 			sendPlayerMessage("#ffffff** Admin Duty #ff0000Qeyre Fa'al#ffffff Shod!",thePlayer,255,255,255,true)
-			sendAdminWarn(""..adminRanks[rank][1].." #ffa700"..getPlayerName(thePlayer).."#FFFFFF Halate #ffa700Admin Duty#ffffff ra #FF0000Qeyre Fa'al#FFFFFF Kard!",1)
-			
-			if (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) >= 1 then
-				setElementModel(thePlayer,tonumber(accSys:GetPlayerData(thePlayer,"pFactionSkin")))
-			else
-				setElementModel(thePlayer,tonumber(accSys:GetPlayerData(thePlayer,"pSkin")))
+			sendAdminWarn(""..rank.." #ffa700"..getPlayerName(thePlayer).."#FFFFFF Halate #ffa700Admin Duty#ffffff ra #FF0000Qeyre Fa'al#FFFFFF Kard!",1)
+
+			-- Always restore the player's personal skin; faction skins belong to /duty only.
+			local personalSkin = tonumber(accSys:GetPlayerData(thePlayer,"pSkin"))
+			if personalSkin and IsValidPed(personalSkin) then
+				setElementModel(thePlayer,personalSkin)
 			end
 		else
 			setElementData(thePlayer,"AdminDuty",true)
 			setElementData(thePlayer,"invincible",true)
 			sendPlayerMessage("#ffffff** Admin Duty #00ff00Fa'al#ffffff Shod!",thePlayer,255,255,255,true)
-			sendAdminWarn(""..adminRanks[rank][1].." #ffa700"..getPlayerName(thePlayer).."#FFFFFF Halate #ffa700Admin Duty#ffffff ra #00FF00Fa'al#FFFFFF Kard!",1)
-			setElementModel(thePlayer,217)
+			sendAdminWarn(""..rank.." #ffa700"..getPlayerName(thePlayer).."#FFFFFF Halate #ffa700Admin Duty#ffffff ra #00FF00Fa'al#FFFFFF Kard!",1)
+
+			-- pGender: 1 = male, 2 = female.
+			local gender = tonumber(accSys:GetPlayerData(thePlayer,"pGender")) or 1
+			setElementModel(thePlayer,gender == 2 and 251 or 123)
 		end
 	end
 end,false,false)

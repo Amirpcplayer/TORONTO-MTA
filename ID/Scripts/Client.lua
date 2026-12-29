@@ -28,11 +28,19 @@ function showPlayerInfo(data)
 
     local currentSkin = tonumber(data.skin)
     local savedSkin = tonumber(data.savedSkin)
-    local avatarID = currentSkin
-    if not avatarID or not fileExists("Files/Avatars/" .. tostring(avatarID) .. ".png") then
+
+    -- Model 0 is often a temporary/default CJ model during spawn hand-off.
+    -- Prefer the account's saved skin in that case instead of showing 0.png.
+    local avatarID
+    if currentSkin and currentSkin > 0
+        and fileExists("Files/Avatars/" .. tostring(currentSkin) .. ".png") then
+        avatarID = currentSkin
+    elseif savedSkin and savedSkin > 0
+        and fileExists("Files/Avatars/" .. tostring(savedSkin) .. ".png") then
         avatarID = savedSkin
-    end
-    if not avatarID or not fileExists("Files/Avatars/" .. tostring(avatarID) .. ".png") then
+    elseif currentSkin and fileExists("Files/Avatars/" .. tostring(currentSkin) .. ".png") then
+        avatarID = currentSkin
+    else
         avatarID = "None"
     end
 

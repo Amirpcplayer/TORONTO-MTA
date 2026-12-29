@@ -101,7 +101,11 @@ local function migrateLegacyDrift()
     local exists=dbPoll(existsQ,-1)
     if not exists or not exists[1] then return end
     local q=dbQuery(DB,"SELECT * FROM `"..DB_NAME.."`.`vehicle_drift_kits`")
-    local rows=dbPoll(q,-1) or {}
+    local rows=dbPoll(q,-1)
+    if type(rows)~="table" then
+        outputDebugString("[Tune] Legacy drift migration query failed; keeping old table for safety.",1)
+        return
+    end
     for _,old in ipairs(rows) do
         local id=tonumber(old.vehID)
         if id and id>0 then

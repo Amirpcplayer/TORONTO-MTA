@@ -928,8 +928,8 @@ end
 local function clearTokenInventory(accountID)
 	local assignments = {}
 	for slot = 1, 160 do
-		assignments[#assignments+1] = "`Amount"..slot.."` = IF(`Item"..slot.."` = 71, GREATEST(0, `Amount"..slot.."` - 1), `Amount"..slot.."`)"
-		assignments[#assignments+1] = "`Item"..slot.."` = IF(`Item"..slot.."` = 71 AND `Amount"..slot.."` = 0, 0, `Item"..slot.."`)"
+		assignments[#assignments+1] = "`Amount"..slot.."` = IF(`Item"..slot.."` = 71, 0, `Amount"..slot.."`)"
+		assignments[#assignments+1] = "`Item"..slot.."` = IF(`Item"..slot.."` = 71, 0, `Item"..slot.."`)"
 	end
 	return dbExec(getShopConnection(),
 		"UPDATE inventory SET "..table.concat(assignments,", ").." WHERE InvOwner = ?", accountID)
@@ -1181,6 +1181,12 @@ addEventHandler("requestBuyFromMarket", root, function(_, requestedItemID)
 			return
 		end
 		takePlayerMoney(player, item.price)
+		-- Token haye ghadimi agar dar Inventory baqi mande bashand, hame pak mishavand.
+		if clearTokenInventory(accountID) then
+			inventory:RefreshPlayerInventoryFromDatabase(player)
+		else
+			bizDebug("[TOKEN] Could not clear legacy inventory tokens for account="..tostring(accountID))
+		end
 		sendPlayerMessage("Token Shoma Ba TAG ["..playerTag.."] Dar Ghore Keshi Kazino Sabt Shod.", player)
 		bizDebug("[TOKEN] Entry saved account="..tostring(accountID).." tag="..playerTag.." period="..tostring(purchasePeriod))
 		return

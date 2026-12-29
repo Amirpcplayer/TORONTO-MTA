@@ -218,6 +218,45 @@ addCommandHandler("drift",function(p) toggleKit(p,"drift") end)
 addCommandHandler("shoty",function(p) toggleKit(p,"shoty") end)
 addCommandHandler("sport",function(p) toggleKit(p,"sport") end)
 
+-- Dedicated mechanic CEF color picker: /neonpanel <playerID>
+addCommandHandler("neonpanel",function(mech,_,targetID)
+    targetID=tonumber(targetID)
+    if not mechanic(mech) then outputChatBox("Only mechanics can open the neon tuning panel.",mech,255,70,70); return end
+    if not targetID then outputChatBox("Use: /neonpanel <PlayerID>",mech,255,190,60); return end
+    local target
+    for _,p in ipairs(getElementsByType("player")) do
+        if getElementData(p,"loggedIn")==true and tonumber(getElementData(p,"ID"))==targetID then target=p; break end
+    end
+    if not target or not isPedInVehicle(target) or getPedOccupiedVehicleSeat(target)~=0 then
+        outputChatBox("Target must be driving their personal vehicle.",mech,255,70,70); return
+    end
+    local v=getPedOccupiedVehicle(target)
+    if not validVehicle(v) or not isOwner(target,v) or not nearby(mech,v,6) then
+        outputChatBox("Stand next to the customer's personal vehicle.",mech,255,70,70); return
+    end
+    local kits,neon=getEquipment(v)
+    triggerClientEvent(mech,"Tune:OpenMechanicNeonPanel",resourceRoot,vehicleID(v),getPlayerName(target),kits,neon)
+end)
+addEvent("Tune:MechanicSetNeon",true)
+addEventHandler("Tune:MechanicSetNeon",root,function(id,targetName,hex)
+    local mech=client; id=tonumber(id); hex=tostring(hex or "")
+    if source~=mech or not mechanic(mech) or not id or not hex:match("^#%x%x%x%x%x%x$") then return end
+    local target
+    for _,p in ipairs(getElementsByType("player")) do
+        if getElementData(p,"loggedIn")==true and getPlayerName(p)==tostring(targetName) then target=p; break end
+    end
+    if not target or not isPedInVehicle(target) or getPedOccupiedVehicleSeat(target)~=0 then return end
+    local v=getPedOccupiedVehicle(target)
+    if vehicleID(v)~=id or not validVehicle(v) or not isOwner(target,v) or not nearby(mech,v,6) then return end
+    local r=tonumber(hex:sub(2,3),16); local g=tonumber(hex:sub(4,5),16); local b=tonumber(hex:sub(6,7),16)
+    local kits,neon=getEquipment(v)
+    neon={installed=true,enabled=true,color={r,g,b}}
+    if not saveEquipment(id,kits,neon) then outputChatBox("Could not save neon color.",mech,255,70,70); return end
+    setEquipmentData(v,kits,neon)
+    triggerClientEvent(mech,"Tune:VehiclePanelUpdated",resourceRoot,id,kits,neon)
+    outputChatBox("Neon color installed / replaced successfully.",mech,80,220,130)
+    outputChatBox("Your vehicle neon color was updated by a mechanic.",target,80,220,130)
+end)
 -- Mechanic-selected neon color. /installneon <playerID> <R> <G> <B>
 addCommandHandler("installneon",function(mech,_,targetID,r,g,b)
     targetID,r,g,b=tonumber(targetID),tonumber(r),tonumber(g),tonumber(b)

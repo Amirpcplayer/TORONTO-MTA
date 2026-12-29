@@ -2552,42 +2552,50 @@ smokesyncer = {}
 smokespam = {}
 smokenumber = {}
 function smokePlayer(thePlayer,slot)
-	if not smokespam[thePlayer] then
-		smokespam[thePlayer] = setTimer(function(thePlayer)
-			smokespam[thePlayer] = nil
-		end,2000,1,thePlayer)
-		if not smoking[thePlayer] then
-			if isPlayerHaveThisItem(thePlayer,20) then
-				TakePlayerItem(thePlayer,slot,1)
-				smoking[thePlayer] = createObject(1485,0,0,0)
-				exports["[TOM]Attach"]:attachElementToBone(smoking[thePlayer],thePlayer,11,0.15,0.1,0.15,0,180,30)
-
-				smokesyncer[thePlayer] = setTimer(function(thePlayer)
-					if thePlayer then
-						if smoking[thePlayer] then
-							setElementInterior( smoking[thePlayer], getElementInterior(thePlayer))
-							setElementDimension( smoking[thePlayer], getElementDimension(thePlayer))
-						end
-					end
-				end, 1000, 0,thePlayer)
-
-				smokenumber[thePlayer] = 0
-				
-				setPedAnimation( thePlayer, "SMOKING", "M_smk_in", -1, false, false )
-				
-				sendPlayerMessage("#00FF00[Smoke]:#FFFFFF Shoma Cigar ro Dar Avardid va Shoro Be Keshidan Kardid!",thePlayer)
-				sendPlayerMessage("#00FF00[Smoke]:#FFFFFF Baraye Keshidan:#00ff00 Dokme 'Z'#FFFFFF Baraye Endakhtane Cigar:#00ff00 Dokme 'D'",thePlayer)
-				
-				bindKey(thePlayer,"Z","down",smokecigar)
-				bindKey(thePlayer,"D","down",takeoffcigar)
-				
-			else
-				sendPlayerMessage("#FF0000[Error]:#FFFFFF Shoma Lighter Be Hamrah nadarid!",thePlayer)
-			end
-		else
-			sendPlayerMessage("#FF0000[Error]:#FFFFFF Shoma Darhale Cigar Keshidan Hastid!",thePlayer)
-		end
+	if smokespam[thePlayer] then return end
+	if smoking[thePlayer] then
+		sendPlayerMessage("#FF0000[Error]:#FFFFFF Shoma Darhale Cigar Keshidan Hastid!",thePlayer)
+		return
 	end
+
+	local cigarSlot = tonumber(slot)
+	local cigarItem,cigarAmount = GetPlayerSlotInfo(thePlayer,cigarSlot)
+	local lighterSlot,lighterAmount = getPlayerItemSlotInfo(thePlayer,20)
+
+	-- Both items must be present before either one is consumed.
+	if not cigarSlot or tonumber(cigarItem) ~= 21 or (tonumber(cigarAmount) or 0) < 1
+		or not lighterSlot or tonumber(lighterSlot) < 1 or (tonumber(lighterAmount) or 0) < 1 then
+		sendPlayerMessage("#FF0000[Error]:#FFFFFF Shoma Bayad Cigar Va Lighter Dashte Bashid!",thePlayer)
+		return
+	end
+
+	smokespam[thePlayer] = setTimer(function(player)
+		smokespam[player] = nil
+	end,2000,1,thePlayer)
+
+	-- One smoking session consumes one cigarette and one lighter.
+	TakePlayerItem(thePlayer,cigarSlot,1)
+	TakePlayerItem(thePlayer,tonumber(lighterSlot),1)
+
+	smoking[thePlayer] = createObject(1485,0,0,0)
+	if not smoking[thePlayer] then return end
+	exports["[TOM]Attach"]:attachElementToBone(smoking[thePlayer],thePlayer,11,0.15,0.1,0.15,0,180,30)
+
+	smokesyncer[thePlayer] = setTimer(function(player)
+		if isElement(player) and smoking[player] and isElement(smoking[player]) then
+			setElementInterior(smoking[player],getElementInterior(player))
+			setElementDimension(smoking[player],getElementDimension(player))
+		end
+	end,1000,0,thePlayer)
+
+	smokenumber[thePlayer] = 0
+	setPedAnimation(thePlayer,"SMOKING","M_smk_in",-1,false,false)
+
+	sendPlayerMessage("#00FF00[Smoke]:#FFFFFF Shoma Cigar ro Dar Avardid va Shoro Be Keshidan Kardid!",thePlayer)
+	sendPlayerMessage("#00FF00[Smoke]:#FFFFFF Baraye Keshidan:#00ff00 Dokme 'Z' #FFFFFF Baraye Endakhtane Cigar:#00ff00 Dokme 'D'",thePlayer)
+
+	bindKey(thePlayer,"Z","down",smokecigar)
+	bindKey(thePlayer,"D","down",takeoffcigar)
 end
 
 addEventHandler("onPlayerWasted",getRootElement(),function()

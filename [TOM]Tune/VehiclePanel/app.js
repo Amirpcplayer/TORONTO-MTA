@@ -98,6 +98,16 @@ document.getElementById("legacy-test").addEventListener("click",()=>submitLegacy
 document.getElementById("apply-neon").addEventListener("click",()=>action("mechanicNeon",document.getElementById("neon-color").value));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();closePanel();}});
 window.setVehicleTunePanel=setVehicleTunePanel;
+// Dedicated /tune renderer; never routes through the vehicle-click equipment view.
+window.setAdvancedTunePanel=function(data){
+ if(!data)return;
+ state=data;
+ document.getElementById("legacy-panel").classList.remove("hidden");
+ document.getElementById("equipment-panel").classList.add("hidden");
+ document.getElementById("panel-kicker").textContent="MECHANIC WORKSHOP";
+ document.getElementById("panel-title").textContent="ADVANCED TUNING";
+ renderLegacy(data);
+};
 document.addEventListener("copy",e=>e.preventDefault(),true);
 document.addEventListener("cut",e=>e.preventDefault(),true);
 document.addEventListener("contextmenu",e=>e.preventDefault(),true);

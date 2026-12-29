@@ -17,16 +17,23 @@ const products=[
  {id:75,name:"Benzin · 90L",price:"900,000",currency:"CASH",image:"14.png",tag:"FUEL"},
  {id:76,name:"Camera · 10 shots",price:"100,000",currency:"CASH",image:"Camera.png",tag:"EQUIPMENT"}
 ];
+const pageSize=4;
+let currentPage=0;
+const pageCount=Math.ceil(products.length/pageSize);
+const prevButton=document.getElementById("prevPage");
+const nextButton=document.getElementById("nextPage");
+const pageStatus=document.getElementById("pageStatus");
 window.openShop=()=>requestAnimationFrame(()=>document.getElementById("shop").classList.add("open"));
 window.closeShop=()=>requestAnimationFrame(()=>document.getElementById("shop").classList.remove("open"));
 function notifyMTA(name,...args){if(window.mta&&typeof window.mta.triggerEvent==="function")window.mta.triggerEvent(name,...args);}
 function showToast(message){toast.textContent=message;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),1700);}
 function render(){
  catalog.replaceChildren();
- products.forEach((p,index)=>{
+ const start=currentPage*pageSize;
+ products.slice(start,start+pageSize).forEach((p,index)=>{
   const card=document.createElement("article");card.className="product";
   const head=document.createElement("div");head.className="product-head";
-  const number=document.createElement("span");number.className="product-index";number.textContent=String(index+1).padStart(2,"0");
+  const number=document.createElement("span");number.className="product-index";number.textContent=String(start+index+1).padStart(2,"0");
   const tag=document.createElement("span");tag.className="product-tag";tag.textContent=p.tag;head.append(number,tag);
   const art=document.createElement("div");art.className="product-art";
   const fallback=document.createElement("div");fallback.className="fallback";fallback.textContent=p.name.split(/[ ·-]/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();art.appendChild(fallback);
@@ -37,8 +44,23 @@ function render(){
   const buy=document.createElement("button");buy.className="buy";buy.type="button";buy.textContent="BUY";buy.addEventListener("click",()=>{notifyMTA("shop:buy",p.id);showToast("Purchase request sent");});
   bottom.append(price,buy);card.append(head,art,name,bottom);catalog.appendChild(card);
  });
+ prevButton.disabled=currentPage===0;
+ nextButton.disabled=currentPage===pageCount-1;
+ pageStatus.textContent="PAGE "+(currentPage+1)+" / "+pageCount;
 }
+function changePage(direction){
+ const next=currentPage+direction;
+ if(next<0||next>=pageCount)return;
+ currentPage=next;
+ render();
+}
+prevButton.addEventListener("click",()=>changePage(-1));
+nextButton.addEventListener("click",()=>changePage(1));
 document.getElementById("close").addEventListener("click",()=>notifyMTA("shop:close"));
-document.addEventListener("keydown",e=>{if(e.key==="Escape")notifyMTA("shop:close");});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")notifyMTA("shop:close");
+ if(e.key==="ArrowLeft")changePage(-1);
+ if(e.key==="ArrowRight")changePage(1);
+});
 render();
 notifyMTA("shop:ready");

@@ -35,6 +35,7 @@ body{display:flex;align-items:center;justify-content:center;color:#eef7ff}
     <div class="field"><label>LEVEL</label><span id="level">—</span></div>
     <div class="field"><label>ID</label><span id="id">—</span></div>
     <div class="field wide"><label>FACTION</label><span id="faction">Civilian</span></div>
+    <div class="field"><label>SKIN ID</label><span id="skinID">—</span></div>
     <div class="field"><label>GENDER</label><span id="gender">—</span></div>
     <div class="field"><label>REGISTERED</label><span id="registered">—</span></div>
    </div>
@@ -51,8 +52,9 @@ body{display:flex;align-items:center;justify-content:center;color:#eef7ff}
   $('faction').textContent=d.faction||'Civilian';
   $('gender').textContent=d.gender||'Unknown';
   $('registered').textContent=d.registered||'—';
-  $('portrait').src='Files/Avatars/'+(d.skin||0)+'.png';
-  $('portrait').onerror=function(){this.onerror=null;this.src='Files/Avatars/0.png'};
+  $('skinID').textContent=d.skinID||'—';
+  $('portrait').src='Files/Avatars/'+(d.skin||'None')+'.png';
+  $('portrait').onerror=function(){this.onerror=null;this.src='Files/Avatars/None.png'};
   $('card').classList.add('visible');
  };
  window.hidePlayerCard=function(){$('card').classList.remove('visible')};

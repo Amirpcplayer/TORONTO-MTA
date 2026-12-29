@@ -13,6 +13,24 @@ local function validVehicle(vehicle)
         and tonumber(getVehicleDataID(vehicle)) ~= nil
 end
 local function vehicleID(vehicle) return validVehicle(vehicle) and tonumber(getVehicleDataID(vehicle)) or false end
+-- Kit sales may target any server vehicle (including faction vehicles and bikes),
+-- provided it has a persistent vehicle ID. Keep the stricter validVehicle()
+-- rules for personal-vehicle panels and kit toggles.
+local function validSaleVehicle(vehicle)
+    return isElement(vehicle) and getElementType(vehicle)=="vehicle"
+        and tonumber(getVehicleDataID(vehicle))~=nil
+end
+local function saleVehicleID(vehicle)
+    return validSaleVehicle(vehicle) and tonumber(getVehicleDataID(vehicle)) or false
+end
+local function getSaleEquipment(vehicle)
+    local id=saleVehicleID(vehicle); if not id then return false end
+    local row=getTuneRow(id)
+    if not row then ensureTuneRow(id); row=getTuneRow(id) end
+    if not row then return false end
+    return decode(row.Kits,{drift={installed=false},shoty={installed=false},sport={installed=false},active=false}),
+        decode(row.Neon,{installed=false,enabled=false,color={255,255,255}})
+end
 local function ownerOf(vehicle) return tostring(getVehicleOwner(vehicle) or "") end
 local function isOwner(player, vehicle)
     return isElement(player) and ownerOf(vehicle) ~= "" and ownerOf(vehicle) == getPlayerName(player)
@@ -171,52 +189,100 @@ function refreshVehicleUpGrade(vehicle)
     return result
 end
 
--- /sellkit <drift|shoty|sport> <playerID> <price>, then customer uses /acceptkit.
-addCommandHandler("sellkit",function(seller,_,kit,targetID,price)
-    kit=tostring(kit or ""):lower(); targetID,price=tonumber(targetID),tonumber(price)
-    if not mechanic(seller) then outputChatBox("Only Mechanic faction members can sell kits.",seller,255,70,70); return end
+-- /sell <drift|shoty|sport> <playerID> <price> (alias: /sellkit).
+-- Sales work on every persistent vehicle, including the seller's own vehicle.
+local function sellKitCommand(seller,_,kit,targetID,price)
+    kit=tostring(kit or ""):lower()
+    targetID,price=tonumber(targetID),tonumber(price)
+    if not mechanic(seller) then
+        outputChatBox("Only Mechanic faction members can sell kits.",seller,255,70,70)
+        return
+    end
     if not KIT_NAMES[kit] or not targetID or not price or price<1 or price~=math.floor(price) then
-        outputChatBox("Use: /sellkit <drift|shoty|sport> <PlayerID> <Price>",seller,255,190,60); return
+        outputChatBox("Use: /sell <drift|shoty|sport> <PlayerID> <Price>",seller,255,190,60)
+        return
     end
     local target
     for _,p in ipairs(getElementsByType("player")) do
-        if getElementData(p,"loggedIn")==true and tonumber(getElementData(p,"ID"))==targetID then target=p; break end
+        if getElementData(p,"loggedIn")==true and tonumber(getElementData(p,"ID"))==targetID then
+            target=p
+            break
+        end
     end
-    if not target or target==seller or not isPedInVehicle(target) or getPedOccupiedVehicleSeat(target)~=0 then
-        outputChatBox("Target must be online and driving their own vehicle.",seller,255,70,70); return
+    if not target or not isPedInVehicle(target) or getPedOccupiedVehicleSeat(target)~=0 then
+        outputChatBox("Target must be online and driving the vehicle.",seller,255,70,70)
+        return
     end
     local v=getPedOccupiedVehicle(target)
-    if not validVehicle(v) or not isOwner(target,v) or not nearby(seller,v,6) then
-        outputChatBox("Kit sales are limited to nearby personal vehicles.",seller,255,70,70); return
+    if not validSaleVehicle(v) or not nearby(seller,v,6) then
+        outputChatBox("Stand next to the target vehicle. This vehicle cannot receive persistent tuning data.",seller,255,70,70)
+        return
     end
-    local kits=getEquipment(v)
-    if not kits or (kits[kit] and kits[kit].installed) then outputChatBox("This vehicle already has this kit installed.",seller,255,70,70); return end
-    if pendingSales[target] then outputChatBox("This player already has a pending kit offer.",seller,255,70,70); return end
-    local offer={seller=seller,vehicle=v,kit=kit,price=price}
+    local kits=getSaleEquipment(v)
+    if not kits or (kits[kit] and kits[kit].installed) then
+        outputChatBox("This vehicle already has this kit installed or its data could not be loaded.",seller,255,70,70)
+        return
+    end
+    if pendingSales[target] then
+        outputChatBox("This player already has a pending kit offer.",seller,255,70,70)
+        return
+    end
+    local offer={seller=seller,vehicle=v,vehicleID=saleVehicleID(v),kit=kit,price=price}
     pendingSales[target]=offer
     outputChatBox("Mechanic offered "..kit.." kit for $"..price..". Type /acceptkit within 30 seconds.",target,80,220,130)
     outputChatBox("Kit offer sent.",seller,80,220,130)
-    setTimer(function(p,o) if pendingSales[p]==o then pendingSales[p]=nil; if isElement(p) then outputChatBox("Kit offer expired.",p,255,170,60) end; if isElement(o.seller) then outputChatBox("Kit offer expired.",o.seller,255,170,60) end end end,30000,1,target,offer)
-end)
+    setTimer(function(p,o)
+        if pendingSales[p]==o then
+            pendingSales[p]=nil
+            if isElement(p) then outputChatBox("Kit offer expired.",p,255,170,60) end
+            if isElement(o.seller) then outputChatBox("Kit offer expired.",o.seller,255,170,60) end
+        end
+    end,30000,1,target,offer)
+end
+addCommandHandler("sell",sellKitCommand)
+addCommandHandler("sellkit",sellKitCommand)
+
 addCommandHandler("acceptkit",function(player)
-    local o=pendingSales[player]; if not o then outputChatBox("You have no pending kit offer.",player,255,70,70); return end
+    local o=pendingSales[player]
+    if not o then outputChatBox("You have no pending kit offer.",player,255,70,70); return end
     pendingSales[player]=nil
     local v,seller,kit,price=o.vehicle,o.seller,o.kit,o.price
-    if not isElement(seller) or not mechanic(seller) or not isElement(v) or not isPedInVehicle(player)
-        or getPedOccupiedVehicle(player)~=v or getPedOccupiedVehicleSeat(player)~=0 or not validVehicle(v)
-        or not isOwner(player,v) or not nearby(seller,v,6) then
-        outputChatBox("Kit offer is no longer valid.",player,255,70,70); return
+    if not isElement(seller) or not mechanic(seller) or not validSaleVehicle(v)
+        or saleVehicleID(v)~=o.vehicleID or not isPedInVehicle(player)
+        or getPedOccupiedVehicle(player)~=v or getPedOccupiedVehicleSeat(player)~=0
+        or not nearby(seller,v,6) then
+        outputChatBox("Kit offer is no longer valid.",player,255,70,70)
+        return
     end
-    local kits,neon=getEquipment(v)
-    if not kits or (kits[kit] and kits[kit].installed) then outputChatBox("Kit is already installed.",player,255,70,70); return end
+    local kits,neon=getSaleEquipment(v)
+    if not kits or (kits[kit] and kits[kit].installed) then
+        outputChatBox("Kit is already installed or vehicle data could not be loaded.",player,255,70,70)
+        return
+    end
     if getPlayerMoney(player)<price then outputChatBox("Not enough cash.",player,255,70,70); return end
-    kits[kit]=kits[kit] or {}; kits[kit].installed=true
-    if kit=="drift" then local h=getVehicleHandling(v); kits.drift.base={tractionMultiplier=tonumber(h.tractionMultiplier) or 1,tractionLoss=tonumber(h.tractionLoss) or 1} end
+    kits[kit]=kits[kit] or {}
+    kits[kit].installed=true
+    if kit=="drift" then
+        local h=getVehicleHandling(v)
+        kits.drift.base={tractionMultiplier=tonumber(h.tractionMultiplier) or 1,tractionLoss=tonumber(h.tractionLoss) or 1}
+    end
     if not takePlayerMoney(player,price) then outputChatBox("Payment failed.",player,255,70,70); return end
-    if not saveEquipment(vehicleID(v),kits,neon) then givePlayerMoney(player,price); outputChatBox("Database save failed; your cash was refunded.",player,255,70,70); return end
-    givePlayerMoney(seller,price); setEquipmentData(v,kits,neon); applyActiveKit(v,kits)
+    if not saveEquipment(o.vehicleID,kits,neon) then
+        givePlayerMoney(player,price)
+        outputChatBox("Database save failed; your cash was refunded.",player,255,70,70)
+        return
+    end
+    -- A self-sale charges the mechanic once without transferring the money back to them.
+    if seller~=player then givePlayerMoney(seller,price) end
+    setElementData(v,"Tune:Kits",kits,true)
+    setElementData(v,"Tune:Neon",neon,true)
+    applyActiveKit(v,kits)
     outputChatBox(kit.." kit installed. Manage it from the vehicle panel.",player,80,220,130)
-    outputChatBox("Kit sale completed for $"..price..".",seller,80,220,130)
+    if seller==player then
+        outputChatBox("You installed "..kit.." kit on your own vehicle for $"..price..".",seller,80,220,130)
+    else
+        outputChatBox("Kit sale completed for $"..price..".",seller,80,220,130)
+    end
 end)
 local function toggleKit(player,kit)
     if not isPedInVehicle(player) or getPedOccupiedVehicleSeat(player)~=0 then outputChatBox("You must be driving your personal vehicle.",player,255,70,70); return end

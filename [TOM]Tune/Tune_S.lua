@@ -82,7 +82,7 @@ addCommandHandler("tune",function(player,cmd)
         "INSERT INTO tunes (vehID, Engine) SELECT ?, 0 WHERE NOT EXISTS (SELECT 1 FROM tunes WHERE vehID = ?)",
         vehicleID, vehicleID
     )
-    triggerClientEvent(player, "TuneSystem:OepnTuneningPanel", player, player,
+    triggerClientEvent(player, "Tune:OpenAdvancedCEF", player, player,
         getPlayerName(controller), vehicleID, getVehicleHandling(vehicle),
         tunining_suport[getElementModel(vehicle)], LeftSidePrices, RightSidePrices, RightSideG)
 end)

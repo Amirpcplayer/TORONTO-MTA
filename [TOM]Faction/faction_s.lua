@@ -2542,7 +2542,7 @@ end)
 
 
 
--- Removed obsolete City Hall donation/budget commands (faction 8 no longer exists).
+-- Removed retired faction-specific donation and budget commands.
 
 -- Legacy vehicle-only /cuff and /uncuff handlers removed; [TOM]Cuff owns these commands now.
 

@@ -220,9 +220,18 @@ local function applyActiveKit(vehicle,kits)
         safeSetHandling(vehicle,"tractionLoss",math.max(0.82,baseValue("tractionLoss")*(isModel562 and 0.96 or 0.95)))
         -- Keep the requested model 562 speed and acceleration even when old
         -- saved kit baseHandling values exist from an earlier profile.
-        safeSetHandling(vehicle,"maxVelocity",isModel562 and 300 or baseValue("maxVelocity")*1.35)
-        safeSetHandling(vehicle,"engineAcceleration",isModel562 and 180 or baseValue("engineAcceleration")*1.30)
-        safeSetHandling(vehicle,"engineInertia",math.max(10,baseValue("engineInertia")*0.95))
+        if isModel562 then
+            -- Model 562 uses the responsive lightweight setup while Drift Kit is active.
+            safeSetHandling(vehicle,"mass",1800)
+            safeSetHandling(vehicle,"turnMass",4000)
+            safeSetHandling(vehicle,"maxVelocity",300)
+            safeSetHandling(vehicle,"engineAcceleration",220)
+            safeSetHandling(vehicle,"engineInertia",20)
+        else
+            safeSetHandling(vehicle,"maxVelocity",baseValue("maxVelocity")*1.35)
+            safeSetHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.30)
+            safeSetHandling(vehicle,"engineInertia",math.max(10,baseValue("engineInertia")*0.95))
+        end
         safeSetHandling(vehicle,"steeringLock",math.min(52,baseValue("steeringLock")+8))
         -- Lower and soften the suspension only while Drift is active.
         safeSetHandling(vehicle,"suspensionLowerLimit",baseValue("suspensionLowerLimit")-0.08)
@@ -368,6 +377,9 @@ function refreshVehicleUpGrade(vehicle)
     if getElementModel(vehicle)==562 then
         safeSetHandling(vehicle,"maxVelocity",300)
         safeSetHandling(vehicle,"engineAcceleration",220)
+        safeSetHandling(vehicle,"mass",1800)
+        safeSetHandling(vehicle,"turnMass",4000)
+        safeSetHandling(vehicle,"engineInertia",20)
     end
     if active then
         captureKitBase(vehicle,kits)

@@ -100,6 +100,19 @@
 	<file src="Items/62.png"/>
 	<file src="Items/63.png"/>
 	<file src="Items/64.png"/>
+	<!-- Shop item inventory icons (copy the matching ShopUI image to these filenames). -->
+	<file src="Items/65.png"/>
+	<file src="Items/66.png"/>
+	<file src="Items/67.png"/>
+	<file src="Items/68.png"/>
+	<file src="Items/69.png"/>
+	<file src="Items/70.png"/>
+	<file src="Items/71.png"/>
+	<file src="Items/72.png"/>
+	<file src="Items/73.png"/>
+	<file src="Items/74.png"/>
+	<file src="Items/75.png"/>
+	<file src="Items/76.png"/>
 
 	<file src="itemsound/5.mp3"/>
 	

@@ -152,6 +152,31 @@ function sendAdminWarn(Message,AdminLevel)
 	outputServerLog(removeHex("#Admin-Warn: "..Message..""))
 end
 
+-- All administrative actions require Admin Duty. Public commands and /aduty stay available.
+local adminDutyCommands = {
+f2z=true,kickp=true,setpassword=true,removepassword=true,banp=true,getpos=true,makeadmin=true,cc=true,
+respawn=true,respawnall=true,setvip=true,setwanted=true,setslot=true,notp=true,goto=true,gotof=true,vup=true,gethere=true,
+testperm=true,setnumber=true,setpskin=true,asetfskin=true,sethp=true,killp=true,setpcolor=true,givemoney=true,takemoney=true,
+setmoney=true,getinfo=true,slapp=true,takegun=true,gg=true,ggboro=true,bbmmd=true,reccon=true,xyz=true,o=true,fix=true,
+vgm=true,changepasswordp=true,setpemail=true,giverespect=true,respectall=true,moneyall=true,goldall=true,specp=true,gm=true,
+fzplayer=true,admincam=true,showmeid=true,aglall=true,rglall=true,setfill=true,setlevel=true,fillall=true,givewarn=true,
+banwarns=true,serverupdate=true,gotos=true,a=true,updateveh=true,setskill=true,setmat=true,setmmat=true,setbmat=true,
+givemat=true,setfp=true,getfp=true,jolo=true,freezep=true,gunrv=true,getmeter=true,resetkm=true,gold=true,addwarp=true,
+warp=true,delwarp=true,mutep=true,unmutep=true,checkref=true,lastref=true,spamlogs=true,spamlogsoff=true,setsvslot=true,
+pnews=true,update=true,ann=true,makeveh=true,delveh=true,parkveh=true,colorveh=true,rv=true,setrp=true,setarmor=true,
+cskin=true,asw=true,adv=true,notf=true,respect=true,rec=true,shonod=true,ahelp=true,scan=true,aoffjail=true,ss=true,
+resetnt=true,changepass=true,shonood=true,sex=true,ghorekeshi=true,gunf=true,giveamval=true,lock=true
+}
+addEventHandler("onPlayerCommand",root,function(command)
+ command=string.lower(tostring(command or ""))
+ if adminDutyCommands[command] and getElementData(source,"loggedIn")==true
+ and (tonumber(accSys:GetPlayerData(source,"pAdmin")) or 0)>=1
+ and getElementData(source,"AdminDuty")~=true then
+  cancelEvent()
+  exports["[TOM]Notification"]:addNotification(source,"Shoma Duty Admin Nistid","error")
+ end
+end)
+
 local adminRanks = {
 	[1] = {"Operator"},
     [2] = {"Moderator"},
@@ -1650,9 +1675,7 @@ addCommandHandler("admins", function(thePlayer, cmd)
 
         local status = ""
 
-        if v.adminlevel >= 11 then
-            status = "#FFD700[HIGH ADMIN]"
-        elseif isDuty then
+        if isDuty then
             status = "#00FF00[ON-DUTY]"
         else
             status = "#FF4444[OFF-DUTY]"

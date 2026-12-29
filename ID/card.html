@@ -26,10 +26,11 @@ body{display:flex;align-items:center;justify-content:center;color:#eef8ff}
 .field.wide span{color:#8ceaff;text-shadow:0 0 16px rgba(73,211,255,.22)}
 #autoClose{position:absolute;left:68px;right:68px;bottom:34px;z-index:2}
 #timerTrack{position:relative;height:12px;border-radius:30px;background:rgba(112,164,190,.16);overflow:hidden;box-shadow:inset 0 2px 5px rgba(0,0,0,.62),0 0 12px rgba(41,173,216,.14),0 0 26px rgba(41,173,216,.08)}
-#timerFill{position:relative;height:100%;width:100%;border-radius:inherit;transform:scaleX(1);transform-origin:left center;will-change:transform;transition:transform 8s linear;background:linear-gradient(90deg,#087eae 0%,#20bce9 34%,#73e8ff 72%,#efffff 100%);box-shadow:0 0 10px rgba(58,211,255,.95),0 0 24px rgba(58,211,255,.68),0 0 48px rgba(58,211,255,.28)}
+#timerFill{position:relative;height:100%;width:100%;border-radius:inherit;transform:scaleX(1);transform-origin:left center;will-change:transform;background:linear-gradient(90deg,#087eae 0%,#20bce9 34%,#73e8ff 72%,#efffff 100%);box-shadow:0 0 10px rgba(58,211,255,.95),0 0 24px rgba(58,211,255,.68),0 0 48px rgba(58,211,255,.28)}
 #timerFill:after{content:"";position:absolute;inset:0;width:34%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.62),transparent);opacity:.42;transform:translateX(-130%);animation:timerSheen 3.2s ease-in-out infinite;pointer-events:none}
 #timerTrack:before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.17),transparent 55%)}
 @keyframes timerSheen{0%,15%{transform:translateX(-130%);opacity:0}45%{opacity:.5}85%,100%{transform:translateX(360%);opacity:0}}
+@keyframes timerDrain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -54,20 +55,20 @@ body{display:flex;align-items:center;justify-content:center;color:#eef8ff}
 <script>
 (function(){
  const $=id=>document.getElementById(id);
- let closeFrame=null;
  function callLua(name,...args){if(window.mta&&typeof window.mta.triggerEvent==='function')window.mta.triggerEvent(name,...args);}
- function stopCountdown(){if(closeFrame!==null){cancelAnimationFrame(closeFrame);closeFrame=null;}}
+ function stopCountdown(){
+  const fill=$('timerFill');
+  fill.style.animation='none';
+  fill.style.transform='scaleX(0)';
+ }
  function startCountdown(duration){
-  stopCountdown();
   const ms=Math.max(1000,Number(duration)||8000);
   const fill=$('timerFill');
-  fill.style.transition='none';
+  fill.style.animation='none';
   fill.style.transform='scaleX(1)';
-  closeFrame=requestAnimationFrame(()=>{
-   closeFrame=null;
-   fill.style.transition='transform '+ms+'ms linear';
-   fill.style.transform='scaleX(0)';
-  });
+  // Force one layout so CEF reliably restarts the CSS animation on every /id.
+  void fill.offsetWidth;
+  fill.style.animation='timerDrain '+ms+'ms linear forwards';
  }
  window.setPlayerCard=function(d,duration){
   if(Array.isArray(d)&&d.length===1&&d[0]&&typeof d[0]==='object'&&!Array.isArray(d[0])){d=d[0];callLua('id:browserDebug','normalized one-item wrapper');}
@@ -84,10 +85,8 @@ body{display:flex;align-items:center;justify-content:center;color:#eef8ff}
   callLua('id:cefRendered',7,String(d.skinID||d.skin||'?'));
  };
  window.hidePlayerCard=function(){
-  stopCountdown();
   $('card').classList.remove('visible');
-  $('timerFill').style.transition='none';
-  $('timerFill').style.transform='scaleX(0)';
+  stopCountdown();
  };
  callLua('id:cefReady');
 })();

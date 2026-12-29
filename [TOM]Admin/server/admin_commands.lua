@@ -10,6 +10,17 @@
 
 _commands = {}
 
+-- Commands registered by the standard Admin resource also require Admin Duty.
+addEventHandler("onPlayerCommand", root, function(command)
+    command = string.lower(tostring(command or ""))
+    local adminLevel = tonumber(exports["[TOM]Accounts"]:GetPlayerData(source, "pAdmin")) or 0
+    if _commands[command] and getElementData(source, "loggedIn") == true
+        and adminLevel >= 1 and getElementData(source, "AdminDuty") ~= true then
+        cancelEvent()
+        exports["[TOM]Notification"]:addNotification(source, "Shoma Duty Admin Nistid", "error")
+    end
+end)
+
 function getPlayerWildcard ( string )
 	local player = getPlayerFromName ( string )
 	if ( player ) then return player end

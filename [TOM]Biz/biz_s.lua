@@ -1954,5 +1954,3 @@ addEventHandler("onMarkerHit",BoxMarker1,function(thePlayer)
 end)
 end
 RobBiz()
-
----------------------------------------- Rob Biz ----------------------------------------

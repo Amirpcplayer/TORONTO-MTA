@@ -443,6 +443,11 @@ addEventHandler("RequestDropItem",getRootElement(),function(_,ItemSlot)
 	local thePlayer = client
 	if not isElement(thePlayer) or source ~= thePlayer or getElementData(thePlayer,"loggedIn") ~= true or not Inv[thePlayer] then return end
 	local ItemID,ItemAmount = GetPlayerSlotInfo(thePlayer,ItemSlot)
+	if tonumber(ItemID) == 71 then
+		sendPlayerMessage("#ffcc55[TOKEN]:#ffffff This entry is locked until the hourly draw.",thePlayer)
+		ReLoadInventoryForPlayer(thePlayer)
+		return
+	end
 	if tonumber(ItemID) >= 1 then
 		if tonumber(ItemAmount) >= 1 then
 			if not isPedInVehicle(thePlayer) then
@@ -477,6 +482,11 @@ addEventHandler("RequestDeleteItem",getRootElement(),function(_,ItemSlot)
 	local thePlayer = client
 	if not isElement(thePlayer) or source ~= thePlayer or getElementData(thePlayer,"loggedIn") ~= true or not Inv[thePlayer] then return end
 	local ItemID,ItemAmount = GetPlayerSlotInfo(thePlayer,ItemSlot)
+	if tonumber(ItemID) == 71 then
+		sendPlayerMessage("#ffcc55[TOKEN]:#ffffff This entry is locked until the hourly draw.",thePlayer)
+		ReLoadInventoryForPlayer(thePlayer)
+		return
+	end
 	if tonumber(ItemID) and tonumber(ItemID) > 0 and tonumber(ItemAmount) and tonumber(ItemAmount) > 0 then
 		RemovePlayerItem(thePlayer,ItemSlot)
 	else

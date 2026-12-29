@@ -1827,7 +1827,8 @@ RestoreIdsOnStart()
 addEvent("OnGlobalTimer")
 
 addEventHandler("onResourceStart", getResourceRootElement(), function(rs)
-	exports["[TOM]scoreboard"]:scoreboardAddColumn("ID", root, 20, "ID", 1)
+	-- The Scoreboard resource already registers one lowercase "id" column.
+	-- Do not add a second "ID" column, which can conflict with account-ID data.
 
 	setTimer(function ()
 		triggerEvent("OnGlobalTimer", root)

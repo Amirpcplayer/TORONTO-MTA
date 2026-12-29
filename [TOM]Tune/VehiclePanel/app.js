@@ -67,14 +67,14 @@ function renderLegacy(data){
  const handling=document.getElementById("legacy-handling");handling.replaceChildren();
  for(const combo of (data.options?.combos||[])){
   const row=document.createElement("div");row.className="legacy-row";
-  const label=document.createElement("label");label.textContent=combo.label;
+  const label=document.createElement("label");label.textContent=combo.label+" · Current: "+String(combo.current??"—");
   const select=makeSelect(combo.options.map(o=>({label:o.label,value:o.value,price:o.price})),"Keep current");
   select.addEventListener("change",()=>{legacySelection.right=legacySelection.right.filter(x=>x.key!==combo.key);if(select.value!=="")legacySelection.right.push({key:combo.key,value:select.value});});
   row.append(label,select);handling.append(row);
  }
  for(const edit of (data.options?.edits||[])){
   const row=document.createElement("div");row.className="legacy-row";
-  const label=document.createElement("label");label.textContent=edit.label+" ("+edit.min+" to "+edit.max+")";
+  const label=document.createElement("label");label.textContent=edit.label+" · Current: "+String(edit.current??"—")+" · $"+Number(edit.price||0).toLocaleString()+" ("+edit.min+" to "+edit.max+")";
   const input=document.createElement("input");input.type="number";input.step="any";input.min=String(edit.min);input.max=String(edit.max);input.placeholder="Enter value";
   input.addEventListener("change",()=>{legacySelection.right=legacySelection.right.filter(x=>x.key!==edit.key);if(input.value!=="")legacySelection.right.push({key:edit.key,value:input.value});});
   row.append(label,input);handling.append(row);

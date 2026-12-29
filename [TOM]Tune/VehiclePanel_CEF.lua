@@ -29,10 +29,13 @@ pendingSendPanel=function()
  local renderer=pendingAdvancedPanel and "setAdvancedTunePanel" or "setVehicleTunePanel"
  local script="(function(){var fn=window["..toJSON(renderer).."];if(typeof fn!=='function'){console.error('[Tune CEF] Renderer not ready: "..renderer.."');return false;}try{fn("..pendingPanelPayload..");return true;}catch(e){console.error('[Tune CEF] Render exception: '+String(e&&e.stack||e));return false;}})();"
  local ok=executeBrowserJavascript(browser,script)
- if not ok and pendingSendAttempts<20 then
+ -- executeBrowserJavascript returning true only means the JS string was queued;
+ -- it does NOT mean the renderer function existed or rendered successfully.
+ -- Retry until the JS renderer sends Tune:PanelRendered (which stops this timer).
+ if pendingSendAttempts<20 then
   pendingSendTimer=setTimer(pendingSendPanel,300,1)
- elseif not ok then
-  outputDebugString("[Tune CEF] Could not dispatch panel payload after 20 attempts.",1)
+ else
+  outputDebugString("[Tune CEF] No render acknowledgement after 20 dispatch attempts; last execute result="..tostring(ok),1)
  end
  return ok
 end
@@ -54,8 +57,12 @@ addEventHandler("onClientBrowserCreated",browser,function()
  loadBrowserURL(source,"http://mta/local/VehiclePanel/index.html")
 end)
 addEventHandler("onClientBrowserDocumentReady",browser,function()
- outputDebugString("[Tune CEF DEBUG] Browser document ready; waiting for JavaScript ready handshake.",3)
- executeBrowserJavascript(browser,"window.__tuneNotifyReady && window.__tuneNotifyReady();")
+ outputDebugString("[Tune CEF DEBUG] Browser document ready; enabling dispatch and requesting JS handshake.",3)
+ -- MTA's document-ready callback is authoritative that the page loaded.
+ -- The JS handshake is still requested, but a missed one can no longer deadlock /tune.
+ browserReady=true
+ executeBrowserJavascript(browser,"if(window.__tuneNotifyReady){window.__tuneNotifyReady();}else{console.warn('[Tune CEF] JS ready hook not available yet; Lua dispatch retry will continue.');}")
+ if panelOpen and pendingPanelPayload then queuePendingPanel() end
 end)
 
 addEvent("Tune:CEFReady",true)

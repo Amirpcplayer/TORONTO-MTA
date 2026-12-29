@@ -591,10 +591,9 @@ addCommandHandler("bag", function(player)
     end
     loadPlayer(player, function(target)
         if not validPlayer(target) then return end
-        if not owned[target] or next(owned[target]) == nil then
-            notify:addNotification(target, "Shoma BAG nadarid.", "warning")
-            return
-        end
+        -- Always open the collection, including for new players with no
+        -- purchases yet; the CEF UI displays its empty state.
+        owned[target] = owned[target] or {}
         openShop(target, "bag")
     end)
 end)

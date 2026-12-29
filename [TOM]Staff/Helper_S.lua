@@ -199,6 +199,8 @@ local function toggleHelperDuty(thePlayer)
 	end,3000,1,thePlayer)
 
 	if not helperDuty[thePlayer] then
+		local r,g,b = getPlayerNametagColor(thePlayer)
+		helperDutyOriginalNameColors[thePlayer] = {r or 255,g or 255,b or 255}
 		helperDuty[thePlayer] = true
 		exports["[TOM]Notification"]:addNotification(thePlayer,"Shoma On-Duty Shodi!","info")
 		sendHelperWarn("#FFFFFF"..(helperRanks[helperLevel] or "Helper").." "..HelperThemeHex..""..getPlayerName(thePlayer).."#ffffff #00ff00On-Duty#FFFFFF Shod!")
@@ -213,7 +215,13 @@ local function toggleHelperDuty(thePlayer)
 		exports["[TOM]Notification"]:addNotification(thePlayer,"Shoma Off-Duty Shodi!","info")
 		sendHelperWarn("#FFFFFF"..(helperRanks[helperLevel] or "Helper").." "..HelperThemeHex..""..getPlayerName(thePlayer).."#ffffff #FF0000Off-Duty#FFFFFF Shod!")
 		triggerClientEvent("helper:sendLog",thePlayer,thePlayer,""..(helperRanks[helperLevel] or "Helper").." "..getPlayerName(thePlayer).." Off-Duty Shod!")
-		setPlayerNametagColor(thePlayer,false)
+		local originalColor = helperDutyOriginalNameColors[thePlayer]
+		if originalColor then
+			setPlayerNametagColor(thePlayer,originalColor[1],originalColor[2],originalColor[3])
+			helperDutyOriginalNameColors[thePlayer] = nil
+		else
+			setPlayerNametagColor(thePlayer,255,255,255)
+		end
 
 		-- Restore the personal skin, never the faction duty skin.
 		local personalSkin = tonumber(accSys:GetPlayerData(thePlayer,"pSkin"))
@@ -222,6 +230,9 @@ local function toggleHelperDuty(thePlayer)
 		end
 	end
 end
+
+-- Preserve the normal name color so helper duty can restore it exactly.
+local helperDutyOriginalNameColors = {}
 
 -- Helpers can toggle duty with the same /aduty command as administrators.
 addCommandHandler("aduty",function(thePlayer)

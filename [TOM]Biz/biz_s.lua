@@ -1038,24 +1038,30 @@ local function drawTokenPeriod(periodStart, callback)
 	if callback then callback(true) end
 end
 
+local tokenProcessing = false
 local function processDueTokenPeriods()
-	if not SHOP_DB_READY then return end
+	if not SHOP_DB_READY or tokenProcessing then return end
 	local connection = getShopConnection()
 	if not connection then return end
 	local currentPeriod = getCurrentHourPeriod()
-	dbQuery(function(handle)
+	tokenProcessing = true
+	local query = dbQuery(function(handle)
 		local rows = dbPoll(handle, 0) or {}
 		local index = 1
 		local function nextPeriod()
 			local row = rows[index]
 			index = index + 1
-			if not row then return end
+			if not row then
+				tokenProcessing = false
+				return
+			end
 			drawTokenPeriod(tonumber(row.period_start), nextPeriod)
 		end
 		nextPeriod()
 	end, {}, connection,
 		"SELECT DISTINCT period_start FROM "..TOKEN_TICKET_TABLE.." WHERE period_start < ? ORDER BY period_start ASC",
 		currentPeriod)
+	if not query then tokenProcessing = false end
 end
 
 local tokenDrawTimer
@@ -1070,15 +1076,15 @@ local function scheduleNextTokenDraw()
 	end, math.max(250, delay), 1)
 end
 
-addEventHandler("onResourceStart", resourceRoot, function()
-	math.randomseed(getTickCount() + (getRealTime().timestamp or 0))
+local function initializeShopDatabase()
 	local connection = getShopConnection()
 	if not connection then
-		bizDebug("[TOKEN] Database is unavailable; lottery setup deferred.")
+		bizDebug("[SHOP] Database unavailable; retrying setup in 5 seconds.")
+		setTimer(initializeShopDatabase,5000,1)
 		return
 	end
 	local ok1 = dbExec(connection,
-		"CREATE TABLE IF NOT EXISTS "..TOKEN_TICKET_TABLE.." (ticket_id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, account_id INT NOT NULL, player_name VARCHAR(64) NOT NULL, period_start BIGINT NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_period (period_start), INDEX idx_account (account_id)) ENGINE=InnoDB")
+		"CREATE TABLE IF NOT EXISTS "..TOKEN_TICKET_TABLE.." (ticket_id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, account_id INT NOT NULL, player_name VARCHAR(64) NOT NULL, period_start BIGINT NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_period (period_start), INDEX idx_account (account_id), UNIQUE KEY uniq_account_period (account_id, period_start)) ENGINE=InnoDB")
 	local ok2 = dbExec(connection,
 		"CREATE TABLE IF NOT EXISTS "..TOKEN_DRAW_TABLE.." (period_start BIGINT NOT NULL PRIMARY KEY, winner_account_id INT NOT NULL, winner_name VARCHAR(64) NOT NULL, token_code VARCHAR(16) NOT NULL, prize INT NOT NULL, drawn_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB")
 	SHOP_DB_READY = ok1 and ok2
@@ -1087,8 +1093,14 @@ addEventHandler("onResourceStart", resourceRoot, function()
 		processDueTokenPeriods()
 		scheduleNextTokenDraw()
 	else
-		bizDebug("[SHOP] Failed creating one or more shop tables.")
+		bizDebug("[SHOP] Database table setup failed; retrying in 5 seconds.")
+		setTimer(initializeShopDatabase,5000,1)
 	end
+end
+
+addEventHandler("onResourceStart", resourceRoot, function()
+	math.randomseed(getTickCount() + (getRealTime().timestamp or 0))
+	initializeShopDatabase()
 end)
 
 addEvent("requestBuyFromMarket", true)
@@ -1115,6 +1127,21 @@ addEventHandler("requestBuyFromMarket", root, function(_, requestedItemID)
 	if not accountID then
 		sendPlayerMessage("#ff4040[Market] Account ID could not be verified.", player)
 		return
+	end
+
+	if itemID == 71 then
+		local ticketQuery = dbQuery(getShopConnection(),
+			"SELECT ticket_id FROM "..TOKEN_TICKET_TABLE.." WHERE account_id = ? AND period_start = ? LIMIT 1",
+			accountID, getCurrentHourPeriod())
+		local ticketRows = ticketQuery and dbPoll(ticketQuery, 500) or false
+		if not ticketRows then
+			sendPlayerMessage("#ff4040[Market] Token entry check failed. Please try again.", player)
+			return
+		end
+		if ticketRows[1] then
+			sendPlayerMessage("#ffcc55[TOKEN] You already have an entry for this hour. Buy another after the next draw.", player)
+			return
+		end
 	end
 
 	local balance = item.currency == "gold" and (tonumber(goldSys:getPlayerGold(player)) or 0) or getPlayerMoney(player)

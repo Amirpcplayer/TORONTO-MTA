@@ -33,6 +33,26 @@ helperRanks = {}
 helperRanks[1] = "Beta Helper"
 helperRanks[2] = "Helper"
 helperRanks[3] = "Head Helper"
+-- Helper/supporter actions are available only while the helper is on duty.
+local helperDutyCommands = {hr=true,closehelp=true,hgoto=true,ngoto=true,hback=true,hv=true,dhv=true,hc=true,newplayers=true}
+addEventHandler("onPlayerCommand",root,function(command)
+ command=string.lower(tostring(command or ""))
+ local helperLevel=tonumber(accSys:GetPlayerData(source,"pHelper")) or 0
+ if helperLevel>=1 and helperDutyCommands[command] and not helperDuty[source] then
+  cancelEvent()
+  exports["[TOM]Notification"]:addNotification(source,"Shoma Duty Supporter Nistid","error")
+ elseif command=="makehelper" and getElementData(source,"loggedIn")==true then
+  local adminLevel=tonumber(accSys:GetPlayerData(source,"pAdmin")) or 0
+  if adminLevel>=9 and getElementData(source,"AdminDuty")~=true then
+   cancelEvent()
+   exports["[TOM]Notification"]:addNotification(source,"Shoma Duty Admin Nistid","error")
+  elseif adminLevel<9 and helperLevel>=3 and not helperDuty[source] then
+   cancelEvent()
+   exports["[TOM]Notification"]:addNotification(source,"Shoma Duty Supporter Nistid","error")
+  end
+ end
+end)
+
 
 
 -- Functions
@@ -283,8 +303,8 @@ function GetOnlineLeaders()
 	helpersTable = {}
 	for i,v in ipairs(getElementsByType("player")) do
 		if getElementData(v,"loggedIn") == true then
-		if accSys:GetPlayerData(v,"pHelper") >= 1 and accSys:GetPlayerData(v,"pAdmin") == 0 then
-			table.insert(helpersTable,{player = getPlayerName(v), HelperLevel = accSys:GetPlayerData(v,"pHelper")});
+		if (tonumber(accSys:GetPlayerData(v,"pHelper")) or 0) >= 1 then
+			table.insert(helpersTable,{player = getPlayerName(v), HelperLevel = tonumber(accSys:GetPlayerData(v,"pHelper"))});
 		end
 		end
 	end
@@ -294,12 +314,10 @@ end
 
 
 addCommandHandler("helpers",function(thePlayer,cmd)
-	GetOnlineLeaders()
-	sendPlayerMessage("#00FF00* Helper Haye Online: "..#helpersTable.."",thePlayer,255,255,255,true)
-	for i,v in ipairs(GetOnlineLeaders()) do
-		if i >= 1 then
-			sendPlayerMessage("#cdcdcd"..i.." - #00FF00Name: #FFFFFF"..(v.player).."#00FF00 Rank:#FFFFFF "..helperRanks[v.HelperLevel].."",thePlayer,255,255,255,true)
-		end
+	local onlineHelpers = GetOnlineLeaders()
+	sendPlayerMessage("#00FF00* Helper Haye Online: "..#onlineHelpers.."",thePlayer,255,255,255,true)
+	for i,v in ipairs(onlineHelpers) do
+		sendPlayerMessage("#cdcdcd"..i.." - #00FF00Name: #FFFFFF"..tostring(v.player).."#00FF00 Rank:#FFFFFF "..tostring(helperRanks[tonumber(v.HelperLevel)] or "Unknown"),thePlayer,255,255,255,true)
 	end
 end,false,false)
 

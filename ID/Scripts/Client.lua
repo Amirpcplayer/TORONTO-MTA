@@ -204,7 +204,42 @@ addEventHandler("onClientRender", root, function()
     local x, y = (sx - w) / 2, (sy - h) / 2 + yOffset
     dxDrawImage(x, y, w, h, browser, 0, 0, 0, tocolor(255, 255, 255, alpha), true)
 
-    -- Timer visuals are rendered inside card.html (CEF); Lua owns the 8-second close timer.
+    -- Premium timer: CEF draws only the static frame; Lua draws the animated fill every frame.
+    -- This keeps progress independent from CEF frame rate.
+    local barX = x + (30 + 68 + 2) * scale
+    local barY = y + (40 + 760 - 28 - 14 + 2) * scale
+    local barW = 1240 * scale
+    local barH = 10 * scale
+    local remaining = math.max(0, math.min(1, 1 - elapsed / cardDuration))
+    local fillW = barW * remaining
+    local glowAlpha = math.floor(42 * eased)
+    local function capsule(px, py, pw, ph, color)
+        if pw <= 0 or ph <= 0 then return end
+        local r = math.min(ph / 2, pw / 2)
+        if pw <= ph then
+            dxDrawCircle(px + pw / 2, py + ph / 2, r, color, 0, 360, 24, true)
+        else
+            dxDrawRectangle(px + r, py, pw - 2 * r, ph, color, true)
+            dxDrawCircle(px + r, py + ph / 2, r, color, 0, 360, 24, true)
+            dxDrawCircle(px + pw - r, py + ph / 2, r, color, 0, 360, 24, true)
+        end
+    end
+    -- Soft cyan aura and a dark inset rail.
+    capsule(barX - 2 * scale, barY - 3 * scale, barW + 4 * scale, barH + 6 * scale,
+        tocolor(35, 190, 239, glowAlpha))
+    if fillW > 0 then
+        capsule(barX, barY, fillW, barH, tocolor(5, 105, 157, math.floor(245 * eased)))
+        capsule(barX, barY + 1 * scale, fillW, math.max(1, barH * 0.72),
+            tocolor(17, 174, 218, math.floor(245 * eased)))
+        capsule(barX + scale, barY + scale, math.max(0, fillW - 2 * scale), math.max(1, barH * 0.25),
+            tocolor(180, 246, 255, math.floor(190 * eased)))
+        -- A narrow traveling specular streak adds motion without animating CEF.
+        local shimmerW = math.min(52 * scale, fillW)
+        local shimmerTravel = (getTickCount() % 1450) / 1450
+        local shimmerX = barX + math.max(0, fillW - shimmerW) * shimmerTravel
+        capsule(shimmerX, barY, shimmerW, barH,
+            tocolor(210, 250, 255, math.floor(72 * eased)))
+    end
 end)
 
 bindKey("escape", "down", function()

@@ -27,7 +27,7 @@ pendingSendPanel=function()
  stopPendingSend()
  pendingSendAttempts=pendingSendAttempts+1
  local renderer=pendingAdvancedPanel and "setAdvancedTunePanel" or "setVehicleTunePanel"
- local script="(function(){var fn=window["..toJSON(renderer).."];if(typeof fn!=='function'){console.error('[Tune CEF] Renderer not ready: '.."..toJSON(renderer)..");return false;}try{fn("..pendingPanelPayload..");return true;}catch(e){console.error('[Tune CEF] Render exception: '..String(e&&e.stack||e));return false;}})();"
+ local script="(function(){var fn=window["..toJSON(renderer).."];if(typeof fn!=='function'){console.error('[Tune CEF] Renderer not ready: "..renderer.."');return false;}try{fn("..pendingPanelPayload..");return true;}catch(e){console.error('[Tune CEF] Render exception: '+String(e&&e.stack||e));return false;}})();"
  local ok=executeBrowserJavascript(browser,script)
  if not ok and pendingSendAttempts<20 then
   pendingSendTimer=setTimer(pendingSendPanel,300,1)

@@ -730,22 +730,8 @@ addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,SlotID)
 		TakePlayerItem(thePlayer,SlotID,1)
 	end
 
-	-- SIM cards display the persistent number assigned by the shop.
-	if elementID[source] == 65 or elementID[source] == 66 then
-		local accountID = tonumber(accSys:GetPlayerData(thePlayer,"pID"))
-		local provider = elementID[source] == 65 and "IR-MCI" or "Irancell"
-		local connection = accSys:getMySQLC()
-		local query = accountID and connection and dbQuery(connection,
-			"SELECT phone_number FROM biz_shop_simcards WHERE account_id = ? AND provider = ? ORDER BY id DESC LIMIT 1",
-			accountID, provider)
-		local rows = query and dbPoll(query, 500) or false
-		if rows and rows[1] and rows[1].phone_number then
-			sendPlayerMessage("#79D6A5[SIM]:#ffffff "..provider.." number: #8DB8F5"..tostring(rows[1].phone_number),thePlayer)
-		else
-			sendPlayerMessage("#ff4040[SIM]:#ffffff No registered number was found for this SIM.",thePlayer)
-		end
 	-- Shop consumables and equipment.
-	elseif elementID[source] == 18 or elementID[source] == 67 then
+	if elementID[source] == 18 or elementID[source] == 67 then
 		local itemID = tonumber(elementID[source])
 		local currentHealth = getElementHealth(thePlayer)
 		local increase = itemID == 18 and 30 or 15
@@ -756,15 +742,6 @@ addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,SlotID)
 		setElementHealth(thePlayer, math.min(100, currentHealth + increase))
 		TakePlayerItem(thePlayer,SlotID,1)
 		sendPlayerMessage("#79D6A5[Inventory]:#ffffff "..ItemsTable[itemID][1].." used. +"..tostring(increase).." HP.",thePlayer)
-	elseif elementID[source] == 20 or elementID[source] == 21 then
-		if not isPlayerHaveThisItem(thePlayer,20) or not isPlayerHaveThisItem(thePlayer,21) then
-			sendPlayerMessage("#ff4040[Inventory]:#ffffff You need both a lighter and a cigar to use either item.",thePlayer)
-			return
-		end
-		setPedAnimation(thePlayer,"SMOKING","M_smklean_loop",4000,false,false,false,false)
-		if elementID[source] == 21 then
-			TakePlayerItem(thePlayer,SlotID,1)
-		end
 	elseif elementID[source] == 72 or elementID[source] == 73 or elementID[source] == 74 or elementID[source] == 75 then
 		local vehicle = getPedOccupiedVehicle(thePlayer)
 		if not vehicle or getVehicleOccupant(vehicle,0) ~= thePlayer then
@@ -937,6 +914,13 @@ addEventHandler("RequestUseItem",root,function(_,ItemSlot)
 	}
 	if not usableItems[ItemID] then
 		sendPlayerMessage("#ff0000[Inventory]:#ffffff Baraye In Item Hanuz Amaliyat Use Tarif Nashode Ast.",thePlayer)
+		return
+	end
+
+	if (ItemID == 20 or ItemID == 21)
+		and (not isPlayerHaveThisItem(thePlayer,20) or not isPlayerHaveThisItem(thePlayer,21)) then
+		sendPlayerMessage("#ff4040[Inventory]:#ffffff You need both a lighter and a cigar to use either item.",thePlayer)
+		ReLoadInventoryForPlayer(thePlayer)
 		return
 	end
 
@@ -1336,7 +1320,7 @@ function isFreePhoneNumber(Number)
 	local result, numrows = dbPoll(query, 500)
 	if (result and numrows > 0) then
 		for index, row in pairs(result) do
-			if row["pNumber"] == Number then
+			if tonumber(row["pNumber"]) == tonumber(Number) then
 				return false
 			end
 		end
@@ -2275,6 +2259,26 @@ addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,slot)
 		end
 	end
 	
+	if elementID[source] == 65 or elementID[source] == 66 then
+		local prefix = elementID[source] == 65 and "993" or "933"
+		local provider = elementID[source] == 65 and "IR-MCI" or "Irancell"
+		local assigned = false
+		for attempt = 1, 100 do
+			local phoneNumber = tonumber(prefix..tostring(math.random(1000,9999)))
+			if isFreePhoneNumber(phoneNumber) then
+				if accSys:SetPlayerData(thePlayer,"pNumber",phoneNumber) then
+					TakePlayerItem(thePlayer,slot,1)
+					sendPlayerMessage("#79D6A5[SIM]:#ffffff "..provider.." SIM activated. Your number: #8DB8F5"..FormatPN(phoneNumber),thePlayer)
+					assigned = true
+				end
+				break
+			end
+		end
+		if not assigned then
+			sendPlayerMessage("#ff4040[SIM]:#ffffff Could not assign a free number. Please try again.",thePlayer)
+		end
+	end
+
 	if elementID[source] == 24 then
 		
 		setElementData(thePlayer,"specialBullet",true)
@@ -2295,6 +2299,11 @@ addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,slot)
 		sendPlayerMessage("#00FF00* Shoma Az Fire Bullet Estefade Kardid!",thePlayer)
 	end
 	
+	if elementID[source] == 20 then
+		if isPlayerHaveThisItem(thePlayer,20) and isPlayerHaveThisItem(thePlayer,21) then
+			sendPlayerMessage("#79D6A5[Smoke]:#ffffff Lighter ready. Select your cigar to start smoking.",thePlayer)
+		end
+	end
 	if elementID[source] == 21 then
 		smokePlayer(thePlayer,slot)
 	end

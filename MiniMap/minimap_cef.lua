@@ -177,8 +177,8 @@ addEventHandler("onClientResourceStart", resourceRoot, function()
 end)
 
 addEventHandler("onClientRender", root, function()
-    -- Permanently suppress GTA native radar; the CEF minimap is its replacement.
-    setPlayerHudComponentVisible("radar", false)
+    -- Native radar is disabled once when this resource starts; avoid writing
+    -- the same HUD visibility state on every rendered frame.
     if getElementData(localPlayer, "loggedIn") == true
         and getElementData(localPlayer, "loginPanelActive") ~= true
         and getElementData(localPlayer, "toronto:loadingScreen") ~= true

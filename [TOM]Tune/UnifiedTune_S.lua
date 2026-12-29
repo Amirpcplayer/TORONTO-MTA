@@ -72,13 +72,50 @@ local function setEquipmentData(vehicle,kits,neon)
 end
 -- Preserve every property touched by the kit system, including suspension and
 -- center-of-mass values, so disabling Drift restores the exact pre-kit setup.
-local KIT_HANDLING_KEYS = {
-    "maxVelocity","engineAcceleration","engineInertia","driveType",
-    "tractionMultiplier","tractionLoss","tractionBias","brakeDeceleration",
-    "steeringLock","suspensionLowerLimit","suspensionUpperLimit",
-    "suspensionForceLevel","suspensionDamping","suspensionHighSpeedDamping",
-    "suspensionFrontRearBias","suspensionAntiDiveMultiplier","centerOfMass"
+-- Complete writable handling reference for the unified tune/kit layer.
+-- Read-only/disabled properties from the MTA reference (monetary, headLight,
+-- tailLight, animGroup) and ABS (documented as having no effect) are excluded.
+local HANDLING_SCHEMA = {
+    mass={min=1,max=100000}, turnMass={min=0,max=1000000}, dragCoeff={min=-200,max=200},
+    centerOfMass={kind="vector",min=-10,max=10}, percentSubmerged={min=1,max=99999,integer=true},
+    tractionMultiplier={min=-100000,max=100000}, tractionLoss={min=0,max=100},
+    tractionBias={min=0,max=1}, numberOfGears={min=1,max=5,integer=true},
+    maxVelocity={min=0.1,max=200000}, engineAcceleration={min=0,max=100000},
+    engineInertia={min=-1000,max=1000}, driveType={kind="enum",values={rwd=true,fwd=true,awd=true}},
+    engineType={kind="enum",values={petrol=true,diesel=true,electric=true}},
+    brakeDeceleration={min=0.1,max=100000}, brakeBias={min=0,max=1},
+    steeringLock={min=0,max=360}, suspensionForceLevel={min=0,max=100},
+    suspensionDamping={min=0,max=100}, suspensionHighSpeedDamping={min=0,max=600},
+    suspensionUpperLimit={min=-50,max=50}, suspensionLowerLimit={min=-50,max=50},
+    suspensionFrontRearBias={min=0,max=1}, suspensionAntiDiveMultiplier={min=0,max=30},
+    seatOffsetDistance={min=-20,max=20}, collisionDamageMultiplier={min=0,max=10},
+    modelFlags={kind="flags"}, handlingFlags={kind="flags"}
 }
+local KIT_HANDLING_KEYS = {}
+for key in pairs(HANDLING_SCHEMA) do KIT_HANDLING_KEYS[#KIT_HANDLING_KEYS+1]=key end
+table.sort(KIT_HANDLING_KEYS)
+
+local function safeSetHandling(vehicle,key,value)
+    local rule=HANDLING_SCHEMA[key]
+    if not rule or not isElement(vehicle) then return false end
+    if rule.kind=="enum" then
+        if type(value)~="string" then return false end
+        value=value:lower()
+        if not rule.values[value] then return false end
+    elseif rule.kind=="vector" then
+        if type(value)~="table" then return false end
+        local x,y,z=tonumber(value[1] or value.x),tonumber(value[2] or value.y),tonumber(value[3] or value.z)
+        if not x or not y or not z then return false end
+        value={math.max(rule.min,math.min(rule.max,x)),math.max(rule.min,math.min(rule.max,y)),math.max(rule.min,math.min(rule.max,z))}
+    else
+        value=tonumber(value)
+        if not value then return false end
+        if rule.min then value=math.max(rule.min,value) end
+        if rule.max then value=math.min(rule.max,value) end
+        if rule.integer then value=math.floor(value+0.5) end
+    end
+    return setVehicleHandling(vehicle,key,value)
+end
 local function copyHandlingValue(value)
     if type(value)=="table" then
         return {value[1] or value.x or 0,value[2] or value.y or 0,value[3] or value.z or 0}
@@ -100,9 +137,9 @@ local function restoreKitBase(vehicle,kits)
         local value=base[key]
         -- driveType is a string; centerOfMass is a three-number array.
         if type(value)=="number" or type(value)=="string" then
-            setVehicleHandling(vehicle,key,value)
+            safeSetHandling(vehicle,key,value)
         elseif key=="centerOfMass" and type(value)=="table" then
-            setVehicleHandling(vehicle,key,copyHandlingValue(value))
+            safeSetHandling(vehicle,key,copyHandlingValue(value))
         end
     end
 end
@@ -117,42 +154,42 @@ local function applyActiveKit(vehicle,kits)
         -- Drift setup: rear-wheel drive, slightly front-biased grip, reduced
         -- cornering/longitudinal grip and enough torque + steering angle to hold
         -- a controllable power-slide instead of merely making every tire slippery.
-        setVehicleHandling(vehicle,"driveType","rwd")
+        safeSetHandling(vehicle,"driveType","rwd")
         -- tractionBias above 0.5 shifts grip toward the front axle. Keep it
         -- near 0.55: extreme values make the car unstable and unrealistic.
-        setVehicleHandling(vehicle,"tractionBias",math.max(0.50,math.min(0.60,baseValue("tractionBias")+0.05)))
+        safeSetHandling(vehicle,"tractionBias",math.max(0.50,math.min(0.60,baseValue("tractionBias")+0.05)))
         -- These are separate handling properties: multiplier = cornering grip,
         -- loss = acceleration/braking grip. Reduce both, but retain front control.
-        setVehicleHandling(vehicle,"tractionMultiplier",math.max(0.55,baseValue("tractionMultiplier")*0.78))
-        setVehicleHandling(vehicle,"tractionLoss",math.max(0.55,baseValue("tractionLoss")*0.82))
+        safeSetHandling(vehicle,"tractionMultiplier",math.max(0.55,baseValue("tractionMultiplier")*0.78))
+        safeSetHandling(vehicle,"tractionLoss",math.max(0.55,baseValue("tractionLoss")*0.82))
         -- A drift build must retain enough top speed to link long corners.
         -- Scale from the vehicle's saved original values, never from an already
         -- modified value, so toggling the kit cannot progressively inflate speed.
-        setVehicleHandling(vehicle,"maxVelocity",baseValue("maxVelocity")*1.35)
+        safeSetHandling(vehicle,"maxVelocity",baseValue("maxVelocity")*1.35)
         -- Stronger throttle response gives the rear axle enough torque to sustain
         -- wheelspin; keep engine inertia responsive without making it twitchy.
-        setVehicleHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.55)
-        setVehicleHandling(vehicle,"engineInertia",baseValue("engineInertia")*0.90)
-        setVehicleHandling(vehicle,"steeringLock",math.min(75,baseValue("steeringLock")+18))
+        safeSetHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.55)
+        safeSetHandling(vehicle,"engineInertia",baseValue("engineInertia")*0.90)
+        safeSetHandling(vehicle,"steeringLock",math.min(75,baseValue("steeringLock")+18))
         -- Lower and soften the suspension only while Drift is active.
-        setVehicleHandling(vehicle,"suspensionLowerLimit",baseValue("suspensionLowerLimit")-0.08)
-        setVehicleHandling(vehicle,"suspensionForceLevel",math.max(0.1,baseValue("suspensionForceLevel")*0.88))
-        setVehicleHandling(vehicle,"suspensionDamping",math.max(0.1,baseValue("suspensionDamping")*0.92))
-        setVehicleHandling(vehicle,"suspensionHighSpeedDamping",math.max(0.1,baseValue("suspensionHighSpeedDamping")*0.92))
+        safeSetHandling(vehicle,"suspensionLowerLimit",baseValue("suspensionLowerLimit")-0.08)
+        safeSetHandling(vehicle,"suspensionForceLevel",math.max(0.1,baseValue("suspensionForceLevel")*0.88))
+        safeSetHandling(vehicle,"suspensionDamping",math.max(0.1,baseValue("suspensionDamping")*0.92))
+        safeSetHandling(vehicle,"suspensionHighSpeedDamping",math.max(0.1,baseValue("suspensionHighSpeedDamping")*0.92))
         -- Lower center of mass to reduce roll-over while the car is sideways.
         local com=base.centerOfMass
         if type(com)=="table" then
-            setVehicleHandling(vehicle,"centerOfMass",{com[1] or 0,com[2] or 0,(com[3] or 0)-0.15})
+            safeSetHandling(vehicle,"centerOfMass",{com[1] or 0,com[2] or 0,(com[3] or 0)-0.15})
         end
     elseif active=="shoty" and kits.shoty and kits.shoty.installed then
-        setVehicleHandling(vehicle,"maxVelocity",baseValue("maxVelocity")*1.12)
-        setVehicleHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.20)
-        setVehicleHandling(vehicle,"brakeDeceleration",baseValue("brakeDeceleration")*1.08)
+        safeSetHandling(vehicle,"maxVelocity",baseValue("maxVelocity")*1.12)
+        safeSetHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.20)
+        safeSetHandling(vehicle,"brakeDeceleration",baseValue("brakeDeceleration")*1.08)
     elseif active=="sport" and kits.sport and kits.sport.installed then
-        setVehicleHandling(vehicle,"maxVelocity",baseValue("maxVelocity")*1.10)
-        setVehicleHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.10)
-        setVehicleHandling(vehicle,"tractionMultiplier",baseValue("tractionMultiplier")*1.08)
-        setVehicleHandling(vehicle,"tractionLoss",baseValue("tractionLoss")*1.04)
+        safeSetHandling(vehicle,"maxVelocity",baseValue("maxVelocity")*1.10)
+        safeSetHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.10)
+        safeSetHandling(vehicle,"tractionMultiplier",baseValue("tractionMultiplier")*1.08)
+        safeSetHandling(vehicle,"tractionLoss",baseValue("tractionLoss")*1.04)
     end
     setElementData(vehicle,"DriftKit:Installed",kits.drift and kits.drift.installed==true or false,true)
     setElementData(vehicle,"DriftKit:Enabled",active=="drift",true)

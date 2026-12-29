@@ -17,6 +17,10 @@ local legacySupported={}
 local legacySubmitting=false
 local closeTuneCEF
 guiSetVisible(browserGUI,false)
+local function reportTuneClientStage(stage,details)
+ triggerServerEvent("Tune:ClientRenderReport",localPlayer,currentVehicleID or 0,tostring(stage),tostring(details or ""))
+end
+
 local function stopPendingSend()
  if pendingSendTimer and isTimer(pendingSendTimer) then killTimer(pendingSendTimer) end
  pendingSendTimer=false
@@ -36,6 +40,7 @@ pendingSendPanel=function()
   pendingSendTimer=setTimer(pendingSendPanel,300,1)
  else
   outputDebugString("[Tune CEF] No render acknowledgement after 20 dispatch attempts; last execute result="..tostring(ok),1)
+  reportTuneClientStage("DISPATCH_TIMEOUT","attempts="..tostring(pendingSendAttempts)..";execute="..tostring(ok))
  end
  return ok
 end
@@ -53,11 +58,13 @@ local function sendPanel(id,kits,neon,mode,targetName)
 end
 addEventHandler("onClientBrowserCreated",browser,function()
  outputDebugString("[Tune CEF DEBUG] Browser created.",3)
+ reportTuneClientStage("BROWSER_CREATED","browser element created")
  setBrowserProperty(source,"transparency",true)
  loadBrowserURL(source,"http://mta/local/VehiclePanel/index.html")
 end)
 addEventHandler("onClientBrowserDocumentReady",browser,function()
  outputDebugString("[Tune CEF DEBUG] Browser document ready; enabling dispatch and requesting JS handshake.",3)
+ reportTuneClientStage("DOCUMENT_READY","MTA browser document ready")
  -- MTA's document-ready callback is authoritative that the page loaded.
  -- The JS handshake is still requested, but a missed one can no longer deadlock /tune.
  browserReady=true
@@ -69,6 +76,7 @@ addEvent("Tune:CEFReady",true)
 addEventHandler("Tune:CEFReady",browser,function()
  browserReady=true
  outputDebugString("[Tune CEF] JavaScript bridge and renderers are ready.",3)
+ reportTuneClientStage("JS_BRIDGE_READY","Tune:CEFReady received from browser")
  if panelOpen and pendingPanelPayload then queuePendingPanel() end
 end)
 
@@ -77,6 +85,7 @@ addEventHandler("Tune:PanelRendered",browser,function(mode,stats)
  stopPendingSend()
  local details=type(stats)=="table" and (" left="..tostring(stats.left or 0).." combos="..tostring(stats.combos or 0).." edits="..tostring(stats.edits or 0).." engines="..tostring(stats.engines or 0).." upgrades="..tostring(stats.upgrades or 0)) or ""
  outputDebugString("[Tune CEF] Panel render acknowledged; mode="..tostring(mode)..details,3)
+ reportTuneClientStage("PANEL_RENDERED","mode="..tostring(mode)..details)
  if mode=="legacy" and type(stats)=="table" and (tonumber(stats.combos) or 0)==0 and (tonumber(stats.edits) or 0)==0 and (tonumber(stats.engines) or 0)==0 then
   outputDebugString("[Tune CEF] WARNING: legacy renderer received no handling/engine options.",2)
  end
@@ -85,6 +94,7 @@ end)
 addEvent("Tune:PanelRenderFailed",true)
 addEventHandler("Tune:PanelRenderFailed",browser,function(message)
  outputDebugString("[Tune CEF] JavaScript render failed: "..tostring(message),1)
+ reportTuneClientStage("PANEL_RENDER_FAILED",tostring(message))
 end)
 addEvent("Tune:OpenVehiclePanel",true)
 addEventHandler("Tune:OpenVehiclePanel",resourceRoot,function(id,kits,neon)

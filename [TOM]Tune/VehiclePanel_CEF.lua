@@ -3,6 +3,7 @@ local browserGUI=guiCreateBrowser(0,0,sw,sh,true,true,false)
 local browser=guiGetBrowser(browserGUI)
 local browserReady,panelOpen,currentVehicleID=false,false,false
 local pendingPanelPayload=false
+local pendingAdvancedPanel=false
 local mechanicMode=false
 local currentTargetName=false
 local selectingVehicle=false
@@ -14,9 +15,10 @@ local legacySubmitting=false
 local closeTuneCEF
 guiSetVisible(browserGUI,false)
 local function sendPanel(id,kits,neon,mode,targetName)
+ pendingAdvancedPanel=false
  pendingPanelPayload=toJSON({id=id,kits=kits,neon=neon,mechanicMode=mode==true,targetName=targetName}) or "{}"
  if not browserReady or not isElement(browser) then return end
- executeBrowserJavascript(browser,"window.setVehicleTunePanel && window.setVehicleTunePanel("..pendingPanelPayload..");")
+ executeBrowserJavascript(browser,"window.setAdvancedTunePanel && window.setAdvancedTunePanel("..pendingPanelPayload..");")
 end
 addEventHandler("onClientBrowserCreated",browser,function()
  outputDebugString("[Tune CEF DEBUG] Browser created.",3)
@@ -26,7 +28,10 @@ end)
 addEventHandler("onClientBrowserDocumentReady",browser,function()
  browserReady=true
  outputDebugString("[Tune CEF DEBUG] Browser document ready.",3)
- if panelOpen and pendingPanelPayload then executeBrowserJavascript(browser,"window.setVehicleTunePanel && window.setVehicleTunePanel("..pendingPanelPayload..");") end
+ if panelOpen and pendingPanelPayload then
+  local renderer=pendingAdvancedPanel and "setAdvancedTunePanel" or "setVehicleTunePanel"
+  executeBrowserJavascript(browser,"window."..renderer.." && window."..renderer.."("..pendingPanelPayload..");")
+ end
 end)
 addEvent("Tune:OpenVehiclePanel",true)
 addEventHandler("Tune:OpenVehiclePanel",resourceRoot,function(id,kits,neon)
@@ -106,7 +111,7 @@ closeTuneCEF=function()
  if not panelOpen then return end
  panelOpen,currentVehicleID=false,false
  mechanicMode=false; currentTargetName=false
- legacyMode=false; legacyTargetName=false; legacyVehicleID=false
+ legacyMode=false; pendingAdvancedPanel=false; legacyTargetName=false; legacyVehicleID=false
  legacySubmitting=false
  guiSetVisible(browserGUI,false)
  showCursor(false); showChat(true)
@@ -160,6 +165,7 @@ addEventHandler("Tune:OpenAdvancedCEF",root,function(player,targetName,vehicleID
   return
  end
  legacyMode=true
+ pendingAdvancedPanel=true
  legacySubmitting=false
  legacyTargetName=tostring(targetName or "")
  legacyVehicleID=tonumber(vehicleID)

@@ -73,7 +73,7 @@ end)
 
 addEvent("inventory:cefImageDebug", true)
 addEventHandler("inventory:cefImageDebug", root, function(status, itemID, imageURL)
-    outputDebugString("[TOM]Inventory CEF IMAGE: "..tostring(status).." | item="..tostring(itemID).." | url="..tostring(imageURL), status == "failed" or status == "preview-failed" and 2 or 3)
+    outputDebugString("[TOM]Inventory CEF IMAGE: "..tostring(status).." | item="..tostring(itemID).." | url="..tostring(imageURL), (status == "failed" or status == "preview-failed") and 2 or 3)
 end)
 
 addEvent("inventory:cefRendered", true)

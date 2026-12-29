@@ -2050,7 +2050,6 @@ FactionCars = {
 	{ "NewsReporter",7 },
 	{ "MechanicVeh",9 },
 	{ "FireDepartment",99 }, -- retired faction vehicle
-	{ "Shahrdar",99 }, -- retired faction vehicle
 	{ "TaxiCompanyCar",99 }, -- retired faction vehicle
 }
 
@@ -2543,139 +2542,7 @@ end)
 
 
 
-addCommandHandler("sadaghe",function(thePlayer,cmd,meqdar)
-	if meqdar then
-		local meqdarNum = math.floor(tonumber(meqdar))
-		if meqdarNum >= 5000 then
-			if getPlayerMoney(thePlayer) >= meqdarNum then
-				takePlayerMoney(thePlayer,meqdarNum)
-				local xml = xmlLoadFile("sadaghe.xml")
-				local xmlRoot = xmlFindChild (xml,"sadaghe",0)
-				if (xmlRoot) then
-					for i,v in ipairs (xmlNodeGetChildren(xmlRoot)) do
-						if xmlNodeGetAttribute(v, "Name") == "sadaghe" then
-							local BehCash = xmlNodeGetAttribute(v,"Money")
-							local FinalMission = tonumber(BehCash) + meqdarNum
-							local ForSetMission = tostring(FinalMission)
-							xmlNodeSetAttribute(v,"Money",ForSetMission)
-						end
-					end
-					xmlSaveFile(xml)
-					xmlUnloadFile(xml)
-				end
-				sendPlayerMessage("#00cc00[Sadaghe]:#ffffff Shoma Mablaghe #00cc00$"..convertNumber(meqdarNum).."#FFFFFF Sadaghe Dadid!",thePlayer,255,255,255,true)
-			else
-				sendPlayerMessage("#ff0000[Error]:#ffffff Shoma In Meghdar Pool Hamrahetoon Nadarid!",thePlayer,255,255,255,true)
-			end
-		else
-			sendPlayerMessage("#ff0000[Error]:#FFFFFF Meghdare Sadaghe Bayad +$5,000 Bashad!",thePlayer,255,255,255,true)
-		end
-	else
-		sendPlayerMessage("#CDCDCDSyntax: /sadaghe <Meghdar>",thePlayer,255,255,255,true)
-	end
-end,false,false)
-
-
-function getBehnamMoney(thePlayer)
-	if tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) == 6 then
-		local xml = xmlLoadFile("sadaghe.xml")
-		local xmlRoot = xmlFindChild (xml,"sadaghe",0)
-		if (xmlRoot) then
-			for i,v in ipairs (xmlNodeGetChildren(xmlRoot)) do
-				if xmlNodeGetAttribute(v, "Name") == "sadaghe" then
-					local BehCash = xmlNodeGetAttribute(v,"Money")
-					sendPlayerMessage("#ff0000[Shahrdari]:#ffffff Budget'e Shahrdari $"..BehCash.." Mibashad!",thePlayer,255,255,255,true)
-					
-					xmlSaveFile(xml)
-					xmlUnloadFile(xml)
-					return
-				end
-			end
-			xmlSaveFile(xml)
-			xmlUnloadFile(xml)
-		end
-	end
-end
-addCommandHandler("getsadaghe",getBehnamMoney,false,false)
-
-function GetBudget()
-	local xml = xmlLoadFile("sadaghe.xml")
-	local xmlRoot = xmlFindChild (xml,"sadaghe",0)
-	if (xmlRoot) then
-		for i,v in ipairs (xmlNodeGetChildren(xmlRoot)) do
-			if xmlNodeGetAttribute(v, "Name") == "sadaghe" then
-				local BehCash = xmlNodeGetAttribute(v,"Money")
-				xmlSaveFile(xml)
-				xmlUnloadFile(xml)
-				return BehCash
-			end
-		end
-	end
-	xmlSaveFile(xml)
-	xmlUnloadFile(xml)
-	return false
-end
-
-function GetLoggedInPlayers()
-	ns = 0
-	for index,allpl in ipairs(getElementsByType("player")) do
-		if getElementData(allpl,"loggedIn") == true then
-			ns = ns + 1
-		end
-	end
-	return ns
-end
---[[{ "LSPD",1},
-	{ "PoliceFederal",2},
-	{ "NationalGuard",3},]]
-
-function GiveTaxShahrdar(thePlayer,cmd,meghdar)
-	if tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) == 6 then
-		if meghdar then
-			local TotalBudget = tonumber(GetBudget())
-			local meqdar = math.floor(tonumber(meghdar))
-			if TotalBudget >= 1000 then
-				if TotalBudget >= meqdar then
-					local players = GetLoggedInPlayers()
-					local math2 = math.floor(tonumber(meqdar / players))
-					local xml = xmlLoadFile("sadaghe.xml")
-					local xmlRoot = xmlFindChild (xml,"sadaghe",0)
-					if (xmlRoot) then
-						for i,v in ipairs (xmlNodeGetChildren(xmlRoot)) do
-							if xmlNodeGetAttribute(v, "Name") == "sadaghe" then
-								local BehCash = xmlNodeGetAttribute(v,"Money")
-								local FinalMission = tonumber(BehCash) - meqdar
-								local ForSetMission = tostring(FinalMission)
-								xmlNodeSetAttribute(v,"Money",ForSetMission)
-							end
-						end
-					end
-					xmlSaveFile(xml)
-					xmlUnloadFile(xml)
-					
-					for index,allplayers in ipairs(getElementsByType("player")) do
-						if getElementData(allplayers,"loggedIn") == true then
-							givePlayerMoney(allplayers,math2)
-							sendPlayerMessage("#00ff00Shahrdar #cdcdcd"..getPlayerName(thePlayer).."#00ff00 Be Player Haye Online Nafari #cdcdcd$"..convertNumber(math2).."#00ff00 Komake Mali Kard!",allplayers)
-						end
-					end
-				else
-					sendPlayerMessage("#ff0000[Error]:#FFFFFF In Meghdar Pool Dar Budget'e Shahrdari Nist!",thePlayer)
-				end
-			else
-				sendPlayerMessage("#ff0000[Error]:#FFFFFF Meghdare Budget Bayad Bishtar Az $1,000 Bashe!",thePlayer)
-			end
-		else
-			sendPlayerMessage("#cdcdcdSyntax: /"..cmd.." <Meghdar>",thePlayer)
-		end
-	end
-end
-addCommandHandler("givesadaghe",GiveTaxShahrdar,false,false)
-
-
-
-
-
+-- Removed obsolete City Hall donation/budget commands (faction 8 no longer exists).
 
 -- Legacy vehicle-only /cuff and /uncuff handlers removed; [TOM]Cuff owns these commands now.
 
@@ -3183,7 +3050,6 @@ government[4] = true
 government[5] = true
 government[6] = true
 government[7] = true
-government[8] = true
 government[9] = true
 
 govlimit = false
@@ -3259,11 +3125,7 @@ addCommandHandler("news",function(thePlayer,cmd,...)
 					
 					sendPlayerMessage("#00ff00[Done]:#FFFFFF Shoma In Khabar ra Pakhsh Kardid!",thePlayer,255,255,255,true)
 					for index,allplayers in ipairs(getElementsByType("player")) do
-						if (tonumber(accSys:GetPlayerData(allplayers,"pFaction")) or 0) ==  8 then
-							sendPlayerMessage("#cd5c5c**[KhabarNegar] "..getPlayerName(thePlayer)..":#ffffff "..Text.."#cd5c5c **",allplayers,255,255,255,true)
-						else
-							sendPlayerMessage("#cd5c5c**[KhabarNegar] "..getPlayerName(thePlayer)..":#ffffff "..Text.."#cd5c5c **",allplayers,255,255,255,true)
-						end
+						sendPlayerMessage("#cd5c5c**[KhabarNegar] "..getPlayerName(thePlayer)..":#ffffff "..Text.."#cd5c5c **",allplayers,255,255,255,true)
 					end
 					
 				else

@@ -212,8 +212,8 @@ local function buildLegacyOptions(supported,leftPrices,rightPrices,engineData,ha
 end
 
 addEvent("Tune:OpenAdvancedCEF_V2",true)
-addEventHandler("Tune:OpenAdvancedCEF_V2",root,function(player,targetName,vehicleID,handling,supported,leftPrices,rightPrices,engineData,installedUpgrades,engineLevel)
- outputDebugString("[Tune CEF] Dedicated ADVANCED /tune event received; vehicle="..tostring(vehicleID)..".",3)
+addEventHandler("Tune:OpenAdvancedCEF_V2",resourceRoot,function(player,targetName,vehicleID,handling,supported,leftPrices,rightPrices,engineData,installedUpgrades,engineLevel)
+ outputDebugString("[Tune CEF] Dedicated ADVANCED /tune event received; source=resourceRoot player="..tostring(player).." localPlayer="..tostring(localPlayer).." vehicle="..tostring(vehicleID)..".",3)
  if player~=localPlayer then
   outputDebugString("[Tune CEF] Advanced tune event ignored: player mismatch.",2)
   return

@@ -71,7 +71,7 @@ function drawMap()
 		return
 	end
 	if not toggle then
-		dxDrawImage(0,0,0,0,mapFile,0,0,0,0,false)
+		return
 	else
 		checkMovement()
 		
@@ -458,7 +458,8 @@ end
 
 --Disable Standart Radar
 
-function RadarON()
-toggleControl("radar",false)
-end
-addEventHandler ( "onClientRender", root, RadarON )
+-- Disable the native radar once when this resource starts. Reasserting the
+-- same control state every rendered frame is unnecessary.
+addEventHandler("onClientResourceStart", resourceRoot, function()
+	toggleControl("radar", false)
+end)

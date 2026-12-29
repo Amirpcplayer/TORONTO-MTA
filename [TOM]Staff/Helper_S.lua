@@ -185,6 +185,9 @@ RegisterCommand("makehelper",function(thePlayer,cmd,target,Rank)
 	end
 end,false,false)
 
+-- Preserve the normal name color so helper duty can restore it exactly.
+local helperDutyOriginalNameColors = {}
+
 local function toggleHelperDuty(thePlayer)
 	if not isElement(thePlayer) or getElementType(thePlayer) ~= "player"
 		or getElementData(thePlayer,"loggedIn") ~= true
@@ -230,9 +233,6 @@ local function toggleHelperDuty(thePlayer)
 		end
 	end
 end
-
--- Preserve the normal name color so helper duty can restore it exactly.
-local helperDutyOriginalNameColors = {}
 
 -- Helpers can toggle duty with the same /aduty command as administrators.
 addCommandHandler("aduty",function(thePlayer)

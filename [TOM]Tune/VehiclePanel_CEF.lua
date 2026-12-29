@@ -13,7 +13,9 @@ local selectingVehicle=false
 local legacyMode=false
 local legacyTargetName=false
 local legacyVehicleID=false
-local legacySupported={}\nlocal legacyConfig={}\nlocal legacyKitState={}
+local legacySupported={}
+local legacyConfig={}
+local legacyKitState={}
 local legacySubmitting=false
 local closeTuneCEF
 guiSetVisible(browserGUI,false)
@@ -253,7 +255,7 @@ addEventHandler("Tune:OpenAdvancedCEF_V2",root,function(player,targetName,vehicl
  legacyKitState=type(kitState)=="table" and kitState or {}
  for _,id in ipairs(supported) do legacySupported[tonumber(id)]=true end
  local options=buildLegacyOptions(supported,leftPrices,rightPrices,engineData,handling,installedUpgrades)
- local payload={mode="legacy",id=legacyVehicleID,targetName=legacyTargetName,handling=handling,options=options,installedUpgrades=installedUpgrades or {},engineLevel=tonumber(engineLevel) or 0}
+ local payload={mode="legacy",id=legacyVehicleID,targetName=legacyTargetName,handling=handling,options=options,installedUpgrades=installedUpgrades or {},engineLevel=tonumber(engineLevel) or 0,kits=legacyKitState}
  local encoded=toJSON(payload)
  outputDebugString("[Tune CEF RX] args player="..tostring(player==localPlayer).." target="..tostring(targetName).." vehicle="..tostring(vehicleID).." handling="..tostring(type(handling)).." supported="..tostring(type(supported)=="table" and #supported or -1).." leftPrices="..tostring(type(leftPrices)).." rightPrices="..tostring(type(rightPrices)).." engineData="..tostring(type(engineData)).." comboCfg="..tostring(type(engineData)=="table" and type(engineData.ComboBox)=="table" and #engineData.ComboBox or -1).." editCfg="..tostring(type(engineData)=="table" and type(engineData.EditBox)=="table" and (function() local n=0 for _ in pairs(engineData.EditBox or {}) do n=n+1 end return n end)() or -1).." engineCfg="..tostring(type(engineData)=="table" and type(engineData.Engines)=="table" and #engineData.Engines or -1),3)
  outputDebugString("[Tune CEF DEBUG] Payload built: id="..tostring(payload.id).." target="..tostring(payload.targetName).." json="..tostring(type(encoded)=="string" and #encoded or -1).." supported="..tostring(#supported).." leftGroups="..tostring(#options.left).." combos="..tostring(#options.combos).." edits="..tostring(#options.edits).." engines="..tostring(#options.engines).." installed="..tostring(type(installedUpgrades)=="table" and #installedUpgrades or 0),3)

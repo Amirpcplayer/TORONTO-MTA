@@ -89,28 +89,42 @@ function buildBusiness(id, x, y, z, interior,dim, intx, inty, intz, money, locke
 	BizElements[id]["OutsideMarker"] = createMarker(x,y,z,"cylinder",1.00,0,0,0,0)
 	BizElements[id]["OutsidePickup"] = createPickup(x,y,z, 3, 1274, 0)
 
-	BizElements[id]["InsideMarker"] = createMarker(intx,inty,intz,"cylinder",1.00,0,0,0,0)
-	BizElements[id]["InsidePickup"] = createPickup(intx,inty,intz, 3, 1318, 0)
+	-- Remove the non-functional duplicate FBI interior exit at this exact location.
+	local suppressFBIExit = tonumber(interior) == 10 and tonumber(dim) == 0
+		and getDistanceBetweenPoints2D(tonumber(intx) or 0, tonumber(inty) or 0, 246.2224, 107.4025) <= 1.5
+	if not suppressFBIExit then
+		BizElements[id]["InsideMarker"] = createMarker(intx,inty,intz,"cylinder",1.00,0,0,0,0)
+		BizElements[id]["InsidePickup"] = createPickup(intx,inty,intz, 3, 1318, 0)
+	end
 
 	-- علامت‌گذاری اجزای ورودی بیز برای ثابت نگه‌داشتن آن‌ها در سمت کلاینت
-	for _, entranceElement in ipairs({
+	local entranceElements = {
 		BizElements[id]["OutsideMarker"],
-		BizElements[id]["OutsidePickup"],
-		BizElements[id]["InsideMarker"],
-		BizElements[id]["InsidePickup"]
-	}) do
+		BizElements[id]["OutsidePickup"]
+	}
+	if isElement(BizElements[id]["InsideMarker"]) then
+		table.insert(entranceElements, BizElements[id]["InsideMarker"])
+	end
+	if isElement(BizElements[id]["InsidePickup"]) then
+		table.insert(entranceElements, BizElements[id]["InsidePickup"])
+	end
+	for _, entranceElement in ipairs(entranceElements) do
 		if isElement(entranceElement) then
 			setElementData(entranceElement, "Biz:Entrance", true)
 			setElementData(entranceElement, "Biz:ID", tonumber(id))
 		end
 	end
-	setElementInterior(BizElements[id]["InsideMarker"],interior)
-	setElementInterior(BizElements[id]["InsidePickup"],interior)
-	setElementDimension(BizElements[id]["InsideMarker"],dim)
-	setElementDimension(BizElements[id]["InsidePickup"],dim)
+	if isElement(BizElements[id]["InsideMarker"]) then
+		setElementInterior(BizElements[id]["InsideMarker"],interior)
+		setElementDimension(BizElements[id]["InsideMarker"],dim)
+		BizID[BizElements[id]["InsideMarker"]] = id
+	end
+	if isElement(BizElements[id]["InsidePickup"]) then
+		setElementInterior(BizElements[id]["InsidePickup"],interior)
+		setElementDimension(BizElements[id]["InsidePickup"],dim)
+	end
 
 	BizID[BizElements[id]["OutsideMarker"]] = id
-	BizID[BizElements[id]["InsideMarker"]] = id
 	
 	
 	addEventHandler("onMarkerHit",BizElements[id]["OutsideMarker"],function(thePlayer)
@@ -147,6 +161,7 @@ function buildBusiness(id, x, y, z, interior,dim, intx, inty, intz, money, locke
 		end
 	end)
 	
+	if isElement(BizElements[id]["InsideMarker"]) then
 	addEventHandler("onMarkerHit",BizElements[id]["InsideMarker"],function(thePlayer)
 		if isElement(thePlayer) then
 			if getElementType(thePlayer) == "player" then
@@ -178,6 +193,8 @@ function buildBusiness(id, x, y, z, interior,dim, intx, inty, intz, money, locke
 			end
 		end
 	end)
+
+	end
 	triggerClientEvent("streamBusinessDisplay",getRootElement(),id,Business[id])
 end
 

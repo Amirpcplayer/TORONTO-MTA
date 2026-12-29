@@ -23,15 +23,18 @@ const pageCount=Math.ceil(products.length/pageSize);
 const prevButton=document.getElementById("prevPage");
 const nextButton=document.getElementById("nextPage");
 const pageStatus=document.getElementById("pageStatus");
-window.openShop=()=>requestAnimationFrame(()=>document.getElementById("shop").classList.add("open"));
-window.closeShop=()=>requestAnimationFrame(()=>document.getElementById("shop").classList.remove("open"));
+const shopShell=document.getElementById("shop");
+let pageChanging=false;
+window.openShop=()=>requestAnimationFrame(()=>shopShell.classList.add("open"));
+window.closeShop=()=>shopShell.classList.remove("open");
 function notifyMTA(name,...args){if(window.mta&&typeof window.mta.triggerEvent==="function")window.mta.triggerEvent(name,...args);}
 function showToast(message){toast.textContent=message;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),1700);}
-function render(){
+function render(animate=true){
  catalog.replaceChildren();
  const start=currentPage*pageSize;
  products.slice(start,start+pageSize).forEach((p,index)=>{
-  const row=document.createElement("article");row.className="product";
+  const row=document.createElement("article");row.className="product"+(animate?" product-enter":"");
+  row.style.setProperty("--row-index",index);
   const art=document.createElement("div");art.className="product-art";
   const fallback=document.createElement("div");fallback.className="fallback";fallback.textContent=p.name.split(/[ ·-]/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();art.appendChild(fallback);
   const img=document.createElement("img");img.src="items/"+p.image;img.alt=p.name;img.onerror=()=>img.remove();img.onload=()=>fallback.remove();art.appendChild(img);
@@ -49,9 +52,23 @@ function render(){
 }
 function changePage(direction){
  const next=currentPage+direction;
- if(next<0||next>=pageCount)return;
- currentPage=next;
- render();
+ if(pageChanging||next<0||next>=pageCount)return;
+ pageChanging=true;
+ const rows=[...catalog.children];
+ rows.forEach((row,index)=>{
+  row.style.setProperty("--row-index",index);
+  row.classList.add("product-exit");
+ });
+ const finish=()=>{
+  currentPage=next;
+  render(true);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   pageChanging=false;
+   catalog.classList.remove("page-busy");
+  }));
+ };
+ catalog.classList.add("page-busy");
+ window.setTimeout(finish,190);
 }
 prevButton.addEventListener("click",()=>changePage(-1));
 nextButton.addEventListener("click",()=>changePage(1));
@@ -61,5 +78,5 @@ document.addEventListener("keydown",e=>{
  if(e.key==="ArrowLeft")changePage(-1);
  if(e.key==="ArrowRight")changePage(1);
 });
-render();
+render(false);
 notifyMTA("shop:ready");

@@ -199,10 +199,11 @@ local function buildLegacyOptions(supported,leftPrices,rightPrices,engineData,ha
   table.insert(combos,item)
  end
  local edits={}
- for _,cfg in ipairs(type(config.EditBox)=="table" and config.EditBox or {}) do
+ for _,cfg in pairs(type(config.EditBox)=="table" and config.EditBox or {}) do
   local key=cfg[9]
   table.insert(edits,{label=tostring(cfg[1] or key or "Handling"),key=key,min=tonumber(cfg[10]),max=tonumber(cfg[11]),price=tonumber(cfg[7]) or 0,current=key and handling and handling[key]})
  end
+ table.sort(edits,function(a,b) return tostring(a.label)<tostring(b.label) end)
  local engines={}
  for i,e in ipairs(type(config.Engines)=="table" and config.Engines or {}) do
   table.insert(engines,{id=i,label=tostring(e[1] or ("Engine "..i)),price=tonumber(e[2]) or 0})

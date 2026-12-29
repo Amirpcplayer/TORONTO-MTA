@@ -5,12 +5,14 @@ function action(type,value){mta("Tune:VehiclePanelAction",type,value);}
 function setVehicleTunePanel(data){if(!data)return;state=data;render();
  const tools=document.getElementById("mechanic-tools");
  tools.classList.toggle("visible",!!data.mechanicMode);
+ document.querySelector("#neon-state").parentElement.parentElement.classList.toggle("hidden",!!data.mechanicMode);
  document.getElementById("target-name").textContent=data.targetName||"CUSTOMER VEHICLE";
  const color=Array.isArray(data.neon?.color)?data.neon.color:[255,255,255];
  document.getElementById("neon-color").value="#"+color.map(v=>Number(v).toString(16).padStart(2,"0")).join("");
 }
 function render(){
  const root=document.getElementById("kits");root.replaceChildren();
+ root.parentElement.classList.toggle("hidden",!!state.mechanicMode);
  const labels={drift:["DRIFT","Controlled slide handling"],shoty:["SHOTY","Quick response setup"],sport:["SPORT","Balanced street performance"]};
  for(const key of ["drift","shoty","sport"]){
   const item=state.kits?.[key]||{},installed=!!item.installed,active=state.kits?.active===key;
@@ -29,7 +31,7 @@ function render(){
  document.getElementById("neon-name").textContent=n.installed?"CUSTOM NEON COLOR":"Neon unavailable";
  document.getElementById("neon-desc").textContent=n.installed?"RGB "+color.join(" / "):"Ask a mechanic to install neon or change its color.";
  document.getElementById("swatch").style.background="rgb("+color.join(",")+")";
- const toggle=document.getElementById("neon-toggle");toggle.disabled=!n.installed;toggle.textContent=n.enabled?"TURN OFF":"TURN ON";
+ const toggle=document.getElementById("neon-toggle");toggle.disabled=!n.installed;toggle.hidden=!!state.mechanicMode;toggle.textContent=n.enabled?"TURN OFF":"TURN ON";
  toggle.onclick=()=>action("neon",!n.enabled);
 }
 document.getElementById("apply-neon").addEventListener("click",()=>action("mechanicNeon",document.getElementById("neon-color").value));

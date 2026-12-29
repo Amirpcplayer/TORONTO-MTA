@@ -551,93 +551,117 @@ addEventHandler("hideHousePage",getLocalPlayer(),function(thePlayer,SoundState)
 	end
 end)
 
-local MarketFont = guiCreateFont("assets/Rage.ttf", 14)
-local MarketFont2 = guiCreateFont("IRANSans.ttf", 17)
+-- Modern CEF market shop (the server remains authoritative for all purchases).
+local shopBrowser, shopBrowserReady, shopVisible = nil, false, false
+local shopWidth, shopHeight = 1100, 720
 
-marketBG = guiCreateStaticImage(0.22, 0.20, 0.56, 0.60, "assets/MarketBG.png", true)
+local function closeMarketShop()
+	shopVisible = false
+	if isElement(shopBrowser) then focusBrowser(nil) end
+	showCursor(false)
+end
 
-buymarket = guiCreateStaticImage(0.04, 0.79, 0.33, 0.15, "assets/MarketBuy.png", true, marketBG)
-closemarket = guiCreateStaticImage(0.63, 0.79, 0.33, 0.15, "assets/MarketClose.png", true, marketBG)
-cigar = guiCreateStaticImage(0.06, 0.18, 0.24, 0.30, "assets/Cigarette.png", true, marketBG)
-lighter = guiCreateStaticImage(0.70, 0.18, 0.24, 0.30, "assets/Lighter.png", true, marketBG)
-simcard = guiCreateStaticImage(0.38, 0.18, 0.24, 0.30, "assets/Simcard.png", true, marketBG)
+local function openMarketShop()
+	shopVisible = true
+	showCursor(true)
+	if isElement(shopBrowser) then
+		focusBrowser(shopBrowser)
+	end
+end
 
-GheymatCigar = guiCreateLabel(0.15, 0.47, 0.82, 0.17, "$5000", true, marketBG)
-guiSetFont(GheymatCigar, MarketFont2)
+addEvent("shop:ready", true)
+addEventHandler("shop:ready", root, function()
+	shopBrowserReady = true
+	bizClientDebug("Shop CEF handshake received.")
+	if shopVisible and isElement(shopBrowser) then focusBrowser(shopBrowser) end
+end)
 
-GheymatLighter = guiCreateLabel(0.47, 0.47, 0.82, 0.17, "$2000", true, marketBG)
-guiSetFont(GheymatLighter, MarketFont2)
+addEvent("shop:close", true)
+addEventHandler("shop:close", root, closeMarketShop)
 
-GheymatSimcard = guiCreateLabel(0.8, 0.47, 0.82, 0.17, "$1000", true, marketBG)
-guiSetFont(GheymatSimcard, MarketFont2)
+addEvent("shop:buy", true)
+addEventHandler("shop:buy", root, function(itemID)
+	if not shopVisible then return end
+	itemID = tonumber(itemID)
+	if not itemID then return end
+	triggerServerEvent("requestBuyFromMarket", localPlayer, localPlayer, itemID)
+end)
 
-guiSetProperty(marketBG,"Visible","False")
-
-addEvent("iwantmarket",true)
-addEventHandler("iwantmarket",getLocalPlayer(),function(thePlayer,action)
+addEvent("iwantmarket", true)
+addEventHandler("iwantmarket", localPlayer, function(thePlayer, action)
+	if thePlayer ~= localPlayer then return end
 	if action == "show" then
-		guiSetProperty(marketBG,"Visible","True")
-		showCursor(true)
+		openMarketShop()
 	elseif action == "hide" then
-		guiSetProperty(marketBG,"Visible","False")
-		showCursor(false)
-	end
-end)
-selected = 0
-
-addEventHandler("onClientGUIClick",getRootElement(),function()
-	if source == closemarket then
-		guiSetProperty(marketBG,"Visible","False")
-		showCursor(false)
-	elseif source == buymarket then
-		if selected >= 1 then
-			guiStaticImageLoadImage(lighter,"assets/Lighter.png")
-			guiStaticImageLoadImage(simcard,"assets/Simcard.png")
-			guiStaticImageLoadImage(cigar,"assets/Cigarette.png")
-			triggerServerEvent("requestBuyFromMarket",getLocalPlayer(),getLocalPlayer(),selected)
-			selected = 0
-		else
-			exports["[TOM]Notification"]:addNotification("Shoma Hich Itemi Ra Entekhab Nakardid!","warning")
-		end
-	elseif source == cigar then
-		if selected == 1 then
-			guiStaticImageLoadImage(lighter,"assets/Lighter.png")
-			guiStaticImageLoadImage(simcard,"assets/Simcard.png")
-			guiStaticImageLoadImage(cigar,"assets/Cigarette.png")
-			selected = 0
-			return
-		end
-		guiStaticImageLoadImage(lighter,"assets/Lighter.png")
-		guiStaticImageLoadImage(simcard,"assets/Simcard.png")
-		guiStaticImageLoadImage(cigar,"assets/CigaretteA.png")
-		selected = 1
-	elseif source == lighter then
-		if selected == 2 then
-			guiStaticImageLoadImage(lighter,"assets/Lighter.png")
-			guiStaticImageLoadImage(simcard,"assets/Simcard.png")
-			guiStaticImageLoadImage(cigar,"assets/Cigarette.png")
-			selected = 0
-			return
-		end
-		guiStaticImageLoadImage(lighter,"assets/LighterA.png")
-		guiStaticImageLoadImage(simcard,"assets/Simcard.png")
-		guiStaticImageLoadImage(cigar,"assets/Cigarette.png")
-		selected = 2
-	elseif source == simcard then
-		if selected == 3 then
-			guiStaticImageLoadImage(lighter,"assets/Lighter.png")
-			guiStaticImageLoadImage(simcard,"assets/Simcard.png")
-			guiStaticImageLoadImage(cigar,"assets/Cigarette.png")
-			selected = 0
-			return
-		end
-		guiStaticImageLoadImage(lighter,"assets/Lighter.png")
-		guiStaticImageLoadImage(simcard,"assets/SimcardA.png")
-		guiStaticImageLoadImage(cigar,"assets/Cigarette.png")
-		selected = 3
+		closeMarketShop()
 	end
 end)
 
+addEventHandler("onClientResourceStart", resourceRoot, function()
+	shopBrowser = createBrowser(shopWidth, shopHeight, true, true)
+	if not isElement(shopBrowser) then
+		bizClientDebug("Shop CEF browser creation failed.")
+		return
+	end
+	addEventHandler("onClientBrowserCreated", shopBrowser, function()
+		bizClientDebug("Shop CEF browser created.")
+		loadBrowserURL(source, "http://mta/local/ShopUI/index.html")
+	end)
+	addEventHandler("onClientBrowserDocumentReady", shopBrowser, function()
+		shopBrowserReady = true
+		bizClientDebug("Shop CEF document ready.")
+		if shopVisible then focusBrowser(shopBrowser) end
+	end)
+	addEventHandler("onClientBrowserFailed", shopBrowser, function(url)
+		bizClientDebug("Shop CEF failed to load: "..tostring(url))
+	end)
+end)
+
+local function getShopBrowserRect()
+	local sx, sy = guiGetScreenSize()
+	local scale = math.min(1, (sx - 40) / shopWidth, (sy - 40) / shopHeight)
+	scale = math.max(0.45, scale)
+	local w, h = shopWidth * scale, shopHeight * scale
+	return (sx - w) / 2, (sy - h) / 2, w, h, scale
+end
+
+addEventHandler("onClientRender", root, function()
+	if not shopVisible or not shopBrowserReady or not isElement(shopBrowser) then return end
+	local x, y, w, h = getShopBrowserRect()
+	dxDrawImage(x, y, w, h, shopBrowser, 0, 0, 0, tocolor(255,255,255,255), true)
+end)
+
+addEventHandler("onClientCursorMove", root, function(_, _, absoluteX, absoluteY)
+	if not shopVisible or not isElement(shopBrowser) then return end
+	local x, y, w, h, scale = getShopBrowserRect()
+	if absoluteX >= x and absoluteX <= x + w and absoluteY >= y and absoluteY <= y + h then
+		injectBrowserMouseMove(shopBrowser, (absoluteX - x) / scale, (absoluteY - y) / scale)
+	else
+		injectBrowserMouseMove(shopBrowser, -1, -1)
+	end
+end)
+
+addEventHandler("onClientClick", root, function(button, state, absoluteX, absoluteY)
+	if not shopVisible or not isElement(shopBrowser) then return end
+	if button ~= "left" then return end
+	local x, y, w, h, scale = getShopBrowserRect()
+	if absoluteX < x or absoluteX > x + w or absoluteY < y or absoluteY > y + h then return end
+	injectBrowserMouseMove(shopBrowser, (absoluteX - x) / scale, (absoluteY - y) / scale)
+	if state == "down" then
+		injectBrowserMouseDown(shopBrowser, "left")
+	elseif state == "up" then
+		injectBrowserMouseUp(shopBrowser, "left")
+	end
+	cancelEvent()
+end)
+
+addEventHandler("onClientKey", root, function(key, press)
+	if not shopVisible or not press then return end
+	if key == "escape" then
+		cancelEvent()
+		closeMarketShop()
+	end
+end)
 
 WeaponBG = guiCreateStaticImage(0.34, 0.22, 0.31, 0.55, "assets/Weapon/BG.png", true)
 

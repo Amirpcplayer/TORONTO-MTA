@@ -110,8 +110,14 @@ addEventHandler("bizElevator:cancel",root,function()
  end
 end)
 addEventHandler("onClientRender",root,function()
- if visible and ready and isElement(browser) then
-  dxDrawImage((sw-bw)/2,(sh-bh)/2,bw,bh,browser,0,0,0,tocolor(255,255,255,255),true)
+ if ready and isElement(browser) then
+  if visible then
+   dxDrawImage((sw-bw)/2,(sh-bh)/2,bw,bh,browser,0,0,0,tocolor(255,255,255,255),true)
+  else
+   -- Keep CEF's texture actively rendered while hidden, so opening the
+   -- elevator panel does not wait for its first visible frame.
+   dxDrawImage(-bw-2,-bh-2,bw,bh,browser,0,0,0,tocolor(255,255,255,255),true)
+  end
  end
 end)
 addEventHandler("onClientCursorMove",root,function(_,_,ax,ay)

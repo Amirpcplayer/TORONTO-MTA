@@ -383,7 +383,12 @@ end
 
 local function loadPlayer(player, onLoaded)
     if not validPlayer(player) then return false end
-    if loadingPlayer[player] then return false end
+    -- Coalesce simultaneous shop /bag requests into one database load.
+    if loadingPlayer[player] then
+        if type(onLoaded) == "function" then table.insert(loadingPlayer[player], onLoaded) end
+        outputDebugString("[MaketShop] queued open request while player data is loading: "..getPlayerName(player), 3)
+        return true
+    end
 
     local connection = db()
     if not connection then
@@ -391,8 +396,10 @@ local function loadPlayer(player, onLoaded)
         return false
     end
 
-    loadingPlayer[player] = true
-    local query = dbQuery(function(queryHandle, target, callback)
+    loadingPlayer[player] = {}
+    if type(onLoaded) == "function" then table.insert(loadingPlayer[player], onLoaded) end
+    local query = dbQuery(function(queryHandle, target)
+        local callbacks = loadingPlayer[target] or {}
         loadingPlayer[target] = nil
         if not isElement(target) or not validPlayer(target) then return end
 
@@ -400,7 +407,7 @@ local function loadPlayer(player, onLoaded)
         if result == false then
             chat(target, "Jadval player_makets peyda nashod ya query khata dad. SQL 004 ra Import konid.", 255, 90, 90)
             outputDebugString("[MaketShop] Async player_makets query failed for "..getPlayerName(target), 1)
-            result = {}
+            return
         end
 
         owned[target] = {}
@@ -417,8 +424,13 @@ local function loadPlayer(player, onLoaded)
             if owned[target][key] then applyItem(target, key) end
         end
         triggerClientEvent(target, "maket:owned", resourceRoot, owned[target])
-        if type(callback) == "function" then callback(target) end
-    end, {player, onLoaded}, connection,
+        for _, callback in ipairs(callbacks) do
+            if type(callback) == "function" then
+                local ok, err = pcall(callback, target)
+                if not ok then outputDebugString("[MaketShop] open callback failed: "..tostring(err), 1) end
+            end
+        end
+    end, {player}, connection,
         "SELECT item_key, enabled FROM player_makets WHERE player_id = ?", playerID(player))
 
     if not query then

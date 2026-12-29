@@ -77,7 +77,10 @@ function render(animate=false){
   const name=document.createElement("h3");name.textContent=p.name;
   const tag=document.createElement("span");tag.className="product-tag";tag.textContent=p.description;
   description.append(name,tag);
-  const price=document.createElement("div");price.className="price";price.textContent=p.price;const currency=document.createElement("small");currency.textContent=p.currency;price.appendChild(currency);
+  const price=document.createElement("div");price.className="price";
+  const amount=document.createElement("span");amount.className="price-amount";amount.textContent=p.price;
+  const currency=document.createElement("span");currency.className="currency-icon "+(p.currency==="GOLD"?"gold":"cash");currency.setAttribute("aria-label",p.currency);currency.textContent=p.currency==="GOLD"?"◆":"$";
+  price.append(amount,currency);
   const buy=document.createElement("button");buy.className="buy";buy.type="button";buy.textContent="BUY";buy.addEventListener("click",()=>{notifyMTA("shop:buy",p.id);showToast("Purchase request sent");});
   row.append(art,description,price,buy);catalog.appendChild(row);
  });

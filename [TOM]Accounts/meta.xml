@@ -4,17 +4,10 @@
 	<script src="accounts_c.lua" type="client" cache="false"/>
 	
 	<file src="html/login.html" cache="false" />
-	<file src="html/css/login.css" cache="false" />
-	<file src="html/css/alert.css"  cache="false"/>
-	<file src="html/images/bg.jpg" />
-	<file src="html/images/Logo.png" />
 	<file src="html/images/cj_1.png" />
 	<file src="html/images/cj_2.png" />
 	<file src="html/images/fa-eye.png" />
 	<file src="html/images/fa-eye-slash.png" />
-	<file src="html/images/close.png" />
-	<file src="html/images/error.png" />
-	<file src="html/js/supersized-init.js" />
 	<file src="assets/welcome.png" />
 	
 	<file src="sounds/click.wav" />

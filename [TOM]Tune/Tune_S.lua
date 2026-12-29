@@ -84,7 +84,7 @@ addCommandHandler("tune",function(player,cmd)
     )
     triggerClientEvent(player, "TuneSystem:OepnTuneningPanel", player, player,
         getPlayerName(controller), vehicleID, getVehicleHandling(vehicle),
-        tunining_suport[getElementModel(vehicle)])
+        tunining_suport[getElementModel(vehicle)], LeftSidePrices, RightSidePrices, RightSideG)
 end)
 
 function refreshVehicleUpGrade(theVehcile)

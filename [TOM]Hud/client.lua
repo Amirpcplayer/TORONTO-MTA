@@ -146,17 +146,11 @@ addEventHandler("onClientRender", root, function()
     local isAuthenticated = getElementData(localPlayer, "loggedIn") == true
         and getElementData(localPlayer, "loginPanelActive") ~= true
 
-    -- Re-assert native HUD suppression after login and after any other client
-    -- resource changes component visibility. This prevents GTA HUD layers
-    -- appearing underneath the custom CEF HUD.
-    if isAuthenticated and not truthy(getElementData(localPlayer, "disAll")) then
-        for _, component in ipairs(nativeComponents) do
-            setPlayerHudComponentVisible(component, false)
-        end
-        hudEnabled = true
-    end
-
-    if isAuthenticated and getElementData(localPlayer, "toronto:loadingScreen") ~= true and not fullMapVisible and browserReady and isElement(hudBrowser) then
+    -- Native HUD components are hidden once when the CEF HUD receives its
+    -- first authenticated payload. Do not repeat 13 visibility calls every
+    -- rendered frame; the browser texture itself still needs per-frame drawing.
+    if isAuthenticated and getElementData(localPlayer, "toronto:loadingScreen") ~= true
+        and not fullMapVisible and browserReady and isElement(hudBrowser) then
         dxDrawImage(0, 0, sx, sy, hudBrowser, 0, 0, 0, tocolor(255, 255, 255, 255), true)
     end
 end)

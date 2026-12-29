@@ -8,7 +8,9 @@ function toggleCustomTiles ( )
 	disabled = not enabled
 	    if ( enabled ) then
 		    handleTileLoading ( )
-		        timer = setTimer ( handleTileLoading, 1, 0 )
+		        -- Texture discovery does not need to run every millisecond. 250 ms keeps
+			-- streamed radar tiles responsive while avoiding a constant full scan.
+			timer = setTimer ( handleTileLoading, 250, 0 )
 	    else
 		    if isTimer ( timer ) then killTimer ( timer ) end
 		        for name, data in pairs ( tiles ) do

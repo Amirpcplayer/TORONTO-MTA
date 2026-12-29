@@ -1,6 +1,8 @@
 const slotsRoot=document.getElementById("slots");
 const actions=document.getElementById("actions");
 const primary=document.getElementById("primary");
+const dropAction=document.getElementById("drop");
+const deleteAction=document.getElementById("delete");
 const panel=document.getElementById("inventory");
 let inventory=[];
 let selected=0;
@@ -44,6 +46,8 @@ function setSelectedDetails(slot){
   if(status)status.textContent="Item "+data.id+" selected.";
   primary.textContent=isSellable(data.id)?"SELL":"USE";
   primary.hidden=!canUseItem(data.id)&&!isSellable(data.id);
+  dropAction.hidden=data.id===71;
+  deleteAction.hidden=data.id===71;
   actions.classList.remove("hidden");
  }else{
   if(preview)preview.textContent="—";
@@ -53,6 +57,8 @@ function setSelectedDetails(slot){
   if(status)status.textContent="Select an item to view its actions.";
   actions.classList.add("hidden");
   primary.hidden=false;
+  dropAction.hidden=false;
+  deleteAction.hidden=false;
  }
 }
 function selectSlot(slot){

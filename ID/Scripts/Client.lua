@@ -23,7 +23,6 @@ local function hidePlayerCard(expectedSession)
     cardTimer = nil
     if isElement(browser) then
         executeBrowserJavascript(browser, "if(typeof window.hidePlayerCard === 'function'){window.hidePlayerCard();}")
-        setBrowserRenderingPaused(browser, true)
     end
     return true
 end
@@ -109,7 +108,6 @@ function showPlayerInfo(data)
     cardAnimatingOut = false
     cardShownAt = getTickCount()
     cardDuration = 8000
-    if isElement(browser) then setBrowserRenderingPaused(browser, false) end
     pendingCardData = cardData
     clientIDLog("CARD_DATA_READY", "name="..tostring(cardData.name).." level="..tostring(cardData.level)
         .." skinID="..tostring(cardData.skinID).." avatar="..tostring(avatarID)
@@ -146,7 +144,6 @@ addEventHandler("onClientResourceStart", resourceRoot, function()
     end)
     addEventHandler("onClientBrowserDocumentReady", browser, function()
         browserReady = true
-        setBrowserRenderingPaused(browser, true)
         clientIDLog("BROWSER_DOCUMENT_READY", "card.html loaded successfully; paused while hidden", 3)
         reportIDDiagnostic("BROWSER_DOCUMENT_READY", "card.html loaded")
         updateBrowserCard(1)

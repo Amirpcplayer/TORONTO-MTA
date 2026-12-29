@@ -853,13 +853,13 @@ local SHOP_CATALOG = {
 	[18] = {name="Ab Madani", price=25000, currency="cash", image="6.png"},
 	[67] = {name="Cake", price=15000, currency="cash", image="7.png"},
 	[68] = {name="Kerm", price=100000, currency="cash", image="8.png"},
-	[69] = {name="Golden Fishing Rod", price=25000, currency="gold", image="9.png"},
-	[70] = {name="Iron Fishing Rod", price=1000000, currency="cash", image="10.png"},
+	[69] = {name="Choob Mahigiri - Golden", price=25000, currency="gold", image="9.png"},
+	[70] = {name="Choob Mahigiri - Ahani", price=1000000, currency="cash", image="10.png"},
 	[71] = {name="Token", price=300000, currency="cash", image="12.png"},
-	[72] = {name="Gasoline - 10L", price=100000, currency="cash", image="14.png"},
-	[73] = {name="Gasoline - 30L", price=300000, currency="cash", image="14.png"},
-	[74] = {name="Gasoline - 60L", price=600000, currency="cash", image="14.png"},
-	[75] = {name="Gasoline - 90L", price=900000, currency="cash", image="14.png"},
+	[72] = {name="Benzin - 10L", price=100000, currency="cash", image="14.png"},
+	[73] = {name="Benzin - 30L", price=300000, currency="cash", image="14.png"},
+	[74] = {name="Benzin - 60L", price=600000, currency="cash", image="14.png"},
+	[75] = {name="Benzin - 90L", price=900000, currency="cash", image="14.png"},
 	[76] = {name="Camera - 10 shots", price=100000, currency="cash", image="Camera.png"}
 }
 

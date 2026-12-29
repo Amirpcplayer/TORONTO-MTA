@@ -556,6 +556,32 @@ end)
 local shopBrowser, shopBrowserReady = nil, false
 local shopVisible, shopRenderVisible = false, false
 local shopLoadAttempts = 0
+local shopHudComponents = {"ammo","armour","breath","clock","health","money","radar","vehicle_name","weapon","radio","wanted","area_name","crosshair"}
+local shopPreviousHud = nil
+local shopPreviousChatVisible = nil
+
+local function setShopGameHudHidden(hidden)
+ if hidden then
+  if not shopPreviousHud then
+   shopPreviousHud = {}
+   for _,component in ipairs(shopHudComponents) do
+    shopPreviousHud[component] = isPlayerHudComponentVisible(component)
+   end
+   shopPreviousChatVisible = isChatVisible()
+  end
+  showChat(false)
+  for _,component in ipairs(shopHudComponents) do setPlayerHudComponentVisible(component,false) end
+ else
+  if shopPreviousHud then
+   for component,wasVisible in pairs(shopPreviousHud) do setPlayerHudComponentVisible(component,wasVisible) end
+   shopPreviousHud = nil
+  end
+  if shopPreviousChatVisible ~= nil then
+   showChat(shopPreviousChatVisible)
+   shopPreviousChatVisible = nil
+  end
+ end
+end
 local shopWidth, shopHeight = 1100, 720
 local shopAnimProgress, shopAnimFrom, shopAnimTarget = 0, 0, 0
 local shopAnimStarted, shopAnimDuration = 0, 220
@@ -571,6 +597,7 @@ end
 
 local function closeMarketShop()
 	shopVisible = false
+	setShopGameHudHidden(false)
 	if isElement(shopBrowser) then
 		executeBrowserJavascript(shopBrowser, "if(window.closeShop)window.closeShop();")
 	end
@@ -580,6 +607,7 @@ end
 local function openMarketShop()
 	shopVisible = true
 	shopRenderVisible = true
+	setShopGameHudHidden(true)
 	showCursor(true)
 	if isElement(shopBrowser) then
 		focusBrowser(shopBrowser)

@@ -6,8 +6,8 @@ header{height:42px;display:flex;align-items:center;justify-content:space-between
 #close{width:34px;height:34px;border:1px solid rgba(255,255,255,.12);border-radius:9px;background:rgba(255,255,255,.06);color:#fff;font-size:23px;cursor:pointer}
 #slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;min-height:100px}
 .slot{position:relative;aspect-ratio:1/1;min-width:0;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .12s,background .12s,transform .12s}
-.slot:not(.empty):hover{border-color:rgba(99,170,255,.65);background:rgba(70,130,210,.13)}
-.slot.selected{border-color:#64aaff;background:rgba(64,135,220,.2);box-shadow:inset 0 0 0 1px rgba(100,170,255,.18)}
+.slot:not(.empty):hover{border-color:rgba(167,139,250,.65);background:rgba(139,92,246,.13)}
+.slot.selected{border-color:#a78bfa;background:rgba(139,92,246,.2);box-shadow:inset 0 0 0 1px rgba(167,139,250,.18)}
 .slot img{width:68%;height:68%;object-fit:contain}
 .item-fallback{font-size:26px;font-weight:900;color:#fff;text-shadow:0 2px 6px #000}
 .amount{position:absolute;right:7px;bottom:5px;font-size:12px;font-weight:800;color:#fff;text-shadow:0 2px 4px #000}
@@ -16,7 +16,7 @@ header{height:42px;display:flex;align-items:center;justify-content:space-between
 #actions.hidden{display:none}
 #actions button{min-width:112px;padding:12px 18px;border:1px solid rgba(255,255,255,.13);border-radius:9px;background:rgba(255,255,255,.07);color:#fff;font-size:12px;font-weight:800;letter-spacing:1.4px;cursor:pointer;transition:.12s}
 #actions button:hover{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.35)}
-#actions #primary{background:linear-gradient(135deg,#2379dc,#1656a8);border-color:#3c8be8}
+#actions #primary{background:linear-gradient(135deg,#7952d6,#55349d);border-color:#8b68e8}
 #actions #primary:hover{filter:brightness(1.15)}
 #actions #delete:hover{background:rgba(210,54,64,.2);border-color:rgba(255,90,100,.5)}
 @media(max-width:600px){#inventory{width:94vw;padding:14px}#slots{gap:6px}.slot{border-radius:8px}#actions button{min-width:0;flex:1;padding:11px 6px}}
@@ -30,7 +30,7 @@ header{height:42px;display:flex;align-items:center;justify-content:space-between
 .slot { -webkit-user-select: none; user-select: none; }
 .slot img { -webkit-user-drag: none; pointer-events: none; }
 .slot.dragging { opacity:.35; }
-.slot.drag-target { border-color:rgba(99,170,255,.95); background:rgba(70,130,210,.28); }
+.slot.drag-target { border-color:rgba(167,139,250,.95); background:rgba(139,92,246,.28); }
 
 
 /* Smooth panel entrance/exit and polished interaction motion. */
@@ -47,7 +47,7 @@ header{height:42px;display:flex;align-items:center;justify-content:space-between
 }
 .slot.selected { animation: none !important; }
 .slot.dragging { opacity:.35; }
-.slot.drag-target { border-color:rgba(99,170,255,.95); background:rgba(70,130,210,.28); }
+.slot.drag-target { border-color:rgba(167,139,250,.95); background:rgba(139,92,246,.28); }
 .drag-ghost { position:fixed; z-index:99999; width:76px; height:76px; margin:-38px 0 0 -38px; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:0; transition:opacity 60ms linear; }
 .drag-ghost.drag-ghost-visible { opacity:1; }
 .drag-ghost-icon { width:68px; height:68px; object-fit:contain; }

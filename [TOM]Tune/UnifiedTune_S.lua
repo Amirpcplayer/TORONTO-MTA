@@ -125,20 +125,21 @@ local MODEL_HANDLING_PROFILES = {
         mass=1800,
         turnMass=3000,
         dragCoeff=1.5,
-        centerOfMass={0,-0.2,-0.5},
-        -- More grip and a smaller steering angle make the car easier to catch
-        -- and prevent sudden snap-oversteer during normal steering input.
-        tractionMultiplier=0.84,
-        tractionLoss=0.90,
+        centerOfMass={0,-0.2,-0.35},
+        -- Higher tire grip, a less extreme center of mass and a smaller steering angle
+        -- reduce sudden rear breakaway and make steering more progressive.
+        tractionMultiplier=0.96,
+        tractionLoss=0.65,
         numberOfGears=4,
         maxVelocity=300,
-        engineAcceleration=170,
+        engineAcceleration=155,
         -- Less extreme inertia than the original drift sample for smoother response.
         engineInertia=-60,
         driveType="rwd",
-        steeringLock=60,
-        -- Lower brake deceleration gives a less aggressive, more progressive brake.
-        brakeDeceleration=4.5,
+        steeringLock=52,
+        -- Very low brake deceleration makes the brake shed speed gradually without
+        -- bringing the car to a hard stop.
+        brakeDeceleration=2.0,
         brakeBias=0.50,
         suspensionForceLevel=0.8,
         suspensionDamping=0.8,

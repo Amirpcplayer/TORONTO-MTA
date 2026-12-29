@@ -89,9 +89,12 @@ function buildBusiness(id, x, y, z, interior,dim, intx, inty, intz, money, locke
 	BizElements[id]["OutsideMarker"] = createMarker(x,y,z,"cylinder",1.00,0,0,0,0)
 	BizElements[id]["OutsidePickup"] = createPickup(x,y,z, 3, 1274, 0)
 
-	-- Remove the non-functional duplicate FBI interior exit at this exact location.
-	local suppressFBIExit = tonumber(interior) == 10 and tonumber(dim) == 0
-		and getDistanceBetweenPoints2D(tonumber(intx) or 0, tonumber(inty) or 0, 246.2224, 107.4025) <= 1.5
+	-- Suppress only the unwanted duplicate business exit at the FBI interior position.
+	-- Do not depend on the business exterior's interior/dimension fields: they may differ
+	-- from the destination marker's actual interior metadata.
+	local suppressFBIExit = getDistanceBetweenPoints2D(
+		tonumber(intx) or 0, tonumber(inty) or 0, 246.2224, 107.4025
+	) <= 1.5 and math.abs((tonumber(intz) or 0) - 1003.2188) <= 1.5
 	if not suppressFBIExit then
 		BizElements[id]["InsideMarker"] = createMarker(intx,inty,intz,"cylinder",1.00,0,0,0,0)
 		BizElements[id]["InsidePickup"] = createPickup(intx,inty,intz, 3, 1318, 0)

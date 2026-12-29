@@ -3195,7 +3195,7 @@ end)
 addEventHandler("onResourceStart",root,function()
 	for i,allpl in pairs(getElementsByType("player")) do
 		setTimer(function()
-			setPlayerNametagText(allpl,""..getPlayerName(allpl).."("..getElementData(allpl,"ID")..")")
+			setPlayerNametagText(allpl, getPlayerName(allpl) .. " [" .. tostring(getElementData(allpl,"sessionID") or "?") .. "]")
 		end,500,1)
 	end
 end)

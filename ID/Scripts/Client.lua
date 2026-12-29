@@ -87,6 +87,7 @@ function showPlayerInfo(data)
         level = tostring(data.level or data.levelPlayer or "?"),
         registered = tostring(data.registered or "?"),
         gender = tostring(data.gender or "Unknown"),
+        reff = tostring(data.reff or data.referral or "?"),
         id = tostring(data.id or "?"),
         faction = tostring(data.faction or "Civilian"),
         skin = avatarID,

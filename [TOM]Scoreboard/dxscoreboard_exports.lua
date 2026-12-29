@@ -2,6 +2,7 @@ MAX_PRIRORITY_SLOT = 500
 
 scoreboardColumns = {
 	{ ["name"] = "name", ["width"] = 200, ["friendlyName"] = "Name", ["priority"] = 1 },
+	{ ["name"] = "id", ["width"] = 45, ["friendlyName"] = "ID", ["priority"] = 2 },
 	{ ["name"] = "ping", ["width"] = 40, ["friendlyName"] = "Ping", ["priority"] = MAX_PRIRORITY_SLOT },
 }
 
@@ -112,6 +113,7 @@ function scoreboardResetColumns( forElement )
 		local result = triggerClientEvent( getRootElement(), "doScoreboardResetColumns", getRootElement() )
 		if result then
 			scoreboardAddColumn( "name", 200, "Name" )
+			scoreboardAddColumn( "id", 45, "ID", 2 )
 			scoreboardAddColumn( "ping", 40, "Ping" )
 			scoreboardAddColumn( "Country", 50, "Country", 20, true, 12, 8 )
 		end

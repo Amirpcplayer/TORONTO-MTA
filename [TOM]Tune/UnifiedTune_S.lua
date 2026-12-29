@@ -132,6 +132,25 @@ addEventHandler("onResourceStart",resourceRoot,function()
 end)
 addEventHandler("onVehicleEnter",root,function() loadVehicleEquipment(source) end)
 addEventHandler("onVehicleRespawn",root,function() loadVehicleEquipment(source) end)
+-- Keep installed kit multipliers layered over ordinary mechanic tune upgrades.
+local originalRefreshVehicleUpGrade = refreshVehicleUpGrade
+function refreshVehicleUpGrade(vehicle)
+    if not isElement(vehicle) then return false end
+    local kits,neon = getEquipment(vehicle)
+    local active = kits and kits.active and kits.active ~= false
+    if active then restoreKitBase(vehicle,kits) end
+    local result
+    if type(originalRefreshVehicleUpGrade) == "function" then
+        result = originalRefreshVehicleUpGrade(vehicle)
+    end
+    if active then
+        captureKitBase(vehicle,kits)
+        saveEquipment(vehicleID(vehicle),kits,neon)
+        setEquipmentData(vehicle,kits,neon)
+        applyActiveKit(vehicle,kits)
+    end
+    return result
+end
 
 -- /sellkit <drift|shoty|sport> <playerID> <price>, then customer uses /acceptkit.
 addCommandHandler("sellkit",function(seller,_,kit,targetID,price)

@@ -52,7 +52,7 @@ local function collectHudData()
         logged = truthy(logged) and not loginPanelActive,
         disabled = truthy(disabled),
         name = cleanName(getPlayerName(localPlayer)),
-        id = tostring(getElementData(localPlayer, "ID") or getDataAny({"playerid", "id"}) or "-"),
+        id = tostring(getElementData(localPlayer, "sessionID") or "-"),
         hidden = truthy(getDataAny({"ICA:hidden", "ica:hidden", "hiddenID"})),
         money = tonumber(getPlayerMoney(localPlayer)) or 0,
         ping = tonumber(getPlayerPing(localPlayer)) or 0,

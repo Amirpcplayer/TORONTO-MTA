@@ -14,7 +14,17 @@ let dragStartX=0,dragStartY=0,dragGhost=null,dragSourceElement=null,lastDragTarg
 function notifyMTA(eventName,...args){
  if(window.mta&&typeof window.mta.triggerEvent==="function")window.mta.triggerEvent(eventName,...args);
 }
-function imagePath(id){return "";}
+const shopImageByItem={
+ 18:"6.png",20:"4.png",21:"5.png",
+ 65:"1.png",66:"2.png",67:"7.png",68:"8.png",
+ 69:"9.png",70:"10.png",71:"12.png",
+ 72:"14.png",73:"14.png",74:"14.png",75:"14.png",
+ 76:"Camera.png"
+};
+function imagePath(id){
+ const file=shopImageByItem[Number(id)];
+ return file?"http://mta/local/[TOM]Biz/ShopUI/items/"+file:"";
+}
 function readItem(raw){
  if(Array.isArray(raw))return{id:Number(raw[0]??raw[1]??0)||0,amount:Number(raw[1]??raw[2]??0)||0};
  if(!raw||typeof raw!=="object")return{id:0,amount:0};
@@ -34,7 +44,14 @@ function setSelectedDetails(slot){
  const amountLabel=document.getElementById("itemAmount");
  const status=document.getElementById("statusText");
  if(data.id>0&&data.amount>0){
-  if(preview){preview.textContent=String(data.id);}
+  if(preview){
+   preview.replaceChildren();
+   const previewImage=document.createElement("img");
+   previewImage.src=imagePath(data.id);
+   previewImage.alt=name?name.textContent:"Item";
+   previewImage.onerror=()=>{previewImage.remove();preview.textContent=String(data.id);};
+   preview.appendChild(previewImage);
+  }
   if(name)name.textContent=itemNames[data.id]||("Item "+data.id);
   if(idLabel)idLabel.textContent=String(data.id);
   if(amountLabel)amountLabel.textContent=String(data.amount);
@@ -103,13 +120,27 @@ function updateInventorySlotView(i,item){
  cell.className="slot"+(id?"":" empty");
  if(!id){cell.replaceChildren();return;}
  if(itemChanged)cell.replaceChildren();
- let fallback=cell.querySelector(".item-fallback");
- if(!fallback){
-  fallback=document.createElement("span");
-  fallback.className="item-fallback";
-  cell.insertBefore(fallback,cell.firstChild);
+ let img=cell.querySelector("img.item-icon");
+ if(!img){
+  img=document.createElement("img");
+  img.className="item-icon";
+  img.alt=itemNames[id]||("Item "+id);
+  img.onerror=()=>{
+   if(!img.isConnected)return;
+   const failedId=Number(img.dataset.itemId)||0;
+   img.remove();
+   const fallback=document.createElement("span");
+   fallback.className="item-fallback";
+   fallback.textContent=String(failedId);
+   cell.insertBefore(fallback,cell.firstChild);
+  };
+  cell.insertBefore(img,cell.firstChild);
  }
- fallback.textContent=String(id);
+ const path=imagePath(id);
+ img.dataset.itemId=String(id);
+ if(path&&img.getAttribute("src")!==path)img.src=path;
+ let fallback=cell.querySelector(".item-fallback");
+ if(fallback)fallback.remove();
  let count=cell.querySelector(".amount");
  if(!count){count=document.createElement("span");count.className="amount";cell.appendChild(count);}
  const nextAmount=String(amount);

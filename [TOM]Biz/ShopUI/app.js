@@ -31,18 +31,17 @@ function render(){
  catalog.replaceChildren();
  const start=currentPage*pageSize;
  products.slice(start,start+pageSize).forEach((p,index)=>{
-  const card=document.createElement("article");card.className="product";
-  const head=document.createElement("div");head.className="product-head";
-  const number=document.createElement("span");number.className="product-index";number.textContent=String(start+index+1).padStart(2,"0");
-  const tag=document.createElement("span");tag.className="product-tag";tag.textContent=p.tag;head.append(number,tag);
+  const row=document.createElement("article");row.className="product";
   const art=document.createElement("div");art.className="product-art";
   const fallback=document.createElement("div");fallback.className="fallback";fallback.textContent=p.name.split(/[ ·-]/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();art.appendChild(fallback);
   const img=document.createElement("img");img.src="items/"+p.image;img.alt=p.name;img.onerror=()=>img.remove();img.onload=()=>fallback.remove();art.appendChild(img);
+  const description=document.createElement("div");description.className="product-description";
   const name=document.createElement("h3");name.textContent=p.name;
-  const bottom=document.createElement("div");bottom.className="product-bottom";
+  const tag=document.createElement("span");tag.className="product-tag";tag.textContent=p.tag;
+  description.append(name,tag);
   const price=document.createElement("div");price.className="price";price.textContent=p.price;const currency=document.createElement("small");currency.textContent=p.currency;price.appendChild(currency);
   const buy=document.createElement("button");buy.className="buy";buy.type="button";buy.textContent="BUY";buy.addEventListener("click",()=>{notifyMTA("shop:buy",p.id);showToast("Purchase request sent");});
-  bottom.append(price,buy);card.append(head,art,name,bottom);catalog.appendChild(card);
+  row.append(art,description,price,buy);catalog.appendChild(row);
  });
  prevButton.disabled=currentPage===0;
  nextButton.disabled=currentPage===pageCount-1;

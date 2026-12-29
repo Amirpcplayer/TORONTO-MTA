@@ -26,10 +26,8 @@ body{display:flex;align-items:center;justify-content:center;color:#eef8ff}
 .field.wide span{color:#8ceaff;text-shadow:0 0 16px rgba(73,211,255,.22)}
 #autoClose{position:absolute;left:68px;right:68px;bottom:34px;z-index:2}
 #timerTrack{position:relative;height:12px;border-radius:30px;background:rgba(112,164,190,.16);overflow:hidden;box-shadow:inset 0 2px 5px rgba(0,0,0,.62),0 0 12px rgba(41,173,216,.14),0 0 26px rgba(41,173,216,.08)}
-#timerFill{position:relative;height:100%;width:100%;border-radius:inherit;transform:scaleX(1);transform-origin:left center;will-change:transform;background:linear-gradient(90deg,#087eae 0%,#20bce9 34%,#73e8ff 72%,#efffff 100%);box-shadow:0 0 10px rgba(58,211,255,.95),0 0 24px rgba(58,211,255,.68),0 0 48px rgba(58,211,255,.28)}
-#timerFill:after{content:"";position:absolute;inset:0;width:34%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.62),transparent);opacity:.42;transform:translateX(-130%);animation:timerSheen 3.2s ease-in-out infinite;pointer-events:none}
+#timerFill{position:relative;height:100%;width:100%;border-radius:inherit;transform:scaleX(1);transform-origin:left center;will-change:transform;background:linear-gradient(90deg,#087eae 0%,#20bce9 34%,#73e8ff 72%,#efffff 100%);box-shadow:0 0 8px rgba(58,211,255,.72),0 0 16px rgba(58,211,255,.28)}
 #timerTrack:before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.17),transparent 55%)}
-@keyframes timerSheen{0%,15%{transform:translateX(-130%);opacity:0}45%{opacity:.5}85%,100%{transform:translateX(360%);opacity:0}}
 @keyframes timerDrain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>

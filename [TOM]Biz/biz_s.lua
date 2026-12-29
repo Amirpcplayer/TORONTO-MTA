@@ -866,7 +866,6 @@ local SHOP_CATALOG = {
 local SHOP_DB_READY = false
 local TOKEN_TICKET_TABLE = "biz_token_tickets"
 local TOKEN_DRAW_TABLE = "biz_token_draws"
-local SIM_TABLE = "biz_shop_simcards"
 
 local function getShopConnection()
 	return accSys:getMySQLC()
@@ -898,16 +897,6 @@ local function isPlayerAtMarket(player)
 end
 
 
-local function createSimNumber(accountID, provider, prefix)
-	for attempt = 1, 20 do
-		local number = tostring(prefix)..tostring(math.random(1000000, 9999999))
-		local ok = dbExec(getShopConnection(),
-			"INSERT INTO "..SIM_TABLE.." (account_id, provider, phone_number) VALUES (?, ?, ?)",
-			accountID, provider, number)
-		if ok then return number end
-	end
-	return false
-end
 
 local function randomTokenCode()
 	local chars = "ABCDEFGHJKLMNPQRSTUVWXYZ"
@@ -1092,9 +1081,7 @@ addEventHandler("onResourceStart", resourceRoot, function()
 		"CREATE TABLE IF NOT EXISTS "..TOKEN_TICKET_TABLE.." (ticket_id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, account_id INT NOT NULL, player_name VARCHAR(64) NOT NULL, period_start BIGINT NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_period (period_start), INDEX idx_account (account_id)) ENGINE=InnoDB")
 	local ok2 = dbExec(connection,
 		"CREATE TABLE IF NOT EXISTS "..TOKEN_DRAW_TABLE.." (period_start BIGINT NOT NULL PRIMARY KEY, winner_account_id INT NOT NULL, winner_name VARCHAR(64) NOT NULL, token_code VARCHAR(16) NOT NULL, prize INT NOT NULL, drawn_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB")
-	local ok3 = dbExec(connection,
-		"CREATE TABLE IF NOT EXISTS "..SIM_TABLE.." (id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, account_id INT NOT NULL, provider VARCHAR(16) NOT NULL, phone_number VARCHAR(16) NOT NULL UNIQUE, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_sim_account (account_id)) ENGINE=InnoDB")
-	SHOP_DB_READY = ok1 and ok2 and ok3
+	SHOP_DB_READY = ok1 and ok2
 	if SHOP_DB_READY then
 		bizDebug("[SHOP] Database tables ready; hourly Token lottery enabled.")
 		processDueTokenPeriods()
@@ -1154,17 +1141,7 @@ addEventHandler("requestBuyFromMarket", root, function(_, requestedItemID)
 	end
 
 	local extraMessage = ""
-	if itemID == 65 or itemID == 66 then
-		local provider, prefix = itemID == 65 and "IR-MCI" or "Irancell", itemID == 65 and "993" or "933"
-		local number = createSimNumber(accountID, provider, prefix)
-		if not number then
-			inventory:TakePlayerItem(player, freeSlot, 1)
-			if item.currency == "gold" then goldSys:givePlayerGold(player,item.price) else givePlayerMoney(player,item.price) end
-			sendPlayerMessage("#ff4040[Market] Could not generate a SIM number. Payment refunded.", player)
-			return
-		end
-		extraMessage = " Number: #8DB8F5"..number
-	elseif itemID == 71 then
+	if itemID == 71 then
 		local ticketOK = dbExec(getShopConnection(),
 			"INSERT INTO "..TOKEN_TICKET_TABLE.." (account_id, player_name, period_start) VALUES (?, ?, ?)",
 			accountID, getPlayerName(player), getCurrentHourPeriod())

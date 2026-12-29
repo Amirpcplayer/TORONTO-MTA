@@ -23,6 +23,86 @@ local function send(player, message, r, g, b)
     outputChatBox("#55c8ff[ID] #ffffff" .. message, player, r or 255, g or 255, b or 255, true)
 end
 
+local function idLog(stage, details, level)
+    outputDebugString("[ID-SOURCE][" .. tostring(stage) .. "] " .. tostring(details or ""), level or 3)
+end
+
+local function safeAccountValue(target, key)
+    local ok, value = pcall(function()
+        return accSys:GetPlayerData(target, key)
+    end)
+    if not ok then
+        idLog("ACCOUNT_EXPORT_ERROR", key .. " => " .. tostring(value), 1)
+        return nil, tostring(value)
+    end
+    if value == nil or value == false then
+        idLog("ACCOUNT_EMPTY", key .. " returned " .. tostring(value), 2)
+    end
+    return value
+end
+
+local function runIDDiagnostics(requester, target)
+    if not isElement(target) or getElementType(target) ~= "player" then
+        idLog("DEBUG_TARGET_INVALID", tostring(target), 2)
+        send(requester, "DEBUG FAILED: target invalid.", 255, 80, 80)
+        return
+    end
+
+    local res = getResourceFromName("[TOM]Accounts")
+    local state = res and getResourceState(res) or "resource-not-found"
+    local keys = {"pID","pLevel","pSkin","pGender","pRegisterDate","pFaction","pFactionRank"}
+    local values = {}
+    for _, key in ipairs(keys) do
+        local value, err = safeAccountValue(target, key)
+        values[key] = value
+        idLog("ACCOUNT_VALUE", key .. "=" .. tostring(value) .. (err and (" error="..err) or ""))
+    end
+
+    local payload = getPlayerCardData(target)
+    idLog("DIAGNOSTIC_SUMMARY",
+        "requester="..getPlayerName(requester)
+        .." target="..getPlayerName(target)
+        .." Accounts="..tostring(state)
+        .." loggedIn="..tostring(getElementData(target,"loggedIn"))
+        .." elementID="..tostring(getElementData(target,"ID"))
+        .." levelPlayer="..tostring(getElementData(target,"levelPlayer"))
+        .." model="..tostring(getElementModel(target))
+        .." payload="..(payload and toJSON(payload) or "false"), 3)
+
+    send(requester, "DEBUG: Accounts="..tostring(state)
+        .." | loggedIn="..tostring(getElementData(target,"loggedIn")), 100,220,255)
+    for _, key in ipairs(keys) do
+        send(requester, key.." = "..tostring(values[key]), 220,220,220)
+    end
+    send(requester, "Element ID="..tostring(getElementData(target,"ID"))
+        .." | levelPlayer="..tostring(getElementData(target,"levelPlayer"))
+        .." | currentModel="..tostring(getElementModel(target)), 100,220,255)
+    send(requester, "Card payload: "..(payload and toJSON(payload) or "FAILED"), 100,220,255)
+
+    triggerClientEvent(requester, "id:debugClient", resourceRoot, {
+        target = getPlayerName(target),
+        serverPayload = payload
+    })
+end
+
+addEventHandler("onResourceStart", resourceRoot, function()
+    idLog("RESOURCE_START", "ID server script loaded; Accounts state="
+        ..tostring(getResourceState(getResourceFromName("[TOM]Accounts"))), 3)
+end)
+
+addEventHandler("onPlayerLogin", root, function()
+    local target = source
+    setTimer(function()
+        if isElement(target) then
+            idLog("PLAYER_LOGIN", getPlayerName(target)
+                .." loggedIn="..tostring(getElementData(target,"loggedIn"))
+                .." pID="..tostring(safeAccountValue(target,"pID"))
+                .." pLevel="..tostring(safeAccountValue(target,"pLevel"))
+                .." levelPlayer="..tostring(getElementData(target,"levelPlayer")), 3)
+        end
+    end, 1500, 1)
+end)
+
 -- Shared player-card data source used by both /id and the F1 profile.
 -- Keep account field names and skin selection identical to the ID card.
 function getPlayerCardData(target)
@@ -61,83 +141,43 @@ function getPlayerCardData(target)
     }
 end
 
--- Deep diagnostic command: /debugid [player ID/name]
--- It reports the exact values read from Accounts and the payload sent to CEF.
-addCommandHandler("debugid", function(requester, _, search)
+-- /debug source ID and /debugid both run the same full diagnostic.
+local function debugIDCommand(requester, _, scope, resourceName)
     local target = requester
-    if search and search ~= "" then
-        local wanted = string.lower(cleanName(search))
+    if scope and scope ~= "" and scope ~= "source" then
+        local wanted = string.lower(cleanName(scope))
         target = nil
         for _, candidate in ipairs(getElementsByType("player")) do
-            if getElementData(candidate, "loggedIn") == true then
-                local pid = tonumber(getElementData(candidate, "ID"))
-                local accID = tonumber(getElementData(candidate, "pID"))
-                local name = string.lower(cleanName(getPlayerName(candidate)))
-                if name == wanted or (pid and tostring(pid) == wanted)
-                    or (accID and tostring(accID) == wanted) then
-                    target = candidate
-                    break
-                end
+            local pid = tostring(getElementData(candidate,"ID") or "")
+            local accID = tostring(safeAccountValue(candidate,"pID") or "")
+            if string.lower(cleanName(getPlayerName(candidate))) == wanted
+                or pid == scope or accID == scope then
+                target = candidate
+                break
             end
         end
-    end
-
-    if not isElement(target) then
-        send(requester, "DEBUG: target not found.", 255, 80, 80)
+    elseif scope == "source" and resourceName and string.lower(resourceName) ~= "id" then
+        send(requester, "Usage: /debug source ID", 255,190,60)
         return
     end
-
-    local resource = getResourceFromName("[TOM]Accounts")
-    local state = resource and getResourceState(resource) or "missing"
-    local keys = {"pID","pLevel","pSkin","pGender","pRegisterDate","pFaction","pFactionRank"}
-    local raw = {}
-    for _, key in ipairs(keys) do
-        local ok, value = pcall(function()
-            return accSys:GetPlayerData(target, key)
-        end)
-        raw[key] = ok and tostring(value) or ("EXPORT_ERROR: "..tostring(value))
+    if not target then
+        send(requester, "DEBUG: target not found.", 255,80,80)
+        idLog("DEBUG_TARGET_NOT_FOUND", "query="..tostring(scope), 2)
+        return
     end
-
-    local card = getPlayerCardData(target) or {}
-    outputDebugString("[ID-DEBUG] requester="..getPlayerName(requester)
-        .." target="..getPlayerName(target)
-        .." AccountsState="..tostring(state)
-        .." loggedIn="..tostring(getElementData(target,"loggedIn"))
-        .." elementID="..tostring(getElementData(target,"ID"))
-        .." levelPlayer="..tostring(getElementData(target,"levelPlayer"))
-        .." model="..tostring(getElementModel(target))
-        .." account={"..table.concat({
-            "pID="..raw.pID, "pLevel="..raw.pLevel, "pSkin="..raw.pSkin,
-            "pGender="..raw.pGender, "pRegisterDate="..raw.pRegisterDate,
-            "pFaction="..raw.pFaction, "pFactionRank="..raw.pFactionRank
-        }, ", ").."}"
-        .." payload={"..table.concat({
-            "id="..tostring(card.id), "level="..tostring(card.level),
-            "skin="..tostring(card.skin), "savedSkin="..tostring(card.savedSkin),
-            "faction="..tostring(card.faction)
-        }, ", ").."}", 3)
-
-    send(requester, "DEBUG target: "..cleanName(getPlayerName(target))
-        .." | Accounts: "..tostring(state)
-        .." | loggedIn: "..tostring(getElementData(target,"loggedIn")), 100,220,255)
-    for _, key in ipairs(keys) do
-        send(requester, key.." = "..tostring(raw[key]), 220,220,220)
+    idLog("DEBUG_COMMAND", "requested by "..getPlayerName(requester).." for "..getPlayerName(target), 3)
+    runIDDiagnostics(requester, target)
+end
+addCommandHandler("debugid", debugIDCommand)
+addCommandHandler("debug", function(player, _, arg1, arg2)
+    if string.lower(tostring(arg1 or "")) == "source"
+        and string.lower(tostring(arg2 or "")) == "id" then
+        debugIDCommand(player, "debugid")
     end
-    send(requester, "Element ID="..tostring(getElementData(target,"ID"))
-        .." | levelPlayer="..tostring(getElementData(target,"levelPlayer"))
-        .." | model="..tostring(getElementModel(target)), 100,220,255)
-    send(requester, "Payload ID="..tostring(card.id)
-        .." | Level="..tostring(card.level)
-        .." | Skin="..tostring(card.skin)
-        .." | SavedSkin="..tostring(card.savedSkin), 100,220,255)
-
-    triggerClientEvent(requester, "id:debugClient", resourceRoot, {
-        target = getPlayerName(target),
-        browserReady = false
-    })
 end)
 
 addCommandHandler("id", function(player, _, search)
+    idLog("ID_COMMAND", "caller="..getPlayerName(player).." query="..tostring(search), 3)
     if not search or search == "" then
         send(player, "Estefade: /id <ID ya esm player>", 255, 190, 60)
         return
@@ -187,5 +227,8 @@ addCommandHandler("id", function(player, _, search)
         send(player, "Etelaate account-e in player dar dastres nist.", 255, 90, 90)
         return
     end
-    triggerClientEvent(player, "showPlayerInfo", player, data)
+    idLog("ID_TARGET_FOUND", "caller="..getPlayerName(player).." target="..getPlayerName(target), 3)
+    idLog("ID_PAYLOAD", toJSON(data), 3)
+    local sent = triggerClientEvent(player, "showPlayerInfo", player, data)
+    idLog("ID_EVENT_SENT", "targetClient="..getPlayerName(player).." result="..tostring(sent), sent and 3 or 1)
 end)

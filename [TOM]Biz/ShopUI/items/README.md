@@ -16,3 +16,4 @@ Add the PNG files in this folder using these exact names:
 - Camera.png — Camera
 
 The UI has a built-in fallback when an image is missing.
+The Biz resource already registers these image paths in `meta.xml`. Add all of the PNGs before starting/restarting `[TOM]Biz` so MTA can load them. For the inventory panel, copy the matching images to `[TOM]Inventory/Items/` using the ID filenames listed in that folder's `SHOP-ITEMS-README.md`.

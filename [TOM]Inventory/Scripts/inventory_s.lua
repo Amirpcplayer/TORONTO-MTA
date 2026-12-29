@@ -93,6 +93,18 @@ ItemsTable = {
 	[62] = {"Gun Daem"},
 	[63] = {"Gun Daem"},
 	[64] = {"Gun Daem"},
+	[65] = {"SIM Card - IR-MCI"},
+	[66] = {"SIM Card - MTN Irancell"},
+	[67] = {"Cake"},
+	[68] = {"Kerm"},
+	[69] = {"Golden Fishing Rod"},
+	[70] = {"Iron Fishing Rod"},
+	[71] = {"Token"},
+	[72] = {"Gasoline - 10L"},
+	[73] = {"Gasoline - 30L"},
+	[74] = {"Gasoline - 60L"},
+	[75] = {"Gasoline - 90L"},
+	[76] = {"Camera"},
 }
 
 
@@ -717,6 +729,51 @@ addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,SlotID)
 		end,3700,1,thePlayer)
 		TakePlayerItem(thePlayer,SlotID,1)
 	end
+
+	-- Shop consumables and equipment.
+	if elementID[source] == 18 or elementID[source] == 67 then
+		local itemID = tonumber(elementID[source])
+		local currentHealth = getElementHealth(thePlayer)
+		local increase = itemID == 18 and 30 or 15
+		if currentHealth >= 100 then
+			sendPlayerMessage("#ffcc55[Inventory]:#ffffff Your health is already full.",thePlayer)
+			return
+		end
+		setElementHealth(thePlayer, math.min(100, currentHealth + increase))
+		TakePlayerItem(thePlayer,SlotID,1)
+		sendPlayerMessage("#79D6A5[Inventory]:#ffffff "..ItemsTable[itemID][1].." used. +"..tostring(increase).." HP.",thePlayer)
+	elseif elementID[source] == 20 or elementID[source] == 21 then
+		if not isPlayerHaveThisItem(thePlayer,20) or not isPlayerHaveThisItem(thePlayer,21) then
+			sendPlayerMessage("#ff4040[Inventory]:#ffffff You need both a lighter and a cigar to use either item.",thePlayer)
+			return
+		end
+		setPedAnimation(thePlayer,"SMOKING","M_smklean_loop",4000,false,false,false,false)
+		if elementID[source] == 21 then
+			TakePlayerItem(thePlayer,SlotID,1)
+		end
+	elseif elementID[source] == 72 or elementID[source] == 73 or elementID[source] == 74 or elementID[source] == 75 then
+		local vehicle = getPedOccupiedVehicle(thePlayer)
+		if not vehicle or getVehicleOccupant(vehicle,0) ~= thePlayer then
+			sendPlayerMessage("#ff4040[Inventory]:#ffffff Sit in the driver seat to refuel a vehicle.",thePlayer)
+			return
+		end
+		local fuel = tonumber(getElementData(vehicle,"fuel")) or 0
+		if fuel >= 100 then
+			sendPlayerMessage("#ffcc55[Inventory]:#ffffff This vehicle's tank is already full.",thePlayer)
+			return
+		end
+		local liters = ({[72]=10,[73]=30,[74]=60,[75]=90})[elementID[source]]
+		local newFuel = math.min(100,fuel + liters)
+		local added = newFuel - fuel
+		if added <= 0 then return end
+		setElementData(vehicle,"fuel",newFuel)
+		TakePlayerItem(thePlayer,SlotID,1)
+		sendPlayerMessage("#79D6A5[Inventory]:#ffffff Added "..tostring(added).."L gasoline. Current fuel: "..tostring(newFuel).."/100.",thePlayer)
+	elseif elementID[source] == 76 then
+		giveWeapon(thePlayer,43,10,true)
+		TakePlayerItem(thePlayer,SlotID,1)
+		sendPlayerMessage("#79D6A5[Inventory]:#ffffff Camera ready: 10 shots.",thePlayer)
+	end
 end)
 
 Gens = {
@@ -858,11 +915,11 @@ addEventHandler("RequestUseItem",root,function(_,ItemSlot)
 
 	local usableItems = {
 		[1]=true,[3]=true,[5]=true,[6]=true,[7]=true,[8]=true,[9]=true,
-		[15]=true,[16]=true,[17]=true,[21]=true,[22]=true,[23]=true,
+		[15]=true,[16]=true,[17]=true,[18]=true,[20]=true,[21]=true,[22]=true,[23]=true,
 		[24]=true,[25]=true,[26]=true,[29]=true,[37]=true,
 		[50]=true,[51]=true,[52]=true,[53]=true,[54]=true,[55]=true,
 		[56]=true,[57]=true,[58]=true,[59]=true,[60]=true,[61]=true,
-		[62]=true,[63]=true,[64]=true
+		[62]=true,[63]=true,[64]=true,[67]=true,[72]=true,[73]=true,[74]=true,[75]=true,[76]=true
 	}
 	if not usableItems[ItemID] then
 		sendPlayerMessage("#ff0000[Inventory]:#ffffff Baraye In Item Hanuz Amaliyat Use Tarif Nashode Ast.",thePlayer)

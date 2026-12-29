@@ -67,10 +67,17 @@ function renderEquipment(data){
  toggle.onclick=()=>action("neon",!n.enabled);
 }
 function makeSelect(options,placeholder){
- const select=document.createElement("select");
- const first=document.createElement("option");first.value="";first.textContent=placeholder||"Keep current";select.append(first);
- for(const opt of options){const o=document.createElement("option");o.value=String(opt.value);o.textContent=opt.label+(opt.price?" · $"+Number(opt.price).toLocaleString():"");select.append(o);}
- return select;
+ const root=document.createElement("div");root.className="tune-select";
+ const trigger=document.createElement("button");trigger.type="button";trigger.className="tune-select-trigger";
+ const valueNode=document.createElement("span");valueNode.className="tune-select-value";
+ const arrow=document.createElement("span");arrow.className="tune-select-arrow";arrow.textContent="⌄";trigger.append(valueNode,arrow);
+ const menu=document.createElement("div");menu.className="tune-select-menu";menu.hidden=true;let current="";
+ const labelFor=value=>{const found=options.find(o=>String(o.value)===String(value));return found?found.label+(found.price?" · $"+Number(found.price).toLocaleString():""):(placeholder||"Keep current");};
+ const setValue=value=>{current=String(value);valueNode.textContent=labelFor(current);root.classList.remove("is-open");menu.hidden=true;root.dispatchEvent(new Event("change"));};
+ const first=document.createElement("button");first.type="button";first.className="tune-select-option is-placeholder";first.textContent=placeholder||"Keep current";first.addEventListener("click",()=>setValue(""));menu.append(first);
+ for(const opt of options){const item=document.createElement("button");item.type="button";item.className="tune-select-option";item.textContent=opt.label+(opt.price?" · $"+Number(opt.price).toLocaleString():"");item.addEventListener("click",()=>setValue(opt.value));menu.append(item);}
+ trigger.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();document.querySelectorAll(".tune-select.is-open").forEach(other=>{if(other!==root){other.classList.remove("is-open");other.querySelector(".tune-select-menu").hidden=true;}});const opening=menu.hidden;menu.hidden=!opening;root.classList.toggle("is-open",opening);});
+ root.append(trigger,menu);valueNode.textContent=placeholder||"Keep current";Object.defineProperty(root,"value",{get:()=>current});return root;
 }
 function renderLegacy(data){
  legacySelection={left:[],right:[],engine:0};
@@ -78,38 +85,36 @@ function renderLegacy(data){
  document.getElementById("legacy-target").textContent=data.targetName||"—";
  const upgrades=document.getElementById("legacy-upgrades");upgrades.replaceChildren();
  for(const group of (data.options?.left||[])){
-  const row=document.createElement("div");row.className="legacy-row";
-  const label=document.createElement("label");
-  const installed=(group.current||[]).map(id=>"#"+id).join(", ");
-  label.textContent=group.slot+(installed?" · Installed: "+installed:"");
+  const row=document.createElement("div");row.className="legacy-row";const label=document.createElement("label");
+  const installed=(group.current||[]).map(id=>"#"+id).join(", ");label.textContent=group.slot+(installed?" · "+installed:"");
   const select=makeSelect(group.items.map(i=>({label:i.label+(i.installed?" · INSTALLED":""),value:i.id,price:i.price})),"No change");
   select.addEventListener("change",()=>{legacySelection.left=legacySelection.left.filter(id=>!group.items.some(i=>i.id===id));if(select.value)legacySelection.left.push(Number(select.value));});
   row.append(label,select);upgrades.append(row);
  }
  const handling=document.getElementById("legacy-handling");handling.replaceChildren();
+ const comboHeading=document.createElement("div");comboHeading.className="subsection-title";comboHeading.textContent="PRESETS";handling.append(comboHeading);
  for(const combo of (data.options?.combos||[])){
-  const row=document.createElement("div");row.className="legacy-row";
-  const label=document.createElement("label");label.textContent=combo.label+" · Current: "+String(combo.current??"—");
+  const row=document.createElement("div");row.className="legacy-row";const label=document.createElement("label");label.textContent=combo.label+" · "+String(combo.current??"—");
   const select=makeSelect(combo.options.map(o=>({label:o.label,value:o.value,price:o.price})),"Keep current");
   select.addEventListener("change",()=>{legacySelection.right=legacySelection.right.filter(x=>x.key!==combo.key);if(select.value!=="")legacySelection.right.push({key:combo.key,value:select.value});});
   row.append(label,select);handling.append(row);
  }
+ const editHeading=document.createElement("div");editHeading.className="subsection-title";editHeading.textContent="FINE TUNING";handling.append(editHeading);
  for(const edit of (data.options?.edits||[])){
-  const row=document.createElement("div");row.className="legacy-row";
-  const label=document.createElement("label");label.textContent=edit.label+" · Current: "+String(edit.current??"—")+" · $"+Number(edit.price||0).toLocaleString()+" ("+edit.min+" to "+edit.max+")";
-  const input=document.createElement("input");input.type="number";input.step="any";input.min=String(edit.min);input.max=String(edit.max);input.placeholder="Enter value";
+  const row=document.createElement("div");row.className="legacy-row";const label=document.createElement("label");label.textContent=edit.label+" · "+String(edit.current??"—");
+  const input=document.createElement("input");input.type="number";input.step="any";input.min=String(edit.min);input.max=String(edit.max);input.placeholder=edit.min+" – "+edit.max;
   input.addEventListener("change",()=>{legacySelection.right=legacySelection.right.filter(x=>x.key!==edit.key);if(input.value!=="")legacySelection.right.push({key:edit.key,value:input.value});});
   row.append(label,input);handling.append(row);
  }
  const engines=document.getElementById("legacy-engines");engines.replaceChildren();
- const noEngine=document.createElement("label");noEngine.className="engine-option";
- const noRadio=document.createElement("input");noRadio.type="radio";noRadio.name="engine";noRadio.value="0";noRadio.checked=true;noRadio.addEventListener("change",()=>legacySelection.engine=0);
- noEngine.append(noRadio,document.createTextNode("Original engine"));engines.append(noEngine);
- for(const engine of (data.options?.engines||[])){
-  const label=document.createElement("label");label.className="engine-option";
-  const radio=document.createElement("input");radio.type="radio";radio.name="engine";radio.value=String(engine.id);radio.addEventListener("change",()=>legacySelection.engine=Number(engine.id));
-  label.append(radio,document.createTextNode(engine.label+" · $"+Number(engine.price).toLocaleString()));engines.append(label);
- }
+ const noEngine=document.createElement("label");noEngine.className="engine-option";const noRadio=document.createElement("input");noRadio.type="radio";noRadio.name="engine";noRadio.value="0";noRadio.checked=true;noRadio.addEventListener("change",()=>legacySelection.engine=0);noEngine.append(noRadio,document.createTextNode("Original"));engines.append(noEngine);
+ for(const engine of (data.options?.engines||[])){const label=document.createElement("label");label.className="engine-option";const radio=document.createElement("input");radio.type="radio";radio.name="engine";radio.value=String(engine.id);radio.addEventListener("change",()=>legacySelection.engine=Number(engine.id));label.append(radio,document.createTextNode(engine.label+" · $"+Number(engine.price).toLocaleString()));engines.append(label);}
+ setupLegacyTabs();
+}
+function setupLegacyTabs(){
+ const tabs=[...document.querySelectorAll("[data-tune-tab]")],panels=[...document.querySelectorAll("[data-tune-section]")];
+ const activate=name=>{tabs.forEach(t=>t.classList.toggle("active",t.dataset.tuneTab===name));panels.forEach(p=>p.classList.toggle("active",p.dataset.tuneSection===name));};
+ tabs.forEach(tab=>tab.onclick=()=>activate(tab.dataset.tuneTab));activate("upgrades");
 }
 function submitLegacy(test){
  const payload=JSON.stringify(legacySelection);

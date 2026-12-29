@@ -51,12 +51,13 @@ function getPlayerCardData(target)
 
     return {
         name = getPlayerName(target),
-        level = tostring(account("pLevel", "?")),
+        level = tostring(account("pLevel", getElementData(target, "levelPlayer") or "?")),
         registered = tostring(account("pRegisterDate", "?")),
         gender = sexID == 1 and "Mard" or (sexID == 2 and "Zan" or "Namaloom"),
         id = tostring(account("pID", getElementData(target, "ID") or "?")),
         faction = faction .. rankText,
-        skin = tonumber(getElementModel(target)) or 0
+        skin = tonumber(getElementModel(target)) or 0,
+        savedSkin = tonumber(account("pSkin", 0)) or 0
     }
 end
 

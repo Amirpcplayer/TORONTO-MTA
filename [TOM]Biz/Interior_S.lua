@@ -189,10 +189,9 @@ local FACTION_ELEVATOR_INDEXES = {
     [14]=true,[15]=true, -- Mechanic
     [16]=true,[17]=true,[18]=true,[19]=true, -- News / KhabarNegar
     [20]=true,[21]=true, -- ICA
-    [22]=true,[23]=true,[38]=true, -- Training
+    [22]=true,[23]=true, -- Training
     [28]=true,[29]=true, -- Medic
     [30]=true,[31]=true, -- NG
-    [39]=true,[40]=true -- News Reporter
 }
 
 local function isFactionElevatorIndex(index)

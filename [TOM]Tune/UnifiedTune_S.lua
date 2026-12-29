@@ -116,6 +116,46 @@ local function safeSetHandling(vehicle,key,value)
     end
     return setVehicleHandling(vehicle,key,value)
 end
+
+-- Permanent Elegy (model 562) handling profile.
+-- This is the model's normal handling, not a Drift Kit effect: it is applied
+-- whenever a model-562 vehicle is created or the resource starts.
+local MODEL_HANDLING_PROFILES = {
+    [562] = {
+        mass=1800,
+        turnMass=3000,
+        dragCoeff=1.5,
+        centerOfMass={0,-0.2,-0.5},
+        tractionMultiplier=0.70,
+        tractionLoss=0.80,
+        tractionBias=0.47,
+        numberOfGears=4,
+        maxVelocity=300,
+        engineAcceleration=200,
+        engineInertia=-175,
+        driveType="rwd",
+        brakeDeceleration=8,
+        steeringLock=75,
+        suspensionForceLevel=0.8,
+        suspensionDamping=0.8,
+        suspensionUpperLimit=0.33,
+        suspensionFrontRearBias=0.30,
+        collisionDamageMultiplier=0.4
+    }
+}
+local function applyModelHandlingProfile(vehicle)
+    if not isElement(vehicle) or getElementType(vehicle)~="vehicle" then return false end
+    local profile=MODEL_HANDLING_PROFILES[getElementModel(vehicle)]
+    if not profile then return false end
+    local applied=true
+    for key,value in pairs(profile) do
+        if not safeSetHandling(vehicle,key,value) then applied=false end
+    end
+    if not applied then
+        outputDebugString("[Tune] One or more model handling values could not be applied to vehicle model "..getElementModel(vehicle)..".",2)
+    end
+    return applied
+end
 local function copyHandlingValue(value)
     if type(value)=="table" then
         return {value[1] or value.x or 0,value[2] or value.y or 0,value[3] or value.z or 0}
@@ -275,10 +315,29 @@ addEventHandler("onResourceStart",resourceRoot,function()
     if not DB then outputDebugString("[Tune] Missing MySQL connection.",1); return end
     if not ensureColumns() then outputDebugString("[Tune] Could not prepare tunes equipment columns; migration aborted.",1); return end
     migrateLegacyDrift()
-    for _,v in ipairs(getElementsByType("vehicle")) do loadVehicleEquipment(v) end
+    for _,v in ipairs(getElementsByType("vehicle")) do
+        applyModelHandlingProfile(v)
+        loadVehicleEquipment(v)
+    end
+end)
+-- Apply the permanent model profile to newly created vehicles as well.
+addEventHandler("onElementCreate",root,function()
+    if getElementType(source)=="vehicle" then
+        applyModelHandlingProfile(source)
+    end
+end)
+-- Re-apply if another resource changes a vehicle's model to a profiled model.
+addEventHandler("onElementModelChange",root,function()
+    if getElementType(source)=="vehicle" then
+        applyModelHandlingProfile(source)
+        loadVehicleEquipment(source)
+    end
 end)
 addEventHandler("onVehicleEnter",root,function() loadVehicleEquipment(source) end)
-addEventHandler("onVehicleRespawn",root,function() loadVehicleEquipment(source) end)
+addEventHandler("onVehicleRespawn",root,function()
+    applyModelHandlingProfile(source)
+    loadVehicleEquipment(source)
+end)
 -- Keep installed kit multipliers layered over ordinary mechanic tune upgrades.
 local originalRefreshVehicleUpGrade = refreshVehicleUpGrade
 function refreshVehicleUpGrade(vehicle)

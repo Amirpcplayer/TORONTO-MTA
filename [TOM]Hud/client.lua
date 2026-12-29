@@ -138,7 +138,7 @@ end
 addEventHandler("onClientResourceStart", resourceRoot, function()
     createHudBrowser()
     if isTimer(stateTimer) then killTimer(stateTimer) end
-    stateTimer = setTimer(sendHudData, 50, 0)
+    stateTimer = setTimer(sendHudData, 100, 0)
     outputDebugString("[TOM]Hud: CEF HUD client started.", 3)
 end)
 

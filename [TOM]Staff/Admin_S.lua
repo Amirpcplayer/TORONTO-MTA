@@ -1701,6 +1701,9 @@ end, false, false)
 
 
 
+-- Keep each player's normal nametag/scoreboard color while Admin Duty is active.
+local adminDutyOriginalNameColors = {}
+
 addCommandHandler("aduty",function(thePlayer,cmd)
 	local adminLevel = tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0
 	if adminLevel >= 1 then
@@ -1708,6 +1711,13 @@ addCommandHandler("aduty",function(thePlayer,cmd)
 		if getElementData(thePlayer,"AdminDuty") == true then
 			setElementData(thePlayer,"AdminDuty",nil)
 			setElementData(thePlayer,"invincible",nil)
+			local originalColor = adminDutyOriginalNameColors[thePlayer]
+			if originalColor then
+				setPlayerNametagColor(thePlayer,originalColor[1],originalColor[2],originalColor[3])
+				adminDutyOriginalNameColors[thePlayer] = nil
+			else
+				setPlayerNametagColor(thePlayer,255,255,255)
+			end
 			sendPlayerMessage("#ffffff** Admin Duty #ff0000Qeyre Fa'al#ffffff Shod!",thePlayer,255,255,255,true)
 			sendAdminWarn(""..rank.." #ffa700"..getPlayerName(thePlayer).."#FFFFFF Halate #ffa700Admin Duty#ffffff ra #FF0000Qeyre Fa'al#FFFFFF Kard!",1)
 
@@ -1717,8 +1727,12 @@ addCommandHandler("aduty",function(thePlayer,cmd)
 				setElementModel(thePlayer,personalSkin)
 			end
 		else
+			local r,g,b = getPlayerNametagColor(thePlayer)
+			adminDutyOriginalNameColors[thePlayer] = {r or 255,g or 255,b or 255}
 			setElementData(thePlayer,"AdminDuty",true)
 			setElementData(thePlayer,"invincible",true)
+			-- Red applies to both the custom nametag and the scoreboard name column.
+			setPlayerNametagColor(thePlayer,255,0,0)
 			sendPlayerMessage("#ffffff** Admin Duty #00ff00Fa'al#ffffff Shod!",thePlayer,255,255,255,true)
 			sendAdminWarn(""..rank.." #ffa700"..getPlayerName(thePlayer).."#FFFFFF Halate #ffa700Admin Duty#ffffff ra #00FF00Fa'al#FFFFFF Kard!",1)
 

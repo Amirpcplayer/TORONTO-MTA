@@ -14,15 +14,22 @@
 	<file src="IRANSans.ttf"></file>
 	
 	<file src="assets/Dayere.png"/>
-	<file src="assets/Cigarette.png"/>
-	<file src="assets/CigaretteA.png"/>
-	<file src="assets/Lighter.png"/>
-	<file src="assets/LighterA.png"/>
-	<file src="assets/SimCard.png"/>
-	<file src="assets/SimCardA.png"/>
-	<file src="assets/MarketBG.png"/>
-	<file src="assets/MarketBuy.png"/>
-	<file src="assets/MarketClose.png"/>
+	<!-- Modern CEF market UI -->
+	<file src="ShopUI/index.html"/>
+	<file src="ShopUI/style.css"/>
+	<file src="ShopUI/app.js"/>
+	<file src="ShopUI/items/1.png"/>
+	<file src="ShopUI/items/2.png"/>
+	<file src="ShopUI/items/4.png"/>
+	<file src="ShopUI/items/5.png"/>
+	<file src="ShopUI/items/6.png"/>
+	<file src="ShopUI/items/7.png"/>
+	<file src="ShopUI/items/8.png"/>
+	<file src="ShopUI/items/9.png"/>
+	<file src="ShopUI/items/10.png"/>
+	<file src="ShopUI/items/12.png"/>
+	<file src="ShopUI/items/14.png"/>
+	<file src="ShopUI/items/Camera.png"/>
 	<file src="Background.png"/>
 	<file src="close.png"/>
 	<file src="right.png"/>

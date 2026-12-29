@@ -8,6 +8,16 @@ local inventoryCache = {}
 local openTimer = nil
 local browserRetryTimer = nil
 local closeAnimationTimer = nil
+-- Native MTA smoothstep animation for the F2 CEF surface.
+local inventoryAnimMode = nil
+local inventoryAnimStarted = 0
+local inventoryAnimDuration = 220
+local inventoryScreenW, inventoryScreenH = guiGetScreenSize()
+local function setInventoryAnimation(mode)
+    inventoryAnimMode = mode
+    inventoryAnimStarted = getTickCount()
+end
+
 
 guiSetVisible(browserGUI, false)
 
@@ -91,6 +101,37 @@ else
 	outputDebugString("[TOM]Inventory CEF: guiCreateBrowser failed.", 1)
 end
 
+addEventHandler("onClientScreenSizeChange", root, function()
+	inventoryScreenW, inventoryScreenH = guiGetScreenSize()
+	if isElement(browserGUI) then
+		guiSetSize(browserGUI, inventoryScreenW, inventoryScreenH)
+		guiSetPosition(browserGUI, 0, inventoryOpen and math.floor(inventoryScreenH * 0.008) or 0, false)
+	end
+end)
+
+addEventHandler("onClientRender", root, function()
+	if not inventoryAnimMode or not isElement(browserGUI) then return end
+	local progress = math.min(1, math.max(0, (getTickCount() - inventoryAnimStarted) / inventoryAnimDuration))
+	local eased = progress * progress * (3 - 2 * progress)
+	local alpha, offset
+	if inventoryAnimMode == "opening" then
+		alpha = eased
+		offset = (1 - eased) * inventoryScreenH * 0.008
+	else
+		alpha = 1 - eased
+		offset = eased * inventoryScreenH * 0.008
+	end
+	guiSetAlpha(browserGUI, alpha)
+	guiSetPosition(browserGUI, 0, math.floor(offset), false)
+	if progress >= 1 then
+		if inventoryAnimMode == "opening" then
+			guiSetAlpha(browserGUI, 1)
+			guiSetPosition(browserGUI, 0, 0, false)
+		end
+		inventoryAnimMode = nil
+	end
+end)
+
 local function updateInventoryUI(data)
 	local slots = {}
 	for i = 1, 160 do
@@ -132,7 +173,11 @@ addEventHandler("ShowInventoryForPlayer", root, function(inventoryData, showMode
 		if isTimer(closeAnimationTimer) then killTimer(closeAnimationTimer) end
 		inventoryOpen = true
 		triggerEvent("onClientF1PanelVisibilityChange", root, true)
+		inventoryScreenW, inventoryScreenH = guiGetScreenSize()
 		guiSetVisible(browserGUI, true)
+		guiSetAlpha(browserGUI, 0)
+		guiSetPosition(browserGUI, 0, math.floor(inventoryScreenH * 0.008), false)
+		setInventoryAnimation("opening")
 		executeBrowserJavascript(inventoryBrowser, "if(window.inventoryOpenAnimation) window.inventoryOpenAnimation();")
 		showCursor(true)
 		setElementData(localPlayer, "disAll", true)
@@ -145,11 +190,15 @@ end)
 local function closeInventory()
 	if not inventoryOpen then return end
 	inventoryOpen = false
+	setInventoryAnimation("closing")
 	executeBrowserJavascript(inventoryBrowser, "if(window.inventoryCloseAnimation) window.inventoryCloseAnimation();")
 	if isTimer(closeAnimationTimer) then killTimer(closeAnimationTimer) end
 	closeAnimationTimer = setTimer(function()
 		closeAnimationTimer = nil
 		guiSetVisible(browserGUI, false)
+		guiSetAlpha(browserGUI, 1)
+		guiSetPosition(browserGUI, 0, 0, false)
+		inventoryAnimMode = nil
 		showCursor(false)
 		showChat(true)
 		-- The custom CEF minimap owns radar presentation; never re-enable GTA radar here.

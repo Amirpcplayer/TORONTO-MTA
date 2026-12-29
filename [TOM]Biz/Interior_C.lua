@@ -99,14 +99,6 @@ addEventHandler("onClientResourceStart",resourceRoot,function()
 end)
 -- Open the elevator panel locally on marker contact instead of waiting
 -- for a server round-trip. The server still validates access and teleportation.
-local clientMarkerLabels = {
- [6]="PD",[7]="PD",[8]="PD",[9]="PD",[10]="PD",[11]="PD",
- [12]="FBI",[13]="FBI",[34]="FBI",[35]="FBI"
-}
-local clientFactionLabels = {
- [1]="PD",[2]="FBI",[3]="NG",[4]="MEDIC",[5]="ICA",
- [6]="TRAINING",[7]="NEWS",[9]="MECHANIC"
-}
 addEventHandler("onClientMarkerHit",root,function(hitElement,matchingDimension)
  if hitElement~=localPlayer or not matchingDimension or isPedInVehicle(localPlayer) then return end
  local index=tonumber(getElementData(source,"Elevator:Index"))

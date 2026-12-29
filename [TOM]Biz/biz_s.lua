@@ -4,6 +4,7 @@ local notfSys = exports["[TOM]Notification"]
 local miscSys = exports["[TOM]Core"]
 local dbpTime = 500
 local inventory = exports["[TOM]Inventory"]
+local goldSys = exports["[TOM]Gold-System"]
 
 local function bizDebug(message)
 	outputDebugString("[BIZ-DEBUG][SERVER] "..tostring(message), 3)
@@ -836,58 +837,371 @@ addEventHandler("onMarkerHit",getRootElement(),function(thePlayer,mc)
 	end
 end)
 
+
 addEventHandler("onMarkerLeave",getRootElement(),function(thePlayer,mc)
-	if mc == true then
-		if getElementType(thePlayer) == "player" then
-			triggerClientEvent("iwantmarket",thePlayer,thePlayer,"hide")
-		end
+	if mc == true and ismarket[source] and getElementType(thePlayer) == "player" then
+		triggerClientEvent("iwantmarket",thePlayer,thePlayer,"hide")
 	end
 end)
 
-addEvent("requestBuyFromMarket",true)
-addEventHandler("requestBuyFromMarket",getRootElement(),function(thePlayer,item)
-	if item == 1 then
-		local FreeSlot = inventory:GetPlayerFreeSlot(thePlayer)
-		if FreeSlot >= 1 then
-			if getPlayerMoney(thePlayer) >= 500 then
-				inventory:GivePlayerItem(thePlayer,21,1,FreeSlot)
-				takePlayerMoney(thePlayer,500)
-				sendPlayerMessage("#38ff7e[Market]#FFFFFF Shoma #38ff7e1 Adad#FFFFFF Cigar Kharidari Kardid!",thePlayer)
-				sendPlayerMessage("#38ff7e[Market]#FFFFFF Baraye Estefade Az #38ff7eF6#FFFFFF Estefade Konid!",thePlayer)
-			else
-				sendPlayerMessage("#fc3600[Error] Poole Shoma Kafi Nemibashad!",thePlayer)
+-- Authoritative shop catalogue. Item IDs 20/21/22 remain unchanged for legacy inventory.
+local SHOP_CATALOG = {
+	[65] = {name="SIM Card - IR-MCI", price=200000, currency="cash", image="1.png"},
+	[66] = {name="SIM Card - MTN Irancell", price=200000, currency="cash", image="2.png"},
+	[20] = {name="Fandak", price=50000, currency="cash", image="4.png"},
+	[21] = {name="Cigar", price=100000, currency="cash", image="5.png"},
+	[18] = {name="Ab Madani", price=25000, currency="cash", image="6.png"},
+	[67] = {name="Cake", price=15000, currency="cash", image="7.png"},
+	[68] = {name="Kerm", price=100000, currency="cash", image="8.png"},
+	[69] = {name="Golden Fishing Rod", price=25000, currency="gold", image="9.png"},
+	[70] = {name="Iron Fishing Rod", price=1000000, currency="cash", image="10.png"},
+	[71] = {name="Token", price=300000, currency="cash", image="12.png"},
+	[72] = {name="Gasoline - 10L", price=100000, currency="cash", image="14.png"},
+	[73] = {name="Gasoline - 30L", price=300000, currency="cash", image="14.png"},
+	[74] = {name="Gasoline - 60L", price=600000, currency="cash", image="14.png"},
+	[75] = {name="Gasoline - 90L", price=900000, currency="cash", image="14.png"},
+	[76] = {name="Camera - 10 shots", price=100000, currency="cash", image="Camera.png"}
+}
+
+local SHOP_DB_READY = false
+local TOKEN_TICKET_TABLE = "biz_token_tickets"
+local TOKEN_DRAW_TABLE = "biz_token_draws"
+local SIM_TABLE = "biz_shop_simcards"
+
+local function getShopConnection()
+	return accSys:getMySQLC()
+end
+
+local function getCurrentHourPeriod()
+	local now = getRealTime()
+	return math.floor(tonumber(now.timestamp) / 3600) * 3600
+end
+
+local function getShopAccountID(player)
+	return tonumber(accSys:GetPlayerData(player, "pID"))
+end
+
+local function isPlayerAtMarket(player)
+	if not isElement(player) or getElementType(player) ~= "player" then return false end
+	for marker in pairs(ismarket) do
+		if isElement(marker)
+			and getElementInterior(player) == getElementInterior(marker)
+			and getElementDimension(player) == getElementDimension(marker) then
+			local px, py, pz = getElementPosition(player)
+			local mx, my, mz = getElementPosition(marker)
+			if getDistanceBetweenPoints3D(px, py, pz, mx, my, mz) <= 3.5 then
+				return true
 			end
-		else
-			sendPlayerMessage("#fc3600[Error] Shoma Dar Inventory'e Khod Fazaye Khali Nadarid!",thePlayer)
 		end
-	elseif item == 2 then
-		local FreeSlot = inventory:GetPlayerFreeSlot(thePlayer)
-		if FreeSlot >= 1 then
-			if getPlayerMoney(thePlayer) >= 100 then
-				inventory:GivePlayerItem(thePlayer,20,1,FreeSlot)
-				takePlayerMoney(thePlayer,100)
-				sendPlayerMessage("#38ff7e[Market]#FFFFFF Shoma #38ff7e1 Adad#FFFFFF Fandak Kharidari Kardid!",thePlayer)
-				sendPlayerMessage("#38ff7e[Market]#FFFFFF Baraye Estefade Az #38ff7eF6#FFFFFF Estefade Konid!",thePlayer)
-			else
-				sendPlayerMessage("#fc3600[Error] Poole Shoma Kafi Nemibashad!",thePlayer)
+	end
+	return false
+end
+
+local function generatePhoneNumber(prefix)
+	for attempt = 1, 12 do
+		local number = tostring(prefix)..tostring(math.random(1000000, 9999999))
+		local ok = dbExec(getShopConnection(),
+			"INSERT INTO "..SIM_TABLE.." (account_id, provider, phone_number) VALUES (?, ?, ?)",
+			0, "pending", number)
+		-- The temporary row is replaced with the real account below; this also reserves a unique number.
+		if ok then
+			dbExec(getShopConnection(), "DELETE FROM "..SIM_TABLE.." WHERE account_id = 0 AND phone_number = ?", number)
+			return number
+		end
+	end
+	return false
+end
+
+local function createSimNumber(accountID, provider, prefix)
+	for attempt = 1, 20 do
+		local number = tostring(prefix)..tostring(math.random(1000000, 9999999))
+		local ok = dbExec(getShopConnection(),
+			"INSERT INTO "..SIM_TABLE.." (account_id, provider, phone_number) VALUES (?, ?, ?)",
+			accountID, provider, number)
+		if ok then
+			local qh = dbQuery(getShopConnection(), "SELECT id FROM "..SIM_TABLE.." WHERE phone_number = ? LIMIT 1", number)
+			local rows = qh and dbPoll(qh, 500) or false
+			if rows and rows[1] then return number end
+		end
+	end
+	return false
+end
+
+local function randomTokenCode()
+	local chars = "ABCDEFGHJKLMNPQRSTUVWXYZ"
+	local function part(length)
+		local out = {}
+		for i=1,length do
+			local index = math.random(1,#chars)
+			out[i] = chars:sub(index,index)
+		end
+		return table.concat(out)
+	end
+	return part(3).."-"..part(4)
+end
+
+local function findOnlineAccount(accountID)
+	for _, player in ipairs(getElementsByType("player")) do
+		if getElementData(player,"loggedIn") == true
+			and tonumber(accSys:GetPlayerData(player,"pID")) == tonumber(accountID) then
+			return player
+		end
+	end
+	return false
+end
+
+local function clearTokenInventory(accountID)
+	local assignments = {}
+	for slot = 1, 160 do
+		assignments[#assignments+1] = "`Item"..slot.."` = IF(`Item"..slot.."` = 71, 0, `Item"..slot.."`)"
+		assignments[#assignments+1] = "`Amount"..slot.."` = IF(`Item"..slot.."` = 0, 0, `Amount"..slot.."`)"
+	end
+	return dbExec(getShopConnection(),
+		"UPDATE inventory SET "..table.concat(assignments,", ").." WHERE InvOwner = ?", accountID)
+end
+
+local function drawTokenPeriod(periodStart, callback)
+	local connection = getShopConnection()
+	if not connection then
+		bizDebug("[TOKEN] Cannot draw: database connection unavailable.")
+		if callback then callback(false) end
+		return
+	end
+
+	local qh = dbQuery(connection,
+		"SELECT account_id, player_name FROM "..TOKEN_TICKET_TABLE.." WHERE period_start = ?",
+		periodStart)
+	if not qh then
+		bizDebug("[TOKEN] Could not query tickets for period "..tostring(periodStart))
+		if callback then callback(false) end
+		return
+	end
+	local tickets = dbPoll(qh, 1000)
+	if type(tickets) ~= "table" then
+		bizDebug("[TOKEN] Ticket query failed for period "..tostring(periodStart))
+		if callback then callback(false) end
+		return
+	end
+	if #tickets == 0 then
+		if callback then callback(true) end
+		return
+	end
+
+	-- A ticket is created for every Token purchased, so multiple purchases grant multiple chances.
+	local winner = tickets[math.random(1,#tickets)]
+	local winnerID = tonumber(winner.account_id)
+	if not winnerID then
+		bizDebug("[TOKEN] Invalid winner account in period "..tostring(periodStart))
+		if callback then callback(false) end
+		return
+	end
+
+	local code = randomTokenCode()
+	local winnerName = tostring(winner.player_name or "Unknown")
+	local connectionOK = dbExec(connection, "START TRANSACTION")
+	if not connectionOK then
+		bizDebug("[TOKEN] Could not start payout transaction.")
+		if callback then callback(false) end
+		return
+	end
+
+	local already = dbQuery(connection, "SELECT period_start FROM "..TOKEN_DRAW_TABLE.." WHERE period_start = ? LIMIT 1", periodStart)
+	local alreadyRows = already and dbPoll(already, 500) or false
+	if alreadyRows and alreadyRows[1] then
+		dbExec(connection, "DELETE FROM "..TOKEN_TICKET_TABLE.." WHERE period_start = ?", periodStart)
+		dbExec(connection, "COMMIT")
+		if callback then callback(true) end
+		return
+	end
+
+	local payoutOK = dbExec(connection,
+		"UPDATE accounts SET pMoney = COALESCE(pMoney,0) + 500000 WHERE pID = ?", winnerID)
+	local drawOK = payoutOK and dbExec(connection,
+		"INSERT INTO "..TOKEN_DRAW_TABLE.." (period_start, winner_account_id, winner_name, token_code, prize) VALUES (?, ?, ?, ?, 500000)",
+		periodStart, winnerID, winnerName, code)
+	local clearTicketsOK = drawOK and dbExec(connection,
+		"DELETE FROM "..TOKEN_TICKET_TABLE.." WHERE period_start = ?", periodStart)
+
+	local accounts = {}
+	for _, ticket in ipairs(tickets) do
+		local id = tonumber(ticket.account_id)
+		if id then accounts[id] = true end
+	end
+	local clearInventoryOK = clearTicketsOK
+	if clearInventoryOK then
+		for accountID in pairs(accounts) do
+			if not clearTokenInventory(accountID) then
+				clearInventoryOK = false
+				break
 			end
-		else
-			sendPlayerMessage("#fc3600[Error] Shoma Dar Inventory'e Khod Fazaye Khali Nadarid!",thePlayer)
 		end
-	elseif item == 3 then
-		local FreeSlot = inventory:GetPlayerFreeSlot(thePlayer)
-		if FreeSlot >= 1 then
-			if getPlayerMoney(thePlayer) >= 200 then
-				inventory:GivePlayerItem(thePlayer,22,1,FreeSlot)
-				takePlayerMoney(thePlayer,200)
-				sendPlayerMessage("#38ff7e[Market]#FFFFFF Shoma #38ff7e1 Adad#FFFFFF SimCard Kharidari Kardid!",thePlayer)
-				sendPlayerMessage("#38ff7e[Market]#FFFFFF Baraye Estefade Az #38ff7eF6#FFFFFF Estefade Konid!",thePlayer)
-			else
-				sendPlayerMessage("#fc3600[Error] Poole Shoma Kafi Nemibashad!",thePlayer)
-			end
-		else
-			sendPlayerMessage("#fc3600[Error] Shoma Dar Inventory'e Khod Fazaye Khali Nadarid!",thePlayer)
+	end
+
+	if not clearInventoryOK then
+		dbExec(connection, "ROLLBACK")
+		bizDebug("[TOKEN] Transaction rolled back for period "..tostring(periodStart))
+		if callback then callback(false) end
+		return
+	end
+
+	if not dbExec(connection, "COMMIT") then
+		dbExec(connection, "ROLLBACK")
+		bizDebug("[TOKEN] Commit failed for period "..tostring(periodStart))
+		if callback then callback(false) end
+		return
+	end
+
+	local onlineWinner = findOnlineAccount(winnerID)
+	if onlineWinner then
+		local newMoney = tonumber(accSys:GetPlayerDataOffline(winnerID, "pMoney")) or (getPlayerMoney(onlineWinner) + 500000)
+		accSys:SetPlayerData(onlineWinner, "pMoney", newMoney)
+		setPlayerMoney(onlineWinner, newMoney)
+	end
+	for accountID in pairs(accounts) do
+		local onlinePlayer = findOnlineAccount(accountID)
+		if onlinePlayer then inventory:ReLoadInventoryForPlayer(onlinePlayer) end
+	end
+
+	outputChatBox("#F0C979[TOKEN DRAW] #FFFFFFBarande In Saat Token #8DB8F5["..code.."] #FFFFFFAst! #79D6A5$500,000 #FFFFFFBe #8DB8F5"..winnerName.." #FFFFFFTalogh Gereft!", root, 255,255,255,true)
+	bizDebug("[TOKEN] Draw complete period="..tostring(periodStart).." winner="..tostring(winnerID).." tickets="..tostring(#tickets))
+	if callback then callback(true) end
+end
+
+local function processDueTokenPeriods()
+	if not SHOP_DB_READY then return end
+	local connection = getShopConnection()
+	if not connection then return end
+	local currentPeriod = getCurrentHourPeriod()
+	local qh = dbQuery(connection,
+		"SELECT DISTINCT period_start FROM "..TOKEN_TICKET_TABLE.." WHERE period_start < ? ORDER BY period_start ASC",
+		currentPeriod)
+	if not qh then return end
+	dbQuery(function(handle)
+		local rows = dbPoll(handle, 0) or {}
+		local index = 1
+		local function nextPeriod()
+			local row = rows[index]
+			index = index + 1
+			if not row then return end
+			drawTokenPeriod(tonumber(row.period_start), nextPeriod)
 		end
+		nextPeriod()
+	end, {}, connection,
+		"SELECT DISTINCT period_start FROM "..TOKEN_TICKET_TABLE.." WHERE period_start < ? ORDER BY period_start ASC",
+		currentPeriod)
+end
+
+local tokenDrawTimer
+local function scheduleNextTokenDraw()
+	if isTimer(tokenDrawTimer) then killTimer(tokenDrawTimer) end
+	local now = getRealTime()
+	local timestamp = tonumber(now.timestamp) or 0
+	local delay = ((math.floor(timestamp / 3600) + 1) * 3600 - timestamp) * 1000
+	tokenDrawTimer = setTimer(function()
+		processDueTokenPeriods()
+		scheduleNextTokenDraw()
+	end, math.max(250, delay), 1)
+end
+
+addEventHandler("onResourceStart", resourceRoot, function()
+	math.randomseed(getTickCount() + (getRealTime().timestamp or 0))
+	local connection = getShopConnection()
+	if not connection then
+		bizDebug("[TOKEN] Database is unavailable; lottery setup deferred.")
+		return
+	end
+	local ok1 = dbExec(connection,
+		"CREATE TABLE IF NOT EXISTS "..TOKEN_TICKET_TABLE.." (ticket_id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, account_id INT NOT NULL, player_name VARCHAR(64) NOT NULL, period_start BIGINT NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_period (period_start), INDEX idx_account (account_id)) ENGINE=InnoDB")
+	local ok2 = dbExec(connection,
+		"CREATE TABLE IF NOT EXISTS "..TOKEN_DRAW_TABLE.." (period_start BIGINT NOT NULL PRIMARY KEY, winner_account_id INT NOT NULL, winner_name VARCHAR(64) NOT NULL, token_code VARCHAR(16) NOT NULL, prize INT NOT NULL, drawn_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB")
+	local ok3 = dbExec(connection,
+		"CREATE TABLE IF NOT EXISTS "..SIM_TABLE.." (id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, account_id INT NOT NULL, provider VARCHAR(16) NOT NULL, phone_number VARCHAR(16) NOT NULL UNIQUE, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_sim_account (account_id)) ENGINE=InnoDB")
+	SHOP_DB_READY = ok1 and ok2 and ok3
+	if SHOP_DB_READY then
+		bizDebug("[SHOP] Database tables ready; hourly Token lottery enabled.")
+		processDueTokenPeriods()
+		scheduleNextTokenDraw()
+	else
+		bizDebug("[SHOP] Failed creating one or more shop tables.")
+	end
+end)
+
+addEvent("requestBuyFromMarket", true)
+addEventHandler("requestBuyFromMarket", root, function(_, requestedItemID)
+	local player = client
+	if not isElement(player) or source ~= player or getElementData(player,"loggedIn") ~= true then return end
+	if not isPlayerAtMarket(player) then
+		bizDebug("[SHOP] Rejected purchase outside market: "..getPlayerName(player))
+		return
+	end
+
+	local itemID = tonumber(requestedItemID)
+	local item = itemID and SHOP_CATALOG[itemID]
+	if not item then
+		sendPlayerMessage("#ff4040[Market] Invalid product selection.", player)
+		return
+	end
+	if not SHOP_DB_READY then
+		sendPlayerMessage("#ff4040[Market] Shop database is not ready. Please try again.", player)
+		return
+	end
+
+	local accountID = getShopAccountID(player)
+	if not accountID then
+		sendPlayerMessage("#ff4040[Market] Account ID could not be verified.", player)
+		return
+	end
+
+	local balance = item.currency == "gold" and (tonumber(goldSys:getPlayerGold(player)) or 0) or getPlayerMoney(player)
+	if balance < item.price then
+		sendPlayerMessage(item.currency == "gold" and "#ff4040[Market] Not enough Gold." or "#ff4040[Market] Not enough Cash.", player)
+		return
+	end
+
+	local freeSlot = inventory:GetPlayerFreeSlot(player, itemID)
+	if not freeSlot or freeSlot < 1 then
+		sendPlayerMessage("#ff4040[Market] Your inventory is full.", player)
+		return
+	end
+
+	if not inventory:GivePlayerItem(player, itemID, 1, freeSlot) then
+		sendPlayerMessage("#ff4040[Market] Could not add this item to your inventory.", player)
+		return
+	end
+
+	if item.currency == "gold" then
+		goldSys:takePlayerGold(player, item.price)
+	else
+		takePlayerMoney(player, item.price)
+	end
+
+	local extraMessage = ""
+	if itemID == 65 or itemID == 66 then
+		local provider, prefix = itemID == 65 and "IR-MCI" or "Irancell", itemID == 65 and "993" or "933"
+		local number = createSimNumber(accountID, provider, prefix)
+		if not number then
+			inventory:TakePlayerItem(player, freeSlot, 1)
+			if item.currency == "gold" then goldSys:givePlayerGold(player,item.price) else givePlayerMoney(player,item.price) end
+			sendPlayerMessage("#ff4040[Market] Could not generate a SIM number. Payment refunded.", player)
+			return
+		end
+		extraMessage = " Number: #8DB8F5"..number
+	elseif itemID == 71 then
+		local ticketOK = dbExec(getShopConnection(),
+			"INSERT INTO "..TOKEN_TICKET_TABLE.." (account_id, player_name, period_start) VALUES (?, ?, ?)",
+			accountID, getPlayerName(player), getCurrentHourPeriod())
+		if not ticketOK then
+			inventory:TakePlayerItem(player, freeSlot, 1)
+			givePlayerMoney(player, item.price)
+			sendPlayerMessage("#ff4040[Market] Token entry could not be saved. Payment refunded.", player)
+			return
+		end
+		extraMessage = " You are entered in the current hourly draw."
+	end
+
+	sendPlayerMessage("#79D6A5[Market] #FFFFFFPurchased #8DB8F5"..item.name.."#FFFFFF for #79D6A5"..convertNumber(item.price).." "..string.upper(item.currency).."."..extraMessage, player)
+	if itemID == 71 then
+		sendPlayerMessage("#F0C979[TOKEN] #FFFFFFYour entry is saved to your account and survives reconnects.", player)
 	end
 end)
 

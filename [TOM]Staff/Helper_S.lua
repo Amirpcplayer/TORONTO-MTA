@@ -185,39 +185,54 @@ RegisterCommand("makehelper",function(thePlayer,cmd,target,Rank)
 	end
 end,false,false)
 
-addEventHandler("helper:toggleDuty",getRootElement(),function(thePlayer)
-	if ( getElementData(thePlayer,"loggedIn") ) then
-		if ( getElementData(thePlayer,"loggedIn") == true ) then
-			if dutyTimer[thePlayer] then
-				return
-			end
-			local helperLevel = tonumber(accSys:GetPlayerData(thePlayer,"pHelper"))
-			dutyTimer[thePlayer] = setTimer(function(thePlayer)
-				dutyTimer[thePlayer] = nil
-			end,3000,1,thePlayer)
-			if not helperDuty[thePlayer] then
-				helperDuty[thePlayer] = true
-				exports["[TOM]Notification"]:addNotification(thePlayer,"Shoma On-Duty Shodi!","info")
-				sendHelperWarn("#FFFFFF"..helperRanks[helperLevel].." "..HelperThemeHex..""..getPlayerName(thePlayer).."#ffffff #00ff00On-Duty#FFFFFF Shod!")
-				triggerClientEvent("helper:sendLog",thePlayer,thePlayer,""..helperRanks[helperLevel].." "..getPlayerName(thePlayer).." On-Duty Shod!")
-				setPlayerNametagColor(thePlayer,0,255,255)
-				local Gender = accSys:GetPlayerData(thePlayer,"pGender")
-				if Gender >= 2 then
-					setElementModel(thePlayer,152)
-				else
-					setElementModel(thePlayer,177)
-				end
-			else
-				helperDuty[thePlayer] = nil
-				exports["[TOM]Notification"]:addNotification(thePlayer,"Shoma Off-Duty Shodi!","info")
-				sendHelperWarn("#FFFFFF"..helperRanks[helperLevel].." "..HelperThemeHex..""..getPlayerName(thePlayer).."#ffffff #FF0000Off-Duty#FFFFFF Shod!")
-				triggerClientEvent("helper:sendLog",thePlayer,thePlayer,""..helperRanks[helperLevel].." "..getPlayerName(thePlayer).." Off-Duty Shod!")
-				setPlayerNametagColor(thePlayer,false)
-				local SkinReal = accSys:GetPlayerData(thePlayer,"pSkin")
-				setElementModel(thePlayer,SkinReal)
-			end
+local function toggleHelperDuty(thePlayer)
+	if not isElement(thePlayer) or getElementType(thePlayer) ~= "player"
+		or getElementData(thePlayer,"loggedIn") ~= true
+		or (tonumber(accSys:GetPlayerData(thePlayer,"pHelper")) or 0) < 1 then
+		return
+	end
+	if dutyTimer[thePlayer] then return end
+
+	local helperLevel = tonumber(accSys:GetPlayerData(thePlayer,"pHelper")) or 0
+	dutyTimer[thePlayer] = setTimer(function(player)
+		dutyTimer[player] = nil
+	end,3000,1,thePlayer)
+
+	if not helperDuty[thePlayer] then
+		helperDuty[thePlayer] = true
+		exports["[TOM]Notification"]:addNotification(thePlayer,"Shoma On-Duty Shodi!","info")
+		sendHelperWarn("#FFFFFF"..(helperRanks[helperLevel] or "Helper").." "..HelperThemeHex..""..getPlayerName(thePlayer).."#ffffff #00ff00On-Duty#FFFFFF Shod!")
+		triggerClientEvent("helper:sendLog",thePlayer,thePlayer,""..(helperRanks[helperLevel] or "Helper").." "..getPlayerName(thePlayer).." On-Duty Shod!")
+		setPlayerNametagColor(thePlayer,0,255,255)
+
+		-- pGender: 1 = male, 2 = female.
+		local gender = tonumber(accSys:GetPlayerData(thePlayer,"pGender")) or 1
+		setElementModel(thePlayer,gender == 2 and 211 or 217)
+	else
+		helperDuty[thePlayer] = nil
+		exports["[TOM]Notification"]:addNotification(thePlayer,"Shoma Off-Duty Shodi!","info")
+		sendHelperWarn("#FFFFFF"..(helperRanks[helperLevel] or "Helper").." "..HelperThemeHex..""..getPlayerName(thePlayer).."#ffffff #FF0000Off-Duty#FFFFFF Shod!")
+		triggerClientEvent("helper:sendLog",thePlayer,thePlayer,""..(helperRanks[helperLevel] or "Helper").." "..getPlayerName(thePlayer).." Off-Duty Shod!")
+		setPlayerNametagColor(thePlayer,false)
+
+		-- Restore the personal skin, never the faction duty skin.
+		local personalSkin = tonumber(accSys:GetPlayerData(thePlayer,"pSkin"))
+		if personalSkin and type(IsValidPed) == "function" and IsValidPed(personalSkin) then
+			setElementModel(thePlayer,personalSkin)
 		end
 	end
+end
+
+-- Helpers can toggle duty with the same /aduty command as administrators.
+addCommandHandler("aduty",function(thePlayer)
+	if (tonumber(accSys:GetPlayerData(thePlayer,"pAdmin")) or 0) < 1 then
+		toggleHelperDuty(thePlayer)
+	end
+end,false,false)
+
+-- The F7 panel continues to use the exact same helper duty logic.
+addEventHandler("helper:toggleDuty",root,function(thePlayer)
+	toggleHelperDuty(thePlayer)
 end)
 
 addEventHandler("helper:acceptHelp",getRootElement(),function(thePlayer,HelpID)

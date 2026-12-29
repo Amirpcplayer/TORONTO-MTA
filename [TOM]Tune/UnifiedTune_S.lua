@@ -74,8 +74,11 @@ end
 -- Drift never changes suspensionLowerLimit; it is captured/restored only to prevent
 -- a previous tune value from being lost when switching kits.
 local KIT_HANDLING_KEYS = {
-    "maxVelocity","engineAcceleration","tractionMultiplier","tractionLoss",
-    "brakeDeceleration","steeringLock","tractionBias","suspensionLowerLimit"
+    "maxVelocity","engineAcceleration","engineInertia","driveType",
+    "tractionMultiplier","tractionLoss","tractionBias","brakeDeceleration",
+    "steeringLock","suspensionLowerLimit","suspensionUpperLimit",
+    "suspensionForceLevel","suspensionDamping","suspensionHighSpeedDamping",
+    "suspensionFrontRearBias","suspensionAntiDiveMultiplier"
 }
 local function captureKitBase(vehicle,kits)
     local handling=getVehicleHandling(vehicle); kits.baseHandling={}
@@ -84,20 +87,33 @@ end
 local function restoreKitBase(vehicle,kits)
     local base=kits.baseHandling or (kits.drift and kits.drift.base) or {}
     for _,key in ipairs(KIT_HANDLING_KEYS) do
-        if tonumber(base[key]) then setVehicleHandling(vehicle,key,tonumber(base[key])) end
+        local value=base[key]
+        -- driveType is a string; all other captured handling values are numeric.
+        if type(value)=="number" or type(value)=="string" then
+            setVehicleHandling(vehicle,key,value)
+        end
     end
 end
 local function applyActiveKit(vehicle,kits)
     local active=tostring(kits.active or ""); local base=kits.baseHandling or (kits.drift and kits.drift.base) or {}
     local h=getVehicleHandling(vehicle)
-    local function baseValue(key) return tonumber(base[key]) or tonumber(h[key]) or 1 end
+    local function baseValue(key)
+        local value=tonumber(base[key]) or tonumber(h[key])
+        return value or 1
+    end
     if active=="drift" and kits.drift and kits.drift.installed then
-        -- A real drift setup: lower lateral grip, more controlled slip,
-        -- slightly more steering angle and throttle response. Do not lower the car.
-        setVehicleHandling(vehicle,"tractionMultiplier",math.max(0.1,baseValue("tractionMultiplier")*0.58))
-        setVehicleHandling(vehicle,"tractionLoss",math.max(0.1,baseValue("tractionLoss")*1.18))
-        setVehicleHandling(vehicle,"steeringLock",math.min(60,baseValue("steeringLock")*1.12))
-        setVehicleHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.08)
+        -- Rear-wheel drive + front-biased grip lets the rear axle slide while
+        -- the front tires retain steering control. Keep the whole-car grip
+        -- reduction moderate instead of making all four tires equally slippery.
+        setVehicleHandling(vehicle,"driveType","rwd")
+        setVehicleHandling(vehicle,"tractionBias",math.min(0.82,math.max(0.68,baseValue("tractionBias")+0.18)))
+        setVehicleHandling(vehicle,"tractionMultiplier",math.max(0.1,baseValue("tractionMultiplier")*0.92))
+        setVehicleHandling(vehicle,"tractionLoss",math.max(0.1,baseValue("tractionLoss")*1.15))
+        setVehicleHandling(vehicle,"steeringLock",math.min(60,baseValue("steeringLock")+8))
+        setVehicleHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.12)
+        -- Lower ride height only while Drift is active. The exact normal
+        -- suspension values are stored in baseHandling and restored on disable.
+        setVehicleHandling(vehicle,"suspensionLowerLimit",baseValue("suspensionLowerLimit")-0.08)
     elseif active=="shoty" and kits.shoty and kits.shoty.installed then
         setVehicleHandling(vehicle,"maxVelocity",baseValue("maxVelocity")*1.12)
         setVehicleHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.20)

@@ -135,8 +135,8 @@ local MODEL_HANDLING_PROFILES = {
         tractionLoss=0.5,
         tractionBias=0.45,
         numberOfGears=5,
-        maxVelocity=180,
-        engineAcceleration=128,
+        maxVelocity=300,
+        engineAcceleration=180,
         engineInertia=-1000,
         driveType="rwd",
         engineType="electric",
@@ -218,11 +218,10 @@ local function applyActiveKit(vehicle,kits)
         -- A mild grip reduction allows controllable drift without a sudden spin.
         safeSetHandling(vehicle,"tractionMultiplier",math.max(0.82,baseValue("tractionMultiplier")*(isModel562 and 0.94 or 0.92)))
         safeSetHandling(vehicle,"tractionLoss",math.max(0.82,baseValue("tractionLoss")*(isModel562 and 0.96 or 0.95)))
-        -- Model 562 keeps the requested 430 top-speed target with the drift kit too.
-        -- Other models retain the previous kit speed multiplier.
-        safeSetHandling(vehicle,"maxVelocity",baseValue("maxVelocity")*(isModel562 and 1.0 or 1.35))
-        -- Slightly stronger throttle response sustains the slide without a large speed jump.
-        safeSetHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*(isModel562 and 1.15 or 1.30))
+        -- Keep the requested model 562 speed and acceleration even when old
+        -- saved kit baseHandling values exist from an earlier profile.
+        safeSetHandling(vehicle,"maxVelocity",isModel562 and 300 or baseValue("maxVelocity")*1.35)
+        safeSetHandling(vehicle,"engineAcceleration",isModel562 and 180 or baseValue("engineAcceleration")*1.30)
         safeSetHandling(vehicle,"engineInertia",math.max(10,baseValue("engineInertia")*0.95))
         safeSetHandling(vehicle,"steeringLock",math.min(52,baseValue("steeringLock")+8))
         -- Lower and soften the suspension only while Drift is active.

@@ -362,6 +362,13 @@ function refreshVehicleUpGrade(vehicle)
     if type(originalRefreshVehicleUpGrade) == "function" then
         result = originalRefreshVehicleUpGrade(vehicle)
     end
+    -- The legacy Tune_S.lua refresh function reapplies handling saved in the
+    -- database. For model 562, enforce the requested performance afterwards
+    -- so an old saved maxVelocity/engineAcceleration cannot cap it near 80.
+    if getElementModel(vehicle)==562 then
+        safeSetHandling(vehicle,"maxVelocity",300)
+        safeSetHandling(vehicle,"engineAcceleration",180)
+    end
     if active then
         captureKitBase(vehicle,kits)
         saveEquipment(vehicleID(vehicle),kits,neon)

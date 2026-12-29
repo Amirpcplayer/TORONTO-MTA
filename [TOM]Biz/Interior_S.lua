@@ -2,15 +2,8 @@ local accSys = exports["[TOM]Accounts"]
 local adminSys = exports["[TOM]Staff"]
 
 local pendingElevators = {}
-local markerLabels = {
- [6]="PD", [7]="PD", [8]="PD", [9]="PD", [10]="PD", [11]="PD",
- -- FBI LS entrance/exit and upper-floor elevators (actual InteriorsTable indexes).
- [12]="FBI", [13]="FBI", [24]="FBI", [25]="FBI"
-}
-local elevatorLabels = {
- [1]="PD", [2]="FBI", [3]="NG", [4]="MEDIC", [5]="ICA",
- [6]="TRAINING", [7]="NEWS", [9]="MECHANIC"
-}
+local markerLabels = {}
+local elevatorLabels = {}
 function Interior(hitElement,matchingDimension)
  if not matchingDimension or not isElement(hitElement) or getElementType(hitElement)~="player" or isPedInVehicle(hitElement) then return end
  if getElementDimension(source)~=getElementDimension(hitElement) or getElementInterior(source)~=getElementInterior(hitElement) then return end
@@ -190,6 +183,22 @@ local InteriorsTable = {
 local InteriorMarkers = {}
 local InteriorPickups = {}
 
+local FACTION_ELEVATOR_INDEXES = {
+    [6]=true,[7]=true,[8]=true,[9]=true,[10]=true,[11]=true, -- PD
+    [12]=true,[13]=true,[24]=true,[25]=true, -- FBI
+    [14]=true,[15]=true, -- Mechanic
+    [16]=true,[17]=true,[18]=true,[19]=true, -- News / KhabarNegar
+    [20]=true,[21]=true, -- ICA
+    [22]=true,[23]=true,[38]=true, -- Training
+    [28]=true,[29]=true, -- Medic
+    [30]=true,[31]=true, -- NG
+    [39]=true,[40]=true -- News Reporter
+}
+
+local function isFactionElevatorIndex(index)
+    return FACTION_ELEVATOR_INDEXES[tonumber(index)] == true
+end
+
 -- Exact locations of the two obsolete FBI/NG duplicate exits reported in-game.
 -- These are separate from the valid faction elevator rows and must be removed completely.
 local REMOVED_ELEVATOR_AREAS = {
@@ -230,7 +239,7 @@ function CreateInteriors ()
     for i=1 , #InteriorsTable do
         local row = InteriorsTable[i]
         -- Build all valid faction elevators; the obsolete duplicate positions are not table rows.
-        if not isRemovedElevatorRow(row) then
+        if not isRemovedElevatorRow(row) and not isFactionElevatorIndex(i) then
             InteriorMarkers[i] = createMarker(row[1], row[2], row[3] +.8, "cylinder", 1.0, 0, 0, 0, 0)
             setElementInterior(InteriorMarkers[i], row[10] or 0)
             setElementDimension(InteriorMarkers[i], row[11] or 0)
@@ -260,12 +269,22 @@ local function cleanupRemovedElevatorDuplicates()
         for _, element in ipairs(getElementsByType(elementType, root)) do
             if isElement(element) then
                 local elevatorIndex = tonumber(getElementData(element, "Elevator:Index"))
-                local isValidFactionElevator = elevatorIndex ~= nil and elevatorIndex > 0
-                if not isValidFactionElevator then
-                    local x, y, z = getElementPosition(element)
-                    if isRemovedElevatorPosition(x, y, z, getElementInterior(element), getElementDimension(element)) then
-                        destroyElement(element)
+                local x, y, z = getElementPosition(element)
+                local isFactionElevator = isFactionElevatorIndex(elevatorIndex)
+                if not isFactionElevator then
+                    for index, row in ipairs(InteriorsTable) do
+                        if isFactionElevatorIndex(index)
+                            and getElementInterior(element) == (tonumber(row[10]) or 0)
+                            and getElementDimension(element) == (tonumber(row[11]) or 0)
+                            and getDistanceBetweenPoints2D(x, y, tonumber(row[1]), tonumber(row[2])) <= 0.85
+                            and math.abs(z - (tonumber(row[3]) + 0.3)) <= 1.2 then
+                            isFactionElevator = true
+                            break
+                        end
                     end
+                end
+                if isFactionElevator or isRemovedElevatorPosition(x, y, z, getElementInterior(element), getElementDimension(element)) then
+                    destroyElement(element)
                 end
             end
         end
@@ -287,7 +306,7 @@ addEventHandler("bizElevator:requestVisuals", resourceRoot, function()
     local visuals = {}
     for i = 1, #InteriorsTable do
         local row = InteriorsTable[i]
-        if not isRemovedElevatorRow(row) then
+        if not isRemovedElevatorRow(row) and not isFactionElevatorIndex(i) then
             visuals[#visuals + 1] = {
                 x = row[1], y = row[2], z = row[3] + 0.3,
                 interior = row[10] or 0, dimension = row[11] or 0,

@@ -3,10 +3,12 @@ local browserGUI=guiCreateBrowser(0,0,sw,sh,true,true,false)
 local browser=guiGetBrowser(browserGUI)
 local browserReady,panelOpen,currentVehicleID=false,false,false
 local pendingPanelPayload=false
+local mechanicMode=false
+local currentTargetName=false
 local selectingVehicle=false
 guiSetVisible(browserGUI,false)
-local function sendPanel(id,kits,neon)
- pendingPanelPayload=toJSON({id=id,kits=kits,neon=neon}) or "{}"
+local function sendPanel(id,kits,neon,mode,targetName)
+ pendingPanelPayload=toJSON({id=id,kits=kits,neon=neon,mechanicMode=mode==true,targetName=targetName}) or "{}"
  if not browserReady or not isElement(browser) then return end
  executeBrowserJavascript(browser,"window.setVehicleTunePanel && window.setVehicleTunePanel("..pendingPanelPayload..");")
 end
@@ -21,20 +23,30 @@ end)
 addEvent("Tune:OpenVehiclePanel",true)
 addEventHandler("Tune:OpenVehiclePanel",resourceRoot,function(id,kits,neon)
  currentVehicleID,panelOpen=tonumber(id),true
+ mechanicMode=false; currentTargetName=false
  guiSetVisible(browserGUI,true); guiBringToFront(browserGUI); showCursor(true); showChat(false)
- sendPanel(currentVehicleID,kits,neon)
+ sendPanel(currentVehicleID,kits,neon,false,false)
+end)
+addEvent("Tune:OpenMechanicNeonPanel",true)
+addEventHandler("Tune:OpenMechanicNeonPanel",resourceRoot,function(id,targetName,kits,neon)
+ currentVehicleID,panelOpen=tonumber(id),true
+ mechanicMode=true; currentTargetName=tostring(targetName or "")
+ guiSetVisible(browserGUI,true); guiBringToFront(browserGUI); showCursor(true); showChat(false)
+ sendPanel(currentVehicleID,kits,neon,true,currentTargetName)
 end)
 addEvent("Tune:VehiclePanelUpdated",true)
 addEventHandler("Tune:VehiclePanelUpdated",resourceRoot,function(id,kits,neon)
- if panelOpen and tonumber(id)==currentVehicleID then sendPanel(id,kits,neon) end
+ if panelOpen and tonumber(id)==currentVehicleID then sendPanel(id,kits,neon,mechanicMode,currentTargetName) end
 end)
 addEvent("Tune:VehiclePanelAction",true)
 addEventHandler("Tune:VehiclePanelAction",root,function(action,value)
- if panelOpen and currentVehicleID then triggerServerEvent("Tune:VehiclePanelAction",localPlayer,currentVehicleID,action,value) end
+ if not panelOpen or not currentVehicleID then return end
+ if action=="mechanicNeon" and mechanicMode then triggerServerEvent("Tune:MechanicSetNeon",localPlayer,currentVehicleID,currentTargetName,value)
+ else triggerServerEvent("Tune:VehiclePanelAction",localPlayer,currentVehicleID,action,value) end
 end)
 addEvent("Tune:VehiclePanelClose",true)
 addEventHandler("Tune:VehiclePanelClose",root,function()
- panelOpen,currentVehicleID=false,false; guiSetVisible(browserGUI,false); showCursor(false); showChat(true)
+ panelOpen,currentVehicleID=false,false; mechanicMode=false; currentTargetName=false; guiSetVisible(browserGUI,false); showCursor(false); showChat(true)
 end)
 bindKey("x","down",function()
  if panelOpen or getElementData(localPlayer,"disAll")==true then return end

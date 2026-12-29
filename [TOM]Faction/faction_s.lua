@@ -4250,35 +4250,10 @@ addEventHandler("onPlayerQuit", root, function()
 end)
 
 -- =========================================================
--- ICA HQ elevator and controlled fleet (server authoritative)
+-- ICA controlled fleet (server authoritative)
+-- Faction HQ elevators are intentionally disabled; only business
+-- and non-faction transport elevators remain in the Biz resource.
 -- =========================================================
-local ICA_HQ = {
-    outside = {x=-2624.5366,y=1412.2939,z=7.0938,interior=0,dimension=0},
-    inside  = {x=389.4178,y=173.8004,z=1008.3828,interior=3,dimension=0},
-    spawn   = {x=364.0929,y=173.7183,z=1008.3828,interior=3,dimension=0}
-}
-local function createICAElevatorMarker(pos, label)
-    local marker = createMarker(pos.x,pos.y,pos.z-0.9,"cylinder",1.35,40,150,255,90)
-    setElementInterior(marker,pos.interior)
-    setElementDimension(marker,pos.dimension)
-    setElementData(marker,"ICA:Elevator",label,false)
-    addEventHandler("onMarkerHit",marker,function(hit,matchingDimension)
-        if not matchingDimension or not isElement(hit) or getElementType(hit) ~= "player" then return end
-        if getElementData(hit,"loggedIn") ~= true then return end
-        local destination = label == "outside" and ICA_HQ.inside or ICA_HQ.outside
-        if isPedInVehicle(hit) then return end
-        fadeCamera(hit,false,0.2)
-        setTimer(function(player, dest)
-            if not isElement(player) then return end
-            setElementInterior(player,dest.interior)
-            setElementDimension(player,dest.dimension)
-            setElementPosition(player,dest.x,dest.y,dest.z+0.15)
-            setTimer(function(p) if isElement(p) then fadeCamera(p,true,0.2) end end,250,1,player)
-        end,250,1,hit,destination)
-    end)
-    return marker
-end
-
 local function createICAFleet()
     local groups = {
         {model=400,count=5,x=-2618.7595,y=1377.6478,z=6.9850},

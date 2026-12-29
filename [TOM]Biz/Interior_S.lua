@@ -5,7 +5,7 @@ local pendingElevators = {}
 local markerLabels = {
  [6]="PD", [7]="PD", [8]="PD", [9]="PD", [10]="PD", [11]="PD",
  -- FBI LS entrance/exit and upper-floor elevators (actual InteriorsTable indexes).
- [12]="FBI", [13]="FBI", [24]="FBI", [25]="FBI"
+ [12]="FBI", [24]="FBI", [25]="FBI"
 }
 local elevatorLabels = {
  [1]="PD", [2]="FBI", [3]="NG", [4]="MEDIC", [5]="ICA",
@@ -190,21 +190,36 @@ local InteriorsTable = {
 local InteriorMarkers = {}
 local InteriorPickups = {}
 
-local FBI_EXIT_AREA = {x=246.3608, y=107.3957, z=1003.2188}
-local FBI_EXIT_KEEP_INDEX = 13
+-- These two dead exit markers were mistakenly retained in the elevator table.
+-- Remove them from server markers, pickups and client-side visual icons in both dimensions.
+local REMOVED_ELEVATOR_AREAS = {
+    {x=246.3608, y=107.3957, z=1003.2188, interior=10, dimension=0, name="FBI"},
+    {x=246.3041, y=107.3034, z=1003.2188, interior=10, dimension=2, name="NG"}
+}
 
-local function isFBIExitArea(x, y, z)
+local function isRemovedElevatorPosition(x, y, z, interior, dimension)
     x, y, z = tonumber(x), tonumber(y), tonumber(z)
+    interior, dimension = tonumber(interior), tonumber(dimension)
     if not x or not y or not z then return false end
-    return getDistanceBetweenPoints2D(x, y, FBI_EXIT_AREA.x, FBI_EXIT_AREA.y) <= 2.0
-        and math.abs(z - FBI_EXIT_AREA.z) <= 2.5
+    for _, area in ipairs(REMOVED_ELEVATOR_AREAS) do
+        if interior == area.interior and dimension == area.dimension
+            and getDistanceBetweenPoints2D(x, y, area.x, area.y) <= 2.0
+            and math.abs(z - area.z) <= 2.5 then
+            return true
+        end
+    end
+    return false
+end
+
+local function isRemovedElevatorRow(row)
+    return isRemovedElevatorPosition(row[1], row[2], row[3], row[10], row[11])
 end
 
 function CreateInteriors ()
     for i=1 , #InteriorsTable do
         local row = InteriorsTable[i]
-        -- The FBI exit (index 13) is the ONLY elevator marker allowed in this area.
-        if i == FBI_EXIT_KEEP_INDEX or not isFBIExitArea(row[1], row[2], row[3]) or (tonumber(row[14]) == 3 and tonumber(row[10]) == 10 and tonumber(row[11]) == 2) then
+        -- Do not create the obsolete FBI/NG exit markers at the two reported positions.
+        if not isRemovedElevatorRow(row) then
             InteriorMarkers[i] = createMarker(row[1], row[2], row[3] +.8, "cylinder", 1.0, 0, 0, 0, 0)
             setElementInterior(InteriorMarkers[i], row[10] or 0)
             setElementDimension(InteriorMarkers[i], row[11] or 0)
@@ -226,32 +241,25 @@ end
 
 CreateInteriors()
 
--- Final server-side safeguard: no marker or pickup from any resource may remain
--- around the FBI exit in interior 10 / dimension 0, except the real FBI exit marker.
-local function cleanupFBIExitDuplicates()
+-- Final server-side cleanup: remove every marker/pickup at the two disabled exits.
+-- No elevator, business entrance or pickup is retained at either exact interior location.
+local function cleanupRemovedElevatorDuplicates()
     for _, elementType in ipairs({"marker", "pickup"}) do
         for _, element in ipairs(getElementsByType(elementType, root)) do
-            if isElement(element)
-                and getElementInterior(element) == 10
-                and getElementDimension(element) == 0 then
+            if isElement(element) then
                 local x, y, z = getElementPosition(element)
-                if isFBIExitArea(x, y, z) then
-                    local index = tonumber(getElementData(element, "Elevator:Index"))
-                    local keepFBIExit = elementType == "marker"
-                        and index == FBI_EXIT_KEEP_INDEX
-                        and math.abs(x - 246.4642578125) <= 0.75
-                        and math.abs(y - 107.2998046875) <= 0.75
-                    if not keepFBIExit then destroyElement(element) end
+                if isRemovedElevatorPosition(x, y, z, getElementInterior(element), getElementDimension(element)) then
+                    destroyElement(element)
                 end
             end
         end
     end
 end
 
-cleanupFBIExitDuplicates()
-setTimer(cleanupFBIExitDuplicates, 1000, 60)
+cleanupRemovedElevatorDuplicates()
+setTimer(cleanupRemovedElevatorDuplicates, 1000, 60)
 addEventHandler("onResourceStart", root, function()
-    setTimer(cleanupFBIExitDuplicates, 1500, 1)
+    setTimer(cleanupRemovedElevatorDuplicates, 1500, 1)
 end)
 
 -- Send every elevator icon position to each client. Local visual pickups are
@@ -263,7 +271,7 @@ addEventHandler("bizElevator:requestVisuals", resourceRoot, function()
     local visuals = {}
     for i = 1, #InteriorsTable do
         local row = InteriorsTable[i]
-        if i == FBI_EXIT_KEEP_INDEX or not isFBIExitArea(row[1], row[2], row[3]) or (tonumber(row[14]) == 3 and tonumber(row[10]) == 10 and tonumber(row[11]) == 2) then
+        if not isRemovedElevatorRow(row) then
             visuals[#visuals + 1] = {
                 x = row[1], y = row[2], z = row[3] + 0.3,
                 interior = row[10] or 0, dimension = row[11] or 0,

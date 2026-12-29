@@ -31,7 +31,9 @@ soundstatus = "stopped"
 initBrowser = guiCreateBrowser(0, 0, sx, sy, true, false, false)
 browser = guiGetBrowser(initBrowser)
 if isElement(initBrowser) then
-	guiSetVisible(initBrowser, true)
+	-- Keep the uninitialized CEF surface hidden; it otherwise flashes white
+	-- while Chromium is still loading the login document.
+	guiSetVisible(initBrowser, false)
 	guiSetAlpha(initBrowser, 1)
 end
 
@@ -78,8 +80,13 @@ addEventHandler("onClientBrowserCreated", browser, checkTransfer)
 	
 addEventHandler("onClientBrowserDocumentReady", browser,function ()
 	outputDebugString("[Accounts] Login CEF page loaded successfully.", 3)
+	-- Start the entrance animation before revealing the fully loaded page.
+	executeBrowserJavascript(source, "document.body.classList.add('login-enter');")
+	if isElement(initBrowser) then
+		guiSetVisible(initBrowser, true)
+		guiSetAlpha(initBrowser, 1)
+	end
 	fadeCamera(true, 0.35)
-	showCursor(true)
 	local username, password = loginFile("get")
 	if not (username == "" or password == "") then
 		executeBrowserJavascript(source, "document.getElementById('loginUser').value = '" .. username .. "'");
@@ -88,6 +95,7 @@ addEventHandler("onClientBrowserDocumentReady", browser,function ()
 	else
 		executeBrowserJavascript(source, "document.getElementById('loginSave').checked = false");
 	end
+	showCursor(true)
 end)
 
 addEventHandler("onClientBrowserLoadingFailed", browser, function(failedBrowser, url, errorCode, errorDescription)

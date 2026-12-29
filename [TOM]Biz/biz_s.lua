@@ -1059,7 +1059,13 @@ local function processDueTokenPeriods()
 				tokenProcessing = false
 				return
 			end
-			drawTokenPeriod(tonumber(row.period_start), nextPeriod)
+			drawTokenPeriod(tonumber(row.period_start), function(success)
+				if not success then
+					tokenProcessing = false
+					return
+				end
+				nextPeriod()
+			end)
 		end
 		nextPeriod()
 	end, {}, connection,

@@ -54,13 +54,17 @@ addEventHandler("onResourceStart",resourceRoot,function(defaultResource)
 			joinAllowed = true
 			print("(( Database Connect Shod ))")
 
-			-- A restarted Accounts resource has no live Lua sessions. Clear stale
-			-- element data so the same connected player can authenticate again.
+			-- If a previous stop/restart could not finish disconnecting an authenticated
+			-- player, finish it now. Never leave a ghost player in TAB without a live session.
 			for _, onlinePlayer in ipairs(getElementsByType("player")) do
-				loggedIn[onlinePlayer] = nil
-				setElementData(onlinePlayer, "loggedIn", false)
-				setElementData(onlinePlayer, "sessionID", false, true)
-				allocateSessionID(onlinePlayer)
+				if getElementData(onlinePlayer, "toronto:accountsRestartKick") == true then
+					kickPlayer(onlinePlayer, "Accounts", "Account system restarted. Please reconnect.")
+				else
+					loggedIn[onlinePlayer] = nil
+					setElementData(onlinePlayer, "loggedIn", false)
+					setElementData(onlinePlayer, "sessionID", false, true)
+					allocateSessionID(onlinePlayer)
+				end
 			end
 		else
 			joinAllowed = false
@@ -799,13 +803,16 @@ addCommandHandler("repair",function(thePlayer,cmd,target)
 end,false,false)
 --]]
 
--- When Accounts is restarted, require every online player to authenticate again.
--- Their account data remains in MySQL; the normal login flow will load it and respawn them.
+-- Disconnect authenticated players when Accounts is restarted.
+-- A resource restart does not disconnect clients automatically; only changing
+-- loggedIn to false leaves their connection alive and creates ghost entries in TAB.
 addEventHandler("onResourceStop", resourceRoot, function()
 	for _, player in ipairs(getElementsByType("player")) do
 		if getElementData(player, "loggedIn") == true then
+			setElementData(player, "toronto:accountsRestartKick", true, true)
 			setElementData(player, "loggedIn", false, true)
-			setElementFrozen(player, true)
+			setElementFrozen(player, false)
+			kickPlayer(player, "Accounts", "Account system restarted. Please reconnect.")
 		end
 		loggedIn[player] = nil
 	end

@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap');
 :root{color-scheme:dark;font-family:Inter,Arial,sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080603;color:#f8f4ec}
@@ -46,7 +45,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080603;col
 @keyframes titleRise{from{opacity:0;transform:translateY(13px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
 @keyframes titleGlow{0%,100%{text-shadow:0 8px 45px rgba(0,0,0,.55),0 0 0 rgba(255,190,120,0)}50%{text-shadow:0 8px 45px rgba(0,0,0,.55),0 0 22px rgba(255,190,120,.2)}}
 @keyframes updateShine{0%,100%{color:#f0a34d;text-shadow:0 0 0 rgba(255,185,105,0);transform:translateY(0)}50%{color:#ffd39b;text-shadow:0 0 16px rgba(255,170,83,.38);transform:translateY(-2px)}}
-@media(max-width:700px){.content{width:88vw;top:50%}.headline{font-size:10vw}.subtitle{font-size:8px;margin-bottom:21px}.transfer-copy{font-size:7px;gap:4px}.progress-info{gap:8px}}.content{width:88vw;top:51%}.headline{font-size:10vw}.subtitle{font-size:8px;margin-bottom:21px}.transfer-copy{font-size:7px;gap:4px}.transfer-copy .speed-label{margin-left:3px}.progress-info{gap:8px}}
+@media(max-width:700px){.content{width:88vw;top:50%}.headline{font-size:10vw}.subtitle{font-size:8px;margin-bottom:21px}.transfer-copy{font-size:7px;gap:4px}.progress-info{gap:8px}}.content{width:88vw;top:51%}.headline{font-size:10vw}.subtitle{font-size:8px;margin-bottom:21px}.transfer-copy{font-size:7px;gap:4px}.transfer-copy .speed-label{margin-left:3px}.progress-info{gap:8px}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
 /* Crisp cinematic detail: defined skyline edges, windows and a controlled warm horizon. */

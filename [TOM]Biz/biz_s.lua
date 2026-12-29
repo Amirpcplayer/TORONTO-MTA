@@ -1931,34 +1931,4 @@ function checkBizToFee(nID,nPrice)
 	end
 end
 
----------------------------------------- Rob Biz ----------------------------------------
-function RobBiz ()
-local SafeBox1 = createObject(1829,-34.3,-57.55,1003,0,0,180)
-local BoxMarker1 = createMarker(-34.3671875,-56.8544921875,1002.54687,"cylinder",1.1,0,255,0,50)
-setElementInterior(SafeBox1,6)
-setElementInterior(BoxMarker1,6)
 
-addEventHandler("onMarkerHit",BoxMarker1,function(thePlayer)
-	notfSys:addNotification(thePlayer,"Baraye Dozdi Az CMD /robbiz Estefade Konid","info")
-	addCommandHandler("robbiz",function(thePlayer)
-		if getPlayerWantedLevel(thePlayer) == 0 then
-			setPedAnimation(thePlayer, 'bomber', 'bom_plant', -1)
-			destroyElement(BoxMarker1)
-			notfSys:addNotification(thePlayer,"Ta 1 Daghighe Digar Dozdi Tamam Mishavad","info")
-			setPlayerWantedLevel(thePlayer,2)
-			setTimer(function()
-				setPedAnimation(thePlayer)
-				local RandomMoney = math.random(40000,80000)
-				givePlayerMoney(thePlayer,RandomMoney)
-				notfSys:addNotification(thePlayer,"Shoma Dozdi Kardid Va "..RandomMoney.." Pool Daryaft Kardid","success")
-				setTimer(function()
-					RobBiz()
-				end,60000,1)
-			end,60000,1)
-		else
-			notfSys:addNotification(thePlayer,"Shoma Tahte Taghib Hastid","error")
-		end
-	end)
-end)
-end
-RobBiz()

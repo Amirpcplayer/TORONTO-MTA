@@ -770,9 +770,11 @@ addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,SlotID)
 			sendPlayerMessage("#ffcc55[Inventory]:#ffffff Your health is already full.",thePlayer)
 			return
 		end
-		setElementHealth(thePlayer, math.min(100, currentHealth + increase))
+		local newHealth = math.min(100, currentHealth + increase)
+		local restored = math.floor((newHealth - currentHealth) + 0.5)
+		setElementHealth(thePlayer, newHealth)
 		TakePlayerItem(thePlayer,SlotID,1)
-		sendPlayerMessage("#79D6A5[Inventory]:#ffffff "..ItemsTable[itemID][1].." used. +"..tostring(increase).." HP.",thePlayer)
+		sendPlayerMessage("#79D6A5[Inventory]:#ffffff "..ItemsTable[itemID][1].." used. +"..tostring(restored).." HP.",thePlayer)
 	elseif elementID[source] == 72 or elementID[source] == 73 or elementID[source] == 74 or elementID[source] == 75 then
 		local vehicle = getPedOccupiedVehicle(thePlayer)
 		if not vehicle or getVehicleOccupant(vehicle,0) ~= thePlayer then

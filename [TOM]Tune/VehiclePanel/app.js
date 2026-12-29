@@ -37,3 +37,13 @@ function render(){
 document.getElementById("apply-neon").addEventListener("click",()=>action("mechanicNeon",document.getElementById("neon-color").value));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closePanel();});
 window.setVehicleTunePanel=setVehicleTunePanel;
+
+// Prevent copying or selecting any panel text. The color picker remains usable.
+document.addEventListener("copy",e=>e.preventDefault(),true);
+document.addEventListener("cut",e=>e.preventDefault(),true);
+document.addEventListener("contextmenu",e=>e.preventDefault(),true);
+document.addEventListener("selectstart",e=>e.preventDefault(),true);
+document.addEventListener("keydown",e=>{
+ if((e.ctrlKey||e.metaKey)&&["c","x","a"].includes(e.key.toLowerCase())){e.preventDefault();e.stopPropagation();}
+ if(e.key==="Insert"&&e.shiftKey){e.preventDefault();e.stopPropagation();}
+},true);

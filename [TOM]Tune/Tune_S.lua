@@ -39,6 +39,12 @@ addEventHandler("Tune:AdvancedClientAck", root, function(vehicleID, stage, detai
     outputDebugString("[Tune Server ACK] client="..tostring(client).." vehicle="..tostring(vehicleID).." stage="..tostring(stage).." details="..tostring(details), 3)
 end)
 
+addEvent("Tune:ClientRenderReport", true)
+addEventHandler("Tune:ClientRenderReport", root, function(vehicleID, stage, details)
+    if not client or source ~= client then return end
+    outputDebugString("[Tune Client Report] player="..getPlayerName(client).." vehicle="..tostring(vehicleID).." stage="..tostring(stage).." details="..tostring(details), 3)
+end)
+
 addCommandHandler("tune",function(player,cmd)
     if isPlayerInGrage(player) ~= true then
         outputChatBox("Shoma Dar Garage Nistid !", player, 255, 0, 0, true)

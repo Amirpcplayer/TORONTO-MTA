@@ -125,18 +125,18 @@ local MODEL_HANDLING_PROFILES = {
         mass=1800,
         turnMass=3000,
         dragCoeff=1.5,
-        centerOfMass={0,-0.2,-0.35},
+        centerOfMass={0,-0.2,-0.20},
         -- Higher tire grip, a less extreme center of mass and a smaller steering angle
         -- reduce sudden rear breakaway and make steering more progressive.
-        tractionMultiplier=0.96,
-        tractionLoss=0.65,
+        tractionMultiplier=1.00,
+        tractionLoss=0.95,
         numberOfGears=4,
         maxVelocity=300,
-        engineAcceleration=155,
+        engineAcceleration=140,
         -- Less extreme inertia than the original drift sample for smoother response.
-        engineInertia=-60,
+        engineInertia=30,
         driveType="rwd",
-        steeringLock=52,
+        steeringLock=45,
         -- Very low brake deceleration makes the brake shed speed gradually without
         -- bringing the car to a hard stop.
         brakeDeceleration=2.0,
@@ -196,26 +196,26 @@ local function applyActiveKit(vehicle,kits)
         return value or 1
     end
     if active=="drift" and kits.drift and kits.drift.installed then
-        -- Drift setup: rear-wheel drive, slightly front-biased grip, reduced
-        -- cornering/longitudinal grip and enough torque + steering angle to hold
-        -- a controllable power-slide instead of merely making every tire slippery.
+        -- Drift setup: rear-wheel drive with near-normal overall grip and only a mild
+        -- rear bias. The kit should slide when the driver steers and applies throttle,
+        -- not spin by itself while travelling straight.
         safeSetHandling(vehicle,"driveType","rwd")
-        -- tractionBias above 0.5 shifts grip toward the front axle. Keep it
-        -- near 0.55: extreme values make the car unstable and unrealistic.
-        safeSetHandling(vehicle,"tractionBias",math.max(0.50,math.min(0.60,baseValue("tractionBias")+0.05)))
-        -- These are separate handling properties: multiplier = cornering grip,
-        -- loss = acceleration/braking grip. Reduce both, but retain front control.
-        safeSetHandling(vehicle,"tractionMultiplier",math.max(0.55,baseValue("tractionMultiplier")*0.78))
-        safeSetHandling(vehicle,"tractionLoss",math.max(0.55,baseValue("tractionLoss")*0.82))
+        -- Keep tractionBias at or just below 0.5 so the rear axle retains grip;
+        -- avoid front-biased settings that can make the rear step out unexpectedly.
+        safeSetHandling(vehicle,"tractionBias",math.max(0.42,math.min(0.50,baseValue("tractionBias")-0.03)))
+        -- Keep both grip values close to the base setup. This allows a controlled
+        -- power-slide without making the rear tires excessively slippery.
+        safeSetHandling(vehicle,"tractionMultiplier",math.max(0.80,baseValue("tractionMultiplier")*0.92))
+        safeSetHandling(vehicle,"tractionLoss",math.max(0.80,baseValue("tractionLoss")*0.95))
         -- A drift build must retain enough top speed to link long corners.
         -- Scale from the vehicle's saved original values, never from an already
         -- modified value, so toggling the kit cannot progressively inflate speed.
         safeSetHandling(vehicle,"maxVelocity",baseValue("maxVelocity")*1.35)
         -- Stronger throttle response gives the rear axle enough torque to sustain
         -- wheelspin; keep engine inertia responsive without making it twitchy.
-        safeSetHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.55)
-        safeSetHandling(vehicle,"engineInertia",baseValue("engineInertia")*0.90)
-        safeSetHandling(vehicle,"steeringLock",math.min(75,baseValue("steeringLock")+18))
+        safeSetHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.30)
+        safeSetHandling(vehicle,"engineInertia",math.max(10,baseValue("engineInertia")*0.95))
+        safeSetHandling(vehicle,"steeringLock",math.min(60,baseValue("steeringLock")+10))
         -- Lower and soften the suspension only while Drift is active.
         safeSetHandling(vehicle,"suspensionLowerLimit",baseValue("suspensionLowerLimit")-0.08)
         safeSetHandling(vehicle,"suspensionForceLevel",math.max(0.1,baseValue("suspensionForceLevel")*0.88))

@@ -1125,6 +1125,7 @@ addEventHandler("requestBuyFromMarket", root, function(_, requestedItemID)
 	end
 
 	local accountID = getShopAccountID(player)
+	local purchasePeriod = getCurrentHourPeriod()
 	if not accountID then
 		sendPlayerMessage("#ff4040[Market] Account ID could not be verified.", player)
 		return
@@ -1133,7 +1134,7 @@ addEventHandler("requestBuyFromMarket", root, function(_, requestedItemID)
 	if itemID == 71 then
 		local ticketQuery = dbQuery(getShopConnection(),
 			"SELECT ticket_id FROM "..TOKEN_TICKET_TABLE.." WHERE account_id = ? AND period_start = ? LIMIT 1",
-			accountID, getCurrentHourPeriod())
+			accountID, purchasePeriod)
 		local ticketRows = ticketQuery and dbPoll(ticketQuery, 500) or false
 		if not ticketRows then
 			sendPlayerMessage("#ff4040[Market] Token entry check failed. Please try again.", player)
@@ -1172,7 +1173,7 @@ addEventHandler("requestBuyFromMarket", root, function(_, requestedItemID)
 	if itemID == 71 then
 		local ticketOK = dbExec(getShopConnection(),
 			"INSERT INTO "..TOKEN_TICKET_TABLE.." (account_id, player_name, period_start) VALUES (?, ?, ?)",
-			accountID, getPlayerName(player), getCurrentHourPeriod())
+			accountID, getPlayerName(player), purchasePeriod)
 		if not ticketOK then
 			inventory:TakePlayerItem(player, freeSlot, 1)
 			givePlayerMoney(player, item.price)

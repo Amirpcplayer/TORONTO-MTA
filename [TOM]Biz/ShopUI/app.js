@@ -1,21 +1,21 @@
 const catalog=document.getElementById("catalog");
 const toast=document.createElement("div");toast.id="toast";document.getElementById("shop").appendChild(toast);
 const products=[
- {id:65,name:"SIM Card · IR-MCI",price:"200,000",currency:"CASH",image:"1.png",tag:"SIM"},
- {id:66,name:"SIM Card · MTN Irancell",price:"200,000",currency:"CASH",image:"2.png",tag:"SIM"},
- {id:20,name:"Fandak",price:"50,000",currency:"CASH",image:"4.png",tag:"ESSENTIAL"},
- {id:21,name:"Cigar",price:"100,000",currency:"CASH",image:"5.png",tag:"ESSENTIAL"},
- {id:18,name:"Ab Madani",price:"25,000",currency:"CASH",image:"6.png",tag:"HEALTH"},
- {id:67,name:"Cake",price:"15,000",currency:"CASH",image:"7.png",tag:"HEALTH"},
- {id:68,name:"Kerm",price:"100,000",currency:"CASH",image:"8.png",tag:"FISHING"},
- {id:69,name:"Choob Mahigiri - Golden",price:"25,000",currency:"GOLD",image:"9.png",tag:"FISHING"},
- {id:70,name:"Choob Mahigiri - Ahani",price:"1,000,000",currency:"CASH",image:"10.png",tag:"FISHING"},
- {id:71,name:"Token",price:"300,000",currency:"CASH",image:"12.png",tag:"HOURLY DRAW"},
- {id:72,name:"Benzin · 10L",price:"100,000",currency:"CASH",image:"14.png",tag:"FUEL"},
- {id:73,name:"Benzin · 30L",price:"300,000",currency:"CASH",image:"14.png",tag:"FUEL"},
- {id:74,name:"Benzin · 60L",price:"600,000",currency:"CASH",image:"14.png",tag:"FUEL"},
- {id:75,name:"Benzin · 90L",price:"900,000",currency:"CASH",image:"14.png",tag:"FUEL"},
- {id:76,name:"Camera · 10 shots",price:"100,000",currency:"CASH",image:"Camera.png",tag:"EQUIPMENT"}
+ {id:65,name:"SIM Card · IR-MCI",price:"200,000",currency:"CASH",image:"1.png",description:"Sim Card Hamrah Aval Ba Code 993"},
+ {id:66,name:"SIM Card · MTN Irancell",price:"200,000",currency:"CASH",image:"2.png",description:"Sim Card Hamrah Aval Ba Code 933"},
+ {id:20,name:"Fandak",price:"50,000",currency:"CASH",image:"4.png",description:"Fandak Baraye Roshan Kardan Cigar"},
+ {id:21,name:"Cigar",price:"100,000",currency:"CASH",image:"5.png",description:"Pakat Cigar Baraye Chos Dod Kardan"},
+ {id:18,name:"Ab Madani",price:"25,000",currency:"CASH",image:"6.png",description:"Ba Khordan Ab Madani 30HP Be Shoma Ezafe Mishavad"},
+ {id:67,name:"Cake",price:"15,000",currency:"CASH",image:"7.png",description:"Ba Khordan Cake 15HP Be Shoma Ezafe Mishavad"},
+ {id:68,name:"Kerm",price:"100,000",currency:"CASH",image:"8.png",description:"Ghazaye Mahi Baraye Mahigiri"},
+ {id:69,name:"Choob Mahigiri - Golden",price:"25,000",currency:"GOLD",image:"9.png",description:"Choob Mahigiri Ba 60% Shans Bishtar"},
+ {id:70,name:"Choob Mahigiri - Ahani",price:"1,000,000",currency:"CASH",image:"10.png",description:"Choob Mahigiri Ba 20% Shans Bishtar"},
+ {id:71,name:"Token",price:"300,000",currency:"CASH",image:"12.png",description:"Token Kazino Barate Sherkat Dar Ghore Keshi"},
+ {id:72,name:"Benzin · 10L",price:"100,000",currency:"CASH",image:"14.png",description:"Benzin 10 Litri Baraye Vasaile Naghlie"},
+ {id:73,name:"Benzin · 30L",price:"300,000",currency:"CASH",image:"14.png",description:"Benzin 30 Litri Baraye Vasaile Naghlie"},
+ {id:74,name:"Benzin · 60L",price:"600,000",currency:"CASH",image:"14.png",description:"Benzin 60 Litri Baraye Vasaile Naghlie"},
+ {id:75,name:"Benzin · 90L",price:"900,000",currency:"CASH",image:"14.png",description:"Benzin 90 Litri Baraye Vasaile Naghlie"},
+ {id:76,name:"Camera · 10 shots",price:"100,000",currency:"CASH",image:"Camera.png",description:"Dorbin Baraye Gereftan Aks"}
 ];
 const pageSize=4;
 let currentPage=0;
@@ -37,7 +37,7 @@ function render(){
   const img=document.createElement("img");img.src="items/"+p.image;img.alt=p.name;img.onerror=()=>img.remove();img.onload=()=>fallback.remove();art.appendChild(img);
   const description=document.createElement("div");description.className="product-description";
   const name=document.createElement("h3");name.textContent=p.name;
-  const tag=document.createElement("span");tag.className="product-tag";tag.textContent=p.tag;
+  const tag=document.createElement("span");tag.className="product-tag";tag.textContent=p.description;
   description.append(name,tag);
   const price=document.createElement("div");price.className="price";price.textContent=p.price;const currency=document.createElement("small");currency.textContent=p.currency;price.appendChild(currency);
   const buy=document.createElement("button");buy.className="buy";buy.type="button";buy.textContent="BUY";buy.addEventListener("click",()=>{notifyMTA("shop:buy",p.id);showToast("Purchase request sent");});

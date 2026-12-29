@@ -52,6 +52,52 @@ addEventHandler("onClientResourceStart",resourceRoot,function()
   end
  end)
 end)
+-- Open the elevator panel locally on marker contact instead of waiting
+-- for a server round-trip. The server still validates access and teleportation.
+local clientMarkerLabels = {
+ [6]="PD",[7]="PD",[8]="PD",[9]="PD",[10]="PD",[11]="PD",
+ [12]="FBI",[13]="FBI",[34]="FBI",[35]="FBI"
+}
+local clientFactionLabels = {
+ [1]="PD",[2]="FBI",[3]="NG",[4]="MEDIC",[5]="ICA",
+ [6]="TRAINING",[7]="NEWS",[8]="CITY HALL",[9]="MECHANIC"
+}
+addEventHandler("onClientMarkerHit",root,function(hitElement,matchingDimension)
+ if hitElement~=localPlayer or not matchingDimension or isPedInVehicle(localPlayer) then return end
+ local index=tonumber(getElementData(source,"Elevator:Index"))
+ if not index then return end
+ local faction=tonumber(getElementData(source,"Faction")) or 0
+ local name=getElementData(source,"ElevatorLabel")
+  or clientMarkerLabels[index]
+  or clientFactionLabels[faction]
+  or getElementData(source,"Biz:Name")
+  or getElementData(source,"bName")
+  or getElementData(source,"BusinessName")
+  or "ELEVATOR"
+ local dx=tonumber(getElementData(source,"Int")) or 0
+ local dd=tonumber(getElementData(source,"Dim")) or 0
+ local action="VOROOD"
+ local mx,my=getElementPosition(source)
+ if math.abs(mx-914.1616)<2.0 and math.abs(my+1037.6444)<2.0 then
+  action="VOROOD"
+ elseif index==1 or index==2 or index==10 then
+  action="PARKING"
+ elseif index==8 then
+  action="POSHTE-BAM"
+ elseif dx==0 and dd==0 then
+  action="KHOROOJ"
+ end
+ activeMode="faction"
+ activeBusinessID=nil
+ activeActionLabel=action
+ if ready and isElement(browser) then
+  toggle(true)
+  executeBrowserJavascript(browser,"showElevator("..toJSON(tostring(name))..",'faction','faction',"..toJSON(action)..")")
+ else
+  pendingElevatorOpen={name=tostring(name),kind="faction",mode="faction",actionLabel=action}
+ end
+end)
+
 addEvent("bizElevator:open",true)
 addEventHandler("bizElevator:open",resourceRoot,function(name,actionLabel)
  activeMode="faction"; activeBusinessID=nil; activeActionLabel=tostring(actionLabel or "VOROOD")

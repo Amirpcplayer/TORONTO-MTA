@@ -110,7 +110,7 @@ local clientFactionLabels = {
 addEventHandler("onClientMarkerHit",root,function(hitElement,matchingDimension)
  if hitElement~=localPlayer or not matchingDimension or isPedInVehicle(localPlayer) then return end
  local index=tonumber(getElementData(source,"Elevator:Index"))
- if not index then return end
+ if not index or disabledFactionElevatorIndexes[index] then return end
  local faction=tonumber(getElementData(source,"Faction")) or 0
  local name=getElementData(source,"ElevatorLabel")
   or clientMarkerLabels[index]

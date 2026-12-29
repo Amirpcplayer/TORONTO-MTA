@@ -63,6 +63,30 @@ function GetPlayerNameFromReferralID(ID)
 end
 
 
+-- Remove stale business-owned markers/pickups left at the NG inventory exit.
+-- Keep the faction elevator itself; only Biz:Entrance elements are removed.
+local function cleanupNGBusinessExitDuplicates()
+	for _, elementType in ipairs({"marker", "pickup"}) do
+		for _, element in ipairs(getElementsByType(elementType, root)) do
+			if isElement(element) and getElementData(element, "Biz:Entrance") == true
+				and getElementInterior(element) == 10 and getElementDimension(element) == 2 then
+				local px, py, pz = getElementPosition(element)
+				if getDistanceBetweenPoints2D(px, py, 246.3041, 107.3034) <= 2.0
+					and math.abs(pz - 1003.2188) <= 2.5 then
+					destroyElement(element)
+				end
+			end
+		end
+	end
+end
+
+cleanupNGBusinessExitDuplicates()
+setTimer(cleanupNGBusinessExitDuplicates, 1000, 60)
+addEventHandler("onResourceStart", resourceRoot, function()
+	setTimer(cleanupNGBusinessExitDuplicates, 1500, 1)
+end)
+
+
 function buildBusiness(id, x, y, z, interior,dim, intx, inty, intz, money, locked, price, owner, enterprice, forsell,name)
 	lastID = id
 	
@@ -100,11 +124,22 @@ function buildBusiness(id, x, y, z, interior,dim, intx, inty, intz, money, locke
 	local suppressOutsideFBI = isFBIExitArea(x, y, z)
 	local suppressInsideFBI = isFBIExitArea(intx, inty, intz)
 
-	if not suppressOutsideFBI then
+	-- The NG exit uses the same interior coordinates as the nearby FBI elevator,
+	-- but it is in interior 10 / dimension 2. Never create a business entrance there.
+	local function isNGExitArea(px, py, pz)
+		px, py, pz = tonumber(px), tonumber(py), tonumber(pz)
+		if not px or not py or not pz then return false end
+		return getDistanceBetweenPoints2D(px, py, 246.3041, 107.3034) <= 2.0
+			and math.abs(pz - 1003.2188) <= 2.5
+	end
+	local suppressOutsideNG = isNGExitArea(x, y, z)
+	local suppressInsideNG = isNGExitArea(intx, inty, intz)
+
+	if not suppressOutsideFBI and not suppressOutsideNG then
 		BizElements[id]["OutsideMarker"] = createMarker(x,y,z,"cylinder",1.00,0,0,0,0)
 		BizElements[id]["OutsidePickup"] = createPickup(x,y,z, 3, 1274, 0)
 	end
-	if not suppressInsideFBI then
+	if not suppressInsideFBI and not suppressInsideNG then
 		BizElements[id]["InsideMarker"] = createMarker(intx,inty,intz,"cylinder",1.00,0,0,0,0)
 		BizElements[id]["InsidePickup"] = createPickup(intx,inty,intz, 3, 1318, 0)
 	end

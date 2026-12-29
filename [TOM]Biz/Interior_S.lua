@@ -212,7 +212,18 @@ local function isRemovedElevatorPosition(x, y, z, interior, dimension)
 end
 
 local function isRemovedElevatorRow(row)
-    return isRemovedElevatorPosition(row[1], row[2], row[3], row[10], row[11])
+    -- Filter only a row placed directly on the obsolete marker coordinate.
+    -- The valid FBI exit is nearby, so a broad cleanup radius must not hide it.
+    local x, y, z = tonumber(row[1]), tonumber(row[2]), tonumber(row[3])
+    if not x or not y or not z then return false end
+    for _, area in ipairs(REMOVED_ELEVATOR_AREAS) do
+        if tonumber(row[10]) == area.interior and tonumber(row[11]) == area.dimension
+            and getDistanceBetweenPoints2D(x, y, area.x, area.y) <= 0.05
+            and math.abs(z - area.z) <= 0.15 then
+            return true
+        end
+    end
+    return false
 end
 
 function CreateInteriors ()

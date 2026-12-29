@@ -20,6 +20,8 @@ function readItem(raw){
 }
 function itemAt(slot){return readItem(inventory[slot-1]??inventory[slot]??{});}
 function isSellable(id){return id===11||id===4||(id>=30&&id<=36)||(id>=39&&id<=49);}
+const itemNames={18:"Ab Madani",20:"Fandak",21:"Cigar",22:"SIM Card",65:"SIM Card · IR-MCI",66:"SIM Card · Irancell",67:"Cake",68:"Kerm",69:"Golden Fishing Rod",70:"Iron Fishing Rod",71:"Token",72:"Gasoline · 10L",73:"Gasoline · 30L",74:"Gasoline · 60L",75:"Gasoline · 90L",76:"Camera"};
+const usableItems=new Set([1,3,5,6,7,8,9,15,16,17,18,20,21,22,23,24,25,26,29,37,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,72,73,74,75,76]);
 function setSelectedDetails(slot){
  const data=slot?itemAt(slot):{id:0,amount:0};
  const preview=document.getElementById("itemPreview");
@@ -34,11 +36,12 @@ function setSelectedDetails(slot){
    img.onerror=()=>{img.remove();preview.textContent=String(data.id);};
    preview.appendChild(img);
   }
-  if(name)name.textContent="Item "+data.id;
+  if(name)name.textContent=itemNames[data.id]||("Item "+data.id);
   if(idLabel)idLabel.textContent=String(data.id);
   if(amountLabel)amountLabel.textContent=String(data.amount);
   if(status)status.textContent="Item "+data.id+" selected.";
   primary.textContent=isSellable(data.id)?"SELL":"USE";
+  primary.hidden=!usableItems.has(data.id)&&!isSellable(data.id);
   actions.classList.remove("hidden");
  }else{
   if(preview)preview.textContent="—";
@@ -47,6 +50,7 @@ function setSelectedDetails(slot){
   if(amountLabel)amountLabel.textContent="—";
   if(status)status.textContent="Select an item to view its actions.";
   actions.classList.add("hidden");
+  primary.hidden=false;
  }
 }
 function selectSlot(slot){

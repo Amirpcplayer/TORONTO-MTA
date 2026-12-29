@@ -140,7 +140,7 @@ local InteriorsTable = {
 	{ 238.7431640625,139.01953125,1003.0234375, 2036.9347,-1412.7458,16.9922, 0, 0, 0, 3, 0, 0, 0, 0},--Medic LS Out
 	
 	{ 3408.7763671875,67.536140441895,20.643749237061, 246.322265625, 108.970703125, 1003.21875, 0, 0, 0, 0, 0, 10, 2, 3},--NG In
-	{ 246.3447265625, 107.5, 1003.21875,  3407.7763671875,67.536140441895,20.643749237061, 0, 0, 90, 10, 2, 0, 0, 0},--NG Out
+	{ 243.0, 110.5, 1003.21875,  3407.7763671875,67.536140441895,20.643749237061, 0, 0, 90, 10, 2, 0, 0, 0},--NG Out (moved away from FBI exit)
 	
 	{ -2770.7646484375,381.7919921875,27.325939178467,  -2770.7646484375,382.7919921875,27.325939178467, 0, 0, 0, 0, 2, 0, 0, 0},--Parking In
 	{ -2770.7646484375,381.7919921875,27.325939178467,  -2770.7646484375,382.7919921875,27.325939178467, 0, 0, 0, 0, 0, 0, 2, 0},--Parking Out
@@ -190,29 +190,69 @@ local InteriorsTable = {
 local InteriorMarkers = {}
 local InteriorPickups = {}
 
+local FBI_EXIT_AREA = {x=246.3608, y=107.3957, z=1003.2188}
+local FBI_EXIT_KEEP_INDEX = 13
+
+local function isFBIExitArea(x, y, z)
+    x, y, z = tonumber(x), tonumber(y), tonumber(z)
+    if not x or not y or not z then return false end
+    return getDistanceBetweenPoints2D(x, y, FBI_EXIT_AREA.x, FBI_EXIT_AREA.y) <= 2.0
+        and math.abs(z - FBI_EXIT_AREA.z) <= 2.5
+end
+
 function CreateInteriors ()
     for i=1 , #InteriorsTable do
-        InteriorMarkers[i] = createMarker ( InteriorsTable[i][1], InteriorsTable[i][2], InteriorsTable[i][3] +.8, "cylinder", 1.0, 0, 0, 0, 0 )
-        -- Server markers handle collision and teleport. Visual icons are client-side,
-        -- where setElementStreamable can pin them for unlimited-distance visibility.
-        	setElementInterior(InteriorMarkers[i], InteriorsTable[i][10])
-		setElementDimension(InteriorMarkers[i], InteriorsTable[i][11])
-		setElementData(InteriorMarkers[i], "X", InteriorsTable[i][4])
-		setElementData(InteriorMarkers[i], "Y", InteriorsTable[i][5])
-		setElementData(InteriorMarkers[i], "Z", InteriorsTable[i][6])
-		setElementData(InteriorMarkers[i], "RotX", InteriorsTable[i][7])
-		setElementData(InteriorMarkers[i], "RotY", InteriorsTable[i][8])
-		setElementData(InteriorMarkers[i], "RotZ", InteriorsTable[i][9])
-		setElementData(InteriorMarkers[i], "Int", InteriorsTable[i][12])
-		setElementData(InteriorMarkers[i], "Dim", InteriorsTable[i][13])
-		setElementData(InteriorMarkers[i], "Faction", InteriorsTable[i][14])
-        setElementData(InteriorMarkers[i], "Elevator:Index", i)
-        if markerLabels[i] then setElementData(InteriorMarkers[i], "ElevatorLabel", markerLabels[i]) end
-		addEventHandler("onMarkerHit", InteriorMarkers[i], Interior)
+        local row = InteriorsTable[i]
+        -- The FBI exit (index 13) is the ONLY elevator marker allowed in this area.
+        if i == FBI_EXIT_KEEP_INDEX or not isFBIExitArea(row[1], row[2], row[3]) then
+            InteriorMarkers[i] = createMarker(row[1], row[2], row[3] +.8, "cylinder", 1.0, 0, 0, 0, 0)
+            setElementInterior(InteriorMarkers[i], row[10] or 0)
+            setElementDimension(InteriorMarkers[i], row[11] or 0)
+            setElementData(InteriorMarkers[i], "X", row[4])
+            setElementData(InteriorMarkers[i], "Y", row[5])
+            setElementData(InteriorMarkers[i], "Z", row[6])
+            setElementData(InteriorMarkers[i], "RotX", row[7])
+            setElementData(InteriorMarkers[i], "RotY", row[8])
+            setElementData(InteriorMarkers[i], "RotZ", row[9])
+            setElementData(InteriorMarkers[i], "Int", row[12])
+            setElementData(InteriorMarkers[i], "Dim", row[13])
+            setElementData(InteriorMarkers[i], "Faction", row[14])
+            setElementData(InteriorMarkers[i], "Elevator:Index", i)
+            if markerLabels[i] then setElementData(InteriorMarkers[i], "ElevatorLabel", markerLabels[i]) end
+            addEventHandler("onMarkerHit", InteriorMarkers[i], Interior)
+        end
     end
 end
 
 CreateInteriors()
+
+-- Final server-side safeguard: no marker or pickup from any resource may remain
+-- around the FBI exit in interior 10 / dimension 0, except the real FBI exit marker.
+local function cleanupFBIExitDuplicates()
+    for _, elementType in ipairs({"marker", "pickup"}) do
+        for _, element in ipairs(getElementsByType(elementType, root)) do
+            if isElement(element)
+                and getElementInterior(element) == 10
+                and getElementDimension(element) == 0 then
+                local x, y, z = getElementPosition(element)
+                if isFBIExitArea(x, y, z) then
+                    local index = tonumber(getElementData(element, "Elevator:Index"))
+                    local keepFBIExit = elementType == "marker"
+                        and index == FBI_EXIT_KEEP_INDEX
+                        and math.abs(x - 246.4642578125) <= 0.75
+                        and math.abs(y - 107.2998046875) <= 0.75
+                    if not keepFBIExit then destroyElement(element) end
+                end
+            end
+        end
+    end
+end
+
+cleanupFBIExitDuplicates()
+setTimer(cleanupFBIExitDuplicates, 1000, 60)
+addEventHandler("onResourceStart", root, function()
+    setTimer(cleanupFBIExitDuplicates, 1500, 1)
+end)
 
 -- Send every elevator icon position to each client. Local visual pickups are
 -- pinned client-side, so an icon does not disappear with distance/interiors.
@@ -223,10 +263,13 @@ addEventHandler("bizElevator:requestVisuals", resourceRoot, function()
     local visuals = {}
     for i = 1, #InteriorsTable do
         local row = InteriorsTable[i]
-        visuals[#visuals + 1] = {
-            x = row[1], y = row[2], z = row[3] + 0.3,
-            interior = row[10] or 0, dimension = row[11] or 0
-        }
+        if i == FBI_EXIT_KEEP_INDEX or not isFBIExitArea(row[1], row[2], row[3]) then
+            visuals[#visuals + 1] = {
+                x = row[1], y = row[2], z = row[3] + 0.3,
+                interior = row[10] or 0, dimension = row[11] or 0,
+                index = i
+            }
+        end
     end
     triggerClientEvent(p, "bizElevator:visuals", resourceRoot, visuals)
 end)

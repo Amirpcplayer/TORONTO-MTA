@@ -86,18 +86,17 @@ local function loadVehicleEquipment(vehicle)
     if not validVehicle(vehicle) then return end
     local kits,neon=getEquipment(vehicle); if not kits then return end
     if kits.active=="drift" then
-        local row=getTuneRow(vehicleID(vehicle)); local base=kits.drift and kits.drift.base or {}
+        local row=getTuneRow(vehicleID(vehicle)); local base=kits.baseHandling or (kits.drift and kits.drift.base) or {}
         if row and row.RightPanel and row.RightPanel~="[]" then
             local saved=decode(row.RightPanel,{})
-            base.tractionMultiplier=tonumber(saved.tractionMultiplier) or base.tractionMultiplier
-            base.tractionLoss=tonumber(saved.tractionLoss) or base.tractionLoss
-            kits.drift.base=base
+            for _,key in ipairs(KIT_HANDLING_KEYS) do base[key]=tonumber(saved[key]) or base[key] end
+            kits.baseHandling=base
         end
     end
     setEquipmentData(vehicle,kits,neon); applyActiveKit(vehicle,kits)
 end
 local function migrateLegacyDrift()
-    local existsQ=dbQuery(DB,"SHOW TABLES LIKE 'vehicle_drift_kits'")
+    local existsQ=dbQuery(DB,"SHOW TABLES FROM `"..DB_NAME.."` LIKE 'vehicle_drift_kits'")
     local exists=dbPoll(existsQ,-1)
     if not exists or not exists[1] then return end
     local q=dbQuery(DB,"SELECT * FROM `"..DB_NAME.."`.`vehicle_drift_kits`")

@@ -125,9 +125,14 @@ local function applyActiveKit(vehicle,kits)
         -- loss = acceleration/braking grip. Reduce both, but retain front control.
         setVehicleHandling(vehicle,"tractionMultiplier",math.max(0.55,baseValue("tractionMultiplier")*0.78))
         setVehicleHandling(vehicle,"tractionLoss",math.max(0.55,baseValue("tractionLoss")*0.82))
-        -- RWD torque response: rear wheels can break traction under throttle.
-        setVehicleHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.25)
-        setVehicleHandling(vehicle,"engineInertia",baseValue("engineInertia")*0.85)
+        -- A drift build must retain enough top speed to link long corners.
+        -- Scale from the vehicle's saved original values, never from an already
+        -- modified value, so toggling the kit cannot progressively inflate speed.
+        setVehicleHandling(vehicle,"maxVelocity",baseValue("maxVelocity")*1.35)
+        -- Stronger throttle response gives the rear axle enough torque to sustain
+        -- wheelspin; keep engine inertia responsive without making it twitchy.
+        setVehicleHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.55)
+        setVehicleHandling(vehicle,"engineInertia",baseValue("engineInertia")*0.90)
         setVehicleHandling(vehicle,"steeringLock",math.min(75,baseValue("steeringLock")+18))
         -- Lower and soften the suspension only while Drift is active.
         setVehicleHandling(vehicle,"suspensionLowerLimit",baseValue("suspensionLowerLimit")-0.08)

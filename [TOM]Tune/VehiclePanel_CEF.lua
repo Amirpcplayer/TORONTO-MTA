@@ -107,7 +107,6 @@ local function closeTuneCEF()
  legacySubmitting=false
  guiSetVisible(browserGUI,false)
  showCursor(false); showChat(true)
- if isElement(browser) then focusBrowser(nil) end
 end
 
 local function buildLegacyOptions(supported,leftPrices,rightPrices,engineData)
@@ -215,11 +214,12 @@ local function handleLegacySubmit(raw,doTest)
   return
  end
  legacySubmitting=true
+ local targetName,vehicleID=legacyTargetName,legacyVehicleID
  closeTuneCEF()
  if doTest then
-  triggerServerEvent("TuneSystem:Test",localPlayer,localPlayer,legacyTargetName,left,right)
+  triggerServerEvent("TuneSystem:Test",localPlayer,localPlayer,targetName,left,right)
  else
-  triggerServerEvent("TuneSystem:TuneVehicle",localPlayer,localPlayer,legacyTargetName,legacyVehicleID,left,right,engine)
+  triggerServerEvent("TuneSystem:TuneVehicle",localPlayer,localPlayer,targetName,vehicleID,left,right,engine)
  end
  outputDebugString("[Tune CEF] Submitted legacy tune request; test="..tostring(doTest)..".",3)
 end

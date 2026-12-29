@@ -152,7 +152,6 @@ local MODEL_HANDLING_PROFILES = {
         suspensionAntiDiveMultiplier=0.24,
         seatOffsetDistance=1,
         collisionDamageMultiplier=0.25,
-        monetary=105000,
         modelFlags=tonumber("40000804",16),
         handlingFlags=tonumber("E18880",16)
         -- ABS=false, headlights=0, taillights=0 and animGroup=1 are not

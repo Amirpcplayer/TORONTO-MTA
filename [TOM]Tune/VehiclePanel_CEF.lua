@@ -212,6 +212,8 @@ local function handleLegacySubmit(raw,doTest)
  end
  local engine=tonumber(data.engine) or 0
  if engine<0 or engine>3 or engine%1~=0 then engine=0 end
+ -- The legacy test backend does not apply engine packages; only purchase can.
+ if doTest then engine=0 end
  if #left==0 and #right==0 and engine==0 then
   outputChatBox("[Tune] No valid upgrades selected.",localPlayer,255,90,90)
   return

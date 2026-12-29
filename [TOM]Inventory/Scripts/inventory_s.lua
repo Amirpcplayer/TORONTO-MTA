@@ -6855,3 +6855,11 @@ addEventHandler("RobMiniBankFinished",getRootElement(),function()
 end)]]
 
 ----------------------------------------------------- Rob Mini Bank -----------------------------------------------------
+
+-- Public readiness check for resources that need inventory data before granting items.
+function IsPlayerInventoryLoaded(thePlayer)
+	return isElement(thePlayer)
+		and getElementData(thePlayer, "loggedIn") == true
+		and type(Inv[thePlayer]) == "table"
+		and not inventoryLoading[thePlayer]
+end

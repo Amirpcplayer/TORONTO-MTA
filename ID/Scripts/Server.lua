@@ -142,6 +142,8 @@ function getPlayerCardData(target)
         level = tostring(account("pLevel", getElementData(target, "levelPlayer") or "?")),
         registered = tostring(account("pRegisterDate", "?")),
         gender = sexID == 1 and "Mard" or (sexID == 2 and "Zan" or "Namaloom"),
+        reff = tostring(account("pReferral", account("pReferal", account("pRefferal", account("pReff",
+            getElementData(target, "Referral") or getElementData(target, "referral") or "?"))))),
         id = tostring(account("pID", getElementData(target, "ID") or "?")),
         faction = faction .. rankText,
         skin = tonumber(getElementModel(target)) or 0,

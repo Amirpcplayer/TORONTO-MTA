@@ -193,16 +193,10 @@ local InteriorPickups = {}
 function CreateInteriors ()
     for i=1 , #InteriorsTable do
         InteriorMarkers[i] = createMarker ( InteriorsTable[i][1], InteriorsTable[i][2], InteriorsTable[i][3] +.8, "cylinder", 1.0, 0, 0, 0, 0 )
-		InteriorPickups[i] = createPickup ( InteriorsTable[i][1], InteriorsTable[i][2], InteriorsTable[i][3] +.3, 3, 1318, 0)
-        -- Keep elevator markers and icons streamed for every player, regardless of distance.
-        if setElementStreamable then
-            setElementStreamable(InteriorMarkers[i], false)
-            setElementStreamable(InteriorPickups[i], false)
-        end
-        setElementInterior(InteriorMarkers[i], InteriorsTable[i][10])
+        -- Server markers handle collision and teleport. Visual icons are client-side,
+        -- where setElementStreamable can pin them for unlimited-distance visibility.
+        	setElementInterior(InteriorMarkers[i], InteriorsTable[i][10])
 		setElementDimension(InteriorMarkers[i], InteriorsTable[i][11])
-		setElementInterior(InteriorPickups[i], InteriorsTable[i][10])
-		setElementDimension(InteriorPickups[i], InteriorsTable[i][11])
 		setElementData(InteriorMarkers[i], "X", InteriorsTable[i][4])
 		setElementData(InteriorMarkers[i], "Y", InteriorsTable[i][5])
 		setElementData(InteriorMarkers[i], "Z", InteriorsTable[i][6])
@@ -219,3 +213,20 @@ function CreateInteriors ()
 end
 
 CreateInteriors()
+
+-- Send every elevator icon position to each client. Local visual pickups are
+-- pinned client-side, so an icon does not disappear with distance/interiors.
+addEvent("bizElevator:requestVisuals", true)
+addEventHandler("bizElevator:requestVisuals", resourceRoot, function()
+    local p = client
+    if not isElement(p) then return end
+    local visuals = {}
+    for i = 1, #InteriorsTable do
+        local row = InteriorsTable[i]
+        visuals[#visuals + 1] = {
+            x = row[1], y = row[2], z = row[3] + 0.3,
+            interior = row[10] or 0, dimension = row[11] or 0
+        }
+    end
+    triggerClientEvent(p, "bizElevator:visuals", resourceRoot, visuals)
+end)

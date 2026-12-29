@@ -681,6 +681,10 @@ addEventHandler("onClientResourceStart", resourceRoot, function()
 	end)
 end)
 
+addEventHandler("onClientResourceStop", resourceRoot, function()
+	setShopGameHudHidden(false)
+end)
+
 local function getShopBrowserRect()
 	local sx, sy = guiGetScreenSize()
 	local scale = math.min(1, (sx - 40) / shopWidth, (sy - 40) / shopHeight)

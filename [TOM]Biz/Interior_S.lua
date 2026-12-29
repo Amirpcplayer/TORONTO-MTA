@@ -178,6 +178,30 @@ local InteriorsTable = {
 	{ 207.0496, -139.9443, 1003.5078, 2085.1189, 2074.0269, 11.0547, 0, 0, 180, 3, 0, 0, 0, 0, 0 }, -- Maket Shop Out
 
 	{ 326.99237060547 ,161.625 ,1101.4094238281,1426.9375 ,-968.240234375 ,37.426254272461, 0, 0, 180, 3, 0, 0, 0, 0},--Rob-Bank
+
+    -- Current faction elevators (paired entry/exit markers; coordinates supplied by server owner).
+    { 246.7698, 63.0245, 1003.6406, 1552.3253, -1675.7705, 16.1953, 0, 0, 0, 6, 0, 0, 0, 1, 0, "PD - MAIN EXIT" },
+    { 1554.8486, -1675.6084, 16.1953, 246.375, 64.6899, 1003.6406, 0, 0, 0, 0, 0, 6, 0, 1, 0, "PD - MAIN ENTRANCE" },
+    { 242.7689, 66.3472, 1003.6406, 1568.5577, -1692.3596, 5.8906, 0, 0, 180, 6, 0, 0, 0, 1, 0, "PD - PARKING EXIT" },
+    { 1568.6545, -1689.9706, 6.2188, 244.2154, 66.3123, 1003.6406, 0, 0, 270, 0, 0, 6, 0, 1, 0, "PD - PARKING ENTRANCE" },
+    { 246.3746, 87.7116, 1003.6406, 1565.1079, -1664.0405, 28.3956, 0, 0, 180, 6, 0, 0, 0, 1, 0, "PD - ROOFTOP EXIT" },
+    { 1565.0377, -1666.1099, 28.3956, 246.3958, 85.1863, 1003.6406, 0, 0, 180, 0, 0, 6, 0, 1, 0, "PD - ROOFTOP ENTRANCE" },
+    { 246.3996, 108.0936, 1003.2188, 914.4216, -1001.6027, 38.04, 0, 0, 0, 10, 0, 0, 0, 2, 0, "FBI - MAIN EXIT" },
+    { 914.2639, -1004.0601, 37.9908, 246.3486, 110.6976, 1003.2188, 0, 0, 0, 0, 0, 10, 0, 2, 0, "FBI - MAIN ENTRANCE" },
+    { 914.2534, -1038.1598, 31.8984, 906.1705, -1028.116, 107.5781, 0, 0, 0, 0, 0, 0, 0, 2, 0, "FBI - ROOFTOP ENTRANCE" },
+    { 908.5901, -1028.2253, 107.5781, 914.2589, -1040.7743, 31.6085, 0, 0, 0, 0, 0, 0, 0, 2, 0, "FBI - ROOFTOP EXIT" },
+    { 3405.7493, 67.7104, 20.6437, 246.3087, 107.7485, 1003.2188, 0, 0, 0, 0, 0, 10, 2, 3, 0, "NG - EXIT" },
+    { 3408.4287, 67.5767, 20.6437, 246.4579, 109.6814, 1003.2188, 0, 0, 0, 0, 0, 10, 2, 3, 0, "NG - ENTRANCE" },
+    { 246.4579, 109.6814, 1003.2188, 2033.9548, -1406.7842, 17.1997, 0, 0, 0, 10, 2, 0, 0, 4, 0, "MEDIC - EXIT" },
+    { 2034.1173, -1402.822, 17.2943, 238.7414, 141.8591, 1003.0234, 0, 0, 0, 0, 0, 3, 0, 4, 0, "MEDIC - ENTRANCE" },
+    { 389.8191, 173.7526, 1008.3828, -2623.918, 1410.0544, 7.0938, 0, 0, 0, 3, 0, 0, 0, 5, 0, "ICA - EXIT" },
+    { -2624.5488, 1412.2736, 7.0938, 387.0663, 173.8584, 1008.3828, 0, 0, 0, 0, 0, 3, 0, 5, 0, "ICA - ENTRANCE" },
+    { 2324.4055, -1148.9745, 1050.7101, 1210.8291, -1093.7181, 25.6414, 0, 0, 0, 12, 45, 0, 0, 6, 0, "TRAINING - EXIT" },
+    { 1211.1654, -1096.1948, 25.5201, 2324.2637, -1146.7462, 1050.7101, 0, 0, 0, 0, 0, 12, 45, 6, 0, "TRAINING - ENTRANCE" },
+    { 2324.4114, -1149.167, 1050.7101, 646.7644, -1357.5573, 13.5716, 0, 0, 0, 12, 84, 0, 0, 7, 0, "KHABARNEGAR - EXIT" },
+    { 648.9555, -1357.3401, 13.5685, 2324.3579, -1146.6499, 1050.7101, 0, 0, 0, 0, 0, 12, 84, 7, 0, "KHABARNEGAR - ENTRANCE" },
+    { 1718.8871, -1656.9021, 20.0625, 1755.9121, -1894.2075, 13.5999, 0, 0, 0, 1, 0, 0, 0, 9, 0, "MECHANIC - EXIT" },
+    { 1753.0209, -1894.1273, 13.5999, 1717.8882, -1660.756, 20.2293, 0, 0, 0, 0, 0, 1, 0, 9, 0, "MECHANIC - ENTRANCE" },
 }
 
 local InteriorMarkers = {}
@@ -252,7 +276,12 @@ function CreateInteriors ()
             setElementData(InteriorMarkers[i], "Dim", row[13])
             setElementData(InteriorMarkers[i], "Faction", row[14])
             setElementData(InteriorMarkers[i], "Elevator:Index", i)
-            if markerLabels[i] then setElementData(InteriorMarkers[i], "ElevatorLabel", markerLabels[i]) end
+            if row[16] then
+                setElementData(InteriorMarkers[i], "ElevatorLabel", row[16])
+                setElementData(InteriorMarkers[i], "Biz:FactionElevatorV2", true)
+            elseif markerLabels[i] then
+                setElementData(InteriorMarkers[i], "ElevatorLabel", markerLabels[i])
+            end
             addEventHandler("onMarkerHit", InteriorMarkers[i], Interior)
         end
     end
@@ -282,7 +311,8 @@ local function cleanupRemovedElevatorDuplicates()
                         end
                     end
                 end
-                if isFactionElevator or isRemovedElevatorPosition(x, y, z, getElementInterior(element), getElementDimension(element)) then
+                if getElementData(element, "Biz:FactionElevatorV2") ~= true
+                    and (isFactionElevator or isRemovedElevatorPosition(x, y, z, getElementInterior(element), getElementDimension(element))) then
                     destroyElement(element)
                 end
             end

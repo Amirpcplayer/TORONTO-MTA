@@ -8,4 +8,7 @@
     <script src="client.lua" type="client" />
     <file src="positions.json" />
     <file src="positions_v2.json" />
+    <file src="ui/index.html" />
+    <file src="ui/style.css" />
+    <file src="ui/app.js" />
 </meta>

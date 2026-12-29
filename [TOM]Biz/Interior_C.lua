@@ -96,7 +96,7 @@ local clientMarkerLabels = {
 }
 local clientFactionLabels = {
  [1]="PD",[2]="FBI",[3]="NG",[4]="MEDIC",[5]="ICA",
- [6]="TRAINING",[7]="NEWS",[8]="CITY HALL",[9]="MECHANIC"
+ [6]="TRAINING",[7]="NEWS",[9]="MECHANIC"
 }
 addEventHandler("onClientMarkerHit",root,function(hitElement,matchingDimension)
  if hitElement~=localPlayer or not matchingDimension or isPedInVehicle(localPlayer) then return end

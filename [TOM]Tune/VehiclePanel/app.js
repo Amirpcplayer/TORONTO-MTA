@@ -1,5 +1,6 @@
 let state={id:0,kits:{},neon:{installed:false,enabled:false,color:[255,255,255]}};
 let legacySelection={left:[],right:[],engine:0};
+let legacyKitState={};
 function triggerMTAEvent(name,...args){
  if(window.mta&&typeof window.mta.triggerEvent==="function"){window.mta.triggerEvent(name,...args);return true;}
  console.error("[Tune CEF] MTA bridge unavailable for",name);return false;
@@ -81,6 +82,8 @@ function makeSelect(options,placeholder){
 }
 function renderLegacy(data){
  legacySelection={left:[],right:[],engine:0};
+ legacyKitState=data.kits||{};
+ renderLegacyKits(legacyKitState);
  document.getElementById("legacy-vehicle-id").textContent=String(data.id??"—");
  document.getElementById("legacy-target").textContent=data.targetName||"—";
  const upgrades=document.getElementById("legacy-upgrades");upgrades.replaceChildren();
@@ -103,13 +106,24 @@ function renderLegacy(data){
  for(const edit of (data.options?.edits||[])){
   const row=document.createElement("div");row.className="legacy-row";const label=document.createElement("label");label.textContent=edit.label+" · "+String(edit.current??"—");
   const input=document.createElement("input");input.type="number";input.step="any";input.min=String(edit.min);input.max=String(edit.max);input.placeholder=edit.min+" – "+edit.max;
-  input.addEventListener("change",()=>{legacySelection.right=legacySelection.right.filter(x=>x.key!==edit.key);if(input.value!=="")legacySelection.right.push({key:edit.key,value:input.value});});
+  const syncEdit=()=>{legacySelection.right=legacySelection.right.filter(x=>x.key!==edit.key);if(input.value!=="")legacySelection.right.push({key:edit.key,value:input.value});};input.addEventListener("input",syncEdit);input.addEventListener("change",syncEdit);
   row.append(label,input);handling.append(row);
  }
  const engines=document.getElementById("legacy-engines");engines.replaceChildren();
  const noEngine=document.createElement("label");noEngine.className="engine-option";const noRadio=document.createElement("input");noRadio.type="radio";noRadio.name="engine";noRadio.value="0";noRadio.checked=true;noRadio.addEventListener("change",()=>legacySelection.engine=0);noEngine.append(noRadio,document.createTextNode("Original"));engines.append(noEngine);
  for(const engine of (data.options?.engines||[])){const label=document.createElement("label");label.className="engine-option";const radio=document.createElement("input");radio.type="radio";radio.name="engine";radio.value=String(engine.id);radio.addEventListener("change",()=>legacySelection.engine=Number(engine.id));label.append(radio,document.createTextNode(engine.label+" · $"+Number(engine.price).toLocaleString()));engines.append(label);}
  setupLegacyTabs();
+}
+function renderLegacyKits(kits){
+ const root=document.getElementById("legacy-kits");if(!root)return;root.replaceChildren();
+ const labels={drift:"Drift",shoty:"Shoty",sport:"Sport"};
+ for(const key of ["drift","shoty","sport"]){
+  const item=kits[key]||{},card=document.createElement("article");card.className="legacy-kit-card"+(item.installed?" installed":"");
+  const title=document.createElement("b");title.textContent=labels[key];
+  const status=document.createElement("span");status.textContent=item.installed?(kits.active===key?"ACTIVE":"INSTALLED"):"NOT INSTALLED";
+  const detail=document.createElement("small");detail.textContent=item.installed?(kits.active===key?"Currently enabled":"Ready to activate from the vehicle equipment panel"):"Can be purchased from a mechanic";
+  card.append(title,status,detail);root.append(card);
+ }
 }
 function setupLegacyTabs(){
  const tabs=[...document.querySelectorAll("[data-tune-tab]")],panels=[...document.querySelectorAll("[data-tune-section]")];

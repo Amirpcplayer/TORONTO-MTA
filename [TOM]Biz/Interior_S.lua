@@ -109,6 +109,7 @@ local InteriorsTable = {
 	{ 1568.6083984375,-1689.9736328125,6.21875, 243.5732421875,66.3701171875,1003.640625, 0, 0, 270, 0, 0, 6, 0, 1},--PD LS Down
 	
 	{ 914.162109375,-1004.2705078125,37.986621856689, 246.4642578125 ,113.0000000000 ,1003.21875, 0, 0, 0, 0, 0, 10, 0, 2},--Fbi LS In (spawn safely away from interior elevator marker)
+	{ 246.4642578125 ,107.2998046875 ,1003.21875, 914.2916,-1002.4742,38.0226, 0, 0, 180, 10, 0, 0, 0, 0},--Fbi LS Out (functional exit)
 	
 	{ 1719.12805, -1657.61157, 20.06250, 1753.9365234375,-1894.1630859375,13.599926948547, 0, 0, 0, 1, 0, 0, 0, 9},--Mechanic LS In
 	{ 1752.9365234375,-1894.1630859375,13.599926948547, 1718.12805, -1657.61157, 20.06250, 0, 0, 0, 0, 0, 1, 0, 9},--Mechanic LS Out
@@ -139,6 +140,7 @@ local InteriorsTable = {
 	{ 238.7431640625,139.01953125,1003.0234375, 2036.9347,-1412.7458,16.9922, 0, 0, 0, 3, 0, 0, 0, 0},--Medic LS Out
 	
 	{ 3408.7763671875,67.536140441895,20.643749237061, 246.322265625, 108.970703125, 1003.21875, 0, 0, 0, 0, 0, 10, 2, 3},--NG In
+	{ 246.322265625,108.970703125,1003.21875, 3405.9944,67.5410,20.6437, 0, 0, 180, 10, 2, 0, 0, 3},--NG Out (functional exit; offset from removed dead marker)
 	
 	{ -2770.7646484375,381.7919921875,27.325939178467,  -2770.7646484375,382.7919921875,27.325939178467, 0, 0, 0, 0, 2, 0, 0, 0},--Parking In
 	{ -2770.7646484375,381.7919921875,27.325939178467,  -2770.7646484375,382.7919921875,27.325939178467, 0, 0, 0, 0, 0, 0, 2, 0},--Parking Out
@@ -188,11 +190,11 @@ local InteriorsTable = {
 local InteriorMarkers = {}
 local InteriorPickups = {}
 
--- These two dead exit markers were mistakenly retained in the elevator table.
--- Remove them from server markers, pickups and client-side visual icons in both dimensions.
+-- Exact locations of the two obsolete, non-working duplicate exits.
+-- Keep the functional faction elevators; only remove business-owned leftovers at the dead points.
 local REMOVED_ELEVATOR_AREAS = {
-    {x=246.3608, y=107.3957, z=1003.2188, interior=10, dimension=0, name="FBI"},
-    {x=246.3041, y=107.3034, z=1003.2188, interior=10, dimension=2, name="NG"}
+    {x=246.2971, y=107.4230, z=1003.2188, interior=10, dimension=0},
+    {x=246.3238, y=107.3051, z=1003.2188, interior=10, dimension=2}
 }
 
 local function isRemovedElevatorPosition(x, y, z, interior, dimension)
@@ -201,8 +203,8 @@ local function isRemovedElevatorPosition(x, y, z, interior, dimension)
     if not x or not y or not z then return false end
     for _, area in ipairs(REMOVED_ELEVATOR_AREAS) do
         if interior == area.interior and dimension == area.dimension
-            and getDistanceBetweenPoints2D(x, y, area.x, area.y) <= 2.0
-            and math.abs(z - area.z) <= 2.5 then
+            and getDistanceBetweenPoints2D(x, y, area.x, area.y) <= 0.55
+            and math.abs(z - area.z) <= 1.0 then
             return true
         end
     end
@@ -216,7 +218,7 @@ end
 function CreateInteriors ()
     for i=1 , #InteriorsTable do
         local row = InteriorsTable[i]
-        -- Do not create the obsolete FBI/NG exit markers at the two reported positions.
+        -- Build all valid faction elevators; the obsolete duplicate positions are not table rows.
         if not isRemovedElevatorRow(row) then
             InteriorMarkers[i] = createMarker(row[1], row[2], row[3] +.8, "cylinder", 1.0, 0, 0, 0, 0)
             setElementInterior(InteriorMarkers[i], row[10] or 0)
@@ -239,12 +241,12 @@ end
 
 CreateInteriors()
 
--- Final server-side cleanup: remove every marker/pickup at the two disabled exits.
--- No elevator, business entrance or pickup is retained at either exact interior location.
+-- Remove only stale business-owned duplicates at the exact reported dead positions.
+-- Never destroy faction elevator markers or their visual pickups.
 local function cleanupRemovedElevatorDuplicates()
     for _, elementType in ipairs({"marker", "pickup"}) do
         for _, element in ipairs(getElementsByType(elementType, root)) do
-            if isElement(element) then
+            if isElement(element) and getElementData(element, "Biz:Entrance") == true then
                 local x, y, z = getElementPosition(element)
                 if isRemovedElevatorPosition(x, y, z, getElementInterior(element), getElementDimension(element)) then
                     destroyElement(element)

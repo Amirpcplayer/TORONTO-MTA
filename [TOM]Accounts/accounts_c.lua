@@ -13,13 +13,15 @@ local loginHudComponents = {
 	"radar", "vehicle_name", "weapon", "radio", "area_name",
 	"wanted", "crosshair"
 }
-addEventHandler("onClientRender", root, function()
-	if inLogin then
-		for _, component in ipairs(loginHudComponents) do
-			setPlayerHudComponentVisible(component, false)
-		end
+local function hideLoginHudComponents()
+	for _, component in ipairs(loginHudComponents) do
+		setPlayerHudComponentVisible(component, false)
 	end
-end)
+end
+
+-- Apply the login HUD state once at startup and when the CEF login page is
+-- ready. Avoid rewriting the same component visibility values every frame.
+hideLoginHudComponents()
 welcomeBG = guiCreateStaticImage(0.25, 0.22, 0.49, 0.55, "assets/welcome.png", true)    
 guiSetVisible(welcomeBG,false)
 mainMusic = nil
@@ -79,6 +81,7 @@ end
 addEventHandler("onClientBrowserCreated", browser, checkTransfer)
 	
 addEventHandler("onClientBrowserDocumentReady", browser,function ()
+	hideLoginHudComponents()
 	outputDebugString("[Accounts] Login CEF page loaded successfully.", 3)
 	-- Start the entrance animation before revealing the fully loaded page.
 	executeBrowserJavascript(source, "document.body.classList.add('login-enter');")

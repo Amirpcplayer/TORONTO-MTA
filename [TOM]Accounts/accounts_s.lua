@@ -23,6 +23,21 @@ playerName = {}
 wrongpass = {}
 spamkick = {}
 
+-- Temporary in-session player IDs: always allocate the lowest free positive number.
+local function allocateSessionID(player)
+    local used = {}
+    for _, onlinePlayer in ipairs(getElementsByType("player")) do
+        if onlinePlayer ~= player then
+            local currentID = tonumber(getElementData(onlinePlayer, "sessionID"))
+            if currentID and currentID > 0 then used[currentID] = true end
+        end
+    end
+    local nextID = 1
+    while used[nextID] do nextID = nextID + 1 end
+    setElementData(player, "sessionID", nextID, true)
+    return nextID
+end
+
 -- Defines
 joinAllowed = false
 
@@ -44,6 +59,7 @@ addEventHandler("onResourceStart",resourceRoot,function(defaultResource)
 			for _, onlinePlayer in ipairs(getElementsByType("player")) do
 				loggedIn[onlinePlayer] = nil
 				setElementData(onlinePlayer, "loggedIn", false)
+				setElementData(onlinePlayer, "sessionID", false, true)
 			end
 		else
 			joinAllowed = false
@@ -251,9 +267,10 @@ function onLoginStepThree(res,user,pass,checkbox,thePlayer)
 			wrongpass[thePlayer] = 0
 			setPlayerName(thePlayer, dbName)
 			playerID[thePlayer] = tonumber(ID)
-			-- Publish the account ID before composing the nametag.
+			-- Keep the database account ID private for internal systems; expose only a reusable session ID.
 			setElementData(thePlayer, "ID", tonumber(ID), true)
-			setPlayerNametagText(thePlayer, getPlayerName(thePlayer) .. "(" .. tostring(ID) .. ")")
+			local sessionID = allocateSessionID(thePlayer)
+			setPlayerNametagText(thePlayer, getPlayerName(thePlayer) .. "(" .. tostring(sessionID) .. ")")
 			playerName[thePlayer] = tostring(NameCheck)
 			AccountsTable[tonumber(ID)] = {}
 			for column, value in pairs(res[1]) do

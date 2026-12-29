@@ -1,4 +1,10 @@
 <meta>
+	<!-- Inventory startup calls Accounts immediately for its database connection. -->
+	<dependency resource="[TOM]Accounts" />
+	<!-- These resources provide exports used by inventory gameplay handlers. -->
+	<dependency resource="[TOM]Staff" />
+	<dependency resource="[TOM]Notification" />
+	<dependency resource="[TOM]Core" />
 	<script src="Scripts/inventory_s.lua" type="server" cache="false"/>
 	<script src="Scripts/inventory_c.lua" type="client" cache="false"/>
 	<script src="Scripts/inventory_cef.lua" type="client" cache="false"/>

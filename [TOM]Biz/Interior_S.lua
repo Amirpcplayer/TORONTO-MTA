@@ -194,6 +194,11 @@ function CreateInteriors ()
     for i=1 , #InteriorsTable do
         InteriorMarkers[i] = createMarker ( InteriorsTable[i][1], InteriorsTable[i][2], InteriorsTable[i][3] +.8, "cylinder", 1.0, 0, 0, 0, 0 )
 		InteriorPickups[i] = createPickup ( InteriorsTable[i][1], InteriorsTable[i][2], InteriorsTable[i][3] +.3, 3, 1318, 0)
+        -- Keep elevator markers and icons streamed for every player, regardless of distance.
+        if setElementStreamable then
+            setElementStreamable(InteriorMarkers[i], false)
+            setElementStreamable(InteriorPickups[i], false)
+        end
         setElementInterior(InteriorMarkers[i], InteriorsTable[i][10])
 		setElementDimension(InteriorMarkers[i], InteriorsTable[i][11])
 		setElementInterior(InteriorPickups[i], InteriorsTable[i][10])

@@ -418,6 +418,12 @@ local function saveEnabled(player, key, enabled)
         enabled and 1 or 0, playerID(player), key)
 end
 
+local function maketActionResult(player, success, message)
+    if isElement(player) then
+        triggerClientEvent(player, "maket:actionResult", resourceRoot, success == true, tostring(message or ""))
+    end
+end
+
 local function openShop(player, screenMode)
     if not validPlayer(player) then return end
     mode[player] = screenMode
@@ -563,12 +569,14 @@ addEventHandler("maket:buy", resourceRoot, function(key)
     owned[player] = owned[player] or {}
     if owned[player][key] ~= nil then
         chat(player, "In maket ra ghablan kharidari kardeid.", 255, 190, 60)
+        maketActionResult(player, false, "This accessory is already owned.")
         return
     end
 
     local price = items[key].price
     if (tonumber(goldSys:getPlayerGold(player)) or 0) < price then
         chat(player, "Gold-e shoma kafi nist.", 255, 90, 90)
+        maketActionResult(player, false, "Not enough Gold.")
         return
     end
 
@@ -576,12 +584,14 @@ addEventHandler("maket:buy", resourceRoot, function(key)
         playerID(player), key)
     if not ok then
         chat(player, "Kharid anjam nashod. Database ra check konid.", 255, 90, 90)
+        maketActionResult(player, false, "Purchase failed. Check the database.")
         return
     end
 
     goldSys:takePlayerGold(player, price)
     owned[player][key] = false
     chat(player, items[key].name.." ba movafaghiat kharidari shod.", 100, 255, 120)
+    maketActionResult(player, true, "Purchase completed.")
     triggerClientEvent(player, "maket:owned", resourceRoot, owned[player])
 end)
 
@@ -597,11 +607,13 @@ addEventHandler("maket:toggle", resourceRoot, function(key)
         owned[player][key]=false
         disableItem(player,key)
         chat(player,items[key].name.." OFF shod.")
+        maketActionResult(player, true, items[key].name.." disabled.")
     else
         saveEnabled(player,key,true)
         owned[player][key]=true
         applyItem(player,key)
         chat(player,items[key].name.." ON shod.")
+        maketActionResult(player, true, items[key].name.." enabled.")
     end
     triggerClientEvent(player,"maket:owned",resourceRoot,owned[player])
 end)

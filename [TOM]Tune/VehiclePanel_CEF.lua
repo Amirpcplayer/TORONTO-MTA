@@ -4,6 +4,9 @@ local browser=guiGetBrowser(browserGUI)
 local browserReady,panelOpen,currentVehicleID=false,false,false
 local pendingPanelPayload=false
 local pendingAdvancedPanel=false
+local pendingSendTimer=false
+local pendingSendAttempts=0
+local pendingSendPanel
 local mechanicMode=false
 local currentTargetName=false
 local selectingVehicle=false
@@ -14,11 +17,36 @@ local legacySupported={}
 local legacySubmitting=false
 local closeTuneCEF
 guiSetVisible(browserGUI,false)
+local function stopPendingSend()
+ if pendingSendTimer and isTimer(pendingSendTimer) then killTimer(pendingSendTimer) end
+ pendingSendTimer=false
+end
+
+pendingSendPanel=function()
+ if not panelOpen or not pendingPanelPayload or not browserReady or not isElement(browser) then return false end
+ stopPendingSend()
+ pendingSendAttempts=pendingSendAttempts+1
+ local renderer=pendingAdvancedPanel and "setAdvancedTunePanel" or "setVehicleTunePanel"
+ local script="(function(){var fn=window["..toJSON(renderer).."];if(typeof fn!=='function'){console.error('[Tune CEF] Renderer not ready: '.."..toJSON(renderer)..");return false;}try{fn("..pendingPanelPayload..");return true;}catch(e){console.error('[Tune CEF] Render exception: '..String(e&&e.stack||e));return false;}})();"
+ local ok=executeBrowserJavascript(browser,script)
+ if not ok and pendingSendAttempts<20 then
+  pendingSendTimer=setTimer(pendingSendPanel,300,1)
+ elseif not ok then
+  outputDebugString("[Tune CEF] Could not dispatch panel payload after 20 attempts.",1)
+ end
+ return ok
+end
+
+local function queuePendingPanel()
+ stopPendingSend()
+ pendingSendAttempts=0
+ if browserReady then pendingSendPanel() end
+end
+
 local function sendPanel(id,kits,neon,mode,targetName)
  pendingAdvancedPanel=false
  pendingPanelPayload=toJSON({id=id,kits=kits,neon=neon,mechanicMode=mode==true,targetName=targetName}) or "{}"
- if not browserReady or not isElement(browser) then return end
- executeBrowserJavascript(browser,"window.setVehicleTunePanel && window.setVehicleTunePanel("..pendingPanelPayload..");")
+ queuePendingPanel()
 end
 addEventHandler("onClientBrowserCreated",browser,function()
  outputDebugString("[Tune CEF DEBUG] Browser created.",3)
@@ -26,12 +54,30 @@ addEventHandler("onClientBrowserCreated",browser,function()
  loadBrowserURL(source,"http://mta/local/VehiclePanel/index.html")
 end)
 addEventHandler("onClientBrowserDocumentReady",browser,function()
+ outputDebugString("[Tune CEF DEBUG] Browser document ready; waiting for JavaScript ready handshake.",3)
+ executeBrowserJavascript(browser,"window.__tuneNotifyReady && window.__tuneNotifyReady();")
+end)
+
+addEvent("Tune:CEFReady",true)
+addEventHandler("Tune:CEFReady",browser,function()
  browserReady=true
- outputDebugString("[Tune CEF DEBUG] Browser document ready.",3)
- if panelOpen and pendingPanelPayload then
-  local renderer=pendingAdvancedPanel and "setAdvancedTunePanel" or "setVehicleTunePanel"
-  executeBrowserJavascript(browser,"window."..renderer.." && window."..renderer.."("..pendingPanelPayload..");")
+ outputDebugString("[Tune CEF] JavaScript bridge and renderers are ready.",3)
+ if panelOpen and pendingPanelPayload then queuePendingPanel() end
+end)
+
+addEvent("Tune:PanelRendered",true)
+addEventHandler("Tune:PanelRendered",browser,function(mode,stats)
+ stopPendingSend()
+ local details=type(stats)=="table" and (" left="..tostring(stats.left or 0).." combos="..tostring(stats.combos or 0).." edits="..tostring(stats.edits or 0).." engines="..tostring(stats.engines or 0).." upgrades="..tostring(stats.upgrades or 0)) or ""
+ outputDebugString("[Tune CEF] Panel render acknowledged; mode="..tostring(mode)..details,3)
+ if mode=="legacy" and type(stats)=="table" and (tonumber(stats.combos) or 0)==0 and (tonumber(stats.edits) or 0)==0 and (tonumber(stats.engines) or 0)==0 then
+  outputDebugString("[Tune CEF] WARNING: legacy renderer received no handling/engine options.",2)
  end
+end)
+
+addEvent("Tune:PanelRenderFailed",true)
+addEventHandler("Tune:PanelRenderFailed",browser,function(message)
+ outputDebugString("[Tune CEF] JavaScript render failed: "..tostring(message),1)
 end)
 addEvent("Tune:OpenVehiclePanel",true)
 addEventHandler("Tune:OpenVehiclePanel",resourceRoot,function(id,kits,neon)
@@ -117,48 +163,55 @@ closeTuneCEF=function()
  showCursor(false); showChat(true)
 end
 
-local function buildLegacyOptions(supported,leftPrices,rightPrices,engineData,handling)
+local function buildLegacyOptions(supported,leftPrices,rightPrices,engineData,handling,installedUpgrades)
  local grouped={}
- for _,id in ipairs(supported or {}) do
-  id=tonumber(id)
+ local installed={}
+ for _,upgradeID in ipairs(type(installedUpgrades)=="table" and installedUpgrades or {}) do installed[tonumber(upgradeID)]=true end
+ for _,rawID in ipairs(type(supported)=="table" and supported or {}) do
+  local id=tonumber(rawID)
   if id then
-   local slot=getVehicleUpgradeSlotName(id) or "Misc"
+   local ok,slot=pcall(getVehicleUpgradeSlotName,id)
+   if not ok or type(slot)~="string" or slot=="" then slot="Misc" end
    grouped[slot]=grouped[slot] or {}
    local price=leftPrices and leftPrices[slot]
    if slot=="Nitro" and leftPrices and leftPrices.Nitro then price=leftPrices.Nitro[id] end
-   table.insert(grouped[slot],{id=id,label="Upgrade #"..id,price=type(price)=="table" and tonumber(price[1]) or 0})
+   table.insert(grouped[slot],{id=id,label="Upgrade #"..id,price=type(price)=="table" and tonumber(price[1]) or 0,installed=installed[id]==true})
   end
  end
  local left={}
- for slot,items in pairs(grouped) do table.insert(left,{slot=slot,items=items}) end
+ for slot,items in pairs(grouped) do
+  table.sort(items,function(a,b) return a.id<b.id end)
+  local current={}
+  for _,item in ipairs(items) do if item.installed then table.insert(current,item.id) end end
+  table.insert(left,{slot=slot,items=items,current=current})
+ end
  table.sort(left,function(a,b) return a.slot<b.slot end)
 
+ -- Use the server's RightSideG as the authoritative configuration.
+ local config=(type(engineData)=="table" and engineData) or (type(RightSide)=="table" and RightSide) or {}
  local combos={}
- if RightSide and RightSide.ComboBox then
-  for _,cfg in ipairs(RightSide.ComboBox) do
-   local item={label=cfg[1],key=cfg[8],current=handling and handling[cfg[8]],options={}}
-   for _,opt in ipairs(cfg[7] or {}) do
-    table.insert(item.options,{label=opt[1],value=opt[4],price=tonumber(opt[2]) or 0})
-   end
-   table.insert(combos,item)
+ for _,cfg in ipairs(type(config.ComboBox)=="table" and config.ComboBox or {}) do
+  local key=cfg[8]
+  local item={label=tostring(cfg[1] or key or "Handling"),key=key,current=key and handling and handling[key],options={}}
+  for _,opt in ipairs(type(cfg[7])=="table" and cfg[7] or {}) do
+   table.insert(item.options,{label=tostring(opt[1] or opt[4]),value=opt[4],price=tonumber(opt[2]) or 0})
   end
+  table.insert(combos,item)
  end
  local edits={}
- if RightSide and RightSide.EditBox then
-  for _,cfg in ipairs(RightSide.EditBox) do
-   table.insert(edits,{label=cfg[1],key=cfg[9],min=tonumber(cfg[10]),max=tonumber(cfg[11]),price=tonumber(cfg[7]) or 0,current=handling and handling[cfg[9]]})
-  end
+ for _,cfg in ipairs(type(config.EditBox)=="table" and config.EditBox or {}) do
+  local key=cfg[9]
+  table.insert(edits,{label=tostring(cfg[1] or key or "Handling"),key=key,min=tonumber(cfg[10]),max=tonumber(cfg[11]),price=tonumber(cfg[7]) or 0,current=key and handling and handling[key]})
  end
  local engines={}
- local sourceEngines=engineData and engineData.Engines or {}
- for i,e in ipairs(sourceEngines) do
-  table.insert(engines,{id=i,label=e[1],price=tonumber(e[2]) or 0})
+ for i,e in ipairs(type(config.Engines)=="table" and config.Engines or {}) do
+  table.insert(engines,{id=i,label=tostring(e[1] or ("Engine "..i)),price=tonumber(e[2]) or 0})
  end
  return {left=left,combos=combos,edits=edits,engines=engines}
 end
 
 addEvent("Tune:OpenAdvancedCEF",true)
-addEventHandler("Tune:OpenAdvancedCEF",root,function(player,targetName,vehicleID,handling,supported,leftPrices,rightPrices,engineData)
+addEventHandler("Tune:OpenAdvancedCEF",root,function(player,targetName,vehicleID,handling,supported,leftPrices,rightPrices,engineData,installedUpgrades,engineLevel)
  if player~=localPlayer then return end
  if type(supported)~="table" or type(handling)~="table" then
   outputDebugString("[Tune CEF] Invalid legacy tune payload.",1)
@@ -172,8 +225,9 @@ addEventHandler("Tune:OpenAdvancedCEF",root,function(player,targetName,vehicleID
  currentVehicleID=legacyVehicleID
  legacySupported={}
  for _,id in ipairs(supported) do legacySupported[tonumber(id)]=true end
- local options=buildLegacyOptions(supported,leftPrices,rightPrices,engineData,handling)
- local payload={mode="legacy",id=legacyVehicleID,targetName=legacyTargetName,handling=handling,options=options}
+ local options=buildLegacyOptions(supported,leftPrices,rightPrices,engineData,handling,installedUpgrades)
+ local payload={mode="legacy",id=legacyVehicleID,targetName=legacyTargetName,handling=handling,options=options,installedUpgrades=installedUpgrades or {},engineLevel=tonumber(engineLevel) or 0}
+ outputDebugString("[Tune CEF DEBUG] Payload built: supported="..tostring(#supported).." leftGroups="..tostring(#options.left).." combos="..tostring(#options.combos).." edits="..tostring(#options.edits).." engines="..tostring(#options.engines).." installed="..tostring(type(installedUpgrades)=="table" and #installedUpgrades or 0),3)
  pendingPanelPayload=toJSON(payload) or "{}"
  panelOpen=true
  mechanicMode=false
@@ -182,9 +236,7 @@ addEventHandler("Tune:OpenAdvancedCEF",root,function(player,targetName,vehicleID
  focusBrowser(browser)
  showCursor(true)
  showChat(false)
- if browserReady and isElement(browser) then
-  executeBrowserJavascript(browser,"window.setAdvancedTunePanel && window.setAdvancedTunePanel("..pendingPanelPayload..");")
- end
+ queuePendingPanel()
  outputDebugString("[Tune CEF] Legacy /tune panel opened for vehicle "..tostring(legacyVehicleID)..".",3)
 end)
 

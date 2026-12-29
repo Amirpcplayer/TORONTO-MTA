@@ -1,5 +1,25 @@
 const catalog=document.getElementById("catalog");
 const toast=document.createElement("div");toast.id="toast";document.getElementById("shop").appendChild(toast);
+// Preload and decode every shop icon once when CEF starts. Page changes then
+// reuse already-decoded image bitmaps instead of creating fresh network/decode work.
+const shopImageCache=new Map();
+function preloadShopImage(file){
+ const key=String(file);
+ if(shopImageCache.has(key))return shopImageCache.get(key);
+ const promise=new Promise(resolve=>{
+  const image=new Image();
+  image.loading="eager";
+  image.decoding="sync";
+  image.onload=()=>{
+   const decoded=typeof image.decode==="function"?image.decode().catch(()=>{}):Promise.resolve();
+   decoded.then(()=>resolve(image));
+  };
+  image.onerror=()=>resolve(null);
+  image.src="items/"+key;
+ });
+ shopImageCache.set(key,promise);
+ return promise;
+}
 const products=[
  {id:65,name:"SIM Card · IR-MCI",price:"200,000",currency:"CASH",image:"1.png",description:"Sim Card Hamrah Aval Ba Code 993"},
  {id:66,name:"SIM Card · MTN Irancell",price:"200,000",currency:"CASH",image:"2.png",description:"Sim Card Hamrah Aval Ba Code 933"},
@@ -36,7 +56,23 @@ function render(animate=false){
   const row=document.createElement("article");row.className="product";
   const art=document.createElement("div");art.className="product-art";
   const fallback=document.createElement("div");fallback.className="fallback";fallback.textContent=p.name.split(/[ ·-]/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();art.appendChild(fallback);
-  const img=document.createElement("img");img.src="items/"+p.image;img.alt=p.name;img.onerror=()=>img.remove();img.onload=()=>fallback.remove();art.appendChild(img);
+  const img=document.createElement("img");img.alt=p.name;img.decoding="sync";img.draggable=false;art.appendChild(img);
+  const cachedImage=shopImageCache.get(p.image);
+  if(cachedImage){
+   cachedImage.then(readyImage=>{
+    if(!readyImage||!art.isConnected)return;
+    const visibleImage=readyImage.cloneNode(false);
+    visibleImage.alt=p.name;visibleImage.draggable=false;
+    img.replaceWith(visibleImage);fallback.remove();
+   });
+  }else{
+   preloadShopImage(p.image).then(readyImage=>{
+    if(!readyImage||!art.isConnected)return;
+    const visibleImage=readyImage.cloneNode(false);
+    visibleImage.alt=p.name;visibleImage.draggable=false;
+    img.replaceWith(visibleImage);fallback.remove();
+   });
+  }
   const description=document.createElement("div");description.className="product-description";
   const name=document.createElement("h3");name.textContent=p.name;
   const tag=document.createElement("span");tag.className="product-tag";tag.textContent=p.description;
@@ -65,5 +101,7 @@ document.addEventListener("keydown",e=>{
  if(e.key==="ArrowLeft")changePage(-1);
  if(e.key==="ArrowRight")changePage(1);
 });
+// Start loading and decoding all unique icons before the player changes pages.
+[...new Set(products.map(product=>product.image))].forEach(preloadShopImage);
 render(false);
 notifyMTA("shop:ready");

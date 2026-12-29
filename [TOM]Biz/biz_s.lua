@@ -71,7 +71,7 @@ local function cleanupNGBusinessExitDuplicates()
 			if isElement(element) and getElementData(element, "Biz:Entrance") == true
 				and getElementInterior(element) == 10 and getElementDimension(element) == 2 then
 				local px, py, pz = getElementPosition(element)
-				if getDistanceBetweenPoints2D(px, py, 246.3041, 107.3034) <= 2.0
+				if getDistanceBetweenPoints2D(px, py, 246.2704, 107.2999) <= 2.0
 					and math.abs(pz - 1003.2188) <= 2.5 then
 					destroyElement(element)
 				end
@@ -117,7 +117,7 @@ function buildBusiness(id, x, y, z, interior,dim, intx, inty, intz, money, locke
 	local function isFBIExitArea(px, py, pz)
 		px, py, pz = tonumber(px), tonumber(py), tonumber(pz)
 		if not px or not py or not pz then return false end
-		return getDistanceBetweenPoints2D(px, py, 246.3608, 107.3957) <= 2.0
+		return getDistanceBetweenPoints2D(px, py, 246.1023, 108.9527) <= 2.0
 			and math.abs(pz - 1003.2188) <= 2.0
 	end
 

@@ -1028,8 +1028,7 @@ local function drawTokenPeriod(periodStart, callback)
 
 	local onlineWinner = findOnlineAccount(winnerID)
 	if onlineWinner then
-		local cachedMoney = tonumber(accSys:GetPlayerData(onlineWinner, "pMoney")) or getPlayerMoney(onlineWinner)
-		local newMoney = cachedMoney + 500000
+		local newMoney = getPlayerMoney(onlineWinner) + 500000
 		accSys:SetPlayerData(onlineWinner, "pMoney", newMoney)
 		setPlayerMoney(onlineWinner, newMoney)
 	end

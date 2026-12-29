@@ -82,9 +82,13 @@ addCommandHandler("tune",function(player,cmd)
         "INSERT INTO tunes (vehID, Engine) SELECT ?, 0 WHERE NOT EXISTS (SELECT 1 FROM tunes WHERE vehID = ?)",
         vehicleID, vehicleID
     )
+    local supportedUpgrades=tunining_suport[getElementModel(vehicle)] or {}
+    local installedUpgrades=getVehicleUpgrades(vehicle) or {}
+    local currentEngine=tonumber(getElementData(vehicle,"Tune:Motor")) or 0
+    outputDebugString("[Tune Server] /tune payload vehicle="..tostring(vehicleID).." model="..tostring(getElementModel(vehicle)).." supported="..tostring(#supportedUpgrades).." installed="..tostring(#installedUpgrades).." engine="..tostring(currentEngine),3)
     triggerClientEvent(player, "Tune:OpenAdvancedCEF", player, player,
         getPlayerName(controller), vehicleID, getVehicleHandling(vehicle),
-        tunining_suport[getElementModel(vehicle)], LeftSidePrices, RightSidePrices, RightSideG)
+        supportedUpgrades, LeftSidePrices, RightSidePrices, RightSideG, installedUpgrades, currentEngine)
 end)
 
 function refreshVehicleUpGrade(theVehcile)

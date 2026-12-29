@@ -23,7 +23,7 @@ const shopImageByItem={
 };
 function imagePath(id){
  const file=shopImageByItem[Number(id)];
- return file?"http://mta/local/[TOM]Biz/ShopUI/items/"+file:"";
+ return file?"http://mta/local/%5BTOM%5DBiz/ShopUI/items/"+encodeURIComponent(file):"";
 }
 function readItem(raw){
  if(Array.isArray(raw))return{id:Number(raw[0]??raw[1]??0)||0,amount:Number(raw[1]??raw[2]??0)||0};
@@ -49,7 +49,7 @@ function setSelectedDetails(slot){
    const previewImage=document.createElement("img");
    previewImage.src=imagePath(data.id);
    previewImage.alt=name?name.textContent:"Item";
-   previewImage.onerror=()=>{previewImage.remove();preview.textContent=String(data.id);};
+   previewImage.onerror=()=>{previewImage.remove();preview.textContent="";};
    preview.appendChild(previewImage);
   }
   if(name)name.textContent=itemNames[data.id]||("Item "+data.id);
@@ -131,7 +131,7 @@ function updateInventorySlotView(i,item){
    img.remove();
    const fallback=document.createElement("span");
    fallback.className="item-fallback";
-   fallback.textContent=String(failedId);
+   fallback.textContent="";
    cell.insertBefore(fallback,cell.firstChild);
   };
   cell.insertBefore(img,cell.firstChild);

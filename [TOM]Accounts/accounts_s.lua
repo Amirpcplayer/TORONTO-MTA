@@ -587,6 +587,20 @@ function SyncGuestForPlayer(player)
         end
     end 
 end
+
+-- Migrate guests who were already connected before the TORONTOPlayer rename.
+-- Restarting this resource must update their visible TAB nickname as well.
+addEventHandler("onResourceStart", resourceRoot, function()
+    for _, player in ipairs(getElementsByType("player")) do
+        if getElementData(player, "loggedIn") ~= true then
+            local currentName = getPlayerName(player)
+            local oldSuffix = type(currentName) == "string" and currentName:match("^4LMPlayer%-(.+)$")
+            if oldSuffix then
+                setPlayerName(player, "TORONTOPlayer-" .. oldSuffix)
+            end
+        end
+    end
+end)
 -- Functions
 
 

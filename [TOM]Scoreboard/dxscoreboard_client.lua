@@ -364,6 +364,9 @@ function doDrawScoreboard( rtPass, onlyAnim, sX, sY )
 							end
 						elseif column.name == "ping" then
 							content = getPlayerPing( player )
+						elseif string.lower(tostring(column.name)) == "id" then
+							-- The scoreboard ID is a temporary session number, never the database account ID.
+							content = getElementData( player, "sessionID" )
 						else
 							content = getElementData( player, column.name )
 						end

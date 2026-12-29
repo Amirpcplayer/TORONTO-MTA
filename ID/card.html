@@ -45,7 +45,10 @@ body{display:flex;align-items:center;justify-content:center;color:#eef7ff}
 <script>
 (function(){
  const $=id=>document.getElementById(id);
+ function callLua(name,...args){if(window.mta&&typeof window.mta.triggerEvent==='function')window.mta.triggerEvent(name,...args);}
  window.setPlayerCard=function(d){
+  if(Array.isArray(d)&&d.length===1&&d[0]&&typeof d[0]==='object'&&!Array.isArray(d[0])){d=d[0];callLua('id:browserDebug','normalized one-item wrapper');}
+  if(!d||typeof d!=='object'||Array.isArray(d)){callLua('id:browserDebug','invalid payload type='+typeof d);return;}
   $('name').textContent=d.name||'Unknown';
   $('level').textContent=d.level||'—';
   $('id').textContent=d.id||'—';
@@ -56,8 +59,10 @@ body{display:flex;align-items:center;justify-content:center;color:#eef7ff}
   $('portrait').src='Files/Avatars/'+(d.skin||'None')+'.png';
   $('portrait').onerror=function(){this.onerror=null;this.src='Files/Avatars/None.png'};
   $('card').classList.add('visible');
+  callLua('id:cefRendered',7,String(d.skinID||d.skin||'?'));
  };
  window.hidePlayerCard=function(){$('card').classList.remove('visible')};
+ callLua('id:cefReady');
 })();
 </script>
 </body></html>

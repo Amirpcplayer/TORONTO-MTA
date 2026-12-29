@@ -14,7 +14,7 @@ let dragStartX=0,dragStartY=0,dragGhost=null,dragSourceElement=null,lastDragTarg
 function notifyMTA(eventName,...args){
  if(window.mta&&typeof window.mta.triggerEvent==="function")window.mta.triggerEvent(eventName,...args);
 }
-function imagePath(id){return "http://mta/local/Items/"+id+(id===39||id===42?".PNG":".png");}
+function imagePath(id){return "";}
 function readItem(raw){
  if(Array.isArray(raw))return{id:Number(raw[0]??raw[1]??0)||0,amount:Number(raw[1]??raw[2]??0)||0};
  if(!raw||typeof raw!=="object")return{id:0,amount:0};
@@ -34,12 +34,7 @@ function setSelectedDetails(slot){
  const amountLabel=document.getElementById("itemAmount");
  const status=document.getElementById("statusText");
  if(data.id>0&&data.amount>0){
-  if(preview){
-   preview.innerHTML="";
-   const img=document.createElement("img");img.src=imagePath(data.id);img.alt="Item "+data.id;
-   img.onerror=()=>{img.remove();preview.textContent=String(data.id);};
-   preview.appendChild(img);
-  }
+  if(preview){preview.textContent=String(data.id);}
   if(name)name.textContent=itemNames[data.id]||("Item "+data.id);
   if(idLabel)idLabel.textContent=String(data.id);
   if(amountLabel)amountLabel.textContent=String(data.amount);
@@ -108,25 +103,13 @@ function updateInventorySlotView(i,item){
  cell.className="slot"+(id?"":" empty");
  if(!id){cell.replaceChildren();return;}
  if(itemChanged)cell.replaceChildren();
- let img=cell.querySelector("img");
  let fallback=cell.querySelector(".item-fallback");
- if(!img&&!fallback){
-  img=document.createElement("img");img.alt="Item "+id;
-  img.onerror=()=>{
-   if(!img.isConnected)return;
-   const failedId=Number(img.dataset.itemId)||0;
-   img.remove();
-   const span=document.createElement("span");span.className="item-fallback";span.textContent=String(failedId);cell.insertBefore(span,cell.firstChild);
-  };
-  cell.insertBefore(img,cell.firstChild);
+ if(!fallback){
+  fallback=document.createElement("span");
+  fallback.className="item-fallback";
+  cell.insertBefore(fallback,cell.firstChild);
  }
- if(img){
-  img.dataset.itemId=String(id);
-  const nextPath=imagePath(id);
-  if(img.getAttribute("src")!==nextPath)img.src=nextPath;
-  img.alt="Item "+id;
- }
- if(fallback)fallback.textContent=String(id);
+ fallback.textContent=String(id);
  let count=cell.querySelector(".amount");
  if(!count){count=document.createElement("span");count.className="amount";cell.appendChild(count);}
  const nextAmount=String(amount);

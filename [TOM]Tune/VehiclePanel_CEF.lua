@@ -18,7 +18,8 @@ local legacySubmitting=false
 local closeTuneCEF
 guiSetVisible(browserGUI,false)
 local function reportTuneClientStage(stage,details)
- triggerServerEvent("Tune:ClientRenderReport",localPlayer,currentVehicleID or 0,tostring(stage),tostring(details or ""))
+ local sent=triggerServerEvent("Tune:ClientRenderReport",localPlayer,currentVehicleID or 0,tostring(stage),tostring(details or ""))
+ outputDebugString("[Tune CEF REPORT TX] stage="..tostring(stage).." sent="..tostring(sent).." vehicle="..tostring(currentVehicleID),3)
 end
 
 local function stopPendingSend()

@@ -23,14 +23,16 @@ addEventHandler("bizElevator:visuals",resourceRoot,function(visuals)
  elevatorVisuals={}
  if type(visuals)~="table" then return end
  for _,v in ipairs(visuals) do
-  local pickup=createPickup(tonumber(v.x),tonumber(v.y),tonumber(v.z),3,1318)
-  if pickup then
-   setElementInterior(pickup,tonumber(v.interior) or 0)
-   setElementDimension(pickup,tonumber(v.dimension) or 0)
-   setElementData(pickup,"Biz:ElevatorVisual",true,false)
-   setElementData(pickup,"Elevator:Index",tonumber(v.index) or -1,false)
-   if setElementStreamable then setElementStreamable(pickup,false) end
-   elevatorVisuals[#elevatorVisuals+1]=pickup
+  if not disabledFactionElevatorIndexes[tonumber(v.index)] then
+   local pickup=createPickup(tonumber(v.x),tonumber(v.y),tonumber(v.z),3,1318)
+   if pickup then
+    setElementInterior(pickup,tonumber(v.interior) or 0)
+    setElementDimension(pickup,tonumber(v.dimension) or 0)
+    setElementData(pickup,"Biz:ElevatorVisual",true,false)
+    setElementData(pickup,"Elevator:Index",tonumber(v.index) or -1,false)
+    if setElementStreamable then setElementStreamable(pickup,false) end
+    elevatorVisuals[#elevatorVisuals+1]=pickup
+   end
   end
  end
 end)

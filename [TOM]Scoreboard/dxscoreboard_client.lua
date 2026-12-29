@@ -473,6 +473,9 @@ function doDrawScoreboard( rtPass, onlyAnim, sX, sY )
 								end
 							elseif column.name == "ping" then
 								content = getPlayerPing( player )
+							elseif string.lower(tostring(column.name)) == "id" then
+								-- Keep team-member rows consistent with unteamed players: show temporary session ID.
+								content = getElementData( player, "sessionID" )
 							else
 								content = getElementData( player, column.name )
 							end

@@ -366,6 +366,8 @@ addEventHandler("onClientGUIClick",getRootElement(),function(button)
 						showUse = hasLighter and hasCigar
 					end
 					guiSetVisible(UseItemx, showUse)
+					guiSetVisible(DropItemx, selectedItemID ~= 71)
+					guiSetVisible(DeleteItemx, selectedItemID ~= 71)
 					if fishes[ClientTable[TPlayer][tonumber(ActionSlot)]["Item"]] or selectedItemID == 11 then
 						guiSetText(UseItemx,"Sell")
 					elseif Gens[ClientTable[TPlayer][tonumber(ActionSlot)]["Item"]] then

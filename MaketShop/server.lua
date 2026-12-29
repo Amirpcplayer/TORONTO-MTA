@@ -680,5 +680,5 @@ addEventHandler("onPlayerQuit", root, function()
     destroyPosPreview(source)
     posEditors[source] = nil
     posEditorSelected[source] = nil
-    owned[source], mode[source], nearNPC[source], safePlayers[source] = nil, nil, nil, nil
+    owned[source], mode[source], nearNPC[source], safePlayers[source], loadingPlayer[source] = nil, nil, nil, nil, nil
 end)

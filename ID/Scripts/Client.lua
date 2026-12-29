@@ -14,17 +14,30 @@ local function hidePlayerCard()
     end
 end
 
+local function clientIDLog(stage, details, level)
+    outputDebugString("[ID-SOURCE-CLIENT]["..tostring(stage).."] "..tostring(details or ""), level or 3)
+end
+
 local function updateBrowserCard()
-    if not (isElement(browser) and browserReady and cardData) then return end
-    executeBrowserJavascript(browser, "window.setPlayerCard && window.setPlayerCard(" .. toJSON(cardData) .. ");")
+    if not (isElement(browser) and browserReady and cardData) then
+        clientIDLog("CARD_UPDATE_BLOCKED", "browser="..tostring(isElement(browser))
+            .." ready="..tostring(browserReady).." data="..tostring(type(cardData)), 2)
+        return false
+    end
+    local js = "window.setPlayerCard && window.setPlayerCard(" .. toJSON(cardData) .. ");"
+    local result = executeBrowserJavascript(browser, js)
+    clientIDLog("CARD_UPDATE_JS", "executeBrowserJavascript="..tostring(result)
+        .." payload="..toJSON(cardData), result and 3 or 1)
+    return result
 end
 
 function showPlayerInfo(data)
     if isTimer(cardTimer) then killTimer(cardTimer) end
     if type(data) ~= "table" then
-        outputDebugString("[ID] Invalid player-card payload received.", 2)
+        clientIDLog("INVALID_PAYLOAD", "type="..type(data), 1)
         return false
     end
+    clientIDLog("EVENT_RECEIVED", "showPlayerInfo payload="..toJSON(data), 3)
 
     local currentSkin = tonumber(data.skin)
     local savedSkin = tonumber(data.savedSkin)
@@ -56,6 +69,9 @@ function showPlayerInfo(data)
     }
 
     cardVisible = true
+    clientIDLog("CARD_DATA_READY", "skinFile="..tostring(avatarID)
+        .." exists="..tostring(fileExists("Files/Avatars/"..tostring(avatarID)..".png"))
+        .." browserReady="..tostring(browserReady), 3)
     updateBrowserCard()
     cardTimer = setTimer(hidePlayerCard, 8000, 1)
     return true
@@ -68,17 +84,23 @@ addEventHandler("onClientResourceStart", resourceRoot, function()
     local sx, sy = guiGetScreenSize()
     browser = createBrowser(browserWidth, browserHeight, true, true)
     if not browser then
-        outputDebugString("[ID] ERROR: Could not create CEF browser for identity card.", 1)
+        clientIDLog("BROWSER_CREATE_FAILED", "createBrowser returned false", 1)
         return
     end
+    clientIDLog("BROWSER_CREATE_REQUESTED", "element created; waiting for onClientBrowserCreated", 3)
     addEventHandler("onClientBrowserCreated", browser, function()
         outputDebugString("[ID-DEBUG][CLIENT] CEF browser created; loading card.html.", 3)
-        loadBrowserURL(source, "http://mta/local/card.html")
+        local ok = loadBrowserURL(source, "http://mta/local/card.html")
+        clientIDLog("BROWSER_URL", "loadBrowserURL result="..tostring(ok), ok and 3 or 1)
     end)
     addEventHandler("onClientBrowserDocumentReady", browser, function()
         browserReady = true
-        outputDebugString("[ID-DEBUG][CLIENT] card.html document ready.", 3)
+        clientIDLog("BROWSER_DOCUMENT_READY", "card.html loaded successfully", 3)
         updateBrowserCard()
+    end)
+    addEventHandler("onClientBrowserLoadingFailed", browser, function(url, errorCode, errorDescription)
+        clientIDLog("BROWSER_LOADING_FAILED", "url="..tostring(url)
+            .." code="..tostring(errorCode).." description="..tostring(errorDescription), 1)
     end)
 end)
 
@@ -87,9 +109,11 @@ addEventHandler("id:debugClient", resourceRoot, function(info)
     local avatar = cardData and cardData.skin
     local avatarPath = "Files/Avatars/"..tostring(avatar)..".png"
     local nonePath = "Files/Avatars/None.png"
-    outputDebugString("[ID-DEBUG][CLIENT] diagnostic target="..tostring(info and info.target)
+    clientIDLog("DIAGNOSTIC_REPLY", "target="..tostring(info and info.target)
+        .." serverPayload="..toJSON(info and info.serverPayload or {})
         .." browserReady="..tostring(browserReady)
         .." browserElement="..tostring(isElement(browser))
+        .." cardVisible="..tostring(cardVisible)
         .." avatar="..tostring(avatar)
         .." avatarFileExists="..tostring(fileExists(avatarPath))
         .." NoneFileExists="..tostring(fileExists(nonePath)), 3)

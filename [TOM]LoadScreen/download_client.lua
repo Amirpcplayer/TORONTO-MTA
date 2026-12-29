@@ -47,16 +47,15 @@ local function setVisible(state)
     end
     if visible then
         hideAt = 0
-        if isTransferBoxVisible() then
-            setTransferBoxVisible(false)
-        end
-        updateBrowser()
+        if isTimer(hideTimer) then killTimer(hideTimer); hideTimer = nil end
+        if isTransferBoxVisible() then setTransferBoxVisible(false) end
     end
 end
 
 local function showDownloadUI()
     setVisible(true)
     if isTransferBoxVisible() then setTransferBoxVisible(false) end
+    updateBrowser()
 end
 
 local function resetDownloadState()
@@ -179,7 +178,6 @@ addEventHandler("onClientTransferBoxProgressChange", root, function(progressByte
     downloadedBytes = progressBytes
     totalBytes = sizeBytes
     showDownloadUI()
-    updateBrowser()
 
     if sizeBytes > 0 and progressBytes >= sizeBytes then
         runJS("window.TorontoUI&&window.TorontoUI.setComplete(true);")

@@ -271,7 +271,7 @@ function onLoginStepThree(res,user,pass,checkbox,thePlayer)
 			-- Keep the database account ID private for internal systems; expose only a reusable session ID.
 			setElementData(thePlayer, "ID", tonumber(ID), true)
 			local sessionID = tonumber(getElementData(thePlayer, "sessionID")) or allocateSessionID(thePlayer)
-			setPlayerNametagText(thePlayer, getPlayerName(thePlayer) .. "(" .. tostring(sessionID) .. ")")
+			setPlayerNametagText(thePlayer, getPlayerName(thePlayer) .. " [" .. tostring(sessionID) .. "]")
 			playerName[thePlayer] = tostring(NameCheck)
 			AccountsTable[tonumber(ID)] = {}
 			for column, value in pairs(res[1]) do

@@ -144,27 +144,27 @@ SlotBG[20] = guiCreateStaticImage(sx*0.47, sy*0.3975, sx*0.0645, sy*0.1172, "ass
 
 SlotBG[21] = guiCreateStaticImage(sx*0.325, sy*0.5275, sx*0.0645, sy*0.1172, "assets/Item.png", false, InventoryBG)
 
-Slot[1] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "Items/0.png", true, SlotBG[1])
-Slot[2] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "Items/0.png", true, SlotBG[2])
-Slot[3] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "Items/0.png", true, SlotBG[3])
-Slot[4] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "Items/0.png", true, SlotBG[4])
-Slot[5] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "Items/0.png", true, SlotBG[5])    
-Slot[6] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "Items/0.png", true, SlotBG[6])    
-Slot[7] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "Items/0.png", true, SlotBG[7])    
-Slot[8] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "Items/0.png", true, SlotBG[8])
-Slot[9] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "Items/0.png", true, SlotBG[9])
-Slot[10] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "Items/0.png", true, SlotBG[10])
-Slot[11] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "Items/0.png", true, SlotBG[11])
-Slot[12] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "Items/0.png", true, SlotBG[12])
-Slot[13] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "Items/0.png", true, SlotBG[13])
-Slot[14] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "Items/0.png", true, SlotBG[14])
-Slot[15] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "Items/0.png", true, SlotBG[15])    
-Slot[16] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "Items/0.png", true, SlotBG[16])
-Slot[17] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "Items/0.png", true, SlotBG[17])
-Slot[18] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "Items/0.png", true, SlotBG[18])
-Slot[19] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "Items/0.png", true, SlotBG[19])
-Slot[20] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "Items/0.png", true, SlotBG[20])
-Slot[21] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "Items/0.png", true, SlotBG[21])
+Slot[1] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "assets/Item.png", true, SlotBG[1])
+Slot[2] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "assets/Item.png", true, SlotBG[2])
+Slot[3] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "assets/Item.png", true, SlotBG[3])
+Slot[4] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "assets/Item.png", true, SlotBG[4])
+Slot[5] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "assets/Item.png", true, SlotBG[5])    
+Slot[6] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "assets/Item.png", true, SlotBG[6])    
+Slot[7] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "assets/Item.png", true, SlotBG[7])    
+Slot[8] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "assets/Item.png", true, SlotBG[8])
+Slot[9] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "assets/Item.png", true, SlotBG[9])
+Slot[10] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "assets/Item.png", true, SlotBG[10])
+Slot[11] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "assets/Item.png", true, SlotBG[11])
+Slot[12] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "assets/Item.png", true, SlotBG[12])
+Slot[13] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "assets/Item.png", true, SlotBG[13])
+Slot[14] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "assets/Item.png", true, SlotBG[14])
+Slot[15] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "assets/Item.png", true, SlotBG[15])    
+Slot[16] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "assets/Item.png", true, SlotBG[16])
+Slot[17] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "assets/Item.png", true, SlotBG[17])
+Slot[18] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "assets/Item.png", true, SlotBG[18])
+Slot[19] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "assets/Item.png", true, SlotBG[19])
+Slot[20] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "assets/Item.png", true, SlotBG[20])
+Slot[21] = guiCreateStaticImage(sx*0.0, sy*0.0, 0.75, 0.75, "assets/Item.png", true, SlotBG[21])
 
 
 --ss = guiCreateLabel(0.50, 0.50, 0.20, 0.20, "1", true,SlotBG[1])
@@ -218,7 +218,7 @@ for i=1,21 do
 	guiLabelSetHorizontalAlign(Amounts[i], "center")
 end
 
-ActionsBG = guiCreateStaticImage(0.36, 0.39, 0.08, 0.145, "Items/0.png", true)
+ActionsBG = guiCreateStaticImage(0.36, 0.39, 0.08, 0.145, "assets/Item.png", true)
 
 UseItemx = guiCreateButton(0.00, 0.03, 1.00, 0.31, "Use", true, ActionsBG)
 DropItemx = guiCreateButton(0.00, 0.335, 1.00, 0.31, "Drop", true, ActionsBG)
@@ -289,10 +289,17 @@ end)
 
 items = {}
 
+local INVENTORY_ALLOWED_ITEMS = {
+	[18] = true, [20] = true, [21] = true,
+	[65] = true, [66] = true, [67] = true, [68] = true,
+	[69] = true, [70] = true, [71] = true,
+	[72] = true, [73] = true, [74] = true, [75] = true, [76] = true
+}
+
 local function getInventoryItemImage(itemID)
 	itemID = tonumber(itemID) or 0
-	if itemID == 39 or itemID == 42 then
-		return "Items/"..itemID..".PNG"
+	if not INVENTORY_ALLOWED_ITEMS[itemID] then
+		return "assets/Item.png"
 	end
 	return "Items/"..itemID..".png"
 end

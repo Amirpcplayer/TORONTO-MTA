@@ -1,11 +1,11 @@
 let state={id:0,kits:{},neon:{installed:false,enabled:false,color:[255,255,255]}};
 let legacySelection={left:[],right:[],engine:0};
-function mta(name,...args){
+function triggerMTAEvent(name,...args){
  if(window.mta&&typeof window.mta.triggerEvent==="function"){window.mta.triggerEvent(name,...args);return true;}
  console.error("[Tune CEF] MTA bridge unavailable for",name);return false;
 }
-function closePanel(){mta("Tune:VehiclePanelClose");}
-function action(type,value){mta("Tune:VehiclePanelAction",type,value);}
+function closePanel(){triggerMTAEvent("Tune:VehiclePanelClose");}
+function action(type,value){triggerMTAEvent("Tune:VehiclePanelAction",type,value);}
 function setVehicleTunePanel(data){
  if(!data)return;state=data;
  const legacy=data.mode==="legacy";
@@ -14,7 +14,7 @@ function setVehicleTunePanel(data){
  document.getElementById("panel-kicker").textContent=legacy?"MECHANIC WORKSHOP":"PERSONAL VEHICLE";
  document.getElementById("panel-title").textContent=legacy?"ADVANCED TUNING":"VEHICLE EQUIPMENT";
  if(legacy){renderLegacySafely(data);return;}
- mta("Tune:PanelRendered","equipment",{kits:3});
+ triggerMTAEvent("Tune:PanelRendered","equipment",{kits:3});
  renderEquipment(data);
  const tools=document.getElementById("mechanic-tools");
  tools.classList.toggle("visible",!!data.mechanicMode);
@@ -94,7 +94,7 @@ function renderLegacy(data){
 }
 function submitLegacy(test){
  const payload=JSON.stringify(legacySelection);
- mta(test?"Tune:LegacyTest":"Tune:LegacyApply",payload);
+ triggerMTAEvent(test?"Tune:LegacyTest":"Tune:LegacyApply",payload);
 }
 
 function notifyTuneReady(){
@@ -104,7 +104,7 @@ function notifyTuneReady(){
   return;
  }
  window.__tuneReadySent=true;
- mta("Tune:CEFReady");
+ triggerMTAEvent("Tune:CEFReady");
 }
 window.__tuneNotifyReady=notifyTuneReady;
 window.addEventListener("load",notifyTuneReady);
@@ -119,11 +119,11 @@ function renderLegacySafely(data){
    edits:Array.isArray(data.options?.edits)?data.options.edits.length:0,
    engines:Array.isArray(data.options?.engines)?data.options.engines.length:0
   };
-  mta("Tune:PanelRendered","legacy",stats);
+  triggerMTAEvent("Tune:PanelRendered","legacy",stats);
   console.log("[Tune CEF] Legacy panel rendered",JSON.stringify(stats));
  }catch(error){
   console.error("[Tune CEF] Legacy render failed",error&&error.stack||error);
-  mta("Tune:PanelRenderFailed",String(error&&error.stack||error));
+  triggerMTAEvent("Tune:PanelRenderFailed",String(error&&error.stack||error));
  }
 }
 document.getElementById("legacy-apply").addEventListener("click",()=>submitLegacy(false));

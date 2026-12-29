@@ -197,3 +197,17 @@ body {
 /* Inventory icons are reused directly from the Biz ShopUI item catalog. */
 .slot img.item-icon { width:72%; height:72%; object-fit:contain; display:block; }
 #itemPreview img { width:100%; height:100%; object-fit:contain; }
+
+/* Inventory item counts and slot contents must reflect server updates immediately. */
+#slots .slot,
+#slots .slot *,
+#slots .slot::before,
+#slots .slot::after {
+    animation: none !important;
+    transition: none !important;
+}
+#slots .slot .amount,
+#slots .slot img.item-icon {
+    animation: none !important;
+    transition: none !important;
+}

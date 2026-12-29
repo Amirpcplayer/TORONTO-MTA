@@ -1203,6 +1203,14 @@ addEventHandler("requestBuyFromMarket", root, function(_, requestedItemID)
 		return
 	end
 
+	-- Inventory data is loaded asynchronously after login. On slower VPS hosts,
+	-- the player can reach the shop before the first database read has completed.
+	if not inventory:IsPlayerInventoryLoaded(player) then
+		bizDebug("[SHOP] Purchase delayed/rejected because inventory is not loaded yet: player="..getPlayerName(player).." account="..tostring(accountID))
+		sendPlayerMessage("#ffcc55[SHOP] Inventory Dar Hal Load Shodan Ast. Chand Lahze Dige Dobare Kharid Konid.", player)
+		return
+	end
+
 	local freeSlot = inventory:GetPlayerFreeSlot(player, itemID)
 	if not freeSlot or freeSlot < 1 then
 		sendPlayerMessage("#ff4040Inventory Shoma Por Ast.", player)

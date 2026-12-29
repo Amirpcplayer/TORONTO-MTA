@@ -39,9 +39,9 @@ addEventHandler("Tune:VehiclePanelUpdated",resourceRoot,function(id,kits,neon)
  if panelOpen and tonumber(id)==currentVehicleID then sendPanel(id,kits,neon,mechanicMode,currentTargetName) end
 end)
 addEvent("Tune:VehiclePanelAction",true)
--- CEF-originated events are attached directly to the browser element.
--- This avoids relying on GUI/root event propagation for button actions.
-addEventHandler("Tune:VehiclePanelAction",root,function(action,value)
+-- CEF mta.triggerEvent() raises the event on the browser element.
+-- Listen on that exact element instead of root so the close/action bridge is reliable.
+addEventHandler("Tune:VehiclePanelAction",browser,function(action,value)
  if not panelOpen or not currentVehicleID then return end
  if action=="mechanicNeon" and mechanicMode then
   triggerServerEvent("Tune:MechanicSetNeon",localPlayer,currentVehicleID,currentTargetName,value)
@@ -50,7 +50,7 @@ addEventHandler("Tune:VehiclePanelAction",root,function(action,value)
  end
 end)
 addEvent("Tune:VehiclePanelClose",true)
-addEventHandler("Tune:VehiclePanelClose",root,function()
+addEventHandler("Tune:VehiclePanelClose",browser,function()
  if not panelOpen then return end
  panelOpen,currentVehicleID=false,false
  mechanicMode=false; currentTargetName=false

@@ -113,6 +113,7 @@ function renderLegacySafely(data){
  try{
   renderLegacy(data);
   const stats={
+   payloadId:data.id??null,targetName:data.targetName??null,hasHandling:!!data.handling,hasOptions:!!data.options,
    left:Array.isArray(data.options?.left)?data.options.left.length:0,
    upgrades:Array.isArray(data.options?.left)?data.options.left.reduce((n,g)=>n+(Array.isArray(g.items)?g.items.length:0),0):0,
    combos:Array.isArray(data.options?.combos)?data.options.combos.length:0,

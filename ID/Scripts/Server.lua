@@ -142,9 +142,9 @@ function getPlayerCardData(target)
         level = tostring(account("pLevel", getElementData(target, "levelPlayer") or "?")),
         registered = tostring(account("pRegisterDate", "?")),
         gender = sexID == 1 and "Mard" or (sexID == 2 and "Zan" or "Namaloom"),
-        -- REFF is the database account ID (accounts.pID), not a referral counter.
-        reff = tostring(account("pID", getElementData(target, "ID") or "?")),
-        id = tostring(account("pID", getElementData(target, "ID") or "?")),
+        -- REFF is the permanent database account ID; ID is the temporary online session ID.
+        reff = tostring(account("pID", "?")),
+        id = tostring(getElementData(target, "sessionID") or "?"),
         faction = faction .. rankText,
         skin = tonumber(getElementModel(target)) or 0,
         savedSkin = tonumber(account("pSkin", 0)) or 0

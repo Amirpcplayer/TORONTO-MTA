@@ -40,8 +40,11 @@ local function cleanupRemovedExitVisualDuplicates()
    if isElement(element) then
     local x,y,z=getElementPosition(element)
     for _,area in ipairs(areas) do
-     if getElementInterior(element)==area.interior and getElementDimension(element)==area.dimension
-      and getDistanceBetweenPoints2D(x,y,area.x,area.y)<=2.0 and math.abs(z-area.z)<=2.5 then
+     local elevatorIndex=tonumber(getElementData(element,"Elevator:Index"))
+     local isValidFactionElevator=elevatorIndex~=nil and elevatorIndex>0
+     if not isValidFactionElevator
+      and getElementInterior(element)==area.interior and getElementDimension(element)==area.dimension
+      and getDistanceBetweenPoints2D(x,y,area.x,area.y)<=0.55 and math.abs(z-area.z)<=1.0 then
       destroyElement(element)
       break
      end

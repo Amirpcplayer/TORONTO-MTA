@@ -924,8 +924,8 @@ end
 local function clearTokenInventory(accountID)
 	local assignments = {}
 	for slot = 1, 160 do
-		assignments[#assignments+1] = "`Item"..slot.."` = IF(`Item"..slot.."` = 71, 0, `Item"..slot.."`)"
-		assignments[#assignments+1] = "`Amount"..slot.."` = IF(`Item"..slot.."` = 0, 0, `Amount"..slot.."`)"
+		assignments[#assignments+1] = "\`Amount"..slot.."\` = IF(\`Item"..slot.."\` = 71, GREATEST(0, \`Amount"..slot.."\` - 1), \`Amount"..slot.."\`)"
+		assignments[#assignments+1] = "\`Item"..slot.."\` = IF(\`Item"..slot.."\` = 71 AND \`Amount"..slot.."\` = 0, 0, \`Item"..slot.."\`)"
 	end
 	return dbExec(getShopConnection(),
 		"UPDATE inventory SET "..table.concat(assignments,", ").." WHERE InvOwner = ?", accountID)

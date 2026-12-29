@@ -962,7 +962,7 @@ local function drawTokenPeriod(periodStart, callback)
 		return
 	end
 
-	-- A ticket is created for every Token purchased, so multiple purchases grant multiple chances.
+	-- Each account receives one entry per hour, so every participant has an equal chance.
 	local winner = tickets[math.random(1,#tickets)]
 	local winnerID = tonumber(winner.account_id)
 	if not winnerID then

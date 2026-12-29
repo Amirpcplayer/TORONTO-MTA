@@ -557,7 +557,10 @@ local shopWidth, shopHeight = 1100, 720
 
 local function closeMarketShop()
 	shopVisible = false
-	if isElement(shopBrowser) then focusBrowser(nil) end
+	if isElement(shopBrowser) then
+		executeBrowserJavascript(shopBrowser, "if(window.closeShop)window.closeShop();")
+		focusBrowser(nil)
+	end
 	showCursor(false)
 end
 
@@ -566,6 +569,7 @@ local function openMarketShop()
 	showCursor(true)
 	if isElement(shopBrowser) then
 		focusBrowser(shopBrowser)
+		if shopBrowserReady then executeBrowserJavascript(shopBrowser, "if(window.openShop)window.openShop();") end
 	end
 end
 
@@ -610,7 +614,10 @@ addEventHandler("onClientResourceStart", resourceRoot, function()
 	addEventHandler("onClientBrowserDocumentReady", shopBrowser, function()
 		shopBrowserReady = true
 		bizClientDebug("Shop CEF document ready.")
-		if shopVisible then focusBrowser(shopBrowser) end
+		if shopVisible then
+			focusBrowser(shopBrowser)
+			executeBrowserJavascript(shopBrowser, "if(window.openShop)window.openShop();")
+		end
 	end)
 	addEventHandler("onClientBrowserFailed", shopBrowser, function(url)
 		bizClientDebug("Shop CEF failed to load: "..tostring(url))

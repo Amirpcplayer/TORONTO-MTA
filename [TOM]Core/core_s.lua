@@ -231,7 +231,7 @@ function getPayCheck(thePlayer)
 			elseif (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) >= 10 and (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) <= 15 then
 				Yaraneh = math.random(70000,160000)
 			end
-			outputChatBox("#ffffff________________[ #00ff004#ffffffLi#ff0000fe#ffffffMTA ]________________",thePlayer,255,255,255,true)
+			outputChatBox("#ffffff________________[ #00ff00TORONTO ]________________",thePlayer,255,255,255,true)
 			outputChatBox("",thePlayer,255,255,255,true)
 			sendPlayerMessage("#00ff00PayCheck: #FFFFFF$"..convertNumber(Yaraneh),thePlayer,255,255,255,true)
 			sendPlayerMessage("#ff0000Maliyat: #FFFFFF$"..convertNumber(Maliyat),thePlayer,255,255,255,true)

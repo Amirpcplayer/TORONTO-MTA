@@ -105,29 +105,48 @@ local function migrateLegacyDrift()
         outputDebugString("[Tune] Legacy drift migration query failed; keeping old table for safety.",1)
         return
     end
+    local migrationOK=true
     for _,old in ipairs(rows) do
         local id=tonumber(old.vehID)
         if id and id>0 then
-            ensureTuneRow(id)
+            if not ensureTuneRow(id) then migrationOK=false end
             local row=getTuneRow(id)
-            local kits=decode(row and row.Kits,{drift={installed=false},shoty={installed=false},sport={installed=false},active=false})
-            kits.drift={installed=true,base={tractionMultiplier=tonumber(old.baseTractionMultiplier) or 1,tractionLoss=tonumber(old.baseTractionLoss) or 1}}
-            if tonumber(old.enabled)==1 then kits.active="drift"; kits.baseHandling={tractionMultiplier=tonumber(old.baseTractionMultiplier) or 1,tractionLoss=tonumber(old.baseTractionLoss) or 1} end
-            saveEquipment(id,kits,decode(row and row.Neon,{installed=false,enabled=false,color={255,255,255}}))
+            if not row then
+                migrationOK=false
+            else
+                local kits=decode(row.Kits,{drift={installed=false},shoty={installed=false},sport={installed=false},active=false})
+                kits.drift={installed=true,base={tractionMultiplier=tonumber(old.baseTractionMultiplier) or 1,tractionLoss=tonumber(old.baseTractionLoss) or 1}}
+                if tonumber(old.enabled)==1 then kits.active="drift"; kits.baseHandling={tractionMultiplier=tonumber(old.baseTractionMultiplier) or 1,tractionLoss=tonumber(old.baseTractionLoss) or 1} end
+                if not saveEquipment(id,kits,decode(row.Neon,{installed=false,enabled=false,color={255,255,255}})) then migrationOK=false end
+            end
         end
     end
-    dbExec(DB,"DROP TABLE IF EXISTS `"..DB_NAME.."`.`vehicle_drift_kits`")
-    outputDebugString("[Tune] Migrated "..#rows.." legacy drift records into tunes; old table dropped.",3)
+    if not migrationOK then outputDebugString("[Tune] Drift migration incomplete; legacy table retained.",1); return end
+    if dbExec(DB,"DROP TABLE IF EXISTS `"..DB_NAME.."`.`vehicle_drift_kits`") then
+        outputDebugString("[Tune] Migrated "..#rows.." legacy drift records into tunes; old table dropped.",3)
+    else
+        outputDebugString("[Tune] Records migrated, but legacy table could not be dropped.",2)
+    end
 end
 local function ensureColumns()
-    local q=dbQuery(DB,"SHOW COLUMNS FROM "..TABLE); local columns=dbPoll(q,-1) or {}; local found={}
-    for _,c in ipairs(columns) do found[tostring(c.Field)]=true end
-    if not found.Kits then dbExec(DB,"ALTER TABLE "..TABLE.." ADD COLUMN Kits JSON NULL") end
-    if not found.Neon then dbExec(DB,"ALTER TABLE "..TABLE.." ADD COLUMN Neon JSON NULL") end
+    local q=dbQuery(DB,"SHOW COLUMNS FROM "..TABLE)
+    local columns=dbPoll(q,-1)
+    if type(columns)~="table" then return false end
+    local found={}
+    for _,column in ipairs(columns) do found[tostring(column.Field)]=true end
+    if not found.Kits and not dbExec(DB,"ALTER TABLE "..TABLE.." ADD COLUMN Kits JSON NULL") then return false end
+    if not found.Neon and not dbExec(DB,"ALTER TABLE "..TABLE.." ADD COLUMN Neon JSON NULL") then return false end
+    local verifyQ=dbQuery(DB,"SHOW COLUMNS FROM "..TABLE)
+    local verify=dbPoll(verifyQ,-1)
+    if type(verify)~="table" then return false end
+    found={}
+    for _,column in ipairs(verify) do found[tostring(column.Field)]=true end
+    return found.Kits==true and found.Neon==true
 end
 addEventHandler("onResourceStart",resourceRoot,function()
     if not DB then outputDebugString("[Tune] Missing MySQL connection.",1); return end
-    ensureColumns(); migrateLegacyDrift()
+    if not ensureColumns() then outputDebugString("[Tune] Could not prepare tunes equipment columns; migration aborted.",1); return end
+    migrateLegacyDrift()
     for _,v in ipairs(getElementsByType("vehicle")) do loadVehicleEquipment(v) end
 end)
 addEventHandler("onVehicleEnter",root,function() loadVehicleEquipment(source) end)

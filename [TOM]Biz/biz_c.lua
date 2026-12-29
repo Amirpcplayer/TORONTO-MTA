@@ -551,27 +551,41 @@ addEventHandler("hideHousePage",getLocalPlayer(),function(thePlayer,SoundState)
 	end
 end)
 
--- Modern CEF market shop (the server remains authoritative for all purchases).
-local shopBrowser, shopBrowserReady, shopVisible = nil, false, false
+-- Modern CEF market shop.
+-- Keep CEF responsible for static UI only; MTA drives the panel animation every game frame.
+local shopBrowser, shopBrowserReady = nil, false
+local shopVisible, shopRenderVisible = false, false
 local shopLoadAttempts = 0
 local shopWidth, shopHeight = 1100, 720
+local shopAnimProgress, shopAnimFrom, shopAnimTarget = 0, 0, 0
+local shopAnimStarted, shopAnimDuration = 0, 220
+
+local function setShopAnimation(target)
+	target = target == 1 and 1 or 0
+	shopAnimFrom = shopAnimProgress
+	shopAnimTarget = target
+	shopAnimStarted = getTickCount()
+	shopAnimDuration = math.max(1, 220 * math.abs(shopAnimTarget - shopAnimFrom))
+	shopRenderVisible = true
+end
 
 local function closeMarketShop()
 	shopVisible = false
 	if isElement(shopBrowser) then
 		executeBrowserJavascript(shopBrowser, "if(window.closeShop)window.closeShop();")
-		focusBrowser(nil)
 	end
-	showCursor(false)
+	setShopAnimation(0)
 end
 
 local function openMarketShop()
 	shopVisible = true
+	shopRenderVisible = true
 	showCursor(true)
 	if isElement(shopBrowser) then
 		focusBrowser(shopBrowser)
 		if shopBrowserReady then executeBrowserJavascript(shopBrowser, "if(window.openShop)window.openShop();") end
 	end
+	setShopAnimation(1)
 end
 
 addEvent("shop:ready", true)
@@ -648,9 +662,28 @@ local function getShopBrowserRect()
 end
 
 addEventHandler("onClientRender", root, function()
-	if not shopVisible or not shopBrowserReady or not isElement(shopBrowser) then return end
-	local x, y, w, h = getShopBrowserRect()
-	dxDrawImage(x, y, w, h, shopBrowser, 0, 0, 0, tocolor(255,255,255,255), true)
+	if not shopRenderVisible or not shopBrowserReady or not isElement(shopBrowser) then return end
+
+	-- Same approach as the smooth /id card: tick-based easing in MTA, CEF stays static.
+	local elapsed = getTickCount() - shopAnimStarted
+	local linear = math.min(1, math.max(0, elapsed / shopAnimDuration))
+	local eased = linear * linear * (3 - 2 * linear)
+	shopAnimProgress = shopAnimFrom + (shopAnimTarget - shopAnimFrom) * eased
+
+	local x, y, w, h, scale = getShopBrowserRect()
+	local alpha = math.floor(255 * shopAnimProgress)
+	local yOffset = (1 - shopAnimProgress) * 18 * scale
+	dxDrawImage(x, y + yOffset, w, h, shopBrowser, 0, 0, 0,
+		tocolor(255, 255, 255, alpha), true)
+
+	if linear >= 1 then
+		shopAnimProgress = shopAnimTarget
+		if shopAnimTarget == 0 then
+			shopRenderVisible = false
+			focusBrowser(nil)
+			showCursor(false)
+		end
+	end
 end)
 
 addEventHandler("onClientCursorMove", root, function(_, _, absoluteX, absoluteY)

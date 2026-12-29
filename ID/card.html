@@ -24,17 +24,12 @@ body{display:flex;align-items:center;justify-content:center;color:#eef8ff}
 .field span{display:block;font-size:32px;font-weight:600;color:#f0f8ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 12px rgba(0,0,0,.2)}
 .field.wide{grid-column:1 / 3}
 .field.wide span{color:#8ceaff;text-shadow:0 0 16px rgba(73,211,255,.22)}
-#autoClose{position:absolute;left:68px;right:68px;bottom:28px;z-index:2}
-#timerMeta{display:flex;align-items:center;justify-content:space-between;margin:0 2px 13px;color:#8eafc3;font-size:17px;font-weight:700;letter-spacing:2.5px}
-#timerValue{color:#baf3ff;font-variant-numeric:tabular-nums;text-shadow:0 0 13px rgba(70,213,255,.48);letter-spacing:1px}
+#autoClose{position:absolute;left:68px;right:68px;bottom:34px;z-index:2}
 #timerTrack{position:relative;height:12px;border-radius:30px;background:rgba(112,164,190,.16);overflow:hidden;box-shadow:inset 0 2px 5px rgba(0,0,0,.62),0 0 12px rgba(41,173,216,.14),0 0 26px rgba(41,173,216,.08)}
-#timerFill{position:relative;height:100%;width:100%;border-radius:inherit;transform:scaleX(1);transform-origin:left center;will-change:transform;background:linear-gradient(90deg,#087eae 0%,#20bce9 34%,#73e8ff 72%,#efffff 100%);box-shadow:0 0 10px rgba(58,211,255,.95),0 0 24px rgba(58,211,255,.68),0 0 48px rgba(58,211,255,.28)}
-#timerFill:after{content:"";position:absolute;inset:-5px auto -5px -25%;width:25%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.92),rgba(177,245,255,.55),transparent);filter:blur(3px);animation:timerSweep 1.65s ease-in-out infinite}
+#timerFill{position:relative;height:100%;width:100%;border-radius:inherit;transform:scaleX(1);transform-origin:left center;will-change:transform;transition:transform 8s linear;background:linear-gradient(90deg,#087eae 0%,#20bce9 34%,#73e8ff 72%,#efffff 100%);box-shadow:0 0 10px rgba(58,211,255,.95),0 0 24px rgba(58,211,255,.68),0 0 48px rgba(58,211,255,.28)}
+#timerFill:after{content:"";position:absolute;inset:0;width:34%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.62),transparent);opacity:.42;transform:translateX(-130%);animation:timerSheen 3.2s ease-in-out infinite;pointer-events:none}
 #timerTrack:before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.17),transparent 55%)}
-@keyframes timerSweep{0%{left:-28%;opacity:0}18%{opacity:.9}82%{opacity:.9}100%{left:108%;opacity:0}}
-#timerMeta{ text-shadow:0 0 14px rgba(80,202,240,.12)}
-#timerValue{animation:timerPulse 2.2s ease-in-out infinite}
-@keyframes timerPulse{0%,100%{text-shadow:0 0 10px rgba(70,213,255,.35)}50%{text-shadow:0 0 18px rgba(70,213,255,.85),0 0 30px rgba(70,213,255,.35)}}
+@keyframes timerSheen{0%,15%{transform:translateX(-130%);opacity:0}45%{opacity:.5}85%,100%{transform:translateX(360%);opacity:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -54,30 +49,25 @@ body{display:flex;align-items:center;justify-content:center;color:#eef8ff}
    </div>
   </div>
  </div>
- <div id="autoClose">
-  <div id="timerMeta"><span>AUTO CLOSE</span><span id="timerValue">08s</span></div>
-  <div id="timerTrack"><div id="timerFill"></div></div>
- </div>
+ <div id="autoClose"><div id="timerTrack"><div id="timerFill"></div></div></div>
 </div>
 <script>
 (function(){
  const $=id=>document.getElementById(id);
- let closeFrame=null, closeStarted=0, closeDuration=8000;
+ let closeFrame=null;
  function callLua(name,...args){if(window.mta&&typeof window.mta.triggerEvent==='function')window.mta.triggerEvent(name,...args);}
  function stopCountdown(){if(closeFrame!==null){cancelAnimationFrame(closeFrame);closeFrame=null;}}
  function startCountdown(duration){
   stopCountdown();
-  closeDuration=Math.max(1000,Number(duration)||8000);
-  closeStarted=performance.now();
-  $('timerFill').style.transform='scaleX(1)';
-  const tick=(now)=>{
-   const remaining=Math.max(0,closeDuration-(now-closeStarted));
-   $('timerFill').style.transform='scaleX('+(remaining/closeDuration)+')';
-   $('timerValue').textContent=(remaining/1000).toFixed(1)+'s';
-   if(remaining>0)closeFrame=requestAnimationFrame(tick);
-   else closeFrame=null;
-  };
-  closeFrame=requestAnimationFrame(tick);
+  const ms=Math.max(1000,Number(duration)||8000);
+  const fill=$('timerFill');
+  fill.style.transition='none';
+  fill.style.transform='scaleX(1)';
+  closeFrame=requestAnimationFrame(()=>{
+   closeFrame=null;
+   fill.style.transition='transform '+ms+'ms linear';
+   fill.style.transform='scaleX(0)';
+  });
  }
  window.setPlayerCard=function(d,duration){
   if(Array.isArray(d)&&d.length===1&&d[0]&&typeof d[0]==='object'&&!Array.isArray(d[0])){d=d[0];callLua('id:browserDebug','normalized one-item wrapper');}
@@ -96,6 +86,7 @@ body{display:flex;align-items:center;justify-content:center;color:#eef8ff}
  window.hidePlayerCard=function(){
   stopCountdown();
   $('card').classList.remove('visible');
+  $('timerFill').style.transition='none';
   $('timerFill').style.transform='scaleX(0)';
  };
  callLua('id:cefReady');

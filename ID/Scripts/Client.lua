@@ -56,6 +56,7 @@ addEvent("showPlayerInfo", true)
 addEventHandler("showPlayerInfo", root, showPlayerInfo)
 
 addEventHandler("onClientResourceStart", resourceRoot, function()
+    outputDebugString("[ID-DEBUG][CLIENT] ID resource started.", 3)
     local sx, sy = guiGetScreenSize()
     browser = createBrowser(browserWidth, browserHeight, true, true)
     if not browser then
@@ -63,12 +64,27 @@ addEventHandler("onClientResourceStart", resourceRoot, function()
         return
     end
     addEventHandler("onClientBrowserCreated", browser, function()
+        outputDebugString("[ID-DEBUG][CLIENT] CEF browser created; loading card.html.", 3)
         loadBrowserURL(source, "http://mta/local/card.html")
     end)
     addEventHandler("onClientBrowserDocumentReady", browser, function()
         browserReady = true
+        outputDebugString("[ID-DEBUG][CLIENT] card.html document ready.", 3)
         updateBrowserCard()
     end)
+end)
+
+addEvent("id:debugClient", true)
+addEventHandler("id:debugClient", resourceRoot, function(info)
+    local avatar = cardData and cardData.skin
+    local avatarPath = "Files/Avatars/"..tostring(avatar)..".png"
+    local nonePath = "Files/Avatars/None.png"
+    outputDebugString("[ID-DEBUG][CLIENT] diagnostic target="..tostring(info and info.target)
+        .." browserReady="..tostring(browserReady)
+        .." browserElement="..tostring(isElement(browser))
+        .." avatar="..tostring(avatar)
+        .." avatarFileExists="..tostring(fileExists(avatarPath))
+        .." NoneFileExists="..tostring(fileExists(nonePath)), 3)
 end)
 
 addEventHandler("onClientRender", root, function()

@@ -21,13 +21,39 @@ addEventHandler("bizElevator:visuals",resourceRoot,function(visuals)
    setElementInterior(pickup,tonumber(v.interior) or 0)
    setElementDimension(pickup,tonumber(v.dimension) or 0)
    setElementData(pickup,"Biz:ElevatorVisual",true,false)
+   setElementData(pickup,"Elevator:Index",tonumber(v.index) or -1,false)
    if setElementStreamable then setElementStreamable(pickup,false) end
    elevatorVisuals[#elevatorVisuals+1]=pickup
   end
  end
 end)
+
+-- Client-side safeguard for locally-created icons and any streamed duplicate.
+local function cleanupFBIExitVisualDuplicates()
+ for _,elementType in ipairs({"marker","pickup"}) do
+  for _,element in ipairs(getElementsByType(elementType,root)) do
+   if isElement(element) and getElementInterior(element)==10 and getElementDimension(element)==0 then
+    local x,y,z=getElementPosition(element)
+    if getDistanceBetweenPoints2D(x,y,246.3608,107.3957)<=2.0 and math.abs(z-1003.2188)<=2.5 then
+     local index=tonumber(getElementData(element,"Elevator:Index"))
+     local keepFBIExit=index==13
+      and math.abs(x-246.4642578125)<=0.75
+      and math.abs(y-107.2998046875)<=0.75
+     if not keepFBIExit then destroyElement(element) end
+    end
+   end
+  end
+ end
+end
+
 addEventHandler("onClientPickupHit",root,function()
  if getElementData(source,"Biz:ElevatorVisual") then cancelEvent() end
+end)
+addEventHandler("onClientElementStreamIn",root,function()
+ local elementType=getElementType(source)
+ if elementType=="marker" or elementType=="pickup" then
+  setTimer(cleanupFBIExitVisualDuplicates,50,1)
+ end
 end)
 local function toggle(state)
  visible=state
@@ -37,6 +63,8 @@ local function toggle(state)
 end
 addEventHandler("onClientResourceStart",resourceRoot,function()
  triggerServerEvent("bizElevator:requestVisuals",resourceRoot)
+ cleanupFBIExitVisualDuplicates()
+ setTimer(cleanupFBIExitVisualDuplicates,1000,60)
  browser=createBrowser(560,300,true,true)
  addEventHandler("onClientBrowserCreated",browser,function() loadBrowserURL(source,"http://mta/local/elevator.html") end)
  addEventHandler("onClientBrowserDocumentReady",browser,function()

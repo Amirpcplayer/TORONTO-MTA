@@ -18,7 +18,7 @@
   let lastZoomFrameTime = 0;
   let displayedZoom = 1;
 
-  const TARGET_FPS = 60;
+  const TARGET_FPS = 30;
   const TARGET_FRAME_MS = 1000 / TARGET_FPS;
   // A slightly longer sample buffer lets 20 Hz Lua updates interpolate smoothly
   // at the browser's 60 Hz animation-frame rate without visible stepping.

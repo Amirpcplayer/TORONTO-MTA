@@ -134,8 +134,15 @@ end
 local function closePanel()
     if not panelOpen then return end
     panelOpen = false
-    setBrowserOpen(false)
-    setPanelAnimation(0)
+    triggerServerEvent("maket:closeRequest", resourceRoot)
+    if browserReady and isElement(browser) then
+        setBrowserOpen(false)
+        setPanelAnimation(0)
+    else
+        renderVisible = false
+        animationProgress = 0
+        restorePanelState()
+    end
 end
 local function openPanel(mode, data, ownedData)
     screenMode, itemData, owned = mode or "shop", data or {}, ownedData or {}
@@ -175,8 +182,10 @@ local function openPanel(mode, data, ownedData)
     hideNativeHud()
     showCursor(true)
     updateBrowserData()
-    setBrowserOpen(true)
-    setPanelAnimation(1)
+    if browserReady then
+        setBrowserOpen(true)
+        setPanelAnimation(1)
+    end
 end
 local function openWithE()
     if nearNPC and not panelOpen then triggerServerEvent("maket:requestOpen", resourceRoot) end
@@ -201,7 +210,10 @@ addEvent("maket:uiReady", true)
 addEventHandler("maket:uiReady", root, function()
     browserReady = true
     updateBrowserData()
-    setBrowserOpen(panelOpen)
+    if panelOpen then
+        setBrowserOpen(true)
+        if not renderVisible then setPanelAnimation(1) end
+    end
 end)
 addEvent("maket:uiClose", true)
 addEventHandler("maket:uiClose", root, closePanel)
@@ -282,7 +294,10 @@ addEventHandler("onClientResourceStart", resourceRoot, function()
         browserReady = true
         outputDebugString("[MaketShop] CEF document ready.",3)
         updateBrowserData()
-        setBrowserOpen(panelOpen)
+        if panelOpen then
+            setBrowserOpen(true)
+            if not renderVisible then setPanelAnimation(1) end
+        end
     end)
     addEventHandler("onClientBrowserLoadingFailed", browser, function(url,code,description)
         outputDebugString("[MaketShop] CEF load failed: "..tostring(url).." | "..tostring(code).." | "..tostring(description),1)

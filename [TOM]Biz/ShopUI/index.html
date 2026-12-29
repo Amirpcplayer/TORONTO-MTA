@@ -15,9 +15,11 @@
   <div class="catalog-head" aria-hidden="true"><span>ITEM</span><span>DESCRIPTION</span><span>PRICE</span><span>BUY</span></div>
   <section class="catalog" id="catalog" aria-label="Shop products"></section>
   <nav class="pagination" aria-label="Product pages">
-    <button class="page-arrow" id="prevPage" type="button" aria-label="Previous page">‹</button>
-    <span class="page-status" id="pageStatus">PAGE 1 / 4</span>
-    <button class="page-arrow" id="nextPage" type="button" aria-label="Next page">›</button>
+    <div class="pagination-frame">
+      <button class="page-arrow" id="prevPage" type="button" aria-label="Previous page"><span>‹</span></button>
+      <span class="page-status" id="pageStatus">PAGE <b>1</b><i>/</i>4</span>
+      <button class="page-arrow" id="nextPage" type="button" aria-label="Next page"><span>›</span></button>
+    </div>
   </nav>
 </main>
 <script src="app.js"></script>

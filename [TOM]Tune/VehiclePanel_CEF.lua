@@ -2,18 +2,22 @@ local sw,sh=guiGetScreenSize()
 local browserGUI=guiCreateBrowser(0,0,sw,sh,true,true,false)
 local browser=guiGetBrowser(browserGUI)
 local browserReady,panelOpen,currentVehicleID=false,false,false
+local pendingPanelPayload=false
 local selectingVehicle=false
 guiSetVisible(browserGUI,false)
 local function sendPanel(id,kits,neon)
+ pendingPanelPayload=toJSON({id=id,kits=kits,neon=neon}) or "{}"
  if not browserReady or not isElement(browser) then return end
- local payload=toJSON({id=id,kits=kits,neon=neon}) or "{}"
- executeBrowserJavascript(browser,"window.setVehicleTunePanel && window.setVehicleTunePanel("..payload..");")
+ executeBrowserJavascript(browser,"window.setVehicleTunePanel && window.setVehicleTunePanel("..pendingPanelPayload..");")
 end
 addEventHandler("onClientBrowserCreated",browser,function()
  setBrowserProperty(source,"transparency",true)
  loadBrowserURL(source,"http://mta/local/VehiclePanel/index.html")
 end)
-addEventHandler("onClientBrowserDocumentReady",browser,function() browserReady=true end)
+addEventHandler("onClientBrowserDocumentReady",browser,function()
+ browserReady=true
+ if panelOpen and pendingPanelPayload then executeBrowserJavascript(browser,"window.setVehicleTunePanel && window.setVehicleTunePanel("..pendingPanelPayload..");") end
+end)
 addEvent("Tune:OpenVehiclePanel",true)
 addEventHandler("Tune:OpenVehiclePanel",resourceRoot,function(id,kits,neon)
  currentVehicleID,panelOpen=tonumber(id),true

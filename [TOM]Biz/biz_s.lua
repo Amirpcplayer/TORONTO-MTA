@@ -1031,7 +1031,7 @@ local function drawTokenPeriod(periodStart, callback)
 	end
 	for accountID in pairs(accounts) do
 		local onlinePlayer = findOnlineAccount(accountID)
-		if onlinePlayer then inventory:ReLoadInventoryForPlayer(onlinePlayer) end
+		if onlinePlayer then inventory:RefreshPlayerInventoryFromDatabase(onlinePlayer) end
 	end
 
 	outputChatBox("#F0C979[TOKEN DRAW] #FFFFFFBarande In Saat Token #8DB8F5["..code.."] #FFFFFFAst! #79D6A5$500,000 #FFFFFFBe #8DB8F5"..winnerName.." #FFFFFFTalogh Gereft!", root, 255,255,255,true)

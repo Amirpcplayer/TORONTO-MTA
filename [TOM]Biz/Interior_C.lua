@@ -116,7 +116,7 @@ addEventHandler("onClientRender",root,function()
   else
    -- Keep CEF's texture actively rendered while hidden, so opening the
    -- elevator panel does not wait for its first visible frame.
-   dxDrawImage(-bw-2,-bh-2,bw,bh,browser,0,0,0,tocolor(255,255,255,255),true)
+   dxDrawImage(0,0,1,1,browser,0,0,0,tocolor(255,255,255,0),true)
   end
  end
 end)

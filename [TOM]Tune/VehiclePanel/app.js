@@ -2,7 +2,13 @@ let state={id:0,kits:{},neon:{installed:false,enabled:false,color:[255,255,255]}
 function mta(name,...args){if(window.mta&&window.mta.triggerEvent)window.mta.triggerEvent(name,...args);}
 function closePanel(){mta("Tune:VehiclePanelClose");}
 function action(type,value){mta("Tune:VehiclePanelAction",type,value);}
-function setVehicleTunePanel(data){if(!data)return;state=data;render();}
+function setVehicleTunePanel(data){if(!data)return;state=data;render();
+ const tools=document.getElementById("mechanic-tools");
+ tools.classList.toggle("visible",!!data.mechanicMode);
+ document.getElementById("target-name").textContent=data.targetName||"CUSTOMER VEHICLE";
+ const color=Array.isArray(data.neon?.color)?data.neon.color:[255,255,255];
+ document.getElementById("neon-color").value="#"+color.map(v=>Number(v).toString(16).padStart(2,"0")).join("");
+}
 function render(){
  const root=document.getElementById("kits");root.replaceChildren();
  const labels={drift:["DRIFT","Controlled slide handling"],shoty:["SHOTY","Quick response setup"],sport:["SPORT","Balanced street performance"]};
@@ -26,5 +32,6 @@ function render(){
  const toggle=document.getElementById("neon-toggle");toggle.disabled=!n.installed;toggle.textContent=n.enabled?"TURN OFF":"TURN ON";
  toggle.onclick=()=>action("neon",!n.enabled);
 }
+document.getElementById("apply-neon").addEventListener("click",()=>action("mechanicNeon",document.getElementById("neon-color").value));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closePanel();});
 window.setVehicleTunePanel=setVehicleTunePanel;

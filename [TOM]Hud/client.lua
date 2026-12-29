@@ -138,7 +138,7 @@ end
 addEventHandler("onClientResourceStart", resourceRoot, function()
     createHudBrowser()
     if isTimer(stateTimer) then killTimer(stateTimer) end
-    stateTimer = setTimer(sendHudData, 100, 0)
+    stateTimer = setTimer(sendHudData, 50, 0)
     outputDebugString("[TOM]Hud: CEF HUD client started.", 3)
 end)
 
@@ -161,6 +161,8 @@ addEventHandler("onClientRender", root, function()
     end
 end)
 
+-- Keep CEF state updates frequent enough for smooth bars and counters without
+-- recreating Chromium or doing extra work in the render callback.
 -- Push weapon/ammo changes immediately instead of waiting for the polling timer.
 addEventHandler("onClientPlayerWeaponSwitch", localPlayer, function()
     sendHudData()

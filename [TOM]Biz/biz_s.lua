@@ -86,16 +86,25 @@ function buildBusiness(id, x, y, z, interior,dim, intx, inty, intz, money, locke
 	Business[id]["bForSell"] = forsell
 	
 	BizElements[id] = {}
-	BizElements[id]["OutsideMarker"] = createMarker(x,y,z,"cylinder",1.00,0,0,0,0)
-	BizElements[id]["OutsidePickup"] = createPickup(x,y,z, 3, 1274, 0)
 
-	-- Suppress only the unwanted duplicate business exit at the FBI interior position.
-	-- Do not depend on the business exterior's interior/dimension fields: they may differ
-	-- from the destination marker's actual interior metadata.
-	local suppressFBIExit = getDistanceBetweenPoints2D(
-		tonumber(intx) or 0, tonumber(inty) or 0, 246.2224, 107.4025
-	) <= 1.5 and math.abs((tonumber(intz) or 0) - 1003.2188) <= 1.5
-	if not suppressFBIExit then
+	-- The FBI ground-floor exit is the ONLY element allowed in this small area.
+	-- Business database rows can place either their exterior or interior endpoint here,
+	-- so check both endpoints and suppress the matching business marker AND pickup.
+	local function isFBIExitArea(px, py, pz)
+		px, py, pz = tonumber(px), tonumber(py), tonumber(pz)
+		if not px or not py or not pz then return false end
+		return getDistanceBetweenPoints2D(px, py, 246.3608, 107.3957) <= 2.0
+			and math.abs(pz - 1003.2188) <= 2.0
+	end
+
+	local suppressOutsideFBI = isFBIExitArea(x, y, z)
+	local suppressInsideFBI = isFBIExitArea(intx, inty, intz)
+
+	if not suppressOutsideFBI then
+		BizElements[id]["OutsideMarker"] = createMarker(x,y,z,"cylinder",1.00,0,0,0,0)
+		BizElements[id]["OutsidePickup"] = createPickup(x,y,z, 3, 1274, 0)
+	end
+	if not suppressInsideFBI then
 		BizElements[id]["InsideMarker"] = createMarker(intx,inty,intz,"cylinder",1.00,0,0,0,0)
 		BizElements[id]["InsidePickup"] = createPickup(intx,inty,intz, 3, 1318, 0)
 	end
@@ -127,10 +136,9 @@ function buildBusiness(id, x, y, z, interior,dim, intx, inty, intz, money, locke
 		setElementDimension(BizElements[id]["InsidePickup"],dim)
 	end
 
-	BizID[BizElements[id]["OutsideMarker"]] = id
-	
-	
-	addEventHandler("onMarkerHit",BizElements[id]["OutsideMarker"],function(thePlayer)
+	if isElement(BizElements[id]["OutsideMarker"]) then
+		BizID[BizElements[id]["OutsideMarker"]] = id
+		addEventHandler("onMarkerHit",BizElements[id]["OutsideMarker"],function(thePlayer)
 		if isElement(thePlayer) then
 			if getElementType(thePlayer) == "player" then
 				if getElementInterior(thePlayer) == 0 then
@@ -151,9 +159,8 @@ function buildBusiness(id, x, y, z, interior,dim, intx, inty, intz, money, locke
 				end
 			end
 		end
-	end)
-	
-	addEventHandler("onMarkerLeave",BizElements[id]["OutsideMarker"],function(thePlayer)
+		end)
+		addEventHandler("onMarkerLeave",BizElements[id]["OutsideMarker"],function(thePlayer)
 		if isElement(thePlayer) then
 			if getElementType(thePlayer) == "player" then
 				if lastVisit[thePlayer] then
@@ -162,7 +169,8 @@ function buildBusiness(id, x, y, z, interior,dim, intx, inty, intz, money, locke
 				end
 			end
 		end
-	end)
+		end)
+	end
 	
 	if isElement(BizElements[id]["InsideMarker"]) then
 	addEventHandler("onMarkerHit",BizElements[id]["InsideMarker"],function(thePlayer)

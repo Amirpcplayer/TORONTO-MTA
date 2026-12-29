@@ -107,6 +107,9 @@ local function safeSetHandling(vehicle,key,value)
         local x,y,z=tonumber(value[1] or value.x),tonumber(value[2] or value.y),tonumber(value[3] or value.z)
         if not x or not y or not z then return false end
         value={math.max(rule.min,math.min(rule.max,x)),math.max(rule.min,math.min(rule.max,y)),math.max(rule.min,math.min(rule.max,z))}
+    elseif rule.kind=="flags" then
+        if type(value)=="string" then value=tonumber(value,16) else value=tonumber(value) end
+        if not value then return false end
     else
         value=tonumber(value)
         if not value then return false end
@@ -122,30 +125,38 @@ end
 -- whenever a model-562 vehicle is created or the resource starts.
 local MODEL_HANDLING_PROFILES = {
     [562] = {
-        mass=1800,
-        turnMass=3000,
-        dragCoeff=1.5,
-        centerOfMass={0,-0.2,-0.20},
-        -- AWD keeps all four wheels driving while steering remains on the front axle.
-        -- Moderate grip reduction permits controlled slides without spontaneous spin.
-        tractionMultiplier=0.90,
-        tractionLoss=0.88,
-        tractionBias=0.48,
-        numberOfGears=4,
-        maxVelocity=430,
-        engineAcceleration=170,
-        -- Smooth response helps the car hold a straight line when steering is released.
-        engineInertia=30,
-        driveType="awd",
-        steeringLock=42,
-        -- Soft braking is intended for speed/drift control, not abrupt stopping.
-        brakeDeceleration=2.0,
-        brakeBias=0.50,
-        suspensionForceLevel=0.8,
-        suspensionDamping=0.8,
-        suspensionUpperLimit=0.33,
-        suspensionFrontRearBias=0.30,
-        collisionDamageMultiplier=0.4
+        -- First handling preset supplied by the user (handling.cfg order).
+        mass=100000,
+        turnMass=250000,
+        dragCoeff=0,
+        centerOfMass={0,-0.15,-0.55},
+        percentSubmerged=70,
+        tractionMultiplier=0.6,
+        tractionLoss=0.5,
+        tractionBias=0.45,
+        numberOfGears=5,
+        maxVelocity=180,
+        engineAcceleration=128,
+        engineInertia=-1000,
+        driveType="rwd",
+        engineType="electric",
+        brakeDeceleration=8,
+        brakeBias=0.45,
+        steeringLock=60,
+        suspensionForceLevel=0.7,
+        suspensionDamping=0.1,
+        suspensionHighSpeedDamping=0,
+        suspensionUpperLimit=0.34,
+        suspensionLowerLimit=-0.1,
+        suspensionFrontRearBias=0.29,
+        suspensionAntiDiveMultiplier=0.24,
+        seatOffsetDistance=1,
+        collisionDamageMultiplier=0.25,
+        monetary=105000,
+        modelFlags=tonumber("40000804",16),
+        handlingFlags=tonumber("E18880",16)
+        -- ABS=false, headlights=0, taillights=0 and animGroup=1 are not
+        -- writable handling properties through setVehicleHandling().
     }
 }
 local function applyModelHandlingProfile(vehicle)

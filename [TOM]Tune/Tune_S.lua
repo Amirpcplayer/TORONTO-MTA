@@ -86,7 +86,7 @@ addCommandHandler("tune",function(player,cmd)
     local installedUpgrades=getVehicleUpgrades(vehicle) or {}
     local currentEngine=tonumber(getElementData(vehicle,"Tune:Motor")) or 0
     outputDebugString("[Tune Server] /tune payload vehicle="..tostring(vehicleID).." model="..tostring(getElementModel(vehicle)).." supported="..tostring(#supportedUpgrades).." installed="..tostring(#installedUpgrades).." engine="..tostring(currentEngine),3)
-    triggerClientEvent(player, "Tune:OpenAdvancedCEF", player, player,
+    triggerClientEvent(player, "Tune:OpenAdvancedCEF_V2", player, player,
         getPlayerName(controller), vehicleID, getVehicleHandling(vehicle),
         supportedUpgrades, LeftSidePrices, RightSidePrices, RightSideG, installedUpgrades, currentEngine)
 end)

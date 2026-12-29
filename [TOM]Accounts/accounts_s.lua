@@ -581,7 +581,7 @@ function SyncGuestForPlayer(player)
 	for i=1,10000 do 
         if not ids[i] then 
 			ids[i] = player
-            setPlayerName(player,"4LMPlayer-"..i.."")
+            setPlayerName(player,"TORONTOPlayer-"..i.."")
 			setElementData(player, "levelPlayer", "N/A")
             break 
         end

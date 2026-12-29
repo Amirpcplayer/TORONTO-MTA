@@ -50,3 +50,12 @@
 .legacy-actions button:hover{filter:brightness(1.13);transform:translateY(-1px)}
 #legacy-panel{padding-bottom:4px}
 @media(max-width:760px){.legacy-list,.engine-list{grid-template-columns:1fr}.legacy-row,#legacy-handling .legacy-row{grid-template-columns:1fr}.tune-tabs button{padding:10px 5px}}
+
+.legacy-kits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.legacy-kit-card{display:grid;gap:9px;padding:16px;border:1px solid #ffffff16;border-radius:11px;background:#ffffff07}
+.legacy-kit-card b{font-size:14px;letter-spacing:.8px}
+.legacy-kit-card span{font-size:10px;font-weight:800;letter-spacing:1px;color:#aab5c4}
+.legacy-kit-card small{font-size:10px;line-height:1.45;color:#8f9caf}
+.legacy-kit-card.installed{border-color:#45c6a555;background:#45c6a50c}
+.legacy-kit-card.installed span{color:#69dabc}
+@media(max-width:760px){.legacy-kits{grid-template-columns:1fr}}

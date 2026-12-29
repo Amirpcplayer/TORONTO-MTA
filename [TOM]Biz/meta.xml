@@ -2,6 +2,8 @@
     <!-- Accounts must start before Biz because both server scripts use its exports. -->
     <include resource="[TOM]Accounts" />
     <include resource="[TOM]Inventory" />
+    <!-- Ensure Inventory is running before biz_s.lua resolves its exports. -->
+    <dependency resource="[TOM]Inventory" />
     <include resource="[TOM]Gold-System" />
     <script src="Interior_S.lua" type="server" cache="false"/>
     <script src="Interior_C.lua" type="client" cache="false" />

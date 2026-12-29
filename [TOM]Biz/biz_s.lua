@@ -897,20 +897,6 @@ local function isPlayerAtMarket(player)
 	return false
 end
 
-local function generatePhoneNumber(prefix)
-	for attempt = 1, 12 do
-		local number = tostring(prefix)..tostring(math.random(1000000, 9999999))
-		local ok = dbExec(getShopConnection(),
-			"INSERT INTO "..SIM_TABLE.." (account_id, provider, phone_number) VALUES (?, ?, ?)",
-			0, "pending", number)
-		-- The temporary row is replaced with the real account below; this also reserves a unique number.
-		if ok then
-			dbExec(getShopConnection(), "DELETE FROM "..SIM_TABLE.." WHERE account_id = 0 AND phone_number = ?", number)
-			return number
-		end
-	end
-	return false
-end
 
 local function createSimNumber(accountID, provider, prefix)
 	for attempt = 1, 20 do
@@ -918,11 +904,7 @@ local function createSimNumber(accountID, provider, prefix)
 		local ok = dbExec(getShopConnection(),
 			"INSERT INTO "..SIM_TABLE.." (account_id, provider, phone_number) VALUES (?, ?, ?)",
 			accountID, provider, number)
-		if ok then
-			local qh = dbQuery(getShopConnection(), "SELECT id FROM "..SIM_TABLE.." WHERE phone_number = ? LIMIT 1", number)
-			local rows = qh and dbPoll(qh, 500) or false
-			if rows and rows[1] then return number end
-		end
+		if ok then return number end
 	end
 	return false
 end
@@ -1072,10 +1054,6 @@ local function processDueTokenPeriods()
 	local connection = getShopConnection()
 	if not connection then return end
 	local currentPeriod = getCurrentHourPeriod()
-	local qh = dbQuery(connection,
-		"SELECT DISTINCT period_start FROM "..TOKEN_TICKET_TABLE.." WHERE period_start < ? ORDER BY period_start ASC",
-		currentPeriod)
-	if not qh then return end
 	dbQuery(function(handle)
 		local rows = dbPoll(handle, 0) or {}
 		local index = 1

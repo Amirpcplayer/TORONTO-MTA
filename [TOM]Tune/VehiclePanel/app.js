@@ -4,10 +4,31 @@ function triggerMTAEvent(name,...args){
  if(window.mta&&typeof window.mta.triggerEvent==="function"){window.mta.triggerEvent(name,...args);return true;}
  console.error("[Tune CEF] MTA bridge unavailable for",name);return false;
 }
+function normalizeTunePayload(data,source){
+ if(Array.isArray(data)&&data.length===1&&data[0]&&typeof data[0]==="object"&&!Array.isArray(data[0])){
+  console.warn("[Tune CEF] Normalized MTA toJSON single-item root wrapper from "+source);
+  triggerMTAEvent("Tune:CEFDiagnostic","PAYLOAD_NORMALIZED",source);
+  data=data[0];
+ }
+ if(!data||typeof data!=="object"||Array.isArray(data)){
+  console.error("[Tune CEF] Invalid payload from "+source+"; type="+(Array.isArray(data)?"array":typeof data));
+  triggerMTAEvent("Tune:CEFDiagnostic","INVALID_PAYLOAD",source+":"+typeof data);
+  return null;
+ }
+ console.log("[Tune CEF] Payload received from "+source,JSON.stringify({
+  id:data.id,targetName:data.targetName,mode:data.mode,
+  handling:!!data.handling,options:!!data.options,
+  left:Array.isArray(data.options?.left)?data.options.left.length:-1,
+  combos:Array.isArray(data.options?.combos)?data.options.combos.length:-1,
+  edits:Array.isArray(data.options?.edits)?data.options.edits.length:-1,
+  engines:Array.isArray(data.options?.engines)?data.options.engines.length:-1
+ }));
+ return data;
+}
 function closePanel(){triggerMTAEvent("Tune:VehiclePanelClose");}
 function action(type,value){triggerMTAEvent("Tune:VehiclePanelAction",type,value);}
 function setVehicleTunePanel(data){
- if(!data)return;state=data;
+ data=normalizeTunePayload(data,"setVehicleTunePanel");if(!data)return;state=data;
  const legacy=data.mode==="legacy";
  document.getElementById("legacy-panel").classList.toggle("hidden",!legacy);
  document.getElementById("equipment-panel").classList.toggle("hidden",legacy);
@@ -134,7 +155,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();
 window.setVehicleTunePanel=setVehicleTunePanel;
 // Dedicated /tune renderer; never routes through the vehicle-click equipment view.
 window.setAdvancedTunePanel=function(data){
- if(!data)return;
+ data=normalizeTunePayload(data,"setAdvancedTunePanel");if(!data)return;
  state=data;
  document.getElementById("legacy-panel").classList.remove("hidden");
  document.getElementById("equipment-panel").classList.add("hidden");

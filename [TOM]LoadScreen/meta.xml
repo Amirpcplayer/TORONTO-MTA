@@ -4,8 +4,6 @@
     <file src="index.html" />
     <file src="style.css" />
     <file src="app.js" />
-    <file src="images/bg.jpg" />
-    <file src="images/cj_1.jpg" />
     <download_priority_group>100</download_priority_group>
     <min_mta_version server="1.5.9-9.20815" client="1.5.9-9.20815" />
 </meta>

@@ -142,6 +142,7 @@ local function loadInventoryForPlayer(thePlayer)
 		else
 			Inv[player] = {}
 			local removedLegacyItems = 0
+			local cleanupColumns = {}
 			for i=1,160 do
 				local itemID = tonumber(row["Item"..i]) or 0
 				local amount = tonumber(row["Amount"..i]) or 0
@@ -149,11 +150,17 @@ local function loadInventoryForPlayer(thePlayer)
 				if itemID <= 0 or amount <= 0 or not ItemsTable[itemID] then
 					if itemID ~= 0 or amount ~= 0 then
 						removedLegacyItems = removedLegacyItems + 1
-						dbExec(connection, "UPDATE inventory SET Item"..i.." = 0, Amount"..i.." = 0 WHERE InvOwner = ?", ownerID)
+						table.insert(cleanupColumns, "Item"..i.." = 0")
+						table.insert(cleanupColumns, "Amount"..i.." = 0")
 					end
 					itemID,amount = 0,0
 				end
 				Inv[player][i] = {Item=itemID,Amount=amount}
+			end
+			if #cleanupColumns > 0 then
+				if not dbExec(connection, "UPDATE inventory SET "..table.concat(cleanupColumns, ", ").." WHERE InvOwner = ?", ownerID) then
+					outputDebugString("[TOM]Inventory: failed to persist legacy item cleanup for pID "..tostring(ownerID)..".", 1)
+				end
 			end
 			if removedLegacyItems > 0 then
 				outputDebugString("[TOM]Inventory: removed "..removedLegacyItems.." legacy/non-shop item stack(s) for pID "..tostring(ownerID)..".", 2)

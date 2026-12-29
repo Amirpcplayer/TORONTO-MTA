@@ -9,7 +9,6 @@
     <script src="Interior_C.lua" type="client" cache="false" />
     <file src="elevator.html" />
     <file src="business.html" />
-	<file src="Data/Enter.mp3"/>
 	
 	
     <file src="Enter.mp3"></file>
@@ -45,7 +44,6 @@
 	<file src="assets/choose.png" />
 	<file src="assets/Exchange.png" />
 	<file src="assets/BizBG.png" />
-	<file src="assets/Frame.png" />
 	<file src="assets/Close.png" />
 	<file src="assets/CloseA.png" />
 	<file src="assets/Enter.png" />

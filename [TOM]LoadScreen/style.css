@@ -57,3 +57,31 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080603;col
 
 /* 4K and ultrawide displays: vector-sharp artwork with proportionate UI. */
 @media (min-width:2560px){.content{width:min(760px,54vw)}.headline{font-size:clamp(64px,3.2vw,112px)}.subtitle{font-size:16px;margin:20px 0 38px}.download{width:min(680px,100%)}.progress-track{height:5px}.progress-info{margin-top:18px}.transfer-copy{font-size:14px}.percent{font-size:17px}.city i:before{background-size:18px 18px,100% 20px}.grid{background-size:110px 76px}}
+
+
+/* TORONTO violet loading identity; retain real transfer data and a restrained motion budget. */
+:root{color-scheme:dark;font-family:Arial,Helvetica,sans-serif;--load-accent:#a78bfa;--load-accent-soft:#d4c4ff}
+html,body{background:#070611;color:#f8f6ff;font-family:Arial,Helvetica,sans-serif}
+.scene{background:radial-gradient(ellipse at 50% 63%,rgba(139,92,246,.18) 0%,rgba(79,48,132,.12) 24%,transparent 55%),radial-gradient(ellipse at 50% 100%,#160f29 0%,#0b0818 48%,#070611 100%)}
+.scene:before{animation:none;background:linear-gradient(180deg,rgba(5,5,14,.12) 0%,transparent 42%,rgba(5,4,15,.52) 100%)}
+.aurora{display:none}
+.stars{opacity:.22;animation:none}
+.grid{opacity:.22;animation:none;background-image:linear-gradient(rgba(167,139,250,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(167,139,250,.08) 1px,transparent 1px)}
+.headline{font-family:Arial,Helvetica,sans-serif;letter-spacing:2px}
+.headline .word-toronto{color:#f7f3ff;animation:titleRise 1.1s cubic-bezier(.2,.8,.2,1) both;text-shadow:0 8px 45px rgba(0,0,0,.55),0 0 18px rgba(167,139,250,.12)}
+.headline .word-update,.headline i{color:#bda7ff;animation:none}
+.headline i{letter-spacing:3px}
+.subtitle{color:#b9aecf}
+.progress-track{background:rgba(226,215,255,.11);border-color:rgba(167,139,250,.24);box-shadow:inset 0 1px 2px rgba(0,0,0,.8)}
+.progress-fill{background:linear-gradient(90deg,#6541b6 0%,#9b78f0 58%,#d4c4ff 100%);box-shadow:0 0 8px rgba(167,139,250,.38),0 0 18px rgba(139,92,246,.15)}
+.progress-fill:before{display:none}
+.progress-fill:after{background:#eee7ff;box-shadow:0 0 4px #eee7ff,0 0 10px #bda7ff,0 0 18px rgba(155,120,240,.62);animation:none}
+.percent{color:#d8caff}
+.transfer-copy strong{color:#e9e2f8}
+.city{opacity:.18}
+.city i{background:linear-gradient(180deg,rgba(53,39,86,.45),rgba(8,6,18,.98));border-top-color:rgba(167,139,250,.16)}
+.city i:before{opacity:.22}
+.city-back,.city-front{animation:none}
+.horizon{background:linear-gradient(0deg,#070611 0%,rgba(7,5,18,.78) 25%,transparent 100%)}
+.vignette{box-shadow:inset 0 0 170px rgba(0,0,0,.62)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

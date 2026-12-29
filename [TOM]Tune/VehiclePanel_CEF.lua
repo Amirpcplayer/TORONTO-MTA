@@ -208,7 +208,7 @@ local function buildLegacyOptions(supported,leftPrices,rightPrices,engineData,ha
  -- Use the server's RightSideG as the authoritative configuration.
  local config=(type(engineData)=="table" and engineData) or (type(RightSide)=="table" and RightSide) or {}
  local combos={}
- for _,cfg in ipairs(type(config.ComboBox)=="table" and config.ComboBox or {}) do
+ for _,cfg in pairs(type(config.ComboBox)=="table" and config.ComboBox or {}) do
   local key=cfg[8]
   local item={label=tostring(cfg[1] or key or "Handling"),key=key,current=key and handling and handling[key],options={}}
   for _,opt in ipairs(type(cfg[7])=="table" and cfg[7] or {}) do
@@ -252,8 +252,10 @@ addEventHandler("Tune:OpenAdvancedCEF_V2",root,function(player,targetName,vehicl
  for _,id in ipairs(supported) do legacySupported[tonumber(id)]=true end
  local options=buildLegacyOptions(supported,leftPrices,rightPrices,engineData,handling,installedUpgrades)
  local payload={mode="legacy",id=legacyVehicleID,targetName=legacyTargetName,handling=handling,options=options,installedUpgrades=installedUpgrades or {},engineLevel=tonumber(engineLevel) or 0}
- outputDebugString("[Tune CEF DEBUG] Payload built: supported="..tostring(#supported).." leftGroups="..tostring(#options.left).." combos="..tostring(#options.combos).." edits="..tostring(#options.edits).." engines="..tostring(#options.engines).." installed="..tostring(type(installedUpgrades)=="table" and #installedUpgrades or 0),3)
- pendingPanelPayload=toJSON(payload) or "{}"
+ local encoded=toJSON(payload)
+ outputDebugString("[Tune CEF RX] args player="..tostring(player==localPlayer).." target="..tostring(targetName).." vehicle="..tostring(vehicleID).." handling="..tostring(type(handling)).." supported="..tostring(type(supported)=="table" and #supported or -1).." leftPrices="..tostring(type(leftPrices)).." rightPrices="..tostring(type(rightPrices)).." engineData="..tostring(type(engineData)).." comboCfg="..tostring(type(engineData)=="table" and type(engineData.ComboBox)=="table" and #engineData.ComboBox or -1).." editCfg="..tostring(type(engineData)=="table" and type(engineData.EditBox)=="table" and (function() local n=0 for _ in pairs(engineData.EditBox or {}) do n=n+1 end return n end)() or -1).." engineCfg="..tostring(type(engineData)=="table" and type(engineData.Engines)=="table" and #engineData.Engines or -1),3)
+ outputDebugString("[Tune CEF DEBUG] Payload built: id="..tostring(payload.id).." target="..tostring(payload.targetName).." json="..tostring(type(encoded)=="string" and #encoded or -1).." supported="..tostring(#supported).." leftGroups="..tostring(#options.left).." combos="..tostring(#options.combos).." edits="..tostring(#options.edits).." engines="..tostring(#options.engines).." installed="..tostring(type(installedUpgrades)=="table" and #installedUpgrades or 0),3)
+ pendingPanelPayload=encoded or "{}"
  panelOpen=true
  mechanicMode=false
  guiSetVisible(browserGUI,true)

@@ -8,6 +8,15 @@ local closeTimer
 local pendingStatsData
 local applyStatsToBrowser
 local statsRetryTimers = {}
+-- Native MTA animation state (same smoothstep timing approach as the ID card).
+local panelAnimMode = nil
+local panelAnimStarted = 0
+local panelAnimDuration = 220
+local function setPanelAnimation(mode)
+    panelAnimMode = mode
+    panelAnimStarted = getTickCount()
+end
+
 
 guiSetVisible(browserGUI, false)
 
@@ -15,8 +24,35 @@ guiSetVisible(browserGUI, false)
 addEventHandler("onClientScreenSizeChange", root, function(newW, newH)
     screenW, screenH = guiGetScreenSize()
     if isElement(browserGUI) then
-        guiSetPosition(browserGUI, 0, 0, false)
         guiSetSize(browserGUI, screenW, screenH, false)
+        if panelOpen then
+            guiSetPosition(browserGUI, 0, math.floor(screenH * 0.008), false)
+        else
+            guiSetPosition(browserGUI, 0, 0, false)
+        end
+    end
+end)
+
+addEventHandler("onClientRender", root, function()
+    if not panelAnimMode or not isElement(browserGUI) then return end
+    local progress = math.min(1, math.max(0, (getTickCount() - panelAnimStarted) / panelAnimDuration))
+    local eased = progress * progress * (3 - 2 * progress)
+    local alpha, offset
+    if panelAnimMode == "opening" then
+        alpha = eased
+        offset = (1 - eased) * screenH * 0.008
+    else
+        alpha = 1 - eased
+        offset = eased * screenH * 0.008
+    end
+    guiSetAlpha(browserGUI, alpha)
+    guiSetPosition(browserGUI, 0, math.floor(offset), false)
+    if progress >= 1 then
+        if panelAnimMode == "opening" then
+            guiSetAlpha(browserGUI, 1)
+            guiSetPosition(browserGUI, 0, 0, false)
+        end
+        panelAnimMode = nil
     end
 end)
 
@@ -63,6 +99,9 @@ local function openPanel()
     triggerEvent("onClientF1PanelVisibilityChange", root, true)
     if isTimer(closeTimer) then killTimer(closeTimer) end
     guiSetVisible(browserGUI, true)
+    guiSetAlpha(browserGUI, 0)
+    guiSetPosition(browserGUI, 0, math.floor(screenH * 0.008), false)
+    setPanelAnimation("opening")
     showCursor(true)
     setElementData(localPlayer, "disAll", true)
     showChat(false)
@@ -78,6 +117,7 @@ end
 local function closePanel()
     if not panelOpen then return end
     panelOpen = false
+    setPanelAnimation("closing")
     runJS("window.closeF1Animation()")
     showCursor(false)
     setElementData(localPlayer, "disAll", false)
@@ -88,6 +128,9 @@ local function closePanel()
     closeTimer = setTimer(function()
         if not panelOpen then
             guiSetVisible(browserGUI, false)
+            guiSetAlpha(browserGUI, 1)
+            guiSetPosition(browserGUI, 0, 0, false)
+            panelAnimMode = nil
             -- Restore the minimap only after the F1 CEF surface is fully hidden.
             triggerEvent("onClientF1PanelVisibilityChange", root, false)
         end

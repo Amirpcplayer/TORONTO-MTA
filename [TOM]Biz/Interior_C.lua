@@ -32,8 +32,8 @@ end)
 -- Both disabled exit locations are cleared; neither has a valid elevator marker.
 local function cleanupRemovedExitVisualDuplicates()
  local areas={
-  {x=246.3608,y=107.3957,z=1003.2188,interior=10,dimension=0},
-  {x=246.3041,y=107.3034,z=1003.2188,interior=10,dimension=2}
+  {x=246.1023,y=108.9527,z=1003.2188,interior=10,dimension=0},
+  {x=246.2704,y=107.2999,z=1003.2188,interior=10,dimension=2}
  }
  for _,elementType in ipairs({"marker","pickup"}) do
   for _,element in ipairs(getElementsByType(elementType,root)) do

@@ -307,7 +307,7 @@ addEventHandler("Tune:VehiclePanelAction",root,function(id,action,value)
     local p=client; id=tonumber(id); if source~=p or not id then return end
     local v
     for _,candidate in ipairs(getElementsByType("vehicle")) do if tonumber(getVehicleDataID(candidate))==id then v=candidate; break end end
-    if not v or not validVehicle(v) or not isOwner(p,v) then return end
+    if not v or not validVehicle(v) or not isOwner(p,v) or not nearby(p,v,8) then return end
     local kits,neon=getEquipment(v); if not kits then return end
     if action=="kit" then
         local kit=tostring(value or "")

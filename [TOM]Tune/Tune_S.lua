@@ -30,6 +30,15 @@ function SendAdmin(Str)
 	end
 end
 
+
+addEvent("Tune:AdvancedClientAck", true)
+addEventHandler("Tune:AdvancedClientAck", root, function(vehicleID, stage, details)
+    if client ~= source and source ~= client then
+        -- The client element is authoritative for this acknowledgement.
+    end
+    outputDebugString("[Tune Server ACK] client="..tostring(client).." vehicle="..tostring(vehicleID).." stage="..tostring(stage).." details="..tostring(details), 3)
+end)
+
 addCommandHandler("tune",function(player,cmd)
     if isPlayerInGrage(player) ~= true then
         outputChatBox("Shoma Dar Garage Nistid !", player, 255, 0, 0, true)

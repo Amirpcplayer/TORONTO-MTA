@@ -147,6 +147,10 @@ local function closePanel()
     end
 end
 local function openPanel(mode, data, ownedData)
+    if not isElement(browser) then
+        outputChatBox("MaketShop interface is unavailable. Please contact an administrator.", 255, 90, 90)
+        return
+    end
     screenMode, itemData, owned = mode or "shop", data or {}, ownedData or {}
     panelOpen = true
     triggerEvent("maket:panelState", localPlayer, true)
@@ -303,6 +307,12 @@ addEventHandler("onClientResourceStart", resourceRoot, function()
     end)
     addEventHandler("onClientBrowserLoadingFailed", browser, function(url,code,description)
         outputDebugString("[MaketShop] CEF load failed: "..tostring(url).." | "..tostring(code).." | "..tostring(description),1)
+        if panelOpen then
+            panelOpen = false
+            renderVisible = false
+            restorePanelState()
+            outputChatBox("MaketShop interface failed to load. Please try again later.", 255, 90, 90)
+        end
     end)
 end)
 addEventHandler("onClientResourceStop", resourceRoot, function()

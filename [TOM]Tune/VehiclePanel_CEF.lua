@@ -13,7 +13,7 @@ local selectingVehicle=false
 local legacyMode=false
 local legacyTargetName=false
 local legacyVehicleID=false
-local legacySupported={}
+local legacySupported={}\nlocal legacyConfig={}\nlocal legacyKitState={}
 local legacySubmitting=false
 local closeTuneCEF
 guiSetVisible(browserGUI,false)
@@ -230,7 +230,7 @@ local function buildLegacyOptions(supported,leftPrices,rightPrices,engineData,ha
 end
 
 addEvent("Tune:OpenAdvancedCEF_V2",true)
-addEventHandler("Tune:OpenAdvancedCEF_V2",root,function(player,targetName,vehicleID,handling,supported,leftPrices,rightPrices,engineData,installedUpgrades,engineLevel)
+addEventHandler("Tune:OpenAdvancedCEF_V2",root,function(player,targetName,vehicleID,handling,supported,leftPrices,rightPrices,engineData,installedUpgrades,engineLevel,kitState)
  outputDebugString("[Tune CEF] Dedicated ADVANCED /tune event received; source="..tostring(source).." player="..tostring(player).." localPlayer="..tostring(localPlayer).." vehicle="..tostring(vehicleID)..".",3)
   triggerServerEvent("Tune:AdvancedClientAck", localPlayer, vehicleID, "EVENT_RECEIVED", "source="..tostring(source)..";playerMatch="..tostring(player==localPlayer))
 

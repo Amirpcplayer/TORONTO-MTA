@@ -251,7 +251,7 @@ addEventHandler("onClientClick", root, function(button,state,mx,my)
     cancelEvent()
 end)
 addEventHandler("onClientRender", root, function()
-    if not renderVisible or not isElement(browser) then return end
+    if not renderVisible or not browserReady or not isElement(browser) then return end
     local now = getTickCount()
     local elapsed = math.min(1, math.max(0, (now-animationStarted)/animationDuration))
     local eased = elapsed*elapsed*(3-2*elapsed)

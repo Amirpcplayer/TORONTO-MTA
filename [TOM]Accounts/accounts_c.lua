@@ -1,6 +1,7 @@
 local resoureName = getResourceName(getThisResource())
 local sx, sy = guiGetScreenSize()
 local notification = false
+local pendingAccountFeedback = nil
 local link = "http://mta/local/html/login.html"
 guiSetInputMode("no_binds_when_editing")
 -- Hide the GTA radar while the account CEF is open.
@@ -188,6 +189,14 @@ addEventHandler("useLoginFile", resourceRoot, loginFile)
 local function sendAccountNotification(message, notificationType)
 	message = tostring(message or "")
 	if message == "" then return false end
+	pendingAccountFeedback = {message = message, kind = tostring(notificationType or "error")}
+	if isElement(browser) and not isBrowserLoading(browser) then
+		local payload = toJSON(pendingAccountFeedback, true)
+		if payload then
+			executeBrowserJavascript(browser, "(function(d){if(window.accountFeedback)window.accountFeedback(d.message,d.kind);})("..payload..");")
+			pendingAccountFeedback = nil
+		end
+	end
 	local notificationResource = getResourceFromName("[TOM]Notification")
 	if notificationResource and getResourceState(notificationResource) == "running" then
 		return exports["[TOM]Notification"]:addNotification(message, notificationType or "error")

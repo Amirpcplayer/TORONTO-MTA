@@ -356,7 +356,16 @@ addEventHandler("onClientGUIClick",getRootElement(),function(button)
 					guiSetText(UseItemx,"Use")
 					local selectedItemID = tonumber(ClientTable[TPlayer][tonumber(ActionSlot)]["Item"]) or 0
 					local noUseItems = {[68]=true,[69]=true,[70]=true,[71]=true}
-					guiSetVisible(UseItemx, not noUseItems[selectedItemID])
+					local hasLighter, hasCigar = false, false
+					for _, inventoryItem in pairs(ClientTable[TPlayer] or {}) do
+						local currentID = tonumber(inventoryItem and inventoryItem.Item) or 0
+						if currentID == 20 then hasLighter = true elseif currentID == 21 then hasCigar = true end
+					end
+					local showUse = not noUseItems[selectedItemID]
+					if selectedItemID == 20 or selectedItemID == 21 then
+						showUse = hasLighter and hasCigar
+					end
+					guiSetVisible(UseItemx, showUse)
 					if fishes[ClientTable[TPlayer][tonumber(ActionSlot)]["Item"]] or selectedItemID == 11 then
 						guiSetText(UseItemx,"Sell")
 					elseif Gens[ClientTable[TPlayer][tonumber(ActionSlot)]["Item"]] then

@@ -553,6 +553,7 @@ end)
 
 -- Modern CEF market shop (the server remains authoritative for all purchases).
 local shopBrowser, shopBrowserReady, shopVisible = nil, false, false
+local shopLoadAttempts = 0
 local shopWidth, shopHeight = 1100, 720
 
 local function closeMarketShop()
@@ -609,10 +610,12 @@ addEventHandler("onClientResourceStart", resourceRoot, function()
 	end
 	addEventHandler("onClientBrowserCreated", shopBrowser, function()
 		bizClientDebug("Shop CEF browser created.")
+		shopLoadAttempts = shopLoadAttempts + 1
 		loadBrowserURL(source, "http://mta/local/ShopUI/index.html")
 	end)
 	addEventHandler("onClientBrowserDocumentReady", shopBrowser, function()
 		shopBrowserReady = true
+		shopLoadAttempts = 0
 		bizClientDebug("Shop CEF document ready.")
 		if shopVisible then
 			focusBrowser(shopBrowser)
@@ -621,6 +624,15 @@ addEventHandler("onClientResourceStart", resourceRoot, function()
 	end)
 	addEventHandler("onClientBrowserFailed", shopBrowser, function(url)
 		bizClientDebug("Shop CEF failed to load: "..tostring(url))
+		if shopLoadAttempts < 3 then
+			setTimer(function()
+				if isElement(shopBrowser) and not shopBrowserReady then
+					shopLoadAttempts = shopLoadAttempts + 1
+					bizClientDebug("Retrying Shop CEF load, attempt "..tostring(shopLoadAttempts))
+					loadBrowserURL(shopBrowser, "http://mta/local/ShopUI/index.html")
+				end
+			end, 1200, 1)
+		end
 	end)
 end)
 

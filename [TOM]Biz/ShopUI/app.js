@@ -2,19 +2,19 @@ const catalog=document.getElementById("catalog");
 const toast=document.createElement("div");toast.id="toast";document.getElementById("shop").appendChild(toast);
 const products=[
  {id:65,name:"SIM Card · IR-MCI",price:"200,000",currency:"CASH",image:"1.png",tag:"SIM"},
- {id:66,name:"SIM Card · Irancell",price:"200,000",currency:"CASH",image:"2.png",tag:"SIM"},
+ {id:66,name:"SIM Card · MTN Irancell",price:"200,000",currency:"CASH",image:"2.png",tag:"SIM"},
  {id:20,name:"Fandak",price:"50,000",currency:"CASH",image:"4.png",tag:"ESSENTIAL"},
  {id:21,name:"Cigar",price:"100,000",currency:"CASH",image:"5.png",tag:"ESSENTIAL"},
  {id:18,name:"Ab Madani",price:"25,000",currency:"CASH",image:"6.png",tag:"HEALTH"},
  {id:67,name:"Cake",price:"15,000",currency:"CASH",image:"7.png",tag:"HEALTH"},
  {id:68,name:"Kerm",price:"100,000",currency:"CASH",image:"8.png",tag:"FISHING"},
- {id:69,name:"Golden Fishing Rod",price:"25,000",currency:"GOLD",image:"9.png",tag:"FISHING"},
- {id:70,name:"Iron Fishing Rod",price:"1,000,000",currency:"CASH",image:"10.png",tag:"FISHING"},
+ {id:69,name:"Choob Mahigiri - Golden",price:"25,000",currency:"GOLD",image:"9.png",tag:"FISHING"},
+ {id:70,name:"Choob Mahigiri - Ahani",price:"1,000,000",currency:"CASH",image:"10.png",tag:"FISHING"},
  {id:71,name:"Token",price:"300,000",currency:"CASH",image:"12.png",tag:"HOURLY DRAW"},
- {id:72,name:"Gasoline · 10L",price:"100,000",currency:"CASH",image:"14.png",tag:"FUEL"},
- {id:73,name:"Gasoline · 30L",price:"300,000",currency:"CASH",image:"14.png",tag:"FUEL"},
- {id:74,name:"Gasoline · 60L",price:"600,000",currency:"CASH",image:"14.png",tag:"FUEL"},
- {id:75,name:"Gasoline · 90L",price:"900,000",currency:"CASH",image:"14.png",tag:"FUEL"},
+ {id:72,name:"Benzin · 10L",price:"100,000",currency:"CASH",image:"14.png",tag:"FUEL"},
+ {id:73,name:"Benzin · 30L",price:"300,000",currency:"CASH",image:"14.png",tag:"FUEL"},
+ {id:74,name:"Benzin · 60L",price:"600,000",currency:"CASH",image:"14.png",tag:"FUEL"},
+ {id:75,name:"Benzin · 90L",price:"900,000",currency:"CASH",image:"14.png",tag:"FUEL"},
  {id:76,name:"Camera · 10 shots",price:"100,000",currency:"CASH",image:"Camera.png",tag:"EQUIPMENT"}
 ];
 window.openShop=()=>requestAnimationFrame(()=>document.getElementById("shop").classList.add("open"));

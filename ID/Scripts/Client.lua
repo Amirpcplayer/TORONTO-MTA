@@ -3,7 +3,7 @@ local cardData = {}
 local cardTimer
 local browser
 local browserReady = false
-local browserWidth, browserHeight = 720, 420
+local browserWidth, browserHeight = 1440, 840
 local pendingCardData = nil
 local browserRetryTimer = nil
 local function reportIDDiagnostic(stage, details)
@@ -35,7 +35,7 @@ local function updateBrowserCard(attempt)
     end
     local json = toJSON(pendingCardData)
     if not json then reportIDDiagnostic("CARD_JSON_FAILED", "toJSON returned nil"); return false end
-    local js = "if(typeof window.setPlayerCard === 'function'){window.setPlayerCard("..json..");true;}else{false;}"
+    local js = "if(typeof window.setPlayerCard === 'function'){window.setPlayerCard("..json..",8000);true;}else{false;}"
     local result = executeBrowserJavascript(browser, js)
     clientIDLog("CARD_UPDATE_JS", "executeBrowserJavascript="..tostring(result).." payload="..json, result and 3 or 1)
     reportIDDiagnostic("CARD_JS_SENT", "executeBrowserJavascript="..tostring(result).." payload="..json)
@@ -175,7 +175,7 @@ end)
 addEventHandler("onClientRender", root, function()
     if not cardVisible or not (isElement(browser) and browserReady) then return end
     local sx, sy = guiGetScreenSize()
-    local scale = math.min(sx / 900, sy / 620, 0.86)
+    local scale = math.min(sx / 1800, sy / 1050, 0.43)
     local w, h = browserWidth * scale, browserHeight * scale
     dxDrawImage((sx - w) / 2, (sy - h) / 2, w, h, browser, 0, 0, 0, tocolor(255, 255, 255, 255), true)
 end)

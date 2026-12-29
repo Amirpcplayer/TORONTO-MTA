@@ -366,7 +366,7 @@ function doDrawScoreboard( rtPass, onlyAnim, sX, sY )
 							content = getPlayerPing( player )
 						elseif string.lower(tostring(column.name)) == "id" then
 							-- The scoreboard ID is a temporary session number, never the database account ID.
-							content = getElementData( player, "sessionID" )
+							content = tonumber(getElementData( player, "sessionID" )) or "-"
 						else
 							content = getElementData( player, column.name )
 						end
@@ -475,7 +475,7 @@ function doDrawScoreboard( rtPass, onlyAnim, sX, sY )
 								content = getPlayerPing( player )
 							elseif string.lower(tostring(column.name)) == "id" then
 								-- Keep team-member rows consistent with unteamed players: show temporary session ID.
-								content = getElementData( player, "sessionID" )
+								content = tonumber(getElementData( player, "sessionID" )) or "-"
 							else
 								content = getElementData( player, column.name )
 							end
@@ -782,6 +782,11 @@ function scoreboardAddColumn( name, width, friendlyName, priority, textFunction,
 		if not (priority > MAX_PRIRORITY_SLOT or priority < 1) then
 			for key, value in ipairs( scoreboardColumns ) do
 				if name == value.name then
+					return false
+				end
+				-- Treat "id" and "ID" as the same column to prevent account-ID
+				-- data from appearing beside the temporary session ID.
+				if string.lower(tostring(name)) == "id" and string.lower(tostring(value.name)) == "id" then
 					return false
 				end
 			end

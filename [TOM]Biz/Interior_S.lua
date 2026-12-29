@@ -192,6 +192,8 @@ local InteriorPickups = {}
 
 function CreateInteriors ()
     for i=1 , #InteriorsTable do
+        -- Disable the FBI LS interior exit elevator (index 13).
+        if i ~= 13 then
         InteriorMarkers[i] = createMarker ( InteriorsTable[i][1], InteriorsTable[i][2], InteriorsTable[i][3] +.8, "cylinder", 1.0, 0, 0, 0, 0 )
         -- Server markers handle collision and teleport. Visual icons are client-side,
         -- where setElementStreamable can pin them for unlimited-distance visibility.
@@ -209,6 +211,7 @@ function CreateInteriors ()
         setElementData(InteriorMarkers[i], "Elevator:Index", i)
         if markerLabels[i] then setElementData(InteriorMarkers[i], "ElevatorLabel", markerLabels[i]) end
 		addEventHandler("onMarkerHit", InteriorMarkers[i], Interior)
+        end
     end
 end
 
@@ -223,10 +226,12 @@ addEventHandler("bizElevator:requestVisuals", resourceRoot, function()
     local visuals = {}
     for i = 1, #InteriorsTable do
         local row = InteriorsTable[i]
-        visuals[#visuals + 1] = {
-            x = row[1], y = row[2], z = row[3] + 0.3,
-            interior = row[10] or 0, dimension = row[11] or 0
-        }
+        if i ~= 13 then
+            visuals[#visuals + 1] = {
+                x = row[1], y = row[2], z = row[3] + 0.3,
+                interior = row[10] or 0, dimension = row[11] or 0
+            }
+        end
     end
     triggerClientEvent(p, "bizElevator:visuals", resourceRoot, visuals)
 end)

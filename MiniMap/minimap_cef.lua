@@ -6,7 +6,9 @@ local screenW, screenH = guiGetScreenSize()
 local mapBrowser
 local browserReady = false
 local updateTimer
-local MAP_UPDATE_MS = 33
+-- Feed the browser at 20 Hz; the canvas interpolates every frame at 60 FPS.
+-- This avoids flooding CEF with 30+ Lua-to-JS calls per second.
+local MAP_UPDATE_MS = 50
 local OBJECT_REFRESH_MS = 1200
 local cachedBlips, cachedAreas = {}, {}
 local lastObjectRefresh = 0

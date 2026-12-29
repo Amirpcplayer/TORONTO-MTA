@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TORONTO | Account Access</title>
 <style>
-:root{color-scheme:dark;--gold:#e8b44d;--gold2:#ffda82;--panel:rgba(12,18,27,.94);--muted:#9ba8b8}
+:root{color-scheme:dark;--gold:#a78bfa;--gold2:#d4c4ff;--panel:rgba(12,18,27,.94);--muted:#9ba8b8}
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;-webkit-user-select:none;user-select:none;width:100%;height:100%;overflow:hidden;font-family:Segoe UI,Arial,sans-serif;background:transparent;color:#f5f7fb}
 body{display:flex;align-items:center;justify-content:center}
@@ -66,6 +66,23 @@ input[type=radio]{position:absolute;opacity:0;pointer-events:none}
 #alert{position:absolute;z-index:5;left:20px;right:20px;top:15px}
 .error-box{background:#562d30;border:1px solid #a95050;padding:10px 14px;border-radius:8px;font-size:12px;color:#fff}
 @media(max-width:720px){.shell{width:94vw;height:92vh;min-height:0;grid-template-columns:0 1fr}.visual{display:none}.content{padding:35px 28px}.footer{left:28px;right:28px}.heading{font-size:25px}}
+
+/* TORONTO unified violet account experience: form left, artwork right. */
+:root{--gold:#a78bfa;--gold2:#d4c4ff;--panel:rgba(10,12,24,.96);--muted:#a9a2bb}
+.shell{grid-template-columns:.96fr 1.04fr;border-color:rgba(167,139,250,.34);box-shadow:0 28px 90px rgba(0,0,0,.58),0 0 42px rgba(139,92,246,.10)}
+.visual{grid-column:2;grid-row:1}
+.content{grid-column:1;grid-row:1}
+.backdrop{background:radial-gradient(ellipse at 18% 50%,rgba(105,75,170,.20),transparent 42%),radial-gradient(ellipse at 82% 45%,rgba(139,92,246,.13),transparent 42%),linear-gradient(135deg,rgba(5,6,16,.91),rgba(8,10,23,.95))}
+.mark{border-color:rgba(212,196,255,.72);color:var(--gold2);box-shadow:0 0 18px rgba(167,139,250,.12)}
+.eyebrow,.brand{color:var(--gold2)}
+.tabs{border-color:rgba(167,139,250,.15);background:rgba(167,139,250,.045)}
+#tab1:checked~.shell label[for=tab1],#tab2:checked~.shell label[for=tab2]{background:linear-gradient(135deg,#c8b3ff,#7952d6);color:#110d20;box-shadow:0 5px 16px rgba(139,92,246,.22)}
+.field input:focus{border-color:rgba(167,139,250,.82);box-shadow:0 0 0 3px rgba(139,92,246,.13)}
+.action{background:linear-gradient(105deg,#bda7ff,#7952d6);color:#fff;box-shadow:0 8px 22px rgba(139,92,246,.22)}
+.action:hover{filter:brightness(1.09);box-shadow:0 10px 25px rgba(139,92,246,.28)}
+.footer strong{color:#c7b5ff}
+@media(max-width:720px){.visual{display:none}.content{grid-column:1;grid-row:1}}
+
 </style>
 </head>
 <body>

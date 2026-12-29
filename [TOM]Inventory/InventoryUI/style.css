@@ -193,3 +193,7 @@ body {
 
 /* F2 entry/exit motion is driven by native MTA Lua for consistent frame pacing. */
 #inventory.opening, #inventory.closing { animation: none !important; }
+
+/* Inventory icons are reused directly from the Biz ShopUI item catalog. */
+.slot img.item-icon { width:72%; height:72%; object-fit:contain; display:block; }
+#itemPreview img { width:100%; height:100%; object-fit:contain; }

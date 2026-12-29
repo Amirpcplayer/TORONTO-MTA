@@ -1,6 +1,7 @@
 local cardVisible = false
 local cardData = {}
 local cardTimer
+local cardSession = 0
 local browser
 local browserReady = false
 local browserWidth, browserHeight = 1440, 840
@@ -10,13 +11,16 @@ local function reportIDDiagnostic(stage, details)
     triggerServerEvent("id:clientDiagnostic", resourceRoot, tostring(stage), tostring(details or ""))
 end
 
-local function hidePlayerCard()
+local function hidePlayerCard(expectedSession)
+    if expectedSession and expectedSession ~= cardSession then return false end
+    cardSession = cardSession + 1
     cardVisible = false
     if isTimer(cardTimer) then killTimer(cardTimer) end
     cardTimer = nil
-    if isElement(browser) and browserReady then
-        executeBrowserJavascript(browser, "window.hidePlayerCard && window.hidePlayerCard();")
+    if isElement(browser) then
+        executeBrowserJavascript(browser, "if(typeof window.hidePlayerCard === 'function'){window.hidePlayerCard();}")
     end
+    return true
 end
 
 local function clientIDLog(stage, details, level)
@@ -46,6 +50,8 @@ local function updateBrowserCard(attempt)
     return result
 end
 function showPlayerInfo(data)
+    cardSession = cardSession + 1
+    local thisSession = cardSession
     if isTimer(cardTimer) then killTimer(cardTimer) end
     if type(data) ~= "table" then
         clientIDLog("INVALID_PAYLOAD", "type="..type(data), 1)
@@ -103,7 +109,11 @@ function showPlayerInfo(data)
     reportIDDiagnostic("CARD_DATA_READY", "name="..tostring(cardData.name).." level="..tostring(cardData.level)
         .." skinID="..tostring(cardData.skinID).." avatar="..tostring(avatarID))
     updateBrowserCard(1)
-    cardTimer = setTimer(hidePlayerCard, 8000, 1)
+    cardTimer = setTimer(function()
+        if thisSession == cardSession then
+            hidePlayerCard(thisSession)
+        end
+    end, 8000, 1)
     return true
 end
 addEvent("showPlayerInfo", true)

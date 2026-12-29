@@ -578,7 +578,10 @@ addEvent("shop:ready", true)
 addEventHandler("shop:ready", root, function()
 	shopBrowserReady = true
 	bizClientDebug("Shop CEF handshake received.")
-	if shopVisible and isElement(shopBrowser) then focusBrowser(shopBrowser) end
+	if shopVisible and isElement(shopBrowser) then
+		focusBrowser(shopBrowser)
+		executeBrowserJavascript(shopBrowser, "if(window.openShop)window.openShop();")
+	end
 end)
 
 addEvent("shop:close", true)

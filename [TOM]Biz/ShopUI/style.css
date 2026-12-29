@@ -25,3 +25,17 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent
 #toast{position:absolute;left:50%;bottom:58px;transform:translate(-50%,10px);opacity:0;padding:10px 16px;border:1px solid rgba(170,200,240,.3);border-radius:9px;background:#1a293c;color:#e6f0ff;font-size:11px;transition:.2s;pointer-events:none}#toast.show{opacity:1;transform:translate(-50%,0)}
 .shop-shell.open{opacity:1;transform:translateY(0) scale(1)}
 @media(max-width:900px){.shop-shell{transform:scale(.8);transform-origin:top left}}
+
+
+/* Premium 3D pagination matching the shop surface */
+.pagination{height:76px;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding-top:10px}
+.pagination-frame{height:54px;min-width:248px;padding:6px 9px;display:flex;align-items:center;justify-content:center;gap:19px;border-radius:17px;border:1px solid rgba(164,194,232,.23);background:linear-gradient(180deg,rgba(49,65,86,.96) 0%,rgba(19,28,42,.98) 48%,rgba(11,17,27,.99) 100%);box-shadow:0 9px 18px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.16),inset 0 -3px 0 rgba(0,0,0,.28);position:relative}
+.pagination-frame:before{content:"";position:absolute;left:15px;right:15px;top:1px;height:1px;background:linear-gradient(90deg,transparent,rgba(220,237,255,.28),transparent)}
+.page-arrow{width:39px;height:38px;display:grid;place-items:center;border-radius:11px;border:1px solid rgba(173,203,242,.38);background:linear-gradient(180deg,#526b8b 0%,#314760 48%,#1b2b40 100%);color:#e8f2ff;font-size:30px;line-height:24px;cursor:pointer;box-shadow:0 4px 0 #101a28,0 6px 10px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.32);text-shadow:0 1px 2px rgba(0,0,0,.5);transition:transform .13s,filter .13s,box-shadow .13s}
+.page-arrow span{transform:translateY(-2px)}
+.page-arrow:hover:not(:disabled){filter:brightness(1.22);border-color:rgba(207,227,255,.75);transform:translateY(-1px)}
+.page-arrow:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #101a28,0 2px 4px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.2)}
+.page-arrow:disabled{opacity:.3;filter:grayscale(.55);cursor:default;box-shadow:0 2px 0 #101a28,inset 0 1px 0 rgba(255,255,255,.15)}
+.page-status{min-width:88px;text-align:center;color:#9eb4d2;font-size:9px;font-weight:800;letter-spacing:1.8px;white-space:nowrap;text-shadow:0 1px 3px #000}
+.page-status b{color:#f0f6ff;font-size:17px;letter-spacing:0;margin:0 4px}
+.page-status i{font-style:normal;color:#627b9b;margin:0 5px}

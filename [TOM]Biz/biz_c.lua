@@ -584,14 +584,14 @@ local function setShopGameHudHidden(hidden)
 end
 local shopWidth, shopHeight = 1100, 720
 local shopAnimProgress, shopAnimFrom, shopAnimTarget = 0, 0, 0
-local shopAnimStarted, shopAnimDuration = 0, 220
+local shopAnimStarted, shopAnimDuration = 0, 260
 
 local function setShopAnimation(target)
 	target = target == 1 and 1 or 0
 	shopAnimFrom = shopAnimProgress
 	shopAnimTarget = target
 	shopAnimStarted = getTickCount()
-	shopAnimDuration = math.max(1, 220 * math.abs(shopAnimTarget - shopAnimFrom))
+	shopAnimDuration = math.max(1, 260 * math.abs(shopAnimTarget - shopAnimFrom))
 	shopRenderVisible = true
 end
 

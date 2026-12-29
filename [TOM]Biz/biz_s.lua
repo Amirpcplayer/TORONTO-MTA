@@ -110,15 +110,16 @@ function buildBusiness(id, x, y, z, interior,dim, intx, inty, intz, money, locke
 	end
 
 	-- علامت‌گذاری اجزای ورودی بیز برای ثابت نگه‌داشتن آن‌ها در سمت کلاینت
-	local entranceElements = {
+	local entranceElements = {}
+	for _, entranceElement in pairs({
 		BizElements[id]["OutsideMarker"],
-		BizElements[id]["OutsidePickup"]
-	}
-	if isElement(BizElements[id]["InsideMarker"]) then
-		table.insert(entranceElements, BizElements[id]["InsideMarker"])
-	end
-	if isElement(BizElements[id]["InsidePickup"]) then
-		table.insert(entranceElements, BizElements[id]["InsidePickup"])
+		BizElements[id]["OutsidePickup"],
+		BizElements[id]["InsideMarker"],
+		BizElements[id]["InsidePickup"]
+	}) do
+		if isElement(entranceElement) then
+			table.insert(entranceElements, entranceElement)
+		end
 	end
 	for _, entranceElement in ipairs(entranceElements) do
 		if isElement(entranceElement) then

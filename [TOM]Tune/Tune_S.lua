@@ -41,8 +41,10 @@ end)
 
 addEvent("Tune:ClientRenderReport", true)
 addEventHandler("Tune:ClientRenderReport", root, function(vehicleID, stage, details)
-    if not client or source ~= client then return end
-    outputDebugString("[Tune Client Report] player="..getPlayerName(client).." vehicle="..tostring(vehicleID).." stage="..tostring(stage).." details="..tostring(details), 3)
+    -- Diagnostic-only event: log sender/source explicitly instead of silently
+    -- discarding a report if the event source differs from the client element.
+    local senderName = isElement(client) and getPlayerName(client) or "NO_CLIENT"
+    outputDebugString("[Tune Client Report RX] sender="..tostring(senderName).." source="..tostring(source).." client="..tostring(client).." vehicle="..tostring(vehicleID).." stage="..tostring(stage).." details="..tostring(details), 3)
 end)
 
 addCommandHandler("tune",function(player,cmd)

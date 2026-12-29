@@ -60,6 +60,7 @@ addEventHandler("onResourceStart",resourceRoot,function(defaultResource)
 				loggedIn[onlinePlayer] = nil
 				setElementData(onlinePlayer, "loggedIn", false)
 				setElementData(onlinePlayer, "sessionID", false, true)
+				allocateSessionID(onlinePlayer)
 			end
 		else
 			joinAllowed = false
@@ -269,7 +270,7 @@ function onLoginStepThree(res,user,pass,checkbox,thePlayer)
 			playerID[thePlayer] = tonumber(ID)
 			-- Keep the database account ID private for internal systems; expose only a reusable session ID.
 			setElementData(thePlayer, "ID", tonumber(ID), true)
-			local sessionID = allocateSessionID(thePlayer)
+			local sessionID = tonumber(getElementData(thePlayer, "sessionID")) or allocateSessionID(thePlayer)
 			setPlayerNametagText(thePlayer, getPlayerName(thePlayer) .. "(" .. tostring(sessionID) .. ")")
 			playerName[thePlayer] = tostring(NameCheck)
 			AccountsTable[tonumber(ID)] = {}
@@ -559,6 +560,7 @@ addEventHandler("onPlayerChangeNick",getRootElement(),changeNickIsNotAllowed)
 local ids = {}
 
 addEventHandler("onPlayerJoin", root, function()
+	allocateSessionID(source)
 	SyncGuestForPlayer(source)
 	--[[for i=1,50 do
 		outputChatBox(" ",source)

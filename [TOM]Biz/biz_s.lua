@@ -873,7 +873,11 @@ end
 
 local function getCurrentHourPeriod()
 	local now = getRealTime()
-	return math.floor(tonumber(now.timestamp) / 3600) * 3600
+	local timestamp = tonumber(now.timestamp) or 0
+	local minute = tonumber(now.minute) or 0
+	local second = tonumber(now.second) or 0
+	-- Align the period to the server's local clock, including half-hour time zones.
+	return timestamp - (minute * 60 + second)
 end
 
 local function getShopAccountID(player)
@@ -1069,8 +1073,9 @@ local tokenDrawTimer
 local function scheduleNextTokenDraw()
 	if isTimer(tokenDrawTimer) then killTimer(tokenDrawTimer) end
 	local now = getRealTime()
-	local timestamp = tonumber(now.timestamp) or 0
-	local delay = ((math.floor(timestamp / 3600) + 1) * 3600 - timestamp) * 1000
+	local minute = tonumber(now.minute) or 0
+	local second = tonumber(now.second) or 0
+	local delay = ((60 - minute) * 60 - second) * 1000
 	tokenDrawTimer = setTimer(function()
 		processDueTokenPeriods()
 		scheduleNextTokenDraw()

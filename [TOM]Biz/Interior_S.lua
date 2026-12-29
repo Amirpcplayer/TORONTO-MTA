@@ -190,11 +190,11 @@ local InteriorsTable = {
 local InteriorMarkers = {}
 local InteriorPickups = {}
 
--- Exact locations of the two obsolete, non-working duplicate exits.
--- Keep the functional faction elevators; only remove business-owned leftovers at the dead points.
+-- Exact locations of the two obsolete FBI/NG duplicate exits reported in-game.
+-- These are separate from the valid faction elevator rows and must be removed completely.
 local REMOVED_ELEVATOR_AREAS = {
-    {x=246.2971, y=107.4230, z=1003.2188, interior=10, dimension=0},
-    {x=246.3238, y=107.3051, z=1003.2188, interior=10, dimension=2}
+    {x=246.1023, y=108.9527, z=1003.2188, interior=10, dimension=0},
+    {x=246.2704, y=107.2999, z=1003.2188, interior=10, dimension=2}
 }
 
 local function isRemovedElevatorPosition(x, y, z, interior, dimension)
@@ -252,15 +252,20 @@ end
 
 CreateInteriors()
 
--- Remove only stale business-owned duplicates at the exact reported dead positions.
--- Never destroy faction elevator markers or their visual pickups.
+-- Remove every obsolete marker/pickup at the two exact dead exits, including
+-- legacy elements that were created before Biz:Entrance data was assigned.
+-- Keep valid table-driven faction elevators (they carry Elevator:Index).
 local function cleanupRemovedElevatorDuplicates()
     for _, elementType in ipairs({"marker", "pickup"}) do
         for _, element in ipairs(getElementsByType(elementType, root)) do
-            if isElement(element) and getElementData(element, "Biz:Entrance") == true then
-                local x, y, z = getElementPosition(element)
-                if isRemovedElevatorPosition(x, y, z, getElementInterior(element), getElementDimension(element)) then
-                    destroyElement(element)
+            if isElement(element) then
+                local elevatorIndex = tonumber(getElementData(element, "Elevator:Index"))
+                local isValidFactionElevator = elevatorIndex ~= nil and elevatorIndex > 0
+                if not isValidFactionElevator then
+                    local x, y, z = getElementPosition(element)
+                    if isRemovedElevatorPosition(x, y, z, getElementInterior(element), getElementDimension(element)) then
+                        destroyElement(element)
+                    end
                 end
             end
         end

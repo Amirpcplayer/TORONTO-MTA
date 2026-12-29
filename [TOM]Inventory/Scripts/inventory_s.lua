@@ -149,6 +149,7 @@ local function ensureInventoryColumns(onReady)
 end
 
 local inventoryLoading = {}
+local inventoryRefreshPending = {}
 local pendingInventoryOpen = {}
 
 local function sendInventoryToPlayer(thePlayer)
@@ -214,6 +215,10 @@ local function loadInventoryForPlayer(thePlayer)
 			if Inv[player][i].Item > 0 and Inv[player][i].Amount > 0 then found = found + 1 end
 		end
 		outputDebugString("[TOM]Inventory: loaded "..found.." occupied slots for "..getPlayerName(player).." (pID "..tostring(ownerID)..").",3)
+		if inventoryRefreshPending[player] then
+			inventoryRefreshPending[player] = nil
+			ReLoadInventoryForPlayer(player)
+		end
 		if pendingInventoryOpen[player] then
 			pendingInventoryOpen[player] = nil
 			sendInventoryToPlayer(player)
@@ -242,6 +247,7 @@ end)
 addEventHandler("onPlayerQuit",root,function()
 	inventoryLoading[source] = nil
 	pendingInventoryOpen[source] = nil
+	inventoryRefreshPending[source] = nil
 	if isTimer(InvTimer[source]) then killTimer(InvTimer[source]) end
 	InvTimer[source] = nil
 end)
@@ -276,6 +282,12 @@ function ReLoadInventoryForPlayer(thePlayer)
 	if not isElement(thePlayer) or type(Inv[thePlayer]) ~= "table" then return false end
 	triggerClientEvent(thePlayer,"ShowInventoryForPlayer",thePlayer,Inv[thePlayer],1,Inv[thePlayer])
 	return true
+end
+
+function RefreshPlayerInventoryFromDatabase(thePlayer)
+	if not isElement(thePlayer) or getElementData(thePlayer,"loggedIn") ~= true then return false end
+	inventoryRefreshPending[thePlayer] = true
+	return loadInventoryForPlayer(thePlayer)
 end
 
 

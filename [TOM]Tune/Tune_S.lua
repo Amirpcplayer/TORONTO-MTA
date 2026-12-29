@@ -102,10 +102,15 @@ addCommandHandler("tune",function(player,cmd)
     local supportedUpgrades=tunining_suport[getElementModel(vehicle)] or {}
     local installedUpgrades=getVehicleUpgrades(vehicle) or {}
     local currentEngine=tonumber(getElementData(vehicle,"Tune:Motor")) or 0
-    outputDebugString("[Tune Server] /tune payload vehicle="..tostring(vehicleID).." model="..tostring(getElementModel(vehicle)).." supported="..tostring(#supportedUpgrades).." installed="..tostring(#installedUpgrades).." engine="..tostring(currentEngine),3)
-    triggerClientEvent(player, "Tune:OpenAdvancedCEF_V2", root, player,
+    local comboCount=type(RightSideG)=="table" and type(RightSideG.ComboBox)=="table" and #RightSideG.ComboBox or -1
+    local editCount=0
+    if type(RightSideG)=="table" and type(RightSideG.EditBox)=="table" then for _ in pairs(RightSideG.EditBox) do editCount=editCount+1 end end
+    local engineCount=type(RightSideG)=="table" and type(RightSideG.Engines)=="table" and #RightSideG.Engines or -1
+    outputDebugString("[Tune Server] /tune payload vehicle="..tostring(vehicleID).." model="..tostring(getElementModel(vehicle)).." supported="..tostring(#supportedUpgrades).." installed="..tostring(#installedUpgrades).." engine="..tostring(currentEngine).." config="..tostring(type(RightSideG)).." combos="..tostring(comboCount).." edits="..tostring(editCount).." engines="..tostring(engineCount),3)
+    local sent=triggerClientEvent(player, "Tune:OpenAdvancedCEF_V2", root, player,
         getPlayerName(controller), vehicleID, getVehicleHandling(vehicle),
         supportedUpgrades, LeftSidePrices, RightSidePrices, RightSideG, installedUpgrades, currentEngine)
+    outputDebugString("[Tune Server] /tune event dispatch result="..tostring(sent),3)
 end)
 
 function refreshVehicleUpGrade(theVehcile)

@@ -71,6 +71,11 @@ addEventHandler("inventory:cefReady", root, function()
     pushInventoryToBrowser(1)
 end)
 
+addEvent("inventory:cefImageDebug", true)
+addEventHandler("inventory:cefImageDebug", root, function(status, itemID, imageURL)
+    outputDebugString("[TOM]Inventory CEF IMAGE: "..tostring(status).." | item="..tostring(itemID).." | url="..tostring(imageURL), status == "failed" or status == "preview-failed" and 2 or 3)
+end)
+
 addEvent("inventory:cefRendered", true)
 addEventHandler("inventory:cefRendered", root, function(occupied)
     outputDebugString("[TOM]Inventory CEF: JavaScript rendered "..tostring(occupied).." occupied slots.", 3)

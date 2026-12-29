@@ -109,11 +109,16 @@ local function applyActiveKit(vehicle,kits)
         -- the front tires retain steering control. Keep the whole-car grip
         -- reduction moderate instead of making all four tires equally slippery.
         setVehicleHandling(vehicle,"driveType","rwd")
-        setVehicleHandling(vehicle,"tractionBias",math.min(0.82,math.max(0.68,baseValue("tractionBias")+0.18)))
-        setVehicleHandling(vehicle,"tractionMultiplier",math.max(0.1,baseValue("tractionMultiplier")*0.92))
-        setVehicleHandling(vehicle,"tractionLoss",math.max(0.1,baseValue("tractionLoss")*1.15))
-        setVehicleHandling(vehicle,"steeringLock",math.min(60,baseValue("steeringLock")+8))
-        setVehicleHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.12)
+        -- Bias grip toward the front axle: 1.0 = front grip, 0.0 = rear grip.
+        -- This keeps steering authority up front while the powered rear breaks traction.
+        setVehicleHandling(vehicle,"tractionBias",math.max(0.82,math.min(0.90,baseValue("tractionBias")+0.32)))
+        -- Lower both grip values; tractionLoss is NOT increased because higher means more grip.
+        setVehicleHandling(vehicle,"tractionMultiplier",math.max(0.35,baseValue("tractionMultiplier")*0.68))
+        setVehicleHandling(vehicle,"tractionLoss",math.max(0.35,baseValue("tractionLoss")*0.72))
+        -- More torque response at the rear wheels for wheelspin and sustained drift.
+        setVehicleHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.38)
+        setVehicleHandling(vehicle,"engineInertia",math.max(5,baseValue("engineInertia")*0.72))
+        setVehicleHandling(vehicle,"steeringLock",math.min(65,baseValue("steeringLock")+12))
         -- Lower ride height only while Drift is active. The exact normal
         -- suspension values are stored in baseHandling and restored on disable.
         setVehicleHandling(vehicle,"suspensionLowerLimit",baseValue("suspensionLowerLimit")-0.08)

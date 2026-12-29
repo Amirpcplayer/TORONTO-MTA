@@ -1,8 +1,8 @@
 const $=id=>document.getElementById(id);
 const root=$("hud");
 let lastData=null,lastWeapon=-1;
-function setText(id,value){const node=$(id);if(node)node.textContent=String(value??"");}
-function setBar(id,value){const node=$(id);if(node)node.style.width=Math.max(0,Math.min(100,Number(value)||0))+"%";}
+function setText(id,value){const node=$(id);const next=String(value??"");if(node&&node.textContent!==next)node.textContent=next;}
+function setBar(id,value){const node=$(id);const next=Math.max(0,Math.min(100,Number(value)||0))+"%";if(node&&node.style.width!==next)node.style.width=next;}
 window.setHudData=data=>{
  if(!data||typeof data!=="object")return;
  lastData=data;

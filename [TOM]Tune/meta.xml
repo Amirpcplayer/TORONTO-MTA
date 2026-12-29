@@ -5,7 +5,11 @@
     <script src="Tune_C.lua" type="client" cache="false" />
     <script src="Tune_G.lua" type="server" cache="false" />
     <script src="Tune_S.lua" type="server" cache="false" />
-    <script src="Drift_S.lua" type="server" cache="false" />
+    <script src="UnifiedTune_S.lua" type="server" cache="false" />
+    <script src="VehiclePanel_CEF.lua" type="client" cache="false" />
+    <file src="VehiclePanel/index.html" />
+    <file src="VehiclePanel/style.css" />
+    <file src="VehiclePanel/app.js" />
     <file src="Data/BG.png" />
     <file src="Data/Button.png" />
     <file src="Data/Close.png" />

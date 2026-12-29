@@ -1,8 +1,20 @@
 let state={id:0,kits:{},neon:{installed:false,enabled:false,color:[255,255,255]}};
-function mta(name,...args){if(window.mta&&window.mta.triggerEvent)window.mta.triggerEvent(name,...args);}
+let legacySelection={left:[],right:[],engine:0};
+function mta(name,...args){
+ if(window.mta&&typeof window.mta.triggerEvent==="function"){window.mta.triggerEvent(name,...args);return true;}
+ console.error("[Tune CEF] MTA bridge unavailable for",name);return false;
+}
 function closePanel(){mta("Tune:VehiclePanelClose");}
 function action(type,value){mta("Tune:VehiclePanelAction",type,value);}
-function setVehicleTunePanel(data){if(!data)return;state=data;render();
+function setVehicleTunePanel(data){
+ if(!data)return;state=data;
+ const legacy=data.mode==="legacy";
+ document.getElementById("legacy-panel").classList.toggle("hidden",!legacy);
+ document.getElementById("equipment-panel").classList.toggle("hidden",legacy);
+ document.getElementById("panel-kicker").textContent=legacy?"MECHANIC WORKSHOP":"PERSONAL VEHICLE";
+ document.getElementById("panel-title").textContent=legacy?"ADVANCED TUNING":"VEHICLE EQUIPMENT";
+ if(legacy){renderLegacy(data);return;}
+ renderEquipment(data);
  const tools=document.getElementById("mechanic-tools");
  tools.classList.toggle("visible",!!data.mechanicMode);
  document.querySelector("#neon-state").parentElement.parentElement.classList.toggle("hidden",!!data.mechanicMode);
@@ -10,12 +22,12 @@ function setVehicleTunePanel(data){if(!data)return;state=data;render();
  const color=Array.isArray(data.neon?.color)?data.neon.color:[255,255,255];
  document.getElementById("neon-color").value="#"+color.map(v=>Number(v).toString(16).padStart(2,"0")).join("");
 }
-function render(){
+function renderEquipment(data){
  const root=document.getElementById("kits");root.replaceChildren();
- root.parentElement.classList.toggle("hidden",!!state.mechanicMode);
+ root.parentElement.classList.toggle("hidden",!!data.mechanicMode);
  const labels={drift:["DRIFT","Controlled slide handling"],shoty:["SHOTY","Quick response setup"],sport:["SPORT","Balanced street performance"]};
  for(const key of ["drift","shoty","sport"]){
-  const item=state.kits?.[key]||{},installed=!!item.installed,active=state.kits?.active===key;
+  const item=data.kits?.[key]||{},installed=!!item.installed,active=data.kits?.active===key;
   const card=document.createElement("article");card.className="kit"+(active?" active":"")+(installed?"":" locked");
   const mark=document.createElement("div");mark.className="kit-mark";mark.textContent=key==="drift"?"D":key==="shoty"?"S":"R";
   const info=document.createElement("div");info.className="kit-info";
@@ -26,24 +38,68 @@ function render(){
   btn.disabled=!installed;btn.addEventListener("click",()=>action("kit",key));
   card.append(mark,info,btn);root.append(card);
  }
- const n=state.neon||{},color=Array.isArray(n.color)?n.color:[255,255,255];
+ const n=data.neon||{},color=Array.isArray(n.color)?n.color:[255,255,255];
  document.getElementById("neon-state").textContent=n.installed?(n.enabled?"ACTIVE":"INSTALLED · OFF"):"NOT INSTALLED";
  document.getElementById("neon-name").textContent=n.installed?"CUSTOM NEON COLOR":"Neon unavailable";
  document.getElementById("neon-desc").textContent=n.installed?"RGB "+color.join(" / "):"Ask a mechanic to install neon or change its color.";
  document.getElementById("swatch").style.background="rgb("+color.join(",")+")";
- const toggle=document.getElementById("neon-toggle");toggle.disabled=!n.installed;toggle.hidden=!!state.mechanicMode;toggle.textContent=n.enabled?"TURN OFF":"TURN ON";
+ const toggle=document.getElementById("neon-toggle");toggle.disabled=!n.installed;toggle.hidden=!!data.mechanicMode;toggle.textContent=n.enabled?"TURN OFF":"TURN ON";
  toggle.onclick=()=>action("neon",!n.enabled);
 }
+function makeSelect(options,placeholder){
+ const select=document.createElement("select");
+ const first=document.createElement("option");first.value="";first.textContent=placeholder||"Keep current";select.append(first);
+ for(const opt of options){const o=document.createElement("option");o.value=String(opt.value);o.textContent=opt.label+(opt.price?" · $"+Number(opt.price).toLocaleString():"");select.append(o);}
+ return select;
+}
+function renderLegacy(data){
+ legacySelection={left:[],right:[],engine:0};
+ document.getElementById("legacy-vehicle-id").textContent=String(data.id??"—");
+ document.getElementById("legacy-target").textContent=data.targetName||"—";
+ const upgrades=document.getElementById("legacy-upgrades");upgrades.replaceChildren();
+ for(const group of (data.options?.left||[])){
+  const row=document.createElement("div");row.className="legacy-row";
+  const label=document.createElement("label");label.textContent=group.slot;
+  const select=makeSelect(group.items.map(i=>({label:i.label+" (#"+i.id+")",value:i.id,price:i.price})),"No change");
+  select.addEventListener("change",()=>{legacySelection.left=legacySelection.left.filter(id=>!group.items.some(i=>i.id===id));if(select.value)legacySelection.left.push(Number(select.value));});
+  row.append(label,select);upgrades.append(row);
+ }
+ const handling=document.getElementById("legacy-handling");handling.replaceChildren();
+ for(const combo of (data.options?.combos||[])){
+  const row=document.createElement("div");row.className="legacy-row";
+  const label=document.createElement("label");label.textContent=combo.label;
+  const select=makeSelect(combo.options.map(o=>({label:o.label,value:o.value,price:o.price})),"Keep current");
+  select.addEventListener("change",()=>{legacySelection.right=legacySelection.right.filter(x=>x.key!==combo.key);if(select.value!=="")legacySelection.right.push({key:combo.key,value:select.value});});
+  row.append(label,select);handling.append(row);
+ }
+ for(const edit of (data.options?.edits||[])){
+  const row=document.createElement("div");row.className="legacy-row";
+  const label=document.createElement("label");label.textContent=edit.label+" ("+edit.min+" to "+edit.max+")";
+  const input=document.createElement("input");input.type="number";input.step="any";input.min=String(edit.min);input.max=String(edit.max);input.placeholder="Enter value";
+  input.addEventListener("change",()=>{legacySelection.right=legacySelection.right.filter(x=>x.key!==edit.key);if(input.value!=="")legacySelection.right.push({key:edit.key,value:input.value});});
+  row.append(label,input);handling.append(row);
+ }
+ const engines=document.getElementById("legacy-engines");engines.replaceChildren();
+ const noEngine=document.createElement("label");noEngine.className="engine-option";
+ const noRadio=document.createElement("input");noRadio.type="radio";noRadio.name="engine";noRadio.value="0";noRadio.checked=true;noRadio.addEventListener("change",()=>legacySelection.engine=0);
+ noEngine.append(noRadio,document.createTextNode("Original engine"));engines.append(noEngine);
+ for(const engine of (data.options?.engines||[])){
+  const label=document.createElement("label");label.className="engine-option";
+  const radio=document.createElement("input");radio.type="radio";radio.name="engine";radio.value=String(engine.id);radio.addEventListener("change",()=>legacySelection.engine=Number(engine.id));
+  label.append(radio,document.createTextNode(engine.label+" · $"+Number(engine.price).toLocaleString()));engines.append(label);
+ }
+}
+function submitLegacy(test){
+ const payload=JSON.stringify(legacySelection);
+ mta(test?"Tune:LegacyTest":"Tune:LegacyApply",payload);
+}
+document.getElementById("legacy-apply").addEventListener("click",()=>submitLegacy(false));
+document.getElementById("legacy-test").addEventListener("click",()=>submitLegacy(true));
 document.getElementById("apply-neon").addEventListener("click",()=>action("mechanicNeon",document.getElementById("neon-color").value));
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closePanel();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();closePanel();}});
 window.setVehicleTunePanel=setVehicleTunePanel;
-
-// Prevent copying or selecting any panel text. The color picker remains usable.
 document.addEventListener("copy",e=>e.preventDefault(),true);
 document.addEventListener("cut",e=>e.preventDefault(),true);
 document.addEventListener("contextmenu",e=>e.preventDefault(),true);
 document.addEventListener("selectstart",e=>e.preventDefault(),true);
-document.addEventListener("keydown",e=>{
- if((e.ctrlKey||e.metaKey)&&["c","x","a"].includes(e.key.toLowerCase())){e.preventDefault();e.stopPropagation();}
- if(e.key==="Insert"&&e.shiftKey){e.preventDefault();e.stopPropagation();}
-},true);
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["c","x","a"].includes(e.key.toLowerCase())){e.preventDefault();e.stopPropagation();}},true);

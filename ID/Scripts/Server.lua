@@ -200,10 +200,8 @@ addCommandHandler("id", function(player, _, search)
     for _, target in ipairs(getElementsByType("player")) do
         if getElementData(target, "loggedIn") == true then
             local targetName = cleanName(getPlayerName(target))
-            local visibleID = tonumber(getElementData(target, "ID"))
-            local accountID = tonumber(safeAccountValue(target, "pID"))
-            local isID = (visibleID and tostring(visibleID) == query)
-                or (accountID and tostring(accountID) == query)
+            local visibleID = tonumber(getElementData(target, "sessionID"))
+            local isID = visibleID and tostring(visibleID) == query
             local lowerName = string.lower(targetName)
 
             if isID or lowerName == query then
@@ -221,7 +219,7 @@ addCommandHandler("id", function(player, _, search)
     elseif not target and #matches > 1 then
         send(player, "Chand player ba in esm peyda shod. Lotfan esm daghigh-tar vared konid:", 255, 190, 60)
         for _, matched in ipairs(matches) do
-            send(player, cleanName(getPlayerName(matched)) .. " (ID: " .. tostring(safeAccountValue(matched, "pID") or getElementData(matched, "ID") or "?") .. ")")
+            send(player, cleanName(getPlayerName(matched)) .. " (ID: " .. tostring(getElementData(matched, "sessionID") or "?") .. ")")
         end
         return
     end

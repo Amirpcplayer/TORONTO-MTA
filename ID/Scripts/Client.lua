@@ -4,6 +4,11 @@ local cardTimer
 local browser
 local browserReady = false
 local browserWidth, browserHeight = 720, 420
+local pendingCardData = nil
+local browserRetryTimer = nil
+local function reportIDDiagnostic(stage, details)
+    triggerServerEvent("id:clientDiagnostic", resourceRoot, tostring(stage), tostring(details or ""))
+end
 
 local function hidePlayerCard()
     cardVisible = false
@@ -18,19 +23,28 @@ local function clientIDLog(stage, details, level)
     outputDebugString("[ID-SOURCE-CLIENT]["..tostring(stage).."] "..tostring(details or ""), level or 3)
 end
 
-local function updateBrowserCard()
-    if not (isElement(browser) and browserReady and cardData) then
-        clientIDLog("CARD_UPDATE_BLOCKED", "browser="..tostring(isElement(browser))
-            .." ready="..tostring(browserReady).." data="..tostring(type(cardData)), 2)
+local function updateBrowserCard(attempt)
+    attempt = tonumber(attempt) or 1
+    if not (isElement(browser) and browserReady and type(pendingCardData) == "table") then
+        clientIDLog("CARD_UPDATE_WAIT", "browser="..tostring(isElement(browser)).." ready="..tostring(browserReady), 2)
+        if pendingCardData and attempt < 30 then
+            if isTimer(browserRetryTimer) then killTimer(browserRetryTimer) end
+            browserRetryTimer = setTimer(function() updateBrowserCard(attempt + 1) end, 250, 1)
+        end
         return false
     end
-    local js = "window.setPlayerCard && window.setPlayerCard(" .. toJSON(cardData) .. ");"
+    local json = toJSON(pendingCardData)
+    if not json then reportIDDiagnostic("CARD_JSON_FAILED", "toJSON returned nil"); return false end
+    local js = "if(typeof window.setPlayerCard === 'function'){window.setPlayerCard("..json..");true;}else{false;}"
     local result = executeBrowserJavascript(browser, js)
-    clientIDLog("CARD_UPDATE_JS", "executeBrowserJavascript="..tostring(result)
-        .." payload="..toJSON(cardData), result and 3 or 1)
+    clientIDLog("CARD_UPDATE_JS", "executeBrowserJavascript="..tostring(result).." payload="..json, result and 3 or 1)
+    reportIDDiagnostic("CARD_JS_SENT", "executeBrowserJavascript="..tostring(result).." payload="..json)
+    if not result and attempt < 30 then
+        if isTimer(browserRetryTimer) then killTimer(browserRetryTimer) end
+        browserRetryTimer = setTimer(function() updateBrowserCard(attempt + 1) end, 250, 1)
+    end
     return result
 end
-
 function showPlayerInfo(data)
     if isTimer(cardTimer) then killTimer(cardTimer) end
     if type(data) ~= "table" then
@@ -38,6 +52,17 @@ function showPlayerInfo(data)
         return false
     end
     clientIDLog("EVENT_RECEIVED", "showPlayerInfo payload="..toJSON(data), 3)
+    reportIDDiagnostic("EVENT_RECEIVED", "payload="..tostring(toJSON(data)))
+    if data.name == nil and type(data[1]) == "table" then
+        data = data[1]
+        clientIDLog("PAYLOAD_NORMALIZED", "unwrapped one-item wrapper", 3)
+        reportIDDiagnostic("PAYLOAD_NORMALIZED", "unwrapped one-item wrapper")
+    end
+    if type(data) ~= "table" or data.name == nil then
+        clientIDLog("PAYLOAD_INVALID_SHAPE", "expected named object", 1)
+        reportIDDiagnostic("PAYLOAD_INVALID_SHAPE", "expected named object")
+        return false
+    end
 
     local currentSkin = tonumber(data.skin)
     local savedSkin = tonumber(data.savedSkin)
@@ -69,10 +94,14 @@ function showPlayerInfo(data)
     }
 
     cardVisible = true
-    clientIDLog("CARD_DATA_READY", "skinFile="..tostring(avatarID)
+    pendingCardData = cardData
+    clientIDLog("CARD_DATA_READY", "name="..tostring(cardData.name).." level="..tostring(cardData.level)
+        .." skinID="..tostring(cardData.skinID).." avatar="..tostring(avatarID)
         .." exists="..tostring(fileExists("Files/Avatars/"..tostring(avatarID)..".png"))
         .." browserReady="..tostring(browserReady), 3)
-    updateBrowserCard()
+    reportIDDiagnostic("CARD_DATA_READY", "name="..tostring(cardData.name).." level="..tostring(cardData.level)
+        .." skinID="..tostring(cardData.skinID).." avatar="..tostring(avatarID))
+    updateBrowserCard(1)
     cardTimer = setTimer(hidePlayerCard, 8000, 1)
     return true
 end
@@ -81,6 +110,7 @@ addEventHandler("showPlayerInfo", root, showPlayerInfo)
 
 addEventHandler("onClientResourceStart", resourceRoot, function()
     outputDebugString("[ID-DEBUG][CLIENT] ID resource started.", 3)
+    reportIDDiagnostic("CLIENT_BOOT", "ID client script started")
     local sx, sy = guiGetScreenSize()
     browser = createBrowser(browserWidth, browserHeight, true, true)
     if not browser then
@@ -92,16 +122,39 @@ addEventHandler("onClientResourceStart", resourceRoot, function()
         outputDebugString("[ID-DEBUG][CLIENT] CEF browser created; loading card.html.", 3)
         local ok = loadBrowserURL(source, "http://mta/local/card.html")
         clientIDLog("BROWSER_URL", "loadBrowserURL result="..tostring(ok), ok and 3 or 1)
+        reportIDDiagnostic("BROWSER_URL", "loadBrowserURL result="..tostring(ok))
     end)
     addEventHandler("onClientBrowserDocumentReady", browser, function()
         browserReady = true
         clientIDLog("BROWSER_DOCUMENT_READY", "card.html loaded successfully", 3)
-        updateBrowserCard()
+        reportIDDiagnostic("BROWSER_DOCUMENT_READY", "card.html loaded")
+        updateBrowserCard(1)
     end)
     addEventHandler("onClientBrowserLoadingFailed", browser, function(url, errorCode, errorDescription)
         clientIDLog("BROWSER_LOADING_FAILED", "url="..tostring(url)
             .." code="..tostring(errorCode).." description="..tostring(errorDescription), 1)
+        reportIDDiagnostic("BROWSER_LOADING_FAILED", "url="..tostring(url).." code="..tostring(errorCode).." description="..tostring(errorDescription))
     end)
+end)
+
+addEvent("id:cefReady", false)
+addEventHandler("id:cefReady", root, function()
+    browserReady = true
+    clientIDLog("CEF_HANDSHAKE", "card.html JavaScript bridge is ready", 3)
+    reportIDDiagnostic("CEF_HANDSHAKE", "card.html JavaScript bridge ready")
+    updateBrowserCard(1)
+end)
+
+addEvent("id:cefRendered", false)
+addEventHandler("id:cefRendered", root, function(fields, skin)
+    clientIDLog("CEF_RENDERED", "fields="..tostring(fields).." skin="..tostring(skin), 3)
+    reportIDDiagnostic("CEF_RENDERED", "fields="..tostring(fields).." skin="..tostring(skin))
+end)
+
+addEvent("id:browserDebug", false)
+addEventHandler("id:browserDebug", root, function(message)
+    clientIDLog("CEF_DEBUG", tostring(message), 2)
+    reportIDDiagnostic("CEF_DEBUG", tostring(message))
 end)
 
 addEvent("id:debugClient", true)
@@ -133,6 +186,9 @@ end)
 
 addEventHandler("onClientResourceStop", resourceRoot, function()
     hidePlayerCard()
+    if isTimer(browserRetryTimer) then killTimer(browserRetryTimer) end
+    browserRetryTimer = nil
+    pendingCardData = nil
     if isElement(browser) then destroyElement(browser) end
     browser = nil
     browserReady = false

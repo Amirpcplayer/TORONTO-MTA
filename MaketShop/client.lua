@@ -147,11 +147,11 @@ local function closePanel()
     end
 end
 local function openPanel(mode, data, ownedData)
-    if not isElement(browser) then
-        outputChatBox("MaketShop interface is unavailable. Please contact an administrator.", 255, 90, 90)
-        return
-    end
+    -- Keep early open requests while the local CEF browser is still creating.
     screenMode, itemData, owned = mode or "shop", data or {}, ownedData or {}
+    if not isElement(browser) then
+        outputDebugString("[MaketShop] open requested before browser creation; waiting for CEF.", 2)
+    end
     panelOpen = true
     triggerEvent("maket:panelState", localPlayer, true)
     selectedKey = nil

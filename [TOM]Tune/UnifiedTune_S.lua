@@ -70,22 +70,34 @@ end
 local function setEquipmentData(vehicle,kits,neon)
     setElementData(vehicle,"Tune:Kits",kits,true); setElementData(vehicle,"Tune:Neon",neon,true)
 end
-local KIT_HANDLING_KEYS = {"maxVelocity","engineAcceleration","tractionMultiplier","tractionLoss","brakeDeceleration"}
+-- Preserve every property touched by the kit system, including suspension height.
+-- Drift never changes suspensionLowerLimit; it is captured/restored only to prevent
+-- a previous tune value from being lost when switching kits.
+local KIT_HANDLING_KEYS = {
+    "maxVelocity","engineAcceleration","tractionMultiplier","tractionLoss",
+    "brakeDeceleration","steeringLock","tractionBias","suspensionLowerLimit"
+}
 local function captureKitBase(vehicle,kits)
     local handling=getVehicleHandling(vehicle); kits.baseHandling={}
     for _,key in ipairs(KIT_HANDLING_KEYS) do kits.baseHandling[key]=tonumber(handling[key]) end
 end
 local function restoreKitBase(vehicle,kits)
     local base=kits.baseHandling or (kits.drift and kits.drift.base) or {}
-    for _,key in ipairs(KIT_HANDLING_KEYS) do if tonumber(base[key]) then setVehicleHandling(vehicle,key,tonumber(base[key])) end end
+    for _,key in ipairs(KIT_HANDLING_KEYS) do
+        if tonumber(base[key]) then setVehicleHandling(vehicle,key,tonumber(base[key])) end
+    end
 end
 local function applyActiveKit(vehicle,kits)
     local active=tostring(kits.active or ""); local base=kits.baseHandling or (kits.drift and kits.drift.base) or {}
     local h=getVehicleHandling(vehicle)
     local function baseValue(key) return tonumber(base[key]) or tonumber(h[key]) or 1 end
     if active=="drift" and kits.drift and kits.drift.installed then
-        setVehicleHandling(vehicle,"tractionMultiplier",math.max(0.1,baseValue("tractionMultiplier")*0.65))
-        setVehicleHandling(vehicle,"tractionLoss",math.max(0.1,baseValue("tractionLoss")*1.10))
+        -- A real drift setup: lower lateral grip, more controlled slip,
+        -- slightly more steering angle and throttle response. Do not lower the car.
+        setVehicleHandling(vehicle,"tractionMultiplier",math.max(0.1,baseValue("tractionMultiplier")*0.58))
+        setVehicleHandling(vehicle,"tractionLoss",math.max(0.1,baseValue("tractionLoss")*1.18))
+        setVehicleHandling(vehicle,"steeringLock",math.min(60,baseValue("steeringLock")*1.12))
+        setVehicleHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.08)
     elseif active=="shoty" and kits.shoty and kits.shoty.installed then
         setVehicleHandling(vehicle,"maxVelocity",baseValue("maxVelocity")*1.12)
         setVehicleHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.20)
@@ -104,12 +116,21 @@ local function loadVehicleEquipment(vehicle)
     if not validVehicle(vehicle) then return end
     local kits,neon=getEquipment(vehicle); if not kits then return end
     if kits.active=="drift" then
-        local row=getTuneRow(vehicleID(vehicle)); local base=kits.baseHandling or (kits.drift and kits.drift.base) or {}
+        local row=getTuneRow(vehicleID(vehicle))
+        local base=kits.baseHandling or (kits.drift and kits.drift.base) or {}
+        -- Backfill missing values for kits created by the previous version.
+        local original=getOriginalHandling(getElementModel(vehicle)) or {}
+        for _,key in ipairs(KIT_HANDLING_KEYS) do
+            if tonumber(base[key])==nil and tonumber(original[key]) then base[key]=tonumber(original[key]) end
+        end
+        -- Reapply the player's saved handling tune over the model defaults.
         if row and row.RightPanel and row.RightPanel~="[]" then
             local saved=decode(row.RightPanel,{})
-            for _,key in ipairs(KIT_HANDLING_KEYS) do base[key]=tonumber(saved[key]) or base[key] end
-            kits.baseHandling=base
+            for _,key in ipairs(KIT_HANDLING_KEYS) do
+                base[key]=tonumber(saved[key]) or base[key]
+            end
         end
+        kits.baseHandling=base
     end
     setEquipmentData(vehicle,kits,neon); applyActiveKit(vehicle,kits)
 end

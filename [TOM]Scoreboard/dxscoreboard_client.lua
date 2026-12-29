@@ -788,6 +788,22 @@ function scoreboardAddColumn( name, width, friendlyName, priority, textFunction,
 			table.insert( scoreboardColumns, { ["name"] = name, ["width"] = width, ["friendlyName"] = friendlyName, ["priority"] = priority, ["textFunction"] = textFunction, ["isImage"] = isImage, ["imageW"] = imageW, ["imageH"] = imageH } )
 			table.sort( scoreboardColumns, function ( a, b ) return a.priority < b.priority end )
 
+			-- Always display the temporary session ID immediately before the player name.
+			local idColumn, nameColumn
+			for columnIndex, column in ipairs( scoreboardColumns ) do
+				local columnName = string.lower( tostring( column.name ) )
+				if columnName == "id" then idColumn = columnIndex end
+				if columnName == "name" then nameColumn = columnIndex end
+			end
+			if idColumn and nameColumn and idColumn > nameColumn then
+				local idEntry = table.remove( scoreboardColumns, idColumn )
+				table.insert( scoreboardColumns, nameColumn, idEntry )
+				-- Keep unique priorities so later scoreboard sorting preserves this order.
+				for columnIndex, column in ipairs( scoreboardColumns ) do
+					column.priority = columnIndex
+				end
+			end
+
 			if fromResource then
 				if not resourceColumns[fromResource] then resourceColumns[fromResource] = {} end
 				table.insert ( resourceColumns[fromResource], name )

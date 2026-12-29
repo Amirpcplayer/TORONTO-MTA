@@ -7,12 +7,10 @@ function triggerMTAEvent(name,...args){
 function normalizeTunePayload(data,source){
  if(Array.isArray(data)&&data.length===1&&data[0]&&typeof data[0]==="object"&&!Array.isArray(data[0])){
   console.warn("[Tune CEF] Normalized MTA toJSON single-item root wrapper from "+source);
-  triggerMTAEvent("Tune:CEFDiagnostic","PAYLOAD_NORMALIZED",source);
   data=data[0];
  }
  if(!data||typeof data!=="object"||Array.isArray(data)){
   console.error("[Tune CEF] Invalid payload from "+source+"; type="+(Array.isArray(data)?"array":typeof data));
-  triggerMTAEvent("Tune:CEFDiagnostic","INVALID_PAYLOAD",source+":"+typeof data);
   return null;
  }
  console.log("[Tune CEF] Payload received from "+source,JSON.stringify({

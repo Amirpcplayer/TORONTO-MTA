@@ -61,6 +61,82 @@ function getPlayerCardData(target)
     }
 end
 
+-- Deep diagnostic command: /debugid [player ID/name]
+-- It reports the exact values read from Accounts and the payload sent to CEF.
+addCommandHandler("debugid", function(requester, _, search)
+    local target = requester
+    if search and search ~= "" then
+        local wanted = string.lower(cleanName(search))
+        target = nil
+        for _, candidate in ipairs(getElementsByType("player")) do
+            if getElementData(candidate, "loggedIn") == true then
+                local pid = tonumber(getElementData(candidate, "ID"))
+                local accID = tonumber(getElementData(candidate, "pID"))
+                local name = string.lower(cleanName(getPlayerName(candidate)))
+                if name == wanted or (pid and tostring(pid) == wanted)
+                    or (accID and tostring(accID) == wanted) then
+                    target = candidate
+                    break
+                end
+            end
+        end
+    end
+
+    if not isElement(target) then
+        send(requester, "DEBUG: target not found.", 255, 80, 80)
+        return
+    end
+
+    local resource = getResourceFromName("[TOM]Accounts")
+    local state = resource and getResourceState(resource) or "missing"
+    local keys = {"pID","pLevel","pSkin","pGender","pRegisterDate","pFaction","pFactionRank"}
+    local raw = {}
+    for _, key in ipairs(keys) do
+        local ok, value = pcall(function()
+            return accSys:GetPlayerData(target, key)
+        end)
+        raw[key] = ok and tostring(value) or ("EXPORT_ERROR: "..tostring(value))
+    end
+
+    local card = getPlayerCardData(target) or {}
+    outputDebugString("[ID-DEBUG] requester="..getPlayerName(requester)
+        .." target="..getPlayerName(target)
+        .." AccountsState="..tostring(state)
+        .." loggedIn="..tostring(getElementData(target,"loggedIn"))
+        .." elementID="..tostring(getElementData(target,"ID"))
+        .." levelPlayer="..tostring(getElementData(target,"levelPlayer"))
+        .." model="..tostring(getElementModel(target))
+        .." account={"..table.concat({
+            "pID="..raw.pID, "pLevel="..raw.pLevel, "pSkin="..raw.pSkin,
+            "pGender="..raw.pGender, "pRegisterDate="..raw.pRegisterDate,
+            "pFaction="..raw.pFaction, "pFactionRank="..raw.pFactionRank
+        }, ", ").."}"
+        .." payload={"..table.concat({
+            "id="..tostring(card.id), "level="..tostring(card.level),
+            "skin="..tostring(card.skin), "savedSkin="..tostring(card.savedSkin),
+            "faction="..tostring(card.faction)
+        }, ", ").."}", 3)
+
+    send(requester, "DEBUG target: "..cleanName(getPlayerName(target))
+        .." | Accounts: "..tostring(state)
+        .." | loggedIn: "..tostring(getElementData(target,"loggedIn")), 100,220,255)
+    for _, key in ipairs(keys) do
+        send(requester, key.." = "..tostring(raw[key]), 220,220,220)
+    end
+    send(requester, "Element ID="..tostring(getElementData(target,"ID"))
+        .." | levelPlayer="..tostring(getElementData(target,"levelPlayer"))
+        .." | model="..tostring(getElementModel(target)), 100,220,255)
+    send(requester, "Payload ID="..tostring(card.id)
+        .." | Level="..tostring(card.level)
+        .." | Skin="..tostring(card.skin)
+        .." | SavedSkin="..tostring(card.savedSkin), 100,220,255)
+
+    triggerClientEvent(requester, "id:debugClient", resourceRoot, {
+        target = getPlayerName(target),
+        browserReady = false
+    })
+end)
+
 addCommandHandler("id", function(player, _, search)
     if not search or search == "" then
         send(player, "Estefade: /id <ID ya esm player>", 255, 190, 60)

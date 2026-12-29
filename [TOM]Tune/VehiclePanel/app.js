@@ -91,7 +91,8 @@ function renderLegacy(data){
   const row=document.createElement("div");row.className="legacy-row";const label=document.createElement("label");
   const installed=(group.current||[]).map(id=>"#"+id).join(", ");label.textContent=group.slot+(installed?" · "+installed:"");
   const availableItems=group.items.filter(i=>!i.installed);
-  const select=makeSelect(availableItems.map(i=>({label:i.label,value:i.id,price:i.price})),"No change");\n  if(availableItems.length===0)select.querySelector(".tune-select-value").textContent="All installed";
+  const select=makeSelect(availableItems.map(i=>({label:i.label,value:i.id,price:i.price})),"No change");
+  if(availableItems.length===0)select.querySelector(".tune-select-value").textContent="All installed";
   select.addEventListener("change",()=>{legacySelection.left=legacySelection.left.filter(id=>!group.items.some(i=>i.id===id));if(select.value)legacySelection.left.push(Number(select.value));});
   row.append(label,select);upgrades.append(row);
  }

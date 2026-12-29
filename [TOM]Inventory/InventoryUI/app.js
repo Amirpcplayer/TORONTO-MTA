@@ -23,7 +23,7 @@ const shopImageByItem={
 };
 function imagePath(id){
  const file=shopImageByItem[Number(id)];
- return file?"http://mta/%5BTOM%5DBiz/ShopUI/items/"+encodeURIComponent(file):"";
+ return file?"http://mta/[TOM]Biz/ShopUI/items/"+file:"";
 }
 function readItem(raw){
  if(Array.isArray(raw))return{id:Number(raw[0]??raw[1]??0)||0,amount:Number(raw[1]??raw[2]??0)||0};
@@ -49,7 +49,8 @@ function setSelectedDetails(slot){
    const previewImage=document.createElement("img");
    previewImage.src=imagePath(data.id);
    previewImage.alt=name?name.textContent:"Item";
-   previewImage.onerror=()=>{previewImage.remove();preview.textContent=String(data.id);};
+   previewImage.onload=()=>notifyMTA("inventory:cefImageDebug","preview-loaded",String(data.id),String(previewImage.currentSrc||previewImage.src));
+   previewImage.onerror=()=>{notifyMTA("inventory:cefImageDebug","preview-failed",String(data.id),String(previewImage.src));previewImage.remove();preview.textContent=String(data.id);};
    preview.appendChild(previewImage);
   }
   if(name)name.textContent=itemNames[data.id]||("Item "+data.id);
@@ -125,7 +126,9 @@ function updateInventorySlotView(i,item){
   img=document.createElement("img");
   img.className="item-icon";
   img.alt=itemNames[id]||("Item "+id);
+  img.onload=()=>notifyMTA("inventory:cefImageDebug","loaded",String(id),String(img.currentSrc||img.src));
   img.onerror=()=>{
+   notifyMTA("inventory:cefImageDebug","failed",String(id),String(img.src));
    if(!img.isConnected)return;
    const failedId=Number(img.dataset.itemId)||0;
    img.remove();

@@ -437,6 +437,12 @@ local function closeShop(player)
     end
 end
 
+addEvent("maket:closeRequest", true)
+addEventHandler("maket:closeRequest", resourceRoot, function()
+    local player = client
+    if mode[player] then mode[player] = nil end
+end)
+
 -- NPC interaction zone. No shop marker/elevator is created here.
 local npc = createPed(254, BOT.x, BOT.y, BOT.z, 180)
 setElementInterior(npc, BOT.int)

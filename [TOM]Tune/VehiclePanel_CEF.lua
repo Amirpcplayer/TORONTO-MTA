@@ -112,7 +112,7 @@ closeTuneCEF=function()
  showCursor(false); showChat(true)
 end
 
-local function buildLegacyOptions(supported,leftPrices,rightPrices,engineData)
+local function buildLegacyOptions(supported,leftPrices,rightPrices,engineData,handling)
  local grouped={}
  for _,id in ipairs(supported or {}) do
   id=tonumber(id)
@@ -131,7 +131,7 @@ local function buildLegacyOptions(supported,leftPrices,rightPrices,engineData)
  local combos={}
  if RightSide and RightSide.ComboBox then
   for _,cfg in ipairs(RightSide.ComboBox) do
-   local item={label=cfg[1],key=cfg[8],options={}}
+   local item={label=cfg[1],key=cfg[8],current=handling and handling[cfg[8]],options={}}
    for _,opt in ipairs(cfg[7] or {}) do
     table.insert(item.options,{label=opt[1],value=opt[4],price=tonumber(opt[2]) or 0})
    end
@@ -141,7 +141,7 @@ local function buildLegacyOptions(supported,leftPrices,rightPrices,engineData)
  local edits={}
  if RightSide and RightSide.EditBox then
   for _,cfg in ipairs(RightSide.EditBox) do
-   table.insert(edits,{label=cfg[1],key=cfg[9],min=tonumber(cfg[10]),max=tonumber(cfg[11]),price=tonumber(cfg[7]) or 0})
+   table.insert(edits,{label=cfg[1],key=cfg[9],min=tonumber(cfg[10]),max=tonumber(cfg[11]),price=tonumber(cfg[7]) or 0,current=handling and handling[cfg[9]]})
   end
  end
  local engines={}
@@ -166,7 +166,7 @@ addEventHandler("Tune:OpenAdvancedCEF",root,function(player,targetName,vehicleID
  currentVehicleID=legacyVehicleID
  legacySupported={}
  for _,id in ipairs(supported) do legacySupported[tonumber(id)]=true end
- local options=buildLegacyOptions(supported,leftPrices,rightPrices,engineData)
+ local options=buildLegacyOptions(supported,leftPrices,rightPrices,engineData,handling)
  local payload={mode="legacy",id=legacyVehicleID,targetName=legacyTargetName,handling=handling,options=options}
  pendingPanelPayload=toJSON(payload) or "{}"
  panelOpen=true

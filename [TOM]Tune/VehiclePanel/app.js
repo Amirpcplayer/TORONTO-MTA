@@ -13,7 +13,8 @@ function setVehicleTunePanel(data){
  document.getElementById("equipment-panel").classList.toggle("hidden",legacy);
  document.getElementById("panel-kicker").textContent=legacy?"MECHANIC WORKSHOP":"PERSONAL VEHICLE";
  document.getElementById("panel-title").textContent=legacy?"ADVANCED TUNING":"VEHICLE EQUIPMENT";
- if(legacy){renderLegacy(data);return;}
+ if(legacy){renderLegacySafely(data);return;}
+ mta("Tune:PanelRendered","equipment",{kits:3});
  renderEquipment(data);
  const tools=document.getElementById("mechanic-tools");
  tools.classList.toggle("visible",!!data.mechanicMode);
@@ -59,8 +60,10 @@ function renderLegacy(data){
  const upgrades=document.getElementById("legacy-upgrades");upgrades.replaceChildren();
  for(const group of (data.options?.left||[])){
   const row=document.createElement("div");row.className="legacy-row";
-  const label=document.createElement("label");label.textContent=group.slot;
-  const select=makeSelect(group.items.map(i=>({label:i.label+" (#"+i.id+")",value:i.id,price:i.price})),"No change");
+  const label=document.createElement("label");
+  const installed=(group.current||[]).map(id=>"#"+id).join(", ");
+  label.textContent=group.slot+(installed?" · Installed: "+installed:"");
+  const select=makeSelect(group.items.map(i=>({label:i.label+(i.installed?" · INSTALLED":""),value:i.id,price:i.price})),"No change");
   select.addEventListener("change",()=>{legacySelection.left=legacySelection.left.filter(id=>!group.items.some(i=>i.id===id));if(select.value)legacySelection.left.push(Number(select.value));});
   row.append(label,select);upgrades.append(row);
  }
@@ -93,6 +96,36 @@ function submitLegacy(test){
  const payload=JSON.stringify(legacySelection);
  mta(test?"Tune:LegacyTest":"Tune:LegacyApply",payload);
 }
+
+function notifyTuneReady(){
+ if(window.__tuneReadySent)return;
+ if(!window.mta||typeof window.mta.triggerEvent!=="function"){
+  console.error("[Tune CEF] MTA bridge not available during ready handshake.");
+  return;
+ }
+ window.__tuneReadySent=true;
+ mta("Tune:CEFReady");
+}
+window.__tuneNotifyReady=notifyTuneReady;
+window.addEventListener("load",notifyTuneReady);
+
+function renderLegacySafely(data){
+ try{
+  renderLegacy(data);
+  const stats={
+   left:Array.isArray(data.options?.left)?data.options.left.length:0,
+   upgrades:Array.isArray(data.options?.left)?data.options.left.reduce((n,g)=>n+(Array.isArray(g.items)?g.items.length:0),0):0,
+   combos:Array.isArray(data.options?.combos)?data.options.combos.length:0,
+   edits:Array.isArray(data.options?.edits)?data.options.edits.length:0,
+   engines:Array.isArray(data.options?.engines)?data.options.engines.length:0
+  };
+  mta("Tune:PanelRendered","legacy",stats);
+  console.log("[Tune CEF] Legacy panel rendered",JSON.stringify(stats));
+ }catch(error){
+  console.error("[Tune CEF] Legacy render failed",error&&error.stack||error);
+  mta("Tune:PanelRenderFailed",String(error&&error.stack||error));
+ }
+}
 document.getElementById("legacy-apply").addEventListener("click",()=>submitLegacy(false));
 document.getElementById("legacy-test").addEventListener("click",()=>submitLegacy(true));
 document.getElementById("apply-neon").addEventListener("click",()=>action("mechanicNeon",document.getElementById("neon-color").value));
@@ -106,7 +139,7 @@ window.setAdvancedTunePanel=function(data){
  document.getElementById("equipment-panel").classList.add("hidden");
  document.getElementById("panel-kicker").textContent="MECHANIC WORKSHOP";
  document.getElementById("panel-title").textContent="ADVANCED TUNING";
- renderLegacy(data);
+ renderLegacySafely(data);
 };
 document.addEventListener("copy",e=>e.preventDefault(),true);
 document.addEventListener("cut",e=>e.preventDefault(),true);

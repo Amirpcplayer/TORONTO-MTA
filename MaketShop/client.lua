@@ -125,6 +125,7 @@ local function updateBrowserData()
 end
 local function setBrowserOpen(open)
     if not browserReady or not isElement(browser) then return end
+    if open then focusBrowser(browser) else focusBrowser(nil) end
     executeBrowserJavascript(browser, open and "if(window.openMaketShop)window.openMaketShop();" or "if(window.closeMaketShop)window.closeMaketShop();")
 end
 local function restorePanelState()

@@ -748,7 +748,11 @@ addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,SlotID)
 			sendPlayerMessage("#ff4040[Inventory]:#ffffff Sit in the driver seat to refuel a vehicle.",thePlayer)
 			return
 		end
-		local fuel = tonumber(getElementData(vehicle,"fuel")) or 0
+		local fuel = tonumber(getElementData(vehicle,"fuel"))
+		if not fuel then
+			fuel = 100
+			setElementData(vehicle,"fuel",fuel)
+		end
 		if fuel >= 100 then
 			sendPlayerMessage("#ffcc55[Inventory]:#ffffff This vehicle's tank is already full.",thePlayer)
 			return
@@ -1316,17 +1320,17 @@ addEventHandler("onMarkerHit",getRootElement(),function(hitElement,matchingDimen
 end)
 
 function isFreePhoneNumber(Number)
-	local query = dbQuery(accSys:getMySQLC(), "SELECT * FROM accounts;" )
-	local result, numrows = dbPoll(query, 500)
-	if (result and numrows > 0) then
-		for index, row in pairs(result) do
-			if tonumber(row["pNumber"]) == tonumber(Number) then
-				return false
-			end
-		end
+	local connection = accSys:getMySQLC()
+	if not connection then return false end
+	local query = dbQuery(connection, "SELECT pNumber FROM accounts WHERE pNumber = ? LIMIT 1", tonumber(Number))
+	if not query then return false end
+	local result = dbPoll(query, 500)
+	if type(result) ~= "table" then
+		dbFree(query)
+		return false
 	end
 	dbFree(query)
-	return true
+	return not result[1]
 end
 
 function isAvailableNumber(Number)

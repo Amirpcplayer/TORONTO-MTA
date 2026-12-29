@@ -9,7 +9,7 @@ local markerLabels = {
 }
 local elevatorLabels = {
  [1]="PD", [2]="FBI", [3]="NG", [4]="MEDIC", [5]="ICA",
- [6]="TRAINING", [7]="NEWS", [8]="CITY HALL", [9]="MECHANIC"
+ [6]="TRAINING", [7]="NEWS", [9]="MECHANIC"
 }
 function Interior(hitElement,matchingDimension)
  if not matchingDimension or not isElement(hitElement) or getElementType(hitElement)~="player" or isPedInVehicle(hitElement) then return end
@@ -67,7 +67,7 @@ local factions = {
  {"ICA","#7a0707",122,7,7,117},-- 5
  {"Edare Amoozesh","#2fa1d6",47,161,214,172},-- 6
  {"KhabarNegar","#cd5c5c",205,92,92,295},-- 7
- {"Shahrdar","#ef179d",191,24,189,153},-- 8
+ {"Disabled Faction","#777777",255,255,255,0},-- 8 (reserved; not an active faction)
  {"Mechanic","#649c9e",100,156,158,50},-- 9
 }
 function OutPutFactionError(ThePlayer,FacID)

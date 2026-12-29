@@ -156,3 +156,48 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent
   transform:none!important;
 }
 #toast{filter:none;will-change:auto}
+
+
+/* Fixed currency icon at the right edge; the amount grows leftward. */
+.price{
+  display:flex;
+  flex-direction:row-reverse;
+  align-items:center;
+  justify-content:flex-start;
+  gap:clamp(9px,.65vw,14px);
+  min-width:0;
+  white-space:nowrap;
+}
+.price-amount{
+  flex:1 1 auto;
+  min-width:0;
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.15px;
+}
+.currency-icon{
+  flex:0 0 clamp(30px,2.1vw,38px);
+  width:clamp(30px,2.1vw,38px);
+  height:clamp(30px,2.1vw,38px);
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  font-size:clamp(17px,1vw,21px);
+  font-weight:900;
+  line-height:1;
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.28),0 3px 8px rgba(0,0,0,.28);
+}
+.currency-icon.cash{
+  color:#e7fff0;
+  border:1px solid rgba(112,220,157,.55);
+  background:radial-gradient(circle at 35% 25%,#55c98a,#167447 72%,#0d4b30);
+  text-shadow:0 1px 2px rgba(0,0,0,.45);
+}
+.currency-icon.gold{
+  color:#fff5c5;
+  border:1px solid rgba(255,220,112,.7);
+  background:radial-gradient(circle at 35% 25%,#ffe68a,#c58a19 72%,#80500a);
+  font-size:clamp(15px,.9vw,19px);
+  text-shadow:0 1px 2px rgba(80,45,0,.55);
+}
+.price small{display:none}

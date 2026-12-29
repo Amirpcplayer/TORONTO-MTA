@@ -89,3 +89,153 @@ addEventHandler("onClientResourceStop",resourceRoot,function()
  if isElement(browserGUI) then destroyElement(browserGUI) end
  if panelOpen or selectingVehicle then showCursor(false); showChat(true) end
 end)
+
+
+-- Legacy /tune is now routed into this CEF interface. Tune_C.lua (PNG GUI)
+-- is intentionally no longer loaded by meta.xml.
+local legacyMode=false
+local legacyTargetName=false
+local legacyVehicleID=false
+local legacySupported={}
+local legacySubmitting=false
+
+local function closeTuneCEF()
+ if not panelOpen then return end
+ panelOpen,currentVehicleID=false,false
+ mechanicMode=false; currentTargetName=false
+ legacyMode=false; legacyTargetName=false; legacyVehicleID=false
+ legacySubmitting=false
+ guiSetVisible(browserGUI,false)
+ showCursor(false); showChat(true)
+ if isElement(browser) then focusBrowser(nil) end
+end
+
+local function buildLegacyOptions(supported,leftPrices,rightPrices,engineData)
+ local grouped={}
+ for _,id in ipairs(supported or {}) do
+  id=tonumber(id)
+  if id then
+   local slot=getVehicleUpgradeSlotName(id) or "Misc"
+   grouped[slot]=grouped[slot] or {}
+   local price=leftPrices and leftPrices[slot]
+   if slot=="Nitro" and leftPrices and leftPrices.Nitro then price=leftPrices.Nitro[id] end
+   table.insert(grouped[slot],{id=id,label="Upgrade #"..id,price=type(price)=="table" and tonumber(price[1]) or 0})
+  end
+ end
+ local left={}
+ for slot,items in pairs(grouped) do table.insert(left,{slot=slot,items=items}) end
+ table.sort(left,function(a,b) return a.slot<b.slot end)
+
+ local combos={}
+ if RightSide and RightSide.ComboBox then
+  for _,cfg in ipairs(RightSide.ComboBox) do
+   local item={label=cfg[1],key=cfg[8],options={}}
+   for _,opt in ipairs(cfg[7] or {}) do
+    table.insert(item.options,{label=opt[1],value=opt[4],price=tonumber(opt[2]) or 0})
+   end
+   table.insert(combos,item)
+  end
+ end
+ local edits={}
+ if RightSide and RightSide.EditBox then
+  for _,cfg in ipairs(RightSide.EditBox) do
+   table.insert(edits,{label=cfg[1],key=cfg[9],min=tonumber(cfg[10]),max=tonumber(cfg[11]),price=tonumber(cfg[7]) or 0})
+  end
+ end
+ local engines={}
+ local sourceEngines=engineData and engineData.Engines or {}
+ for i,e in ipairs(sourceEngines) do
+  table.insert(engines,{id=i,label=e[1],price=tonumber(e[2]) or 0})
+ end
+ return {left=left,combos=combos,edits=edits,engines=engines}
+end
+
+addEvent("TuneSystem:OepnTuneningPanel",true)
+addEventHandler("TuneSystem:OepnTuneningPanel",root,function(player,targetName,vehicleID,handling,supported,leftPrices,rightPrices,engineData)
+ if player~=localPlayer then return end
+ if type(supported)~="table" or type(handling)~="table" then
+  outputDebugString("[Tune CEF] Invalid legacy tune payload.",1)
+  return
+ end
+ legacyMode=true
+ legacySubmitting=false
+ legacyTargetName=tostring(targetName or "")
+ legacyVehicleID=tonumber(vehicleID)
+ currentVehicleID=legacyVehicleID
+ legacySupported={}
+ for _,id in ipairs(supported) do legacySupported[tonumber(id)]=true end
+ local options=buildLegacyOptions(supported,leftPrices,rightPrices,engineData)
+ local payload={mode="legacy",id=legacyVehicleID,targetName=legacyTargetName,handling=handling,options=options}
+ pendingPanelPayload=toJSON(payload) or "{}"
+ panelOpen=true
+ mechanicMode=false
+ guiSetVisible(browserGUI,true)
+ guiBringToFront(browserGUI)
+ focusBrowser(browser)
+ showCursor(true)
+ showChat(false)
+ if browserReady and isElement(browser) then
+  executeBrowserJavascript(browser,"window.setVehicleTunePanel && window.setVehicleTunePanel("..pendingPanelPayload..");")
+ end
+ outputDebugString("[Tune CEF] Legacy /tune panel opened for vehicle "..tostring(legacyVehicleID)..".",3)
+end)
+
+local function handleLegacySubmit(raw,doTest)
+ if not panelOpen or not legacyMode or legacySubmitting then return end
+ local data=type(raw)=="string" and fromJSON(raw) or nil
+ if type(data)~="table" then
+  outputDebugString("[Tune CEF] Invalid selection JSON from CEF.",1)
+  return
+ end
+ local left,right={},{}
+ for _,id in ipairs(type(data.left)=="table" and data.left or {}) do
+  id=tonumber(id)
+  if id and legacySupported[id] then table.insert(left,{id}) end
+ end
+ local allowed={}
+ for _,cfg in ipairs((RightSide and RightSide.ComboBox) or {}) do allowed[cfg[8]]={} for _,o in ipairs(cfg[7] or {}) do allowed[cfg[8]][tostring(o[4])]=o[4] end end
+ for _,cfg in ipairs((RightSide and RightSide.EditBox) or {}) do allowed[cfg[9]]={numeric=true,min=tonumber(cfg[10]),max=tonumber(cfg[11])} end
+ for _,entry in ipairs(type(data.right)=="table" and data.right or {}) do
+  local key=tostring(entry.key or "")
+  local rule=allowed[key]
+  if rule then
+   if rule.numeric then
+    local n=tonumber(entry.value)
+    if n and n>rule.min and n<rule.max then table.insert(right,{key,tostring(n)}) end
+   else
+    local v=rule[tostring(entry.value)]
+    if v~=nil then table.insert(right,{key,v}) end
+   end
+  end
+ end
+ local engine=tonumber(data.engine) or 0
+ if engine<0 or engine>3 or engine%1~=0 then engine=0 end
+ if #left==0 and #right==0 and engine==0 then
+  outputChatBox("[Tune] No valid upgrades selected.",localPlayer,255,90,90)
+  return
+ end
+ legacySubmitting=true
+ closeTuneCEF()
+ if doTest then
+  triggerServerEvent("TuneSystem:Test",localPlayer,localPlayer,legacyTargetName,left,right)
+ else
+  triggerServerEvent("TuneSystem:TuneVehicle",localPlayer,localPlayer,legacyTargetName,legacyVehicleID,left,right,engine)
+ end
+ outputDebugString("[Tune CEF] Submitted legacy tune request; test="..tostring(doTest)..".",3)
+end
+
+addEvent("Tune:LegacyApply",true)
+addEventHandler("Tune:LegacyApply",browser,function(raw) handleLegacySubmit(raw,false) end)
+addEventHandler("Tune:LegacyTest",browser,function(raw) handleLegacySubmit(raw,true) end)
+
+-- Close button fallback: the CEF header close hitbox is handled in Lua as well.
+addEventHandler("onClientClick",root,function(button,state,x,y)
+ if not panelOpen or button~="left" or state~="down" then return end
+ local pw=math.min(980,sw*0.94)
+ local px=(sw-pw)/2
+ local py=sh*0.07
+ if x>=px+pw-68 and x<=px+pw-18 and y>=py+8 and y<=py+58 then
+  closeTuneCEF()
+ end
+end)
+

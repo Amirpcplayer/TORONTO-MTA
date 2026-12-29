@@ -137,3 +137,22 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+
+/* MTA owns panel motion through dxDrawImage alpha/position; CEF remains static. */
+.shop-shell,.shop-shell.open{
+  opacity:1!important;
+  transform:none!important;
+  filter:none!important;
+  transition:none!important;
+  will-change:auto!important;
+}
+.product,.product-enter,.product-exit{
+  animation:none!important;
+  filter:none!important;
+  transition:none!important;
+  will-change:auto!important;
+  opacity:1!important;
+  transform:none!important;
+}
+#toast{filter:none;will-change:auto}

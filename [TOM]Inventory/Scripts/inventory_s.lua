@@ -28,71 +28,10 @@ MarkID = {}
 MarkItem = {}
 
 ItemsTable = {
-	[0] = {"Nothing"},
-	[1] = {"Bandage"},
-	[2] = {"Cocaine"},
-	[3] = {"Explosive Bullet"},
-	[4] = {"Mahie Sefid"},
-	[5] = {"Freezer Bullet"},
-	[6] = {"Jerrycan"},
-	[7] = {"Invisible"},
-	[8] = {"Approval"},
-	[9] = {"Mile"},
-	[10] = {"Med Kit"},
-	[11] = {"Jewels"},
-	[12] = {"Vehicle Nitro"},
-	[13] = {"Pizza"},
-	[14] = {"Cuff"},
-	[15] = {"Random Box"},
-	[16] = {"Repair Kit"},
-	[17] = {"Suicide"},
+	-- Only items sold in [TOM]Biz/ShopUI are valid on this server.
 	[18] = {"Ab Madani"},
-	[19] = {"Marijuana"},
 	[20] = {"Fandak"},
 	[21] = {"Cigar"},
-	[22] = {"SimCard"},
-	[23] = {"Special Box"},
-	[24] = {"Special Bullet"},
-	[25] = {"Poison Bullet"},
-	[26] = {"Fire Bullet"},
-	[27] = {"Extra Jump"},
-	[28] = {"Healer"},
-	[29] = {"Fire Extinguisher"},
-	[30] = {"Khaviar"},
-	[31] = {"Mahie Ghermez"},
-	[32] = {"Mahie Kapoor"},
-	[33] = {"Ghezel Ala"},
-	[34] = {"Mahie Oscar"},
-	[35] = {"Meygoo"},
-	[36] = {"Setare Daryaei"},
-	[37] = {"Norooz Box"},
-	[38] = {"Dildo"},
-	[39] = {"DVD"},
-	[40] = {"Gold"},
-	[41] = {"Shamshir"},
-	[42] = {"Einak"},
-	[43] = {"Spray"},
-	[44] = {"Khodkar"},
-	[45] = {"Dampai"},
-	[46] = {"ShisheShir"},
-	[47] = {"Pich"},
-	[48] = {"Achar"},
-	[49] = {"Ahan"},
-	[50] = {"DropD 1000",1000,1},
-	[51] = {"DropD 2000",2000,1},
-	[52] = {"DropD 3000",3000,1},
-	[53] = {"DropM 15000",15000,2},
-	[54] = {"DropM 20000",20000,2},
-	[55] = {"DropM 25000",25000,2},
-	[56] = {"Fire Works"},
-	[57] = {"Fire Works"},
-	[58] = {"Fire Works"},
-	[59] = {"Fire Works"},
-	[60] = {"FeshFeshe"},
-	[61] = {"Bomb"},
-	[62] = {"Gun Daem"},
-	[63] = {"Gun Daem"},
-	[64] = {"Gun Daem"},
 	[65] = {"SIM Card - IR-MCI"},
 	[66] = {"SIM Card - MTN Irancell"},
 	[67] = {"Cake"},
@@ -202,11 +141,22 @@ local function loadInventoryForPlayer(thePlayer)
 			end
 		else
 			Inv[player] = {}
+			local removedLegacyItems = 0
 			for i=1,160 do
 				local itemID = tonumber(row["Item"..i]) or 0
 				local amount = tonumber(row["Amount"..i]) or 0
-				if itemID <= 0 or amount <= 0 then itemID,amount = 0,0 end
+				-- Purge every previously stored item that is not sold in the current shop.
+				if itemID <= 0 or amount <= 0 or not ItemsTable[itemID] then
+					if itemID ~= 0 or amount ~= 0 then
+						removedLegacyItems = removedLegacyItems + 1
+						dbExec(connection, "UPDATE inventory SET Item"..i.." = 0, Amount"..i.." = 0 WHERE InvOwner = ?", ownerID)
+					end
+					itemID,amount = 0,0
+				end
 				Inv[player][i] = {Item=itemID,Amount=amount}
+			end
+			if removedLegacyItems > 0 then
+				outputDebugString("[TOM]Inventory: removed "..removedLegacyItems.." legacy/non-shop item stack(s) for pID "..tostring(ownerID)..".", 2)
 			end
 		end
 
@@ -942,12 +892,8 @@ addEventHandler("RequestUseItem",root,function(_,ItemSlot)
 	end
 
 	local usableItems = {
-		[1]=true,[3]=true,[5]=true,[6]=true,[7]=true,[8]=true,[9]=true,
-		[15]=true,[16]=true,[17]=true,[18]=true,[20]=true,[21]=true,[22]=true,[23]=true,
-		[24]=true,[25]=true,[26]=true,[29]=true,[37]=true,
-		[50]=true,[51]=true,[52]=true,[53]=true,[54]=true,[55]=true,
-		[56]=true,[57]=true,[58]=true,[59]=true,[60]=true,[61]=true,
-		[62]=true,[63]=true,[64]=true,[65]=true,[66]=true,[67]=true,[72]=true,[73]=true,[74]=true,[75]=true,[76]=true
+		[18]=true,[20]=true,[21]=true,[65]=true,[66]=true,[67]=true,
+		[72]=true,[73]=true,[74]=true,[75]=true,[76]=true
 	}
 	if not usableItems[ItemID] then
 		sendPlayerMessage("#ff0000[Inventory]:#ffffff Baraye In Item Hanuz Amaliyat Use Tarif Nashode Ast.",thePlayer)

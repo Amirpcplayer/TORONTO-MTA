@@ -126,8 +126,8 @@ end
 local MODEL_HANDLING_PROFILES = {
     [562] = {
         -- First handling preset supplied by the user (handling.cfg order).
-        mass=100000,
-        turnMass=250000,
+        mass=1800,
+        turnMass=4000,
         dragCoeff=0,
         centerOfMass={0,-0.15,-0.55},
         percentSubmerged=70,
@@ -136,8 +136,8 @@ local MODEL_HANDLING_PROFILES = {
         tractionBias=0.45,
         numberOfGears=5,
         maxVelocity=300,
-        engineAcceleration=180,
-        engineInertia=-1000,
+        engineAcceleration=220,
+        engineInertia=20,
         driveType="rwd",
         engineType="electric",
         brakeDeceleration=8,
@@ -367,7 +367,7 @@ function refreshVehicleUpGrade(vehicle)
     -- so an old saved maxVelocity/engineAcceleration cannot cap it near 80.
     if getElementModel(vehicle)==562 then
         safeSetHandling(vehicle,"maxVelocity",300)
-        safeSetHandling(vehicle,"engineAcceleration",180)
+        safeSetHandling(vehicle,"engineAcceleration",220)
     end
     if active then
         captureKitBase(vehicle,kits)

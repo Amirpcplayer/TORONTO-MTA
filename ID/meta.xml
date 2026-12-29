@@ -3,8 +3,6 @@
 	<!-- Scripts -->
 	<script src="Scripts/Client.lua" type="client"/>
 	<script src="Scripts/Server.lua" type="server"/>
-	<!-- CEF player identity card -->
-	<file src="card.html" />
 	<!-- Files -->
 	<file src="Files/Card.png" />
 	<!-- Fonts -->

@@ -9,6 +9,7 @@ local downloadedBytes, totalBytes = 0, 0
 local downloadSpeed = 0
 local lastBytes, lastSampleTick = 0, 0
 local hideAt = 0
+local hideTimer = nil
 local testMode = false
 local testLastBytes, testLastSampleTick = 0, 0
 
@@ -42,7 +43,7 @@ local function setVisible(state)
     visible = state == true
     if isElement(localPlayer) then setElementData(localPlayer, "toronto:loadingScreen", visible, false) end
     if isElement(browserGUI) then
-        guiSetVisible(browserGUI, visible)
+        guiSetVisible(browserGUI, visible and browserReady)
     end
     if visible then
         hideAt = 0
@@ -55,9 +56,26 @@ end
 
 local function showDownloadUI()
     setVisible(true)
-    if isTransferBoxVisible() then
-        setTransferBoxVisible(false)
-    end
+    if isTransferBoxVisible() then setTransferBoxVisible(false) end
+end
+
+local function resetDownloadState()
+    setVisible(false)
+    hideAt = 0
+    downloadedBytes, totalBytes = 0, 0
+    downloadSpeed = 0
+    lastBytes, lastSampleTick = 0, 0
+    testMode = false
+    runJS("window.TorontoUI&&window.TorontoUI.reset();")
+end
+
+local function scheduleHide(delay)
+    if isTimer(hideTimer) then killTimer(hideTimer) end
+    hideAt = getTickCount() + delay
+    hideTimer = setTimer(function()
+        hideTimer = nil
+        resetDownloadState()
+    end, delay, 1)
 end
 
 local function createDownloadBrowser()
@@ -80,9 +98,7 @@ local function createDownloadBrowser()
     addEventHandler("onClientBrowserDocumentReady", webBrowser, function()
         browserReady = true
         updateBrowser()
-        if visible then
-            guiSetVisible(browserGUI, true)
-        end
+        if visible then guiSetVisible(browserGUI, true) end
     end)
     addEventHandler("onClientBrowserLoadingFailed", webBrowser, function(url, errorCode, errorDescription)
         outputDebugString("[TORONTO Update] CEF load failed: " .. tostring(url)
@@ -127,7 +143,7 @@ addEventHandler("toronto:testDownloadComplete", resourceRoot, function()
     testMode = false
     updateBrowser()
     runJS("window.TorontoUI&&window.TorontoUI.setComplete(true);")
-    hideAt = getTickCount() + 1800
+    scheduleHide(1800)
 end)
 
 addEventHandler("onClientTransferBoxVisibilityChange", root, function(isTransferVisible)
@@ -167,35 +183,22 @@ addEventHandler("onClientTransferBoxProgressChange", root, function(progressByte
 
     if sizeBytes > 0 and progressBytes >= sizeBytes then
         runJS("window.TorontoUI&&window.TorontoUI.setComplete(true);")
-        hideAt = now + 1800
+        scheduleHide(1800)
     else
         hideAt = 0
-    end
-end)
-
-addEventHandler("onClientRender", root, function()
-    if isTransferBoxVisible() then
-        if not visible then showDownloadUI() end
-        setTransferBoxVisible(false)
-    end
-
-    if visible and hideAt > 0 and getTickCount() >= hideAt then
-        setVisible(false)
-        hideAt = 0
-        downloadedBytes, totalBytes = 0, 0
-        downloadSpeed = 0
-        lastBytes, lastSampleTick = 0, 0
-        testMode = false
-        runJS("window.TorontoUI&&window.TorontoUI.reset();")
     end
 end)
 
 addEventHandler("onClientResourceStart", resourceRoot, function()
     if isElement(localPlayer) then setElementData(localPlayer, "toronto:loadingScreen", false, false) end
     createDownloadBrowser()
-    if isTransferBoxVisible() then
-        showDownloadUI()
-    end
+    if isTransferBoxVisible() then showDownloadUI() end
+end)
+
+addEventHandler("onClientResourceStop", resourceRoot, function()
+    if isTimer(hideTimer) then killTimer(hideTimer) end
+    if isElement(localPlayer) then setElementData(localPlayer, "toronto:loadingScreen", false, false) end
+    if isElement(browserGUI) then destroyElement(browserGUI) end
 end)
 
 addEventHandler("onClientRestore", root, function()

@@ -4,7 +4,31 @@ local activeMode,activeBusinessID=nil,nil
 local activeActionLabel='VOROOD'
 local actionPending=false
 local pendingElevatorOpen=nil
+local elevatorVisuals={}
 local bw,bh=560,300
+
+-- Build visual-only elevator icons locally and keep them streamed at all distances.
+addEvent("bizElevator:visuals",true)
+addEventHandler("bizElevator:visuals",resourceRoot,function(visuals)
+ for _,pickup in ipairs(elevatorVisuals) do
+  if isElement(pickup) then destroyElement(pickup) end
+ end
+ elevatorVisuals={}
+ if type(visuals)~="table" then return end
+ for _,v in ipairs(visuals) do
+  local pickup=createPickup(tonumber(v.x),tonumber(v.y),tonumber(v.z),3,1318)
+  if pickup then
+   setElementInterior(pickup,tonumber(v.interior) or 0)
+   setElementDimension(pickup,tonumber(v.dimension) or 0)
+   setElementData(pickup,"Biz:ElevatorVisual",true,false)
+   if setElementStreamable then setElementStreamable(pickup,false) end
+   elevatorVisuals[#elevatorVisuals+1]=pickup
+  end
+ end
+end)
+addEventHandler("onClientPickupHit",root,function()
+ if getElementData(source,"Biz:ElevatorVisual") then cancelEvent() end
+end)
 local function toggle(state)
  visible=state
  if state then actionPending=false end
@@ -12,6 +36,7 @@ local function toggle(state)
  if isElement(browser) then focusBrowser(state and browser or nil) end
 end
 addEventHandler("onClientResourceStart",resourceRoot,function()
+ triggerServerEvent("bizElevator:requestVisuals",resourceRoot)
  browser=createBrowser(560,300,true,true)
  addEventHandler("onClientBrowserCreated",browser,function() loadBrowserURL(source,"http://mta/local/elevator.html") end)
  addEventHandler("onClientBrowserDocumentReady",browser,function()
@@ -150,6 +175,10 @@ addEventHandler("onClientKey",root,function(key,press)
 end)
 addEventHandler("onClientResourceStop",resourceRoot,function()
  if isElement(browser) then destroyElement(browser) end
+ for _,pickup in ipairs(elevatorVisuals) do
+  if isElement(pickup) then destroyElement(pickup) end
+ end
+ elevatorVisuals={}
  pendingElevatorOpen=nil
  showCursor(false)
 end)

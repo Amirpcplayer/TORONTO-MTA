@@ -189,3 +189,7 @@ body {
         padding: 4px;
     }
 }
+
+
+/* F2 entry/exit motion is driven by native MTA Lua for consistent frame pacing. */
+#inventory.opening, #inventory.closing { animation: none !important; }

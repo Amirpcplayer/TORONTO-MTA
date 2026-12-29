@@ -152,8 +152,8 @@ local function buildLegacyOptions(supported,leftPrices,rightPrices,engineData)
  return {left=left,combos=combos,edits=edits,engines=engines}
 end
 
-addEvent("TuneSystem:OepnTuneningPanel",true)
-addEventHandler("TuneSystem:OepnTuneningPanel",root,function(player,targetName,vehicleID,handling,supported,leftPrices,rightPrices,engineData)
+addEvent("Tune:OpenAdvancedCEF",true)
+addEventHandler("Tune:OpenAdvancedCEF",root,function(player,targetName,vehicleID,handling,supported,leftPrices,rightPrices,engineData)
  if player~=localPlayer then return end
  if type(supported)~="table" or type(handling)~="table" then
   outputDebugString("[Tune CEF] Invalid legacy tune payload.",1)

@@ -85,6 +85,13 @@ local function runIDDiagnostics(requester, target)
     })
 end
 
+-- Authenticated client telemetry for the ID/CEF diagnostic pipeline.
+addEvent("id:clientDiagnostic", true)
+addEventHandler("id:clientDiagnostic", root, function(stage, details)
+    local player = client
+    if not isElement(player) or source ~= resourceRoot then return end
+    idLog("CLIENT_"..tostring(stage), "player="..cleanName(getPlayerName(player)).." details="..tostring(details), 3)
+end)
 addEventHandler("onResourceStart", resourceRoot, function()
     local accountsResource = getResourceFromName("[TOM]Accounts")
     local accountsState = accountsResource and getResourceState(accountsResource) or "resource-not-found"

@@ -86,8 +86,9 @@ local function runIDDiagnostics(requester, target)
 end
 
 addEventHandler("onResourceStart", resourceRoot, function()
-    idLog("RESOURCE_START", "ID server script loaded; Accounts state="
-        ..tostring(getResourceState(getResourceFromName("[TOM]Accounts"))), 3)
+    local accountsResource = getResourceFromName("[TOM]Accounts")
+    local accountsState = accountsResource and getResourceState(accountsResource) or "resource-not-found"
+    idLog("RESOURCE_START", "ID server script loaded; Accounts state="..tostring(accountsState), 3)
 end)
 
 addEventHandler("onPlayerLogin", root, function()
@@ -172,6 +173,7 @@ addCommandHandler("debugid", debugIDCommand)
 addCommandHandler("debug", function(player, _, arg1, arg2)
     if string.lower(tostring(arg1 or "")) == "source"
         and string.lower(tostring(arg2 or "")) == "id" then
+        send(player, "ID source diagnostic started. Check server console and F8.", 100,220,255)
         debugIDCommand(player, "debugid")
     end
 end)
@@ -190,7 +192,7 @@ addCommandHandler("id", function(player, _, search)
         if getElementData(target, "loggedIn") == true then
             local targetName = cleanName(getPlayerName(target))
             local visibleID = tonumber(getElementData(target, "ID"))
-            local accountID = tonumber(accSys:GetPlayerData(target, "pID"))
+            local accountID = tonumber(safeAccountValue(target, "pID"))
             local isID = (visibleID and tostring(visibleID) == query)
                 or (accountID and tostring(accountID) == query)
             local lowerName = string.lower(targetName)
@@ -210,7 +212,7 @@ addCommandHandler("id", function(player, _, search)
     elseif not target and #matches > 1 then
         send(player, "Chand player ba in esm peyda shod. Lotfan esm daghigh-tar vared konid:", 255, 190, 60)
         for _, matched in ipairs(matches) do
-            send(player, cleanName(getPlayerName(matched)) .. " (ID: " .. tostring(accSys:GetPlayerData(matched, "pID") or getElementData(matched, "ID") or "?") .. ")")
+            send(player, cleanName(getPlayerName(matched)) .. " (ID: " .. tostring(safeAccountValue(matched, "pID") or getElementData(matched, "ID") or "?") .. ")")
         end
         return
     end

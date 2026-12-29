@@ -107,9 +107,11 @@ addCommandHandler("tune",function(player,cmd)
     if type(RightSideG)=="table" and type(RightSideG.EditBox)=="table" then for _ in pairs(RightSideG.EditBox) do editCount=editCount+1 end end
     local engineCount=type(RightSideG)=="table" and type(RightSideG.Engines)=="table" and #RightSideG.Engines or -1
     outputDebugString("[Tune Server] /tune payload vehicle="..tostring(vehicleID).." model="..tostring(getElementModel(vehicle)).." supported="..tostring(#supportedUpgrades).." installed="..tostring(#installedUpgrades).." engine="..tostring(currentEngine).." config="..tostring(type(RightSideG)).." combos="..tostring(comboCount).." edits="..tostring(editCount).." engines="..tostring(engineCount),3)
+    local kitState=getElementData(vehicle,"Tune:Kits")
+    if type(kitState)~="table" then kitState={drift={installed=false},shoty={installed=false},sport={installed=false},active=false} end
     local sent=triggerClientEvent(player, "Tune:OpenAdvancedCEF_V2", root, player,
         getPlayerName(controller), vehicleID, getVehicleHandling(vehicle),
-        supportedUpgrades, LeftSidePrices, RightSidePrices, RightSideG, installedUpgrades, currentEngine)
+        supportedUpgrades, LeftSidePrices, RightSidePrices, RightSideG, installedUpgrades, currentEngine, kitState)
     outputDebugString("[Tune Server] /tune event dispatch result="..tostring(sent),3)
 end)
 

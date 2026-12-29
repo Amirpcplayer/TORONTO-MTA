@@ -70,30 +70,39 @@ end
 local function setEquipmentData(vehicle,kits,neon)
     setElementData(vehicle,"Tune:Kits",kits,true); setElementData(vehicle,"Tune:Neon",neon,true)
 end
--- Preserve every property touched by the kit system, including suspension height.
--- Drift never changes suspensionLowerLimit; it is captured/restored only to prevent
--- a previous tune value from being lost when switching kits.
+-- Preserve every property touched by the kit system, including suspension and
+-- center-of-mass values, so disabling Drift restores the exact pre-kit setup.
 local KIT_HANDLING_KEYS = {
     "maxVelocity","engineAcceleration","engineInertia","driveType",
     "tractionMultiplier","tractionLoss","tractionBias","brakeDeceleration",
     "steeringLock","suspensionLowerLimit","suspensionUpperLimit",
     "suspensionForceLevel","suspensionDamping","suspensionHighSpeedDamping",
-    "suspensionFrontRearBias","suspensionAntiDiveMultiplier"
+    "suspensionFrontRearBias","suspensionAntiDiveMultiplier","centerOfMass"
 }
+local function copyHandlingValue(value)
+    if type(value)=="table" then
+        return {value[1] or value.x or 0,value[2] or value.y or 0,value[3] or value.z or 0}
+    end
+    return value
+end
 local function captureKitBase(vehicle,kits)
     local handling=getVehicleHandling(vehicle); kits.baseHandling={}
     for _,key in ipairs(KIT_HANDLING_KEYS) do
         local value=handling[key]
-        if type(value)=="number" or type(value)=="string" then kits.baseHandling[key]=value end
+        if type(value)=="number" or type(value)=="string" or (key=="centerOfMass" and type(value)=="table") then
+            kits.baseHandling[key]=copyHandlingValue(value)
+        end
     end
 end
 local function restoreKitBase(vehicle,kits)
     local base=kits.baseHandling or (kits.drift and kits.drift.base) or {}
     for _,key in ipairs(KIT_HANDLING_KEYS) do
         local value=base[key]
-        -- driveType is a string; all other captured handling values are numeric.
+        -- driveType is a string; centerOfMass is a three-number array.
         if type(value)=="number" or type(value)=="string" then
             setVehicleHandling(vehicle,key,value)
+        elseif key=="centerOfMass" and type(value)=="table" then
+            setVehicleHandling(vehicle,key,copyHandlingValue(value))
         end
     end
 end
@@ -105,23 +114,31 @@ local function applyActiveKit(vehicle,kits)
         return value or 1
     end
     if active=="drift" and kits.drift and kits.drift.installed then
-        -- Rear-wheel drive + front-biased grip lets the rear axle slide while
-        -- the front tires retain steering control. Keep the whole-car grip
-        -- reduction moderate instead of making all four tires equally slippery.
+        -- Drift setup: rear-wheel drive, slightly front-biased grip, reduced
+        -- cornering/longitudinal grip and enough torque + steering angle to hold
+        -- a controllable power-slide instead of merely making every tire slippery.
         setVehicleHandling(vehicle,"driveType","rwd")
-        -- Bias grip toward the front axle: 1.0 = front grip, 0.0 = rear grip.
-        -- This keeps steering authority up front while the powered rear breaks traction.
-        setVehicleHandling(vehicle,"tractionBias",math.max(0.82,math.min(0.90,baseValue("tractionBias")+0.32)))
-        -- Lower both grip values; tractionLoss is NOT increased because higher means more grip.
-        setVehicleHandling(vehicle,"tractionMultiplier",math.max(0.35,baseValue("tractionMultiplier")*0.68))
-        setVehicleHandling(vehicle,"tractionLoss",math.max(0.35,baseValue("tractionLoss")*0.72))
-        -- More torque response at the rear wheels for wheelspin and sustained drift.
-        setVehicleHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.38)
-        setVehicleHandling(vehicle,"engineInertia",math.max(5,baseValue("engineInertia")*0.72))
-        setVehicleHandling(vehicle,"steeringLock",math.min(65,baseValue("steeringLock")+12))
-        -- Lower ride height only while Drift is active. The exact normal
-        -- suspension values are stored in baseHandling and restored on disable.
+        -- tractionBias above 0.5 shifts grip toward the front axle. Keep it
+        -- near 0.55: extreme values make the car unstable and unrealistic.
+        setVehicleHandling(vehicle,"tractionBias",math.max(0.50,math.min(0.60,baseValue("tractionBias")+0.05)))
+        -- These are separate handling properties: multiplier = cornering grip,
+        -- loss = acceleration/braking grip. Reduce both, but retain front control.
+        setVehicleHandling(vehicle,"tractionMultiplier",math.max(0.55,baseValue("tractionMultiplier")*0.78))
+        setVehicleHandling(vehicle,"tractionLoss",math.max(0.55,baseValue("tractionLoss")*0.82))
+        -- RWD torque response: rear wheels can break traction under throttle.
+        setVehicleHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.25)
+        setVehicleHandling(vehicle,"engineInertia",baseValue("engineInertia")*0.85)
+        setVehicleHandling(vehicle,"steeringLock",math.min(75,baseValue("steeringLock")+18))
+        -- Lower and soften the suspension only while Drift is active.
         setVehicleHandling(vehicle,"suspensionLowerLimit",baseValue("suspensionLowerLimit")-0.08)
+        setVehicleHandling(vehicle,"suspensionForceLevel",math.max(0.1,baseValue("suspensionForceLevel")*0.88))
+        setVehicleHandling(vehicle,"suspensionDamping",math.max(0.1,baseValue("suspensionDamping")*0.92))
+        setVehicleHandling(vehicle,"suspensionHighSpeedDamping",math.max(0.1,baseValue("suspensionHighSpeedDamping")*0.92))
+        -- Lower center of mass to reduce roll-over while the car is sideways.
+        local com=base.centerOfMass
+        if type(com)=="table" then
+            setVehicleHandling(vehicle,"centerOfMass",{com[1] or 0,com[2] or 0,(com[3] or 0)-0.15})
+        end
     elseif active=="shoty" and kits.shoty and kits.shoty.installed then
         setVehicleHandling(vehicle,"maxVelocity",baseValue("maxVelocity")*1.12)
         setVehicleHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.20)
@@ -146,8 +163,8 @@ local function loadVehicleEquipment(vehicle)
         local original=getOriginalHandling(getElementModel(vehicle)) or {}
         for _,key in ipairs(KIT_HANDLING_KEYS) do
             local originalValue=original[key]
-            if base[key]==nil and (type(originalValue)=="number" or type(originalValue)=="string") then
-                base[key]=originalValue
+            if base[key]==nil and (type(originalValue)=="number" or type(originalValue)=="string" or (key=="centerOfMass" and type(originalValue)=="table")) then
+                base[key]=copyHandlingValue(originalValue)
             end
         end
         -- Reapply the player's saved handling tune over the model defaults.
@@ -155,8 +172,8 @@ local function loadVehicleEquipment(vehicle)
             local saved=decode(row.RightPanel,{})
             for _,key in ipairs(KIT_HANDLING_KEYS) do
                 local savedValue=saved[key]
-                if type(savedValue)=="number" or type(savedValue)=="string" then
-                    base[key]=savedValue
+                if type(savedValue)=="number" or type(savedValue)=="string" or (key=="centerOfMass" and type(savedValue)=="table") then
+                    base[key]=copyHandlingValue(savedValue)
                 end
             end
         end

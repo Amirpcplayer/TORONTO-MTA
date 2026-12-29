@@ -212,8 +212,8 @@ addCommandHandler("acceptkit",function(player)
     if getPlayerMoney(player)<price then outputChatBox("Not enough cash.",player,255,70,70); return end
     kits[kit]=kits[kit] or {}; kits[kit].installed=true
     if kit=="drift" then local h=getVehicleHandling(v); kits.drift.base={tractionMultiplier=tonumber(h.tractionMultiplier) or 1,tractionLoss=tonumber(h.tractionLoss) or 1} end
-    if not saveEquipment(vehicleID(v),kits,neon) then outputChatBox("Database save failed.",player,255,70,70); return end
     if not takePlayerMoney(player,price) then outputChatBox("Payment failed.",player,255,70,70); return end
+    if not saveEquipment(vehicleID(v),kits,neon) then givePlayerMoney(player,price); outputChatBox("Database save failed; your cash was refunded.",player,255,70,70); return end
     givePlayerMoney(seller,price); setEquipmentData(v,kits,neon); applyActiveKit(v,kits)
     outputChatBox(kit.." kit installed. Manage it from the vehicle panel.",player,80,220,130)
     outputChatBox("Kit sale completed for $"..price..".",seller,80,220,130)

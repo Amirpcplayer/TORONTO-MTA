@@ -297,11 +297,7 @@ local INVENTORY_ALLOWED_ITEMS = {
 }
 
 local function getInventoryItemImage(itemID)
-	itemID = tonumber(itemID) or 0
-	if not INVENTORY_ALLOWED_ITEMS[itemID] then
-		return "assets/Item.png"
-	end
-	return "Items/"..itemID..".png"
+	return "assets/Item.png"
 end
 
 function LoadPlayerInventory(thePlayer,InvTable)
@@ -314,7 +310,7 @@ function LoadPlayerInventory(thePlayer,InvTable)
 			if amount <= 0 then itemID,amount = 0,0 end
 
 			items[i] = itemID
-			guiStaticImageLoadImage(Slot[i],getInventoryItemImage(itemID))
+			guiStaticImageLoadImage(Slot[i],"assets/Item.png")
 			guiSetPosition(Slot[i],0.05,0.05,true)
 			guiSetSize(Slot[i],0.9,0.9,true)
 			guiSetProperty(Slot[i],"AlwaysOnTop","True")

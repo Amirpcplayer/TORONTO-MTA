@@ -126,19 +126,19 @@ local MODEL_HANDLING_PROFILES = {
         turnMass=3000,
         dragCoeff=1.5,
         centerOfMass={0,-0.2,-0.20},
-        -- Higher tire grip, a less extreme center of mass and a smaller steering angle
-        -- reduce sudden rear breakaway and make steering more progressive.
-        tractionMultiplier=1.00,
-        tractionLoss=0.95,
+        -- AWD keeps all four wheels driving while steering remains on the front axle.
+        -- Moderate grip reduction permits controlled slides without spontaneous spin.
+        tractionMultiplier=0.90,
+        tractionLoss=0.88,
+        tractionBias=0.48,
         numberOfGears=4,
-        maxVelocity=300,
-        engineAcceleration=140,
-        -- Less extreme inertia than the original drift sample for smoother response.
+        maxVelocity=430,
+        engineAcceleration=170,
+        -- Smooth response helps the car hold a straight line when steering is released.
         engineInertia=30,
-        driveType="rwd",
-        steeringLock=45,
-        -- Very low brake deceleration makes the brake shed speed gradually without
-        -- bringing the car to a hard stop.
+        driveType="awd",
+        steeringLock=42,
+        -- Soft braking is intended for speed/drift control, not abrupt stopping.
         brakeDeceleration=2.0,
         brakeBias=0.50,
         suspensionForceLevel=0.8,
@@ -199,23 +199,22 @@ local function applyActiveKit(vehicle,kits)
         -- Drift setup: rear-wheel drive with near-normal overall grip and only a mild
         -- rear bias. The kit should slide when the driver steers and applies throttle,
         -- not spin by itself while travelling straight.
-        safeSetHandling(vehicle,"driveType","rwd")
-        -- Keep tractionBias at or just below 0.5 so the rear axle retains grip;
-        -- avoid front-biased settings that can make the rear step out unexpectedly.
-        safeSetHandling(vehicle,"tractionBias",math.max(0.42,math.min(0.50,baseValue("tractionBias")-0.03)))
-        -- Keep both grip values close to the base setup. This allows a controlled
-        -- power-slide without making the rear tires excessively slippery.
-        safeSetHandling(vehicle,"tractionMultiplier",math.max(0.80,baseValue("tractionMultiplier")*0.92))
-        safeSetHandling(vehicle,"tractionLoss",math.max(0.80,baseValue("tractionLoss")*0.95))
-        -- A drift build must retain enough top speed to link long corners.
-        -- Scale from the vehicle's saved original values, never from an already
-        -- modified value, so toggling the kit cannot progressively inflate speed.
-        safeSetHandling(vehicle,"maxVelocity",baseValue("maxVelocity")*1.35)
-        -- Stronger throttle response gives the rear axle enough torque to sustain
-        -- wheelspin; keep engine inertia responsive without making it twitchy.
-        safeSetHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.30)
+        local isModel562=getElementModel(vehicle)==562
+        -- Keep model 562 AWD: all four wheels participate in the slide, while
+        -- GTA's normal front steering remains responsible for direction.
+        safeSetHandling(vehicle,"driveType",isModel562 and "awd" or "rwd")
+        -- Keep the axle balance close to neutral to avoid snap oversteer.
+        safeSetHandling(vehicle,"tractionBias",math.max(0.46,math.min(0.50,baseValue("tractionBias")-0.02)))
+        -- A mild grip reduction allows controllable drift without a sudden spin.
+        safeSetHandling(vehicle,"tractionMultiplier",math.max(0.82,baseValue("tractionMultiplier")*(isModel562 and 0.94 or 0.92)))
+        safeSetHandling(vehicle,"tractionLoss",math.max(0.82,baseValue("tractionLoss")*(isModel562 and 0.96 or 0.95)))
+        -- Model 562 keeps the requested 430 top-speed target with the drift kit too.
+        -- Other models retain the previous kit speed multiplier.
+        safeSetHandling(vehicle,"maxVelocity",baseValue("maxVelocity")*(isModel562 and 1.0 or 1.35))
+        -- Slightly stronger throttle response sustains the slide without a large speed jump.
+        safeSetHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*(isModel562 and 1.15 or 1.30))
         safeSetHandling(vehicle,"engineInertia",math.max(10,baseValue("engineInertia")*0.95))
-        safeSetHandling(vehicle,"steeringLock",math.min(60,baseValue("steeringLock")+10))
+        safeSetHandling(vehicle,"steeringLock",math.min(52,baseValue("steeringLock")+8))
         -- Lower and soften the suspension only while Drift is active.
         safeSetHandling(vehicle,"suspensionLowerLimit",baseValue("suspensionLowerLimit")-0.08)
         safeSetHandling(vehicle,"suspensionForceLevel",math.max(0.1,baseValue("suspensionForceLevel")*0.88))

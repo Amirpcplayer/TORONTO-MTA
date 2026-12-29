@@ -20,7 +20,9 @@
 
   const TARGET_FPS = 60;
   const TARGET_FRAME_MS = 1000 / TARGET_FPS;
-  const INTERPOLATION_DELAY = 48;
+  // A slightly longer sample buffer lets 20 Hz Lua updates interpolate smoothly
+  // at the browser's 60 Hz animation-frame rate without visible stepping.
+  const INTERPOLATION_DELAY = 105;
 
   mapImage.onload = () => { mapReady = true; drawFrame(); };
   mapImage.onerror = () => { mapReady = false; };

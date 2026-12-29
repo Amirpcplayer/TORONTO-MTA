@@ -377,3 +377,7 @@ img{-webkit-user-drag:none;user-drag:none}
 .color-swatches button:hover{transform:translateY(-2px);box-shadow:0 0 0 3px rgba(121,201,232,.18),0 3px 7px #000}
 .color-note{display:block;margin-top:12px;color:var(--muted);font-size:9px;line-height:1.5}
 #colorApply{border-color:rgba(121,201,232,.38);background:linear-gradient(135deg,#28647d,#1b455b)}
+
+
+/* Panel entry/exit is animated by native MTA Lua for stable frame pacing. */
+#f1.opening, #f1.closing { animation: none !important; }

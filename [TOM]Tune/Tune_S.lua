@@ -79,7 +79,7 @@ addCommandHandler("tune",function(player,cmd)
     end
 
     dbExec(CanactionMysql,
-        "INSERT INTO tunes (vehID) SELECT ? WHERE NOT EXISTS (SELECT 1 FROM tunes WHERE vehID = ?)",
+        "INSERT INTO tunes (vehID, Engine) SELECT ?, 0 WHERE NOT EXISTS (SELECT 1 FROM tunes WHERE vehID = ?)",
         vehicleID, vehicleID
     )
     triggerClientEvent(player, "TuneSystem:OepnTuneningPanel", player, player,

@@ -18,7 +18,7 @@ local function sendPanel(id,kits,neon,mode,targetName)
  pendingAdvancedPanel=false
  pendingPanelPayload=toJSON({id=id,kits=kits,neon=neon,mechanicMode=mode==true,targetName=targetName}) or "{}"
  if not browserReady or not isElement(browser) then return end
- executeBrowserJavascript(browser,"window.setAdvancedTunePanel && window.setAdvancedTunePanel("..pendingPanelPayload..");")
+ executeBrowserJavascript(browser,"window.setVehicleTunePanel && window.setVehicleTunePanel("..pendingPanelPayload..");")
 end
 addEventHandler("onClientBrowserCreated",browser,function()
  outputDebugString("[Tune CEF DEBUG] Browser created.",3)
@@ -183,7 +183,7 @@ addEventHandler("Tune:OpenAdvancedCEF",root,function(player,targetName,vehicleID
  showCursor(true)
  showChat(false)
  if browserReady and isElement(browser) then
-  executeBrowserJavascript(browser,"window.setVehicleTunePanel && window.setVehicleTunePanel("..pendingPanelPayload..");")
+  executeBrowserJavascript(browser,"window.setAdvancedTunePanel && window.setAdvancedTunePanel("..pendingPanelPayload..");")
  end
  outputDebugString("[Tune CEF] Legacy /tune panel opened for vehicle "..tostring(legacyVehicleID)..".",3)
 end)

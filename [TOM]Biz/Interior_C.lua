@@ -28,18 +28,23 @@ addEventHandler("bizElevator:visuals",resourceRoot,function(visuals)
  end
 end)
 
--- Client-side safeguard for locally-created icons and any streamed duplicate.
-local function cleanupFBIExitVisualDuplicates()
+-- Client-side safeguard for any old local visual or streamed duplicate.
+-- Both disabled exit locations are cleared; neither has a valid elevator marker.
+local function cleanupRemovedExitVisualDuplicates()
+ local areas={
+  {x=246.3608,y=107.3957,z=1003.2188,interior=10,dimension=0},
+  {x=246.3041,y=107.3034,z=1003.2188,interior=10,dimension=2}
+ }
  for _,elementType in ipairs({"marker","pickup"}) do
   for _,element in ipairs(getElementsByType(elementType,root)) do
-   if isElement(element) and getElementInterior(element)==10 and getElementDimension(element)==0 then
+   if isElement(element) then
     local x,y,z=getElementPosition(element)
-    if getDistanceBetweenPoints2D(x,y,246.3608,107.3957)<=2.0 and math.abs(z-1003.2188)<=2.5 then
-     local index=tonumber(getElementData(element,"Elevator:Index"))
-     local keepFBIExit=index==13
-      and math.abs(x-246.4642578125)<=0.75
-      and math.abs(y-107.2998046875)<=0.75
-     if not keepFBIExit then destroyElement(element) end
+    for _,area in ipairs(areas) do
+     if getElementInterior(element)==area.interior and getElementDimension(element)==area.dimension
+      and getDistanceBetweenPoints2D(x,y,area.x,area.y)<=2.0 and math.abs(z-area.z)<=2.5 then
+      destroyElement(element)
+      break
+     end
     end
    end
   end
@@ -52,7 +57,7 @@ end)
 addEventHandler("onClientElementStreamIn",root,function()
  local elementType=getElementType(source)
  if elementType=="marker" or elementType=="pickup" then
-  setTimer(cleanupFBIExitVisualDuplicates,50,1)
+  setTimer(cleanupRemovedExitVisualDuplicates,50,1)
  end
 end)
 local function toggle(state)
@@ -63,8 +68,8 @@ local function toggle(state)
 end
 addEventHandler("onClientResourceStart",resourceRoot,function()
  triggerServerEvent("bizElevator:requestVisuals",resourceRoot)
- cleanupFBIExitVisualDuplicates()
- setTimer(cleanupFBIExitVisualDuplicates,1000,60)
+ cleanupRemovedExitVisualDuplicates()
+ setTimer(cleanupRemovedExitVisualDuplicates,1000,60)
  browser=createBrowser(560,300,true,true)
  addEventHandler("onClientBrowserCreated",browser,function() loadBrowserURL(source,"http://mta/local/elevator.html") end)
  addEventHandler("onClientBrowserDocumentReady",browser,function()

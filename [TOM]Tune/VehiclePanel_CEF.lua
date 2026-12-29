@@ -24,7 +24,7 @@ addEvent("Tune:OpenVehiclePanel",true)
 addEventHandler("Tune:OpenVehiclePanel",resourceRoot,function(id,kits,neon)
  currentVehicleID,panelOpen=tonumber(id),true
  mechanicMode=false; currentTargetName=false
- guiSetVisible(browserGUI,true); guiBringToFront(browserGUI); showCursor(true); showChat(false)
+ guiSetVisible(browserGUI,true); guiBringToFront(browserGUI); focusBrowser(browser); showCursor(true); showChat(false)
  sendPanel(currentVehicleID,kits,neon,false,false)
 end)
 addEvent("Tune:OpenMechanicNeonPanel",true)
@@ -39,14 +39,22 @@ addEventHandler("Tune:VehiclePanelUpdated",resourceRoot,function(id,kits,neon)
  if panelOpen and tonumber(id)==currentVehicleID then sendPanel(id,kits,neon,mechanicMode,currentTargetName) end
 end)
 addEvent("Tune:VehiclePanelAction",true)
-addEventHandler("Tune:VehiclePanelAction",root,function(action,value)
+-- CEF-originated events are attached directly to the browser element.
+-- This avoids relying on GUI/root event propagation for button actions.
+addEventHandler("Tune:VehiclePanelAction",browser,function(action,value)
  if not panelOpen or not currentVehicleID then return end
- if action=="mechanicNeon" and mechanicMode then triggerServerEvent("Tune:MechanicSetNeon",localPlayer,currentVehicleID,currentTargetName,value)
- else triggerServerEvent("Tune:VehiclePanelAction",localPlayer,currentVehicleID,action,value) end
+ if action=="mechanicNeon" and mechanicMode then
+  triggerServerEvent("Tune:MechanicSetNeon",localPlayer,currentVehicleID,currentTargetName,value)
+ else
+  triggerServerEvent("Tune:VehiclePanelAction",localPlayer,currentVehicleID,action,value)
+ end
 end)
 addEvent("Tune:VehiclePanelClose",true)
-addEventHandler("Tune:VehiclePanelClose",root,function()
- panelOpen,currentVehicleID=false,false; mechanicMode=false; currentTargetName=false; guiSetVisible(browserGUI,false); showCursor(false); showChat(true)
+addEventHandler("Tune:VehiclePanelClose",browser,function()
+ panelOpen,currentVehicleID=false,false
+ mechanicMode=false; currentTargetName=false
+ guiSetVisible(browserGUI,false)
+ showCursor(false); showChat(true)
 end)
 bindKey("x","down",function()
  if panelOpen or getElementData(localPlayer,"disAll")==true then return end

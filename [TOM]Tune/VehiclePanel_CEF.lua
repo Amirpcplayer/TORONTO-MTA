@@ -249,6 +249,8 @@ addEventHandler("Tune:OpenAdvancedCEF_V2",root,function(player,targetName,vehicl
  legacyVehicleID=tonumber(vehicleID)
  currentVehicleID=legacyVehicleID
  legacySupported={}
+ legacyConfig=type(engineData)=="table" and engineData or {}
+ legacyKitState=type(kitState)=="table" and kitState or {}
  for _,id in ipairs(supported) do legacySupported[tonumber(id)]=true end
  local options=buildLegacyOptions(supported,leftPrices,rightPrices,engineData,handling,installedUpgrades)
  local payload={mode="legacy",id=legacyVehicleID,targetName=legacyTargetName,handling=handling,options=options,installedUpgrades=installedUpgrades or {},engineLevel=tonumber(engineLevel) or 0}
@@ -280,8 +282,13 @@ local function handleLegacySubmit(raw,doTest)
   if id and legacySupported[id] then table.insert(left,{id}) end
  end
  local allowed={}
- for _,cfg in ipairs((RightSide and RightSide.ComboBox) or {}) do allowed[cfg[8]]={} for _,o in ipairs(cfg[7] or {}) do allowed[cfg[8]][tostring(o[4])]=o[4] end end
- for _,cfg in ipairs((RightSide and RightSide.EditBox) or {}) do allowed[cfg[9]]={numeric=true,min=tonumber(cfg[10]),max=tonumber(cfg[11])} end
+ for _,cfg in pairs(type(legacyConfig.ComboBox)=="table" and legacyConfig.ComboBox or {}) do
+  local key=cfg[8]
+  if key then allowed[key]={} for _,o in ipairs(type(cfg[7])=="table" and cfg[7] or {}) do allowed[key][tostring(o[4])]=o[4] end end
+ end
+ for _,cfg in pairs(type(legacyConfig.EditBox)=="table" and legacyConfig.EditBox or {}) do
+  if cfg[9] then allowed[cfg[9]]={numeric=true,min=tonumber(cfg[10]),max=tonumber(cfg[11])} end
+ end
  for _,entry in ipairs(type(data.right)=="table" and data.right or {}) do
   local key=tostring(entry.key or "")
   local rule=allowed[key]
@@ -305,13 +312,19 @@ local function handleLegacySubmit(raw,doTest)
  end
  legacySubmitting=true
  local targetName,vehicleID=legacyTargetName,legacyVehicleID
- closeTuneCEF()
+ if not doTest then closeTuneCEF() end
+ local sent
  if doTest then
-  triggerServerEvent("TuneSystem:Test",localPlayer,localPlayer,targetName,left,right)
+  sent=triggerServerEvent("TuneSystem:Test",localPlayer,localPlayer,targetName,left,right)
+  legacySubmitting=false
  else
-  triggerServerEvent("TuneSystem:TuneVehicle",localPlayer,localPlayer,targetName,vehicleID,left,right,engine)
+  sent=triggerServerEvent("TuneSystem:TuneVehicle",localPlayer,localPlayer,targetName,vehicleID,left,right,engine)
  end
- outputDebugString("[Tune CEF] Submitted legacy tune request; test="..tostring(doTest)..".",3)
+ outputDebugString("[Tune CEF] Submitted legacy tune request; test="..tostring(doTest).."; sent="..tostring(sent).."; left="..#left.."; right="..#right.."; engine="..tostring(engine)..".",3)
+ if not sent then
+  legacySubmitting=false
+  outputChatBox("[Tune] Could not send request to server. Check resource/event state.",255,80,80)
+ end
 end
 
 addEvent("Tune:LegacyApply",true)

@@ -30,7 +30,7 @@ local function decode(raw,fallback)
     return type(value)=="table" and value or fallback
 end
 local function ensureTuneRow(id)
-    return dbExec(DB,"INSERT INTO "..TABLE.." (vehID, Engine) VALUES (?, 0) ON DUPLICATE KEY UPDATE vehID = VALUES(vehID)",id)
+    return dbExec(DB,"INSERT INTO "..TABLE.." (vehID, Engine) SELECT ?, 0 WHERE NOT EXISTS (SELECT 1 FROM "..TABLE.." WHERE vehID = ?)",id,id)
 end
 local function getTuneRow(id)
     local q=dbQuery(DB,"SELECT * FROM "..TABLE.." WHERE vehID = ? LIMIT 1",id)
@@ -52,20 +52,31 @@ end
 local function setEquipmentData(vehicle,kits,neon)
     setElementData(vehicle,"Tune:Kits",kits,true); setElementData(vehicle,"Tune:Neon",neon,true)
 end
-local function restoreDriftBase(vehicle,kits)
-    local base=kits.drift and kits.drift.base; if type(base)~="table" then return end
-    if tonumber(base.tractionMultiplier) then setVehicleHandling(vehicle,"tractionMultiplier",tonumber(base.tractionMultiplier)) end
-    if tonumber(base.tractionLoss) then setVehicleHandling(vehicle,"tractionLoss",tonumber(base.tractionLoss)) end
+local KIT_HANDLING_KEYS = {"maxVelocity","engineAcceleration","tractionMultiplier","tractionLoss","brakeDeceleration"}
+local function captureKitBase(vehicle,kits)
+    local handling=getVehicleHandling(vehicle); kits.baseHandling={}
+    for _,key in ipairs(KIT_HANDLING_KEYS) do kits.baseHandling[key]=tonumber(handling[key]) end
+end
+local function restoreKitBase(vehicle,kits)
+    local base=kits.baseHandling or (kits.drift and kits.drift.base) or {}
+    for _,key in ipairs(KIT_HANDLING_KEYS) do if tonumber(base[key]) then setVehicleHandling(vehicle,key,tonumber(base[key])) end end
 end
 local function applyActiveKit(vehicle,kits)
-    local active=tostring(kits.active or "")
+    local active=tostring(kits.active or ""); local base=kits.baseHandling or (kits.drift and kits.drift.base) or {}
+    local h=getVehicleHandling(vehicle)
+    local function baseValue(key) return tonumber(base[key]) or tonumber(h[key]) or 1 end
     if active=="drift" and kits.drift and kits.drift.installed then
-        local base=kits.drift.base or {}
-        local h=getVehicleHandling(vehicle)
-        local traction=tonumber(base.tractionMultiplier) or tonumber(h.tractionMultiplier) or 1
-        local loss=tonumber(base.tractionLoss) or tonumber(h.tractionLoss) or 1
-        setVehicleHandling(vehicle,"tractionMultiplier",math.max(0.1,traction*0.65))
-        setVehicleHandling(vehicle,"tractionLoss",math.max(0.1,loss*1.10))
+        setVehicleHandling(vehicle,"tractionMultiplier",math.max(0.1,baseValue("tractionMultiplier")*0.65))
+        setVehicleHandling(vehicle,"tractionLoss",math.max(0.1,baseValue("tractionLoss")*1.10))
+    elseif active=="shoty" and kits.shoty and kits.shoty.installed then
+        setVehicleHandling(vehicle,"maxVelocity",baseValue("maxVelocity")*1.12)
+        setVehicleHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.20)
+        setVehicleHandling(vehicle,"brakeDeceleration",baseValue("brakeDeceleration")*1.08)
+    elseif active=="sport" and kits.sport and kits.sport.installed then
+        setVehicleHandling(vehicle,"maxVelocity",baseValue("maxVelocity")*1.10)
+        setVehicleHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.10)
+        setVehicleHandling(vehicle,"tractionMultiplier",baseValue("tractionMultiplier")*1.08)
+        setVehicleHandling(vehicle,"tractionLoss",baseValue("tractionLoss")*1.04)
     end
     setElementData(vehicle,"DriftKit:Installed",kits.drift and kits.drift.installed==true or false,true)
     setElementData(vehicle,"DriftKit:Enabled",active=="drift",true)
@@ -98,7 +109,7 @@ local function migrateLegacyDrift()
             local row=getTuneRow(id)
             local kits=decode(row and row.Kits,{drift={installed=false},shoty={installed=false},sport={installed=false},active=false})
             kits.drift={installed=true,base={tractionMultiplier=tonumber(old.baseTractionMultiplier) or 1,tractionLoss=tonumber(old.baseTractionLoss) or 1}}
-            if tonumber(old.enabled)==1 then kits.active="drift" end
+            if tonumber(old.enabled)==1 then kits.active="drift"; kits.baseHandling={tractionMultiplier=tonumber(old.baseTractionMultiplier) or 1,tractionLoss=tonumber(old.baseTractionLoss) or 1} end
             saveEquipment(id,kits,decode(row and row.Neon,{installed=false,enabled=false,color={255,255,255}}))
         end
     end
@@ -110,8 +121,6 @@ local function ensureColumns()
     for _,c in ipairs(columns) do found[tostring(c.Field)]=true end
     if not found.Kits then dbExec(DB,"ALTER TABLE "..TABLE.." ADD COLUMN Kits JSON NULL") end
     if not found.Neon then dbExec(DB,"ALTER TABLE "..TABLE.." ADD COLUMN Neon JSON NULL") end
-    local kq=dbQuery(DB,"SHOW INDEX FROM "..TABLE.." WHERE Key_name = 'PRIMARY'")
-    if #(dbPoll(kq,-1) or {})==0 then dbExec(DB,"ALTER TABLE "..TABLE.." ADD PRIMARY KEY (vehID)") end
 end
 addEventHandler("onResourceStart",resourceRoot,function()
     if not DB then outputDebugString("[Tune] Missing MySQL connection.",1); return end
@@ -175,11 +184,10 @@ local function toggleKit(player,kit)
     local kits,neon=getEquipment(v)
     if not kits or not (kits[kit] and kits[kit].installed) then outputChatBox("This vehicle does not have this kit installed.",player,255,70,70); return end
     local old=tostring(kits.active or "")
-    if old==kit then if kit=="drift" then restoreDriftBase(v,kits) end; kits.active=false
+    if old==kit then restoreKitBase(v,kits); kits.active=false; kits.baseHandling=nil
     else
-        if old=="drift" then restoreDriftBase(v,kits) end
-        kits.active=kit
-        if kit=="drift" then local h=getVehicleHandling(v); kits.drift.base={tractionMultiplier=tonumber(h.tractionMultiplier) or 1,tractionLoss=tonumber(h.tractionLoss) or 1} end
+        if old~="" then restoreKitBase(v,kits) end
+        captureKitBase(v,kits); kits.active=kit
     end
     saveEquipment(vehicleID(v),kits,neon); setEquipmentData(v,kits,neon); applyActiveKit(v,kits)
     outputChatBox(kits.active==kit and (kit.." mode enabled.") or (kit.." mode disabled."),player,90,210,140)
@@ -225,11 +233,10 @@ addEventHandler("Tune:VehiclePanelAction",root,function(id,action,value)
         local kit=tostring(value or "")
         if not KIT_NAMES[kit] or not (kits[kit] and kits[kit].installed) then return end
         local old=tostring(kits.active or "")
-        if old==kit then if kit=="drift" then restoreDriftBase(v,kits) end; kits.active=false
+        if old==kit then restoreKitBase(v,kits); kits.active=false; kits.baseHandling=nil
         else
-            if old=="drift" then restoreDriftBase(v,kits) end
-            kits.active=kit
-            if kit=="drift" then local h=getVehicleHandling(v); kits.drift.base={tractionMultiplier=tonumber(h.tractionMultiplier) or 1,tractionLoss=tonumber(h.tractionLoss) or 1} end
+            if old~="" then restoreKitBase(v,kits) end
+            captureKitBase(v,kits); kits.active=kit
         end
     elseif action=="neon" then
         if not neon.installed then return end

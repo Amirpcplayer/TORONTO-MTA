@@ -23,14 +23,6 @@ end
 local function saleVehicleID(vehicle)
     return validSaleVehicle(vehicle) and tonumber(getVehicleDataID(vehicle)) or false
 end
-local function getSaleEquipment(vehicle)
-    local id=saleVehicleID(vehicle); if not id then return false end
-    local row=getTuneRow(id)
-    if not row then ensureTuneRow(id); row=getTuneRow(id) end
-    if not row then return false end
-    return decode(row.Kits,{drift={installed=false},shoty={installed=false},sport={installed=false},active=false}),
-        decode(row.Neon,{installed=false,enabled=false,color={255,255,255}})
-end
 local function ownerOf(vehicle) return tostring(getVehicleOwner(vehicle) or "") end
 local function isOwner(player, vehicle)
     return isElement(player) and ownerOf(vehicle) ~= "" and ownerOf(vehicle) == getPlayerName(player)
@@ -61,6 +53,14 @@ local function saveEquipment(id,kits,neon)
 end
 local function getEquipment(vehicle)
     local id=vehicleID(vehicle); if not id then return false end
+    local row=getTuneRow(id)
+    if not row then ensureTuneRow(id); row=getTuneRow(id) end
+    if not row then return false end
+    return decode(row.Kits,{drift={installed=false},shoty={installed=false},sport={installed=false},active=false}),
+        decode(row.Neon,{installed=false,enabled=false,color={255,255,255}})
+end
+local function getSaleEquipment(vehicle)
+    local id=saleVehicleID(vehicle); if not id then return false end
     local row=getTuneRow(id)
     if not row then ensureTuneRow(id); row=getTuneRow(id) end
     if not row then return false end

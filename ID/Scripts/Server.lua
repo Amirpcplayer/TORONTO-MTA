@@ -70,18 +70,20 @@ addCommandHandler("id", function(player, _, search)
     local matches, exact = {}, nil
 
     for _, target in ipairs(getElementsByType("player")) do
-        local targetName = cleanName(getPlayerName(target))
-        local visibleID = tonumber(getElementData(target, "ID"))
-        local accountID = tonumber(accSys:GetPlayerData(target, "pID"))
-        local isID = (visibleID and tostring(visibleID) == query)
-            or (accountID and tostring(accountID) == query)
-        local lowerName = string.lower(targetName)
+        if getElementData(target, "loggedIn") == true then
+            local targetName = cleanName(getPlayerName(target))
+            local visibleID = tonumber(getElementData(target, "ID"))
+            local accountID = tonumber(accSys:GetPlayerData(target, "pID"))
+            local isID = (visibleID and tostring(visibleID) == query)
+                or (accountID and tostring(accountID) == query)
+            local lowerName = string.lower(targetName)
 
-        if isID or lowerName == query then
-            exact = target
-            break
-        elseif lowerName:find(query, 1, true) then
-            matches[#matches + 1] = target
+            if isID or lowerName == query then
+                exact = target
+                break
+            elseif lowerName:find(query, 1, true) then
+                matches[#matches + 1] = target
+            end
         end
     end
 
@@ -91,7 +93,7 @@ addCommandHandler("id", function(player, _, search)
     elseif not target and #matches > 1 then
         send(player, "Chand player ba in esm peyda shod. Lotfan esm daghigh-tar vared konid:", 255, 190, 60)
         for _, matched in ipairs(matches) do
-            send(player, cleanName(getPlayerName(matched)) .. " (ID: " .. tostring(accSys:GetPlayerData(matched, "pID") or "?") .. ")")
+            send(player, cleanName(getPlayerName(matched)) .. " (ID: " .. tostring(accSys:GetPlayerData(matched, "pID") or getElementData(matched, "ID") or "?") .. ")")
         end
         return
     end
@@ -101,22 +103,12 @@ addCommandHandler("id", function(player, _, search)
         return
     end
 
-    if getElementData(target, "loggedIn") ~= true then
+    -- Use the same complete data builder as the F1 profile. This prevents
+    -- positional event arguments and account fields from getting out of sync.
+    local data = getPlayerCardData(target)
+    if not data then
         send(player, "Etelaate account-e in player dar dastres nist.", 255, 90, 90)
         return
     end
-
-    local factionID = tonumber(accSys:GetPlayerData(target, "pFaction")) or 0
-    local factionRank = tonumber(accSys:GetPlayerData(target, "pFactionRank")) or 0
-    local level = accSys:GetPlayerData(target, "pLevel") or "?"
-    local playerID = accSys:GetPlayerData(target, "pID") or "?"
-    local registered = accSys:GetPlayerData(target, "pRegisterDate") or "?"
-    local sexID = tonumber(accSys:GetPlayerData(target, "pGender"))
-    local sex = sexID == 1 and "Mard" or (sexID == 2 and "Zan" or "Namaloom")
-    local faction = factionNames[factionID] or "Civilian"
-    local rankText = (factionID == 0 or factionID == 5) and "" or (factionRank >= 7 and " (Leader)" or (factionRank > 0 and (" (Rank " .. factionRank .. ")") or ""))
-
-    triggerClientEvent(player, "showPlayerInfo", player,
-        getPlayerName(target), level, registered, sex, playerID,
-        faction .. rankText, getElementModel(target))
+    triggerClientEvent(player, "showPlayerInfo", player, data)
 end)

@@ -82,7 +82,10 @@ local KIT_HANDLING_KEYS = {
 }
 local function captureKitBase(vehicle,kits)
     local handling=getVehicleHandling(vehicle); kits.baseHandling={}
-    for _,key in ipairs(KIT_HANDLING_KEYS) do kits.baseHandling[key]=tonumber(handling[key]) end
+    for _,key in ipairs(KIT_HANDLING_KEYS) do
+        local value=handling[key]
+        if type(value)=="number" or type(value)=="string" then kits.baseHandling[key]=value end
+    end
 end
 local function restoreKitBase(vehicle,kits)
     local base=kits.baseHandling or (kits.drift and kits.drift.base) or {}
@@ -137,13 +140,19 @@ local function loadVehicleEquipment(vehicle)
         -- Backfill missing values for kits created by the previous version.
         local original=getOriginalHandling(getElementModel(vehicle)) or {}
         for _,key in ipairs(KIT_HANDLING_KEYS) do
-            if tonumber(base[key])==nil and tonumber(original[key]) then base[key]=tonumber(original[key]) end
+            local originalValue=original[key]
+            if base[key]==nil and (type(originalValue)=="number" or type(originalValue)=="string") then
+                base[key]=originalValue
+            end
         end
         -- Reapply the player's saved handling tune over the model defaults.
         if row and row.RightPanel and row.RightPanel~="[]" then
             local saved=decode(row.RightPanel,{})
             for _,key in ipairs(KIT_HANDLING_KEYS) do
-                base[key]=tonumber(saved[key]) or base[key]
+                local savedValue=saved[key]
+                if type(savedValue)=="number" or type(savedValue)=="string" then
+                    base[key]=savedValue
+                end
             end
         end
         kits.baseHandling=base

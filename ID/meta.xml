@@ -4,11 +4,8 @@
 	<script src="Scripts/Client.lua" type="client"/>
 	<script src="Scripts/Server.lua" type="server"/>
 	<!-- Files -->
-	<file src="Files/Card.png" />
 	<file src="card.html" />
 	<!-- Fonts -->
-	<file src="Files/Fonts/Font_1.ttf"/>
-	<file src="Files/Fonts/Font_2.ttf"/>
 	<!-- Avatars -->
 
 	<!-- All avatar images: make them available to clients -->

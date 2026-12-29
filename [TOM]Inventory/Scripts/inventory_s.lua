@@ -730,8 +730,22 @@ addEventHandler("onItemUse",getRootElement(),function(thePlayer,ItemID,SlotID)
 		TakePlayerItem(thePlayer,SlotID,1)
 	end
 
+	-- SIM cards display the persistent number assigned by the shop.
+	if elementID[source] == 65 or elementID[source] == 66 then
+		local accountID = tonumber(accSys:GetPlayerData(thePlayer,"pID"))
+		local provider = elementID[source] == 65 and "IR-MCI" or "Irancell"
+		local connection = accSys:getMySQLC()
+		local query = accountID and connection and dbQuery(connection,
+			"SELECT phone_number FROM biz_shop_simcards WHERE account_id = ? AND provider = ? ORDER BY id DESC LIMIT 1",
+			accountID, provider)
+		local rows = query and dbPoll(query, 500) or false
+		if rows and rows[1] and rows[1].phone_number then
+			sendPlayerMessage("#79D6A5[SIM]:#ffffff "..provider.." number: #8DB8F5"..tostring(rows[1].phone_number),thePlayer)
+		else
+			sendPlayerMessage("#ff4040[SIM]:#ffffff No registered number was found for this SIM.",thePlayer)
+		end
 	-- Shop consumables and equipment.
-	if elementID[source] == 18 or elementID[source] == 67 then
+	elseif elementID[source] == 18 or elementID[source] == 67 then
 		local itemID = tonumber(elementID[source])
 		local currentHealth = getElementHealth(thePlayer)
 		local increase = itemID == 18 and 30 or 15
@@ -919,7 +933,7 @@ addEventHandler("RequestUseItem",root,function(_,ItemSlot)
 		[24]=true,[25]=true,[26]=true,[29]=true,[37]=true,
 		[50]=true,[51]=true,[52]=true,[53]=true,[54]=true,[55]=true,
 		[56]=true,[57]=true,[58]=true,[59]=true,[60]=true,[61]=true,
-		[62]=true,[63]=true,[64]=true,[67]=true,[72]=true,[73]=true,[74]=true,[75]=true,[76]=true
+		[62]=true,[63]=true,[64]=true,[65]=true,[66]=true,[67]=true,[72]=true,[73]=true,[74]=true,[75]=true,[76]=true
 	}
 	if not usableItems[ItemID] then
 		sendPlayerMessage("#ff0000[Inventory]:#ffffff Baraye In Item Hanuz Amaliyat Use Tarif Nashode Ast.",thePlayer)

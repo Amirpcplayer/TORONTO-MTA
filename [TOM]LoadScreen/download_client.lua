@@ -181,10 +181,29 @@ addEventHandler("onClientTransferBoxProgressChange", root, function(progressByte
 
     if sizeBytes > 0 and progressBytes >= sizeBytes then
         runJS("window.TorontoUI&&window.TorontoUI.setComplete(true);")
-        scheduleHide(1800)
+        -- Keep the loading screen visible while the server resources initialize.
+        hideAt = 0
+        if isTimer(hideTimer) then killTimer(hideTimer); hideTimer = nil end
     else
         hideAt = 0
     end
+end)
+
+
+addEvent("toronto:serverLoading", true)
+addEventHandler("toronto:serverLoading", root, function()
+    downloadedBytes = math.max(downloadedBytes, totalBytes)
+    downloadSpeed = 0
+    if totalBytes > 0 then downloadedBytes = totalBytes end
+    showDownloadUI()
+    runJS("window.TorontoUI&&window.TorontoUI.setServerLoading(true);")
+    outputDebugString("[TORONTO Update] Download complete; displaying server loading phase.", 3)
+end)
+
+addEvent("toronto:accountReady", true)
+addEventHandler("toronto:accountReady", root, function()
+    runJS("window.TorontoUI&&window.TorontoUI.setAccountReady(true);")
+    scheduleHide(650)
 end)
 
 addEventHandler("onClientResourceStart", resourceRoot, function()

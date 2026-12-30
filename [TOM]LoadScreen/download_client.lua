@@ -16,6 +16,7 @@ local testLastBytes, testLastSampleTick = 0, 0
 local serverLoadingPending = false
 local accountReadyPending = false
 local accountReadyHideScheduled = false
+local accountRevealTimer = nil
 
 local function formatMB(bytes)
     return string.format("%.2f", math.max(0, tonumber(bytes) or 0) / 1048576)
@@ -111,10 +112,8 @@ local function createDownloadBrowser()
             guiSetVisible(browserGUI, true)
             guiBringToFront(browserGUI)
         end
-        if accountReadyPending and not accountReadyHideScheduled then
-            accountReadyHideScheduled = true
-            runJS("window.TorontoUI&&window.TorontoUI.setAccountReady(true);")
-            scheduleHide(650)
+        if accountReadyPending then
+            beginAccountHandoff()
         end
     end)
     addEventHandler("onClientBrowserLoadingFailed", webBrowser, function(url, errorCode, errorDescription)
@@ -219,18 +218,26 @@ addEventHandler("toronto:serverLoading", root, function()
     outputDebugString("[TORONTO Update] Download complete; displaying server loading phase.", 3)
 end)
 
+local function beginAccountHandoff()
+    if not browserReady or not accountReadyPending or accountReadyHideScheduled then return end
+    accountReadyHideScheduled = true
+    if isTimer(accountRevealTimer) then killTimer(accountRevealTimer) end
+    -- Hold the loading screen on top, show a clear completion state, then
+    -- reveal the already-loaded account CEF with its entrance animation.
+    runJS("window.TorontoUI&&window.TorontoUI.setAccountReady(true);")
+    accountRevealTimer = setTimer(function()
+        accountRevealTimer = nil
+        triggerEvent("toronto:revealAccount", root)
+        scheduleHide(450)
+    end, 1400, 1)
+end
+
 addEvent("toronto:accountReady", true)
 addEventHandler("toronto:accountReady", root, function()
     accountReadyPending = true
     if isElement(localPlayer) then setElementData(localPlayer, "toronto:accountReady", true, false) end
-    -- Keep the loading layer above the newly revealed login CEF for the
-    -- short handoff; otherwise the login panel can flash through underneath.
     if browserReady and isElement(browserGUI) then guiBringToFront(browserGUI) end
-    if browserReady and not accountReadyHideScheduled then
-        accountReadyHideScheduled = true
-        runJS("window.TorontoUI&&window.TorontoUI.setAccountReady(true);")
-        scheduleHide(650)
-    end
+    beginAccountHandoff()
 end)
 
 addEventHandler("onClientResourceStart", resourceRoot, function()
@@ -249,6 +256,7 @@ end)
 
 addEventHandler("onClientResourceStop", resourceRoot, function()
     if isTimer(hideTimer) then killTimer(hideTimer) end
+    if isTimer(accountRevealTimer) then killTimer(accountRevealTimer) end
     if isElement(localPlayer) then setElementData(localPlayer, "toronto:loadingScreen", false, false) end
     if isElement(browserGUI) then destroyElement(browserGUI) end
 end)

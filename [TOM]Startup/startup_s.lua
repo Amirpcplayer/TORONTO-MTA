@@ -3,8 +3,7 @@ running = true
 setElementData(root, "toronto:startupComplete", false, false)
 
 requirementStart = {
--- The loading overlay must start before Accounts and must never depend on DB success.
-"[TOM]LoadScreen","[TOM]Scoreboard","[TOM]Notification","[TOM]Accounts",
+"[TOM]Scoreboard","[TOM]Notification","[TOM]Accounts",
 "[TOM]Core","[TOM]Staff",
 }
 
@@ -88,8 +87,38 @@ models = {
 "FactionSkins",
 }
 
+local function ensureTorontoLoadScreen()
+    local loadScreenResource = getResourceFromName("[TOM]LoadScreen")
+    if not loadScreenResource then
+        outputDebugString("[Startup] ERROR: [TOM]LoadScreen resource was not found; loading overlay cannot start.", 1)
+        return false
+    end
+
+    local state = getResourceState(loadScreenResource)
+    if state == "running" or state == "starting" then
+        outputDebugString("[Startup] [TOM]LoadScreen already " .. state .. ".", 3)
+        return true
+    end
+
+    local started = startResource(loadScreenResource)
+    outputDebugString("[Startup] Starting [TOM]LoadScreen immediately: " .. tostring(started)
+        .. " | previousState=" .. tostring(state), started and 3 or 1)
+    return started
+end
+
 addEventHandler("onResourceStart",resourceRoot,function(resource)
-	if resource == getThisResource() then
+    if resource == getThisResource() then
+        -- Start the overlay immediately, before the delayed resource batches and
+        -- independently of the Accounts database connection.
+        ensureTorontoLoadScreen()
+        setTimer(function()
+            local loadScreenResource = getResourceFromName("[TOM]LoadScreen")
+            if loadScreenResource and getResourceState(loadScreenResource) ~= "running"
+                and getResourceState(loadScreenResource) ~= "starting" then
+                ensureTorontoLoadScreen()
+            end
+        end, 3000, 1)
+
 		setTimer(function()
 			for i,v in ipairs(requirementStart) do
 				local theResource = getResourceFromName(v)

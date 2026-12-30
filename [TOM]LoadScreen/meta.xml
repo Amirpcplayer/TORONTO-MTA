@@ -2,7 +2,7 @@
     <script src="download_server.lua" type="server" />
     <script src="download_client.lua" type="client" />
     <file src="index.html" />
-    <file src="assets/server-logo.png" />
+    <file src="assets/server-logo.svg" />
     <file src="style.css" />
     <file src="app.js" />
     <download_priority_group>100</download_priority_group>

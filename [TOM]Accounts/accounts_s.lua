@@ -79,6 +79,46 @@ addEventHandler("onPlayerConnect",getRootElement(),function()
 	end
 end)
 
+-- Signal account clients only after the server's resource-start queue has gone quiet.
+-- Every later resource start restarts the quiet window, so dependent resources get time
+-- to finish initializing before the login interface is allowed to appear.
+local serverReady = false
+local serverReadyTimer = nil
+local function scheduleServerReady()
+    if serverReady then return end
+    if isTimer(serverReadyTimer) then killTimer(serverReadyTimer) end
+    serverReadyTimer = setTimer(function()
+        serverReadyTimer = nil
+        if not Connection or not joinAllowed then
+            scheduleServerReady()
+            return
+        end
+        serverReady = true
+        outputDebugString("[Accounts] Server resource startup settled; releasing login screens.", 3)
+        triggerClientEvent(root, "accounts:serverReady", resourceRoot)
+    end, 3000, 1)
+end
+
+addEventHandler("onResourceStart", root, function()
+    scheduleServerReady()
+end)
+addEventHandler("onResourceStop", root, function()
+    if serverReady then
+        serverReady = false
+    end
+    scheduleServerReady()
+end)
+addEventHandler("onPlayerJoin", root, function()
+    local joiningPlayer = source
+    if serverReady then
+        setTimer(function(player)
+            if isElement(player) and serverReady then
+                triggerClientEvent(player, "accounts:serverReady", resourceRoot)
+            end
+        end, 750, 1, joiningPlayer)
+    end
+end)
+
 
 function getMySQLC()
 	if Connection then

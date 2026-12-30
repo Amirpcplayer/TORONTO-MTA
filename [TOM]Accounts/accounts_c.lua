@@ -60,6 +60,24 @@ local downloadFinished = false
 local serverStartupReady = false
 local accountPageRequested = false
 local transferWaitTimer = nil
+local readinessRequestTimer = nil
+
+local function requestServerReadiness()
+    if serverStartupReady then
+        if isTimer(readinessRequestTimer) then killTimer(readinessRequestTimer) end
+        readinessRequestTimer = nil
+        return
+    end
+    if downloadFinished then
+        triggerServerEvent("accounts:requestServerReady", resourceRoot)
+        if not isTimer(readinessRequestTimer) then
+            readinessRequestTimer = setTimer(function()
+                readinessRequestTimer = nil
+                requestServerReadiness()
+            end, 1500, 1)
+        end
+    end
+end
 
 local function tryStartAccountPage()
     if accountPageRequested or not downloadFinished or not serverStartupReady then return end
@@ -102,6 +120,7 @@ function checkTransfer()
         downloadFinished = true
         triggerEvent("toronto:serverLoading", root)
         outputDebugString("[Accounts] Client file transfer complete; waiting for server resource readiness.", 3)
+        requestServerReadiness()
     end
     tryStartAccountPage()
 end
@@ -109,6 +128,8 @@ end
 addEvent("accounts:serverReady", true)
 addEventHandler("accounts:serverReady", root, function()
     serverStartupReady = true
+    if isTimer(readinessRequestTimer) then killTimer(readinessRequestTimer) end
+    readinessRequestTimer = nil
     outputDebugString("[Accounts] Server readiness handshake received.", 3)
     tryStartAccountPage()
 end)

@@ -1,4 +1,6 @@
 running = true
+-- Accounts waits for this authoritative flag before allowing login.
+setElementData(root, "toronto:startupComplete", false, false)
 
 requirementStart = {
 "[TOM]Scoreboard","[TOM]Notification","[TOM]Accounts",
@@ -129,6 +131,8 @@ addEventHandler("onResourceStart",resourceRoot,function(resource)
 							setTimer(function() --  Final Timer
 								print("TORONTO MTA Was Loaded Successfully!")
 								running = false
+								setElementData(root, "toronto:startupComplete", true, false)
+								outputDebugString("[Startup] All startup batches completed; Accounts can release Login.", 3)
 							end,10000,1)
 						end,10000,1)
 					end,10000,1)

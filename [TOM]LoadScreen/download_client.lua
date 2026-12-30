@@ -203,23 +203,11 @@ end
 finishBrowserStartup = function()
     if loadingScreenHandshakeSent or not browserDocumentReady or not browserAppReady then return end
     loadingScreenHandshakeSent = true
-    browserReady = true
     if isElement(localPlayer) then setElementData(localPlayer, "toronto:loadingScreenReady", true, false) end
     triggerEvent("toronto:loadingScreenReady", root)
     triggerServerEvent("accounts:loadingScreenReady", resourceRoot)
     outputDebugString("[TORONTO Update] CEF + Lua bridge fully connected; server may reveal Login.", 3)
     if accountReadyPending then beginAccountHandoff() end
-        if not isTimer(bringToFrontTimer) then
-            bringToFrontTimer = setTimer(function()
-                if visible and browserReady and isElement(browserGUI) then
-                    guiBringToFront(browserGUI)
-                elseif isTimer(bringToFrontTimer) then
-                    killTimer(bringToFrontTimer)
-                    bringToFrontTimer = nil
-                end
-            end, 350, 0)
-        end
-    end
 end
 
 addEvent("toronto:cefReady", true)

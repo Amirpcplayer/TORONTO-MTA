@@ -17,6 +17,7 @@ local serverLoadingPending = false
 local accountReadyPending = false
 local accountReadyHideScheduled = false
 local accountRevealTimer = nil
+local bringToFrontTimer = nil
 local beginAccountHandoff
 local resourceFeed = {}
 local resourceFeedLimit = 6
@@ -83,8 +84,23 @@ local function setVisible(state)
     visible = state == true
     if isElement(localPlayer) then setElementData(localPlayer, "toronto:loadingScreen", visible, false) end
     if isElement(browserGUI) then
-        guiSetVisible(browserGUI, visible and browserReady)
-        if visible and browserReady then guiBringToFront(browserGUI) end
+        guiSetVisible(browserGUI, visible)
+        if visible and browserReady then
+            guiBringToFront(browserGUI)
+            if not isTimer(bringToFrontTimer) then
+                bringToFrontTimer = setTimer(function()
+                    if visible and browserReady and isElement(browserGUI) then
+                        guiBringToFront(browserGUI)
+                    elseif isTimer(bringToFrontTimer) then
+                        killTimer(bringToFrontTimer)
+                        bringToFrontTimer = nil
+                    end
+                end, 350, 0)
+            end
+        elseif not visible and isTimer(bringToFrontTimer) then
+            killTimer(bringToFrontTimer)
+            bringToFrontTimer = nil
+        end
     end
     if visible then
         hideAt = 0
@@ -148,7 +164,18 @@ local function createDownloadBrowser()
         if visible then
             guiSetVisible(browserGUI, true)
             guiBringToFront(browserGUI)
+            if not isTimer(bringToFrontTimer) then
+                bringToFrontTimer = setTimer(function()
+                    if visible and browserReady and isElement(browserGUI) then
+                        guiBringToFront(browserGUI)
+                    elseif isTimer(bringToFrontTimer) then
+                        killTimer(bringToFrontTimer)
+                        bringToFrontTimer = nil
+                    end
+                end, 350, 0)
+            end
         end
+        outputDebugString("[TORONTO Update] CEF document ready; loading overlay is visible.", 3)
         if accountReadyPending then
             beginAccountHandoff()
         end
@@ -271,6 +298,7 @@ beginAccountHandoff = function()
     runJS("window.TorontoUI&&window.TorontoUI.setAccountReady(true);")
     accountRevealTimer = setTimer(function()
         accountRevealTimer = nil
+        if isTimer(bringToFrontTimer) then killTimer(bringToFrontTimer); bringToFrontTimer = nil end
         triggerEvent("toronto:revealAccount", root)
         scheduleHide(450)
     end, 1400, 1)
@@ -305,6 +333,7 @@ addEventHandler("onClientResourceStart", resourceRoot, function()
 end)
 
 addEventHandler("onClientResourceStop", resourceRoot, function()
+    if isTimer(bringToFrontTimer) then killTimer(bringToFrontTimer); bringToFrontTimer = nil end
     if isTimer(hideTimer) then killTimer(hideTimer) end
     if isTimer(accountRevealTimer) then killTimer(accountRevealTimer) end
     if isElement(localPlayer) then setElementData(localPlayer, "toronto:loadingScreen", false, false) end

@@ -221,6 +221,9 @@ addEvent("toronto:accountReady", true)
 addEventHandler("toronto:accountReady", root, function()
     accountReadyPending = true
     if isElement(localPlayer) then setElementData(localPlayer, "toronto:accountReady", true, false) end
+    -- Keep the loading layer above the newly revealed login CEF for the
+    -- short handoff; otherwise the login panel can flash through underneath.
+    if browserReady and isElement(browserGUI) then guiBringToFront(browserGUI) end
     if browserReady and not accountReadyHideScheduled then
         accountReadyHideScheduled = true
         runJS("window.TorontoUI&&window.TorontoUI.setAccountReady(true);")

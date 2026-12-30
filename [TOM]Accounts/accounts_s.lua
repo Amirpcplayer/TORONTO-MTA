@@ -624,18 +624,26 @@ addEventHandler("onPlayerChangeNick",getRootElement(),changeNickIsNotAllowed)
 
 local ids = {}
 
+local pendingJoinWelcome = {}
+
+addEvent("accounts:loadingScreenReady", true)
+addEventHandler("accounts:loadingScreenReady", root, function()
+    if not client or not pendingJoinWelcome[client] then return end
+    pendingJoinWelcome[client] = nil
+    exports["[TOM]Notification"]:addNotification(client, "Welcome To TORONTO MTA !", "info")
+    outputChatBox("Welcome To TORONTO : Roleplay Server", client, 255, 255, 255)
+    outputChatBox("#5c071aLoading Game, Please Wait ...", client, 255, 255, 255, true)
+end)
+
 addEventHandler("onPlayerJoin", root, function()
-	allocateSessionID(source)
-	SyncGuestForPlayer(source)
-	--[[for i=1,50 do
-		outputChatBox(" ",source)
-	end]]
-	--triggerClientEvent ( source, "SteSheSkillGunHa2", source )
-	exports["[TOM]Notification"]:addNotification(source,"Welcome To TORONTO MTA !","info")
-	outputChatBox("Welcome To TORONTO : Roleplay Server",source,255,255,255)
-	outputChatBox("#5c071aLoading Game, Please Wait ...",source,255,255,255,true) 
-	
-	wrongpass[source] = 0
+    allocateSessionID(source)
+    SyncGuestForPlayer(source)
+    pendingJoinWelcome[source] = true
+    wrongpass[source] = 0
+end)
+
+addEventHandler("onPlayerQuit", root, function()
+    pendingJoinWelcome[source] = nil
 end)
 
 function SyncGuestForPlayer(player)

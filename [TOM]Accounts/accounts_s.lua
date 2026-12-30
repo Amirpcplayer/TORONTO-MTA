@@ -95,20 +95,40 @@ end)
 -- to finish initializing before the login interface is allowed to appear.
 local serverReady = false
 local serverReadyTimer = nil
+-- Do not infer completion from a short quiet window: Startup deliberately
+-- starts resources in several batches separated by 10-second timers.
+local startupSequenceComplete = getElementData(root, "toronto:startupComplete") == true
+
 local function scheduleServerReady()
-    if serverReady then return end
+    if serverReady or not startupSequenceComplete then return end
     if isTimer(serverReadyTimer) then killTimer(serverReadyTimer) end
     serverReadyTimer = setTimer(function()
         serverReadyTimer = nil
+        if not startupSequenceComplete then return end
         if not Connection or not joinAllowed then
             scheduleServerReady()
             return
         end
         serverReady = true
-        outputDebugString("[Accounts] Server resource startup settled; releasing login screens.", 3)
+        outputDebugString("[Accounts] Startup sequence completed and resources settled; releasing login screens.", 3)
         triggerClientEvent(root, "accounts:serverReady", resourceRoot)
     end, 3000, 1)
 end
+
+-- Startup owns the authoritative begin/complete signal. This also handles a
+-- Startup resource restart while Accounts is already running.
+addEventHandler("onElementDataChange", root, function(dataName)
+    if source ~= root or dataName ~= "toronto:startupComplete" then return end
+    startupSequenceComplete = getElementData(root, "toronto:startupComplete") == true
+    if not startupSequenceComplete then
+        serverReady = false
+        if isTimer(serverReadyTimer) then killTimer(serverReadyTimer); serverReadyTimer = nil end
+        outputDebugString("[Accounts] Startup sequence began; login remains blocked.", 3)
+    else
+        outputDebugString("[Accounts] Startup sequence reported complete; waiting for final resource settle.", 3)
+        scheduleServerReady()
+    end
+end)
 
 addEventHandler("onResourceStart", root, function()
     -- A late-starting resource invalidates the previous settled state.

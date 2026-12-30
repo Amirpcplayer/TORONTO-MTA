@@ -17,6 +17,7 @@ local serverLoadingPending = false
 local accountReadyPending = false
 local accountReadyHideScheduled = false
 local accountRevealTimer = nil
+local beginAccountHandoff
 
 local function formatMB(bytes)
     return string.format("%.2f", math.max(0, tonumber(bytes) or 0) / 1048576)
@@ -218,7 +219,7 @@ addEventHandler("toronto:serverLoading", root, function()
     outputDebugString("[TORONTO Update] Download complete; displaying server loading phase.", 3)
 end)
 
-local function beginAccountHandoff()
+beginAccountHandoff = function()
     if not browserReady or not accountReadyPending or accountReadyHideScheduled then return end
     accountReadyHideScheduled = true
     if isTimer(accountRevealTimer) then killTimer(accountRevealTimer) end

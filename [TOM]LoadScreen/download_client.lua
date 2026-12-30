@@ -4,7 +4,9 @@
 local screenW, screenH = guiGetScreenSize()
 local visible = false
 local browserGUI, webBrowser
-local browserReady = false
+local browserReady = false -- True only after both CEF document and app bridge are ready.
+local browserDocumentReady = false
+local browserAppReady = false
 local downloadedBytes, totalBytes = 0, 0
 local downloadSpeed = 0
 local lastBytes, lastSampleTick = 0, 0
@@ -86,7 +88,9 @@ local function setVisible(state)
     if isElement(browserGUI) then
         guiSetVisible(browserGUI, visible)
         if visible and browserReady then
+            guiSetVisible(browserGUI, true)
             guiBringToFront(browserGUI)
+            if isTransferBoxVisible() then setTransferBoxVisible(false) end
             if not isTimer(bringToFrontTimer) then
                 bringToFrontTimer = setTimer(function()
                     if visible and browserReady and isElement(browserGUI) then
@@ -105,13 +109,12 @@ local function setVisible(state)
     if visible then
         hideAt = 0
         if isTimer(hideTimer) then killTimer(hideTimer); hideTimer = nil end
-        if isTransferBoxVisible() then setTransferBoxVisible(false) end
     end
 end
 
 local function showDownloadUI()
     setVisible(true)
-    if isTransferBoxVisible() then setTransferBoxVisible(false) end
+    -- Keep MTA's native transfer UI until our CEF app confirms it is rendered.
     updateBrowser()
 end
 
@@ -148,43 +151,70 @@ local function createDownloadBrowser()
     guiSetVisible(browserGUI, false)
     guiSetAlpha(browserGUI, 1)
     webBrowser = guiGetBrowser(browserGUI)
+    if not isElement(webBrowser) then
+        outputDebugString("[TORONTO Update] guiGetBrowser failed; using DX fallback.", 1)
+        return
+    end
     addEventHandler("onClientBrowserCreated", webBrowser, function()
-        loadBrowserURL(source, "http://mta/local/index.html")
+        outputDebugString("[TORONTO Update] CEF browser created; requesting index.html.", 3)
+        setBrowserProperty(source, "transparency", true)
+        local accepted = loadBrowserURL(source, "http://mta/local/index.html")
+        outputDebugString("[TORONTO Update] loadBrowserURL accepted=" .. tostring(accepted), accepted and 3 or 1)
     end)
     addEventHandler("onClientBrowserDocumentReady", webBrowser, function()
-        browserReady = true
-        if isElement(localPlayer) then setElementData(localPlayer, "toronto:loadingScreenReady", true, false) end
-        triggerEvent("toronto:loadingScreenReady", root)
-        triggerServerEvent("accounts:loadingScreenReady", resourceRoot)
-        updateBrowser()
-        updateResourceFeed()
-        if serverLoadingPending then
-            runJS("window.TorontoUI&&window.TorontoUI.setServerLoading(true);")
-        end
-        if visible then
-            guiSetVisible(browserGUI, true)
-            guiBringToFront(browserGUI)
-            if not isTimer(bringToFrontTimer) then
-                bringToFrontTimer = setTimer(function()
-                    if visible and browserReady and isElement(browserGUI) then
-                        guiBringToFront(browserGUI)
-                    elseif isTimer(bringToFrontTimer) then
-                        killTimer(bringToFrontTimer)
-                        bringToFrontTimer = nil
-                    end
-                end, 350, 0)
-            end
-        end
-        outputDebugString("[TORONTO Update] CEF document ready; loading overlay is visible.", 3)
-        if accountReadyPending then
-            beginAccountHandoff()
-        end
+        browserDocumentReady = true
+        outputDebugString("[TORONTO Update] HTML document ready; waiting for TorontoUI bridge.", 3)
+        finishBrowserStartup()
+    end)
+    addEventHandler("onClientBrowserFailed", webBrowser, function(url)
+        outputDebugString("[TORONTO Update] CEF page failed: " .. tostring(url), 1)
+    end)
+    addEventHandler("onClientBrowserConsole", webBrowser, function(message, sourceURL, line)
+        outputDebugString("[TORONTO Update] CEF JS: " .. tostring(message)
+            .. " (" .. tostring(sourceURL) .. ":" .. tostring(line) .. ")", 2)
     end)
     addEventHandler("onClientBrowserLoadingFailed", webBrowser, function(url, errorCode, errorDescription)
-        outputDebugString("[TORONTO Update] CEF load failed: " .. tostring(url)
+        outputDebugString("[TORONTO Update] CEF loading failed: " .. tostring(url)
             .. " (" .. tostring(errorCode) .. ") " .. tostring(errorDescription), 1)
     end)
 end
+
+local function finishBrowserStartup()
+    if browserReady or not browserDocumentReady or not browserAppReady then return end
+    browserReady = true
+    if isElement(localPlayer) then setElementData(localPlayer, "toronto:loadingScreenReady", true, false) end
+    triggerEvent("toronto:loadingScreenReady", root)
+    triggerServerEvent("accounts:loadingScreenReady", resourceRoot)
+    updateBrowser()
+    updateResourceFeed()
+    if serverLoadingPending then
+        runJS("window.TorontoUI&&window.TorontoUI.setServerLoading(true);")
+    end
+    if visible and isElement(browserGUI) then
+        guiSetVisible(browserGUI, true)
+        guiBringToFront(browserGUI)
+        if isTransferBoxVisible() then setTransferBoxVisible(false) end
+        if not isTimer(bringToFrontTimer) then
+            bringToFrontTimer = setTimer(function()
+                if visible and browserReady and isElement(browserGUI) then
+                    guiBringToFront(browserGUI)
+                elseif isTimer(bringToFrontTimer) then
+                    killTimer(bringToFrontTimer)
+                    bringToFrontTimer = nil
+                end
+            end, 350, 0)
+        end
+    end
+    outputDebugString("[TORONTO Update] CEF app bridge ready; loading overlay activated.", 3)
+    if accountReadyPending then beginAccountHandoff() end
+end
+
+addEvent("toronto:cefReady", true)
+addEventHandler("toronto:cefReady", root, function()
+    browserAppReady = true
+    outputDebugString("[TORONTO Update] JavaScript bridge handshake received.", 3)
+    finishBrowserStartup()
+end)
 
 addEvent("toronto:testDownloadStart", true)
 addEventHandler("toronto:testDownloadStart", resourceRoot, function(total)
@@ -338,6 +368,19 @@ addEventHandler("onClientResourceStop", resourceRoot, function()
     if isTimer(accountRevealTimer) then killTimer(accountRevealTimer) end
     if isElement(localPlayer) then setElementData(localPlayer, "toronto:loadingScreen", false, false) end
     if isElement(browserGUI) then destroyElement(browserGUI) end
+end)
+
+addEventHandler("onClientRender", root, function()
+    if not visible or browserReady then return end
+    -- Keep a visible native fallback on screen while CEF is being created or if its page fails.
+    dxDrawRectangle(0, 0, screenW, screenH, tocolor(5, 6, 17, 255), true)
+    dxDrawText("TORONTO", 0, screenH * 0.39, screenW, screenH * 0.49,
+        tocolor(244, 239, 255, 245), 2.2, "default-bold", "center", "center", false, false, true)
+    local phase = browserDocumentReady and "INITIALIZING LOADING INTERFACE..." or "STARTING LOADING INTERFACE..."
+    dxDrawText(phase, 0, screenH * 0.50, screenW, screenH * 0.57,
+        tocolor(190, 174, 225, 235), 1.15, "default", "center", "center", false, false, true)
+    dxDrawRectangle(screenW * 0.38, screenH * 0.60, screenW * 0.24, 3, tocolor(105, 78, 165, 190), true)
+    dxDrawRectangle(screenW * 0.38, screenH * 0.60, screenW * 0.08, 3, tocolor(210, 192, 255, 245), true)
 end)
 
 addEventHandler("onClientRestore", root, function()

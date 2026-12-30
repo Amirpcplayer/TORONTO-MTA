@@ -68,12 +68,7 @@ local function tryStartAccountPage()
         if isTimer(transferWaitTimer) then killTimer(transferWaitTimer) end
         transferWaitTimer = setTimer(function()
             transferWaitTimer = nil
-            if not isTransferBoxActive() then
-                downloadFinished = true
-                tryStartAccountPage()
-            else
-                tryStartAccountPage()
-            end
+            checkTransfer()
         end, 1200, 1)
         return
     end

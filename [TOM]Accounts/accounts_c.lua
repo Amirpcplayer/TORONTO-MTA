@@ -87,19 +87,25 @@ local function tryStartAccountPage()
 
     -- Wait until the custom loading CEF has rendered before revealing Login.
     local loadScreenResource = getResourceFromName("[TOM]LoadScreen")
-    if loadScreenResource and getResourceState(loadScreenResource) == "running"
-        and getElementData(localPlayer, "toronto:loadingScreenReady") ~= true then
-        if not loadScreenWaitStarted then loadScreenWaitStarted = getTickCount() end
-        if getTickCount() - loadScreenWaitStarted < 15000 then
-            if not isTimer(loadScreenWaitTimer) then
-                loadScreenWaitTimer = setTimer(function()
-                    loadScreenWaitTimer = nil
-                    tryStartAccountPage()
-                end, 250, 1)
+    if loadScreenResource then
+        local loadScreenState = getResourceState(loadScreenResource)
+        if loadScreenState ~= "running" or getElementData(localPlayer, "toronto:loadingScreenReady") ~= true then
+            if not loadScreenWaitStarted then loadScreenWaitStarted = getTickCount() end
+            if getTickCount() - loadScreenWaitStarted < 30000 then
+                if not isTimer(loadScreenWaitTimer) then
+                    loadScreenWaitTimer = setTimer(function()
+                        loadScreenWaitTimer = nil
+                        tryStartAccountPage()
+                    end, 250, 1)
+                end
+                return
             end
+            outputDebugString("[Accounts] ERROR: LoadScreen CEF did not become ready in 30s; Login remains blocked.", 1)
             return
         end
-        outputDebugString("[Accounts] LoadScreen did not become ready within 15s; continuing with Login fallback.", 2)
+    else
+        outputDebugString("[Accounts] ERROR: [TOM]LoadScreen resource is missing; Login remains blocked.", 1)
+        return
     end
     if isTimer(loadScreenWaitTimer) then killTimer(loadScreenWaitTimer); loadScreenWaitTimer = nil end
 
@@ -202,10 +208,10 @@ addEventHandler("onClientBrowserDocumentReady", browser,function ()
         and getElementData(localPlayer, "toronto:loadingScreenReady") == true then
         setElementData(localPlayer, "toronto:accountReady", true, false)
         triggerEvent("toronto:accountReady", root)
-        -- Safety fallback in case the loading resource fails during handoff.
-        accountRevealFallbackTimer = setTimer(revealAccountPanel, 5000, 1)
+        -- Safety fallback is deliberately omitted: never flash Login over a
+        -- loading screen that has not completed its CEF startup handshake.
     else
-        revealAccountPanel()
+        outputDebugString("[Accounts] Login document is ready but LoadScreen is not; keeping Login hidden.", 2)
     end
 end)
 

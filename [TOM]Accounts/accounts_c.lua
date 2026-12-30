@@ -91,16 +91,17 @@ local function tryStartAccountPage()
         local loadScreenState = getResourceState(loadScreenResource)
         if loadScreenState ~= "running" or getElementData(localPlayer, "toronto:loadingScreenReady") ~= true then
             if not loadScreenWaitStarted then loadScreenWaitStarted = getTickCount() end
-            if getTickCount() - loadScreenWaitStarted < 30000 then
-                if not isTimer(loadScreenWaitTimer) then
-                    loadScreenWaitTimer = setTimer(function()
-                        loadScreenWaitTimer = nil
-                        tryStartAccountPage()
-                    end, 250, 1)
-                end
-                return
+            local waited = getTickCount() - loadScreenWaitStarted
+            if waited >= 30000 then
+                outputDebugString("[Accounts] WARNING: LoadScreen is still initializing; Login remains safely hidden and will keep retrying.", 2)
+                loadScreenWaitStarted = getTickCount()
             end
-            outputDebugString("[Accounts] ERROR: LoadScreen CEF did not become ready in 30s; Login remains blocked.", 1)
+            if not isTimer(loadScreenWaitTimer) then
+                loadScreenWaitTimer = setTimer(function()
+                    loadScreenWaitTimer = nil
+                    tryStartAccountPage()
+                end, waited >= 30000 and 1000 or 250, 1)
+            end
             return
         end
     else

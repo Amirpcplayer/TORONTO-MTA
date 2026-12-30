@@ -33,11 +33,21 @@
       if(done){fill.style.width='100%';percent.textContent='100%';status.textContent='Download complete.';}
     },
     setServerLoading:function(active){
-      if(active){fill.style.width='100%';percent.textContent='100%';speed.textContent='—';status.textContent='Loading Server';}
+      if(active){
+        fill.style.width='100%';percent.textContent='100%';speed.textContent='—';
+        status.textContent='Loading Server';
+        document.body.classList.add('server-loading');
+        document.body.classList.remove('load-done');
+      }
     },
     setAccountReady:function(ready){
-      if(ready){status.textContent='Server Ready';}
+      if(ready){
+        fill.style.width='100%';percent.textContent='100%';speed.textContent='—';
+        status.textContent='Load Done...';
+        document.body.classList.remove('server-loading');
+        document.body.classList.add('load-done');
+      }
     },
-    reset:function(){this.update(0,0,0,0);status.textContent='Preparing your connection';}
+    reset:function(){this.update(0,0,0,0);status.textContent='Preparing your connection';document.body.classList.remove('server-loading','load-done');}
   };
 })();

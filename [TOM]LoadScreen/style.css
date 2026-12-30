@@ -59,3 +59,17 @@ body.load-done .fill{width:100%;background:linear-gradient(90deg,#8b6be0,#e5d9ff
 body.load-done .status{color:#f0e8ff;text-shadow:0 0 18px rgba(190,164,255,.7)}
 @keyframes loadingPulse{0%{background-position:100% 0;filter:brightness(.85)}50%{filter:brightness(1.35)}100%{background-position:-120% 0;filter:brightness(.9)}}
 @keyframes doneGlow{0%{filter:brightness(1)}45%{filter:brightness(1.8);box-shadow:0 0 18px rgba(213,190,255,.9)}100%{filter:brightness(1)}}
+
+/* Resource initialization feed replaces the meaningless 0 MB / 0 MB counters. */
+.metrics[hidden],.resource-panel[hidden]{display:none!important}
+.resource-panel{width:min(440px,100%);margin-top:17px;padding:13px 16px 12px;border:1px solid rgba(191,169,255,.2);border-radius:13px;background:rgba(8,8,22,.48);box-shadow:inset 0 1px 0 rgba(255,255,255,.035);backdrop-filter:blur(10px);text-align:left}
+.resource-heading{margin-bottom:9px;color:#cbb9f5;font-size:8px;font-weight:800;letter-spacing:1.7px}
+.resource-list{display:flex;flex-direction:column;gap:6px;max-height:112px;margin:0;padding:0;overflow:hidden;list-style:none}
+.resource-list li{position:relative;min-width:0;padding:5px 9px 5px 18px;overflow:hidden;border-radius:6px;background:rgba(255,255,255,.035);color:#c8bfdc;font:10px/1.35 Consolas,monospace;text-overflow:ellipsis;white-space:nowrap}
+.resource-list li:before{content:"";position:absolute;left:8px;top:50%;width:4px;height:4px;transform:translateY(-50%);border-radius:50%;background:#8062c9;box-shadow:0 0 7px rgba(167,139,250,.65)}
+.resource-list li.resource-current{color:#f0e9ff;background:rgba(139,112,218,.14)}
+.resource-list li.resource-current:before{background:#d7c6ff;box-shadow:0 0 9px rgba(202,177,255,.95)}
+.resource-list li.resource-empty{color:#9e94b4;font-family:Segoe UI,Arial,sans-serif}
+.resource-list li.resource-empty:before{display:none}
+body.server-loading .resource-panel{border-color:rgba(176,146,255,.3)}
+@media(max-width:600px){.resource-panel{margin-top:13px;padding:10px 12px}.resource-list{max-height:94px}.resource-list li{font-size:9px}}

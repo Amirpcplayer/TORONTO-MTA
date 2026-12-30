@@ -21,6 +21,7 @@ local accountReadyHideScheduled = false
 local accountRevealTimer = nil
 local bringToFrontTimer = nil
 local beginAccountHandoff
+local finishBrowserStartup
 local resourceFeed = {}
 local resourceFeedLimit = 6
 
@@ -86,7 +87,7 @@ local function setVisible(state)
     visible = state == true
     if isElement(localPlayer) then setElementData(localPlayer, "toronto:loadingScreen", visible, false) end
     if isElement(browserGUI) then
-        guiSetVisible(browserGUI, visible)
+        guiSetVisible(browserGUI, visible and browserReady)
         if visible and browserReady then
             guiSetVisible(browserGUI, true)
             guiBringToFront(browserGUI)
@@ -179,7 +180,7 @@ local function createDownloadBrowser()
     end)
 end
 
-local function finishBrowserStartup()
+finishBrowserStartup = function()
     if browserReady or not browserDocumentReady or not browserAppReady then return end
     browserReady = true
     if isElement(localPlayer) then setElementData(localPlayer, "toronto:loadingScreenReady", true, false) end

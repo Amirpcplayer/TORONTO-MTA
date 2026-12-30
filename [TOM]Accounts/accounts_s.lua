@@ -54,6 +54,17 @@ addEventHandler("onResourceStart",resourceRoot,function(defaultResource)
 			joinAllowed = true
 			print("(( Database Connect Shod ))")
 
+            -- Enforce startup order: Accounts initializes first, then starts
+            -- the client loading overlay before any login page is allowed.
+            local loadScreenResource = getResourceFromName("[TOM]LoadScreen")
+            if loadScreenResource and getResourceState(loadScreenResource) ~= "running"
+                and getResourceState(loadScreenResource) ~= "starting" then
+                local started = startResource(loadScreenResource)
+                outputDebugString("[Accounts] Starting [TOM]LoadScreen after Accounts: " .. tostring(started), started and 3 or 1)
+            elseif not loadScreenResource then
+                outputDebugString("[Accounts] [TOM]LoadScreen resource was not found.", 1)
+            end
+
 			-- If a previous stop/restart could not finish disconnecting an authenticated
 			-- player, finish it now. Never leave a ghost player in TAB without a live session.
 			for _, onlinePlayer in ipairs(getElementsByType("player")) do

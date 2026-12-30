@@ -12,6 +12,10 @@ local hideAt = 0
 local hideTimer = nil
 local testMode = false
 local testLastBytes, testLastSampleTick = 0, 0
+-- Keep lifecycle signals even when they arrive before the CEF document is ready.
+local serverLoadingPending = false
+local accountReadyPending = false
+local accountReadyHideScheduled = false
 
 local function formatMB(bytes)
     return string.format("%.2f", math.max(0, tonumber(bytes) or 0) / 1048576)
@@ -44,6 +48,7 @@ local function setVisible(state)
     if isElement(localPlayer) then setElementData(localPlayer, "toronto:loadingScreen", visible, false) end
     if isElement(browserGUI) then
         guiSetVisible(browserGUI, visible and browserReady)
+        if visible and browserReady then guiBringToFront(browserGUI) end
     end
     if visible then
         hideAt = 0
@@ -97,7 +102,17 @@ local function createDownloadBrowser()
     addEventHandler("onClientBrowserDocumentReady", webBrowser, function()
         browserReady = true
         updateBrowser()
-        if visible then guiSetVisible(browserGUI, true) end
+        if serverLoadingPending then
+            runJS("window.TorontoUI&&window.TorontoUI.setServerLoading(true);")
+        end
+        if visible then
+            guiSetVisible(browserGUI, true)
+            guiBringToFront(browserGUI)
+        end
+        if accountReadyPending and not accountReadyHideScheduled then
+            accountReadyHideScheduled = true
+            scheduleHide(650)
+        end
     end)
     addEventHandler("onClientBrowserLoadingFailed", webBrowser, function(url, errorCode, errorDescription)
         outputDebugString("[TORONTO Update] CEF load failed: " .. tostring(url)
@@ -192,6 +207,7 @@ end)
 
 addEvent("toronto:serverLoading", true)
 addEventHandler("toronto:serverLoading", root, function()
+    serverLoadingPending = true
     downloadedBytes = math.max(downloadedBytes, totalBytes)
     downloadSpeed = 0
     if totalBytes > 0 then downloadedBytes = totalBytes end
@@ -202,14 +218,25 @@ end)
 
 addEvent("toronto:accountReady", true)
 addEventHandler("toronto:accountReady", root, function()
-    runJS("window.TorontoUI&&window.TorontoUI.setAccountReady(true);")
-    scheduleHide(650)
+    accountReadyPending = true
+    if isElement(localPlayer) then setElementData(localPlayer, "toronto:accountReady", true, false) end
+    if browserReady and not accountReadyHideScheduled then
+        accountReadyHideScheduled = true
+        runJS("window.TorontoUI&&window.TorontoUI.setAccountReady(true);")
+        scheduleHide(650)
+    end
 end)
 
 addEventHandler("onClientResourceStart", resourceRoot, function()
+    accountReadyPending = isElement(localPlayer) and getElementData(localPlayer, "toronto:accountReady") == true
     if isElement(localPlayer) then setElementData(localPlayer, "toronto:loadingScreen", false, false) end
     createDownloadBrowser()
-    if isTransferBoxActive() or isTransferBoxVisible() then showDownloadUI() end
+    -- Show immediately for every fresh connection, even if MTA completed the
+    -- transfer before this resource received its visibility event.
+    if not accountReadyPending then
+        showDownloadUI()
+        if serverLoadingPending then runJS("window.TorontoUI&&window.TorontoUI.setServerLoading(true);") end
+    end
 end)
 
 addEventHandler("onClientResourceStop", resourceRoot, function()

@@ -120,10 +120,18 @@ local function tryStartAccountPage()
         return
     end
 
-    accountPageRequested = true
     if isTimer(transferWaitTimer) then killTimer(transferWaitTimer); transferWaitTimer = nil end
     local loaded = loadBrowserURL(browser, link)
-    outputDebugString("[Accounts] Server ready; requested login page: "..tostring(link).." | accepted="..tostring(loaded), 3)
+    outputDebugString("[Accounts] Server ready; requested login page: "..tostring(link).." | accepted="..tostring(loaded), loaded and 3 or 1)
+    if not loaded then
+        accountPageRequested = false
+        transferWaitTimer = setTimer(function()
+            transferWaitTimer = nil
+            checkTransfer()
+        end, 1000, 1)
+        return
+    end
+    accountPageRequested = true
     setTimer(function()
         if isElement(initBrowser) and not isBrowserLoading(browser) then
             fadeCamera(true, 0.35)

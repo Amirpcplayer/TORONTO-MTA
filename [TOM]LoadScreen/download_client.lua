@@ -36,6 +36,12 @@ local function getStartedResourceName(resourceRootElement)
     return nil
 end
 
+local function runJS(script)
+    if browserReady and isElement(webBrowser) then
+        executeBrowserJavascript(webBrowser, script)
+    end
+end
+
 local function updateResourceFeed()
     if browserReady then
         local payload = toJSON(resourceFeed) or "[]"
@@ -55,12 +61,6 @@ end
 
 local function formatMB(bytes)
     return string.format("%.2f", math.max(0, tonumber(bytes) or 0) / 1048576)
-end
-
-local function runJS(script)
-    if browserReady and isElement(webBrowser) then
-        executeBrowserJavascript(webBrowser, script)
-    end
 end
 
 local function updateBrowser()

@@ -4,14 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Loading</title>
-<link rel="stylesheet" href="style.css?v=20261230cinematic2">
+<link rel="stylesheet" href="style.css?v=20261230city4k1">
 </head>
 <body>
 <main class="scene">
+ <div class="city-sky"></div>
+ <div class="city-glow"></div>
+ <div class="city-layer city-far" aria-hidden="true"></div>
+ <div class="city-layer city-mid" aria-hidden="true"></div>
+ <div class="city-layer city-near" aria-hidden="true"></div>
+ <div class="city-haze" aria-hidden="true"></div>
+ <div class="road" aria-hidden="true">
+  <span class="traffic traffic-one"></span><span class="traffic traffic-two"></span><span class="traffic traffic-three"></span>
+ </div>
  <div class="ambient ambient-a"></div>
  <div class="ambient ambient-b"></div>
  <section class="loading" aria-live="polite">
-  <div class="brand-mark" aria-hidden="true"><span>T</span></div>
+  <div class="logo-frame">
+   <img class="server-logo" src="assets/server-logo.png" alt="Server logo">
+   <span class="logo-sweep" aria-hidden="true"></span>
+  </div>
   <div class="wordmark">TORONTO</div>
   <div class="status" id="status">Preparing your connection</div>
   <div class="progress">
@@ -24,6 +36,6 @@
  </section>
  <div class="vignette"></div>
 </main>
-<script src="app.js?v=20261230cinematic2"></script>
+<script src="app.js?v=20261230city4k1"></script>
 </body>
 </html>

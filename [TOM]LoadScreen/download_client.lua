@@ -209,7 +209,7 @@ end)
 addEventHandler("onClientResourceStart", resourceRoot, function()
     if isElement(localPlayer) then setElementData(localPlayer, "toronto:loadingScreen", false, false) end
     createDownloadBrowser()
-    if isTransferBoxVisible() then showDownloadUI() end
+    if isTransferBoxActive() or isTransferBoxVisible() then showDownloadUI() end
 end)
 
 addEventHandler("onClientResourceStop", resourceRoot, function()

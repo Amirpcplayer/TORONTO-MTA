@@ -3,7 +3,8 @@ running = true
 setElementData(root, "toronto:startupComplete", false, false)
 
 requirementStart = {
-"[TOM]Scoreboard","[TOM]Notification","[TOM]Accounts",
+-- The loading overlay must start before Accounts and must never depend on DB success.
+"[TOM]LoadScreen","[TOM]Scoreboard","[TOM]Notification","[TOM]Accounts",
 "[TOM]Core","[TOM]Staff",
 }
 

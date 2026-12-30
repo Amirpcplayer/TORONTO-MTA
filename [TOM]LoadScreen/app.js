@@ -30,8 +30,14 @@
       if(mode==='CONNECTION TEST')status.textContent='Testing your connection with a real data transfer...';
     },
     setComplete:function(done){
-      if(done){fill.style.width='100%';percent.textContent='100%';status.textContent='Download complete — welcome to TORONTO.';}
+      if(done){fill.style.width='100%';percent.textContent='100%';status.textContent='Download complete.';}
     },
-    reset:function(){this.update(0,0,0,0);status.textContent='Preparing your TORONTO experience';}
+    setServerLoading:function(active){
+      if(active){fill.style.width='100%';percent.textContent='100%';speed.textContent='—';status.textContent='Loading Server';}
+    },
+    setAccountReady:function(ready){
+      if(ready){status.textContent='Server Ready';}
+    },
+    reset:function(){this.update(0,0,0,0);status.textContent='Preparing your connection';}
   };
 })();

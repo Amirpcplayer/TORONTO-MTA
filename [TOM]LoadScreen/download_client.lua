@@ -139,6 +139,7 @@ local function createDownloadBrowser()
         browserReady = true
         if isElement(localPlayer) then setElementData(localPlayer, "toronto:loadingScreenReady", true, false) end
         triggerEvent("toronto:loadingScreenReady", root)
+        triggerServerEvent("accounts:loadingScreenReady", resourceRoot)
         updateBrowser()
         updateResourceFeed()
         if serverLoadingPending then

@@ -68,4 +68,6 @@
     },
     reset:function(){this.update(0,0,0,0);this.setResources([]);status.textContent='Preparing your connection';document.body.classList.remove('server-loading','load-done');}
   };
+}  // Match F1/F2: announce readiness only after the UI API is fully registered.
+  if(window.mta&&typeof window.mta.triggerEvent==="function")window.mta.triggerEvent("toronto:cefReady");
 })();

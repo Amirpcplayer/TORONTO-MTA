@@ -1,6 +1,7 @@
 (function(){
   const $=id=>document.getElementById(id);
   const fill=$('fill'),percent=$('percent'),transferred=$('transferred'),total=$('total'),speed=$('speed'),status=$('status');
+  const metrics=$('metrics'),resourcePanel=$('resource-panel'),resourceList=$('resource-list');
   // Lua sends raw byte counts for transferred and total download size.
   const mb=value=>{
     const megabytes=Math.max(0,Number(value)||0)/1048576;
@@ -22,8 +23,21 @@
       transferred.textContent=mb(d);
       total.textContent=mb(t);
       speed.textContent=speedText(s);
+      const transferring=Number(t)>0;
+      if(metrics)metrics.hidden=!transferring;
+      if(resourcePanel)resourcePanel.hidden=transferring;
       if(p>=100)status.textContent='Download complete — welcome to TORONTO.';
       else if(p>0)status.textContent='Downloading server files. Please wait...';
+    },
+    setResources:function(names){
+      if(!resourceList)return;
+      resourceList.replaceChildren();
+      const list=Array.isArray(names)?names.slice(0,6):[];
+      if(!list.length){const item=document.createElement('li');item.className='resource-empty';item.textContent='Waiting for resource initialization...';resourceList.appendChild(item);}
+      list.forEach((name,index)=>{const item=document.createElement('li');item.textContent=String(name);if(index===0)item.classList.add('resource-current');resourceList.appendChild(item);});
+      if(resourcePanel)resourcePanel.hidden=false;
+      if(metrics)metrics.hidden=true;
+      if(status && !document.body.classList.contains('load-done'))status.textContent=list.length?'Loading server resources...':'Preparing server resources...';
     },
     setMode:function(mode){
       const el=$('mode');if(el)el.textContent=mode||'LIVE SERVER UPDATE';
@@ -36,6 +50,8 @@
       if(active){
         fill.style.width='100%';percent.textContent='100%';speed.textContent='—';
         status.textContent='Loading Server';
+        if(metrics)metrics.hidden=true;
+        if(resourcePanel)resourcePanel.hidden=false;
         document.body.classList.add('server-loading');
         document.body.classList.remove('load-done');
       }
@@ -44,10 +60,12 @@
       if(ready){
         fill.style.width='100%';percent.textContent='100%';speed.textContent='—';
         status.textContent='Load Done...';
+        if(resourcePanel)resourcePanel.hidden=true;
+        if(metrics)metrics.hidden=true;
         document.body.classList.remove('server-loading');
         document.body.classList.add('load-done');
       }
     },
-    reset:function(){this.update(0,0,0,0);status.textContent='Preparing your connection';document.body.classList.remove('server-loading','load-done');}
+    reset:function(){this.update(0,0,0,0);this.setResources([]);status.textContent='Preparing your connection';document.body.classList.remove('server-loading','load-done');}
   };
 })();

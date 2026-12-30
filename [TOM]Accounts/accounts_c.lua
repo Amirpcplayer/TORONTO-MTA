@@ -61,6 +61,8 @@ local serverStartupReady = false
 local accountPageRequested = false
 local transferWaitTimer = nil
 local readinessRequestTimer = nil
+local loadScreenWaitTimer = nil
+local loadScreenWaitStarted = nil
 local loginDocumentHandled = false
 
 local function requestServerReadiness()
@@ -82,6 +84,25 @@ end
 
 local function tryStartAccountPage()
     if accountPageRequested or not downloadFinished or not serverStartupReady then return end
+
+    -- Wait until the custom loading CEF has rendered before revealing Login.
+    local loadScreenResource = getResourceFromName("[TOM]LoadScreen")
+    if loadScreenResource and getResourceState(loadScreenResource) == "running"
+        and getElementData(localPlayer, "toronto:loadingScreenReady") ~= true then
+        if not loadScreenWaitStarted then loadScreenWaitStarted = getTickCount() end
+        if getTickCount() - loadScreenWaitStarted < 15000 then
+            if not isTimer(loadScreenWaitTimer) then
+                loadScreenWaitTimer = setTimer(function()
+                    loadScreenWaitTimer = nil
+                    tryStartAccountPage()
+                end, 250, 1)
+            end
+            return
+        end
+        outputDebugString("[Accounts] LoadScreen did not become ready within 15s; continuing with Login fallback.", 2)
+    end
+    if isTimer(loadScreenWaitTimer) then killTimer(loadScreenWaitTimer); loadScreenWaitTimer = nil end
+
     if isTransferBoxActive() then
         downloadFinished = false
         if isTimer(transferWaitTimer) then killTimer(transferWaitTimer) end
@@ -126,6 +147,11 @@ function checkTransfer()
     end
     tryStartAccountPage()
 end
+
+addEvent("toronto:loadingScreenReady", true)
+addEventHandler("toronto:loadingScreenReady", root, function()
+    tryStartAccountPage()
+end)
 
 addEvent("accounts:serverReady", true)
 addEventHandler("accounts:serverReady", root, function()

@@ -75,7 +75,6 @@ local function tryStartAccountPage()
 
     accountPageRequested = true
     if isTimer(transferWaitTimer) then killTimer(transferWaitTimer); transferWaitTimer = nil end
-    triggerEvent("toronto:accountReady", root)
     local loaded = loadBrowserURL(browser, link)
     outputDebugString("[Accounts] Server ready; requested login page: "..tostring(link).." | accepted="..tostring(loaded), 3)
     setTimer(function()
@@ -125,6 +124,9 @@ addEventHandler("onClientBrowserDocumentReady", browser,function ()
 		guiSetVisible(initBrowser, true)
 		guiSetAlpha(initBrowser, 1)
 	end
+    -- Reveal the account browser first; the loading screen fades only after
+    -- the login document is actually ready to be shown.
+    triggerEvent("toronto:accountReady", root)
 	fadeCamera(true, 0.35)
 	local username, password = loginFile("get")
 	if not (username == "" or password == "") then

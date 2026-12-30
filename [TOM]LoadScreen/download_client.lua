@@ -101,6 +101,8 @@ local function createDownloadBrowser()
     end)
     addEventHandler("onClientBrowserDocumentReady", webBrowser, function()
         browserReady = true
+        if isElement(localPlayer) then setElementData(localPlayer, "toronto:loadingScreenReady", true, false) end
+        triggerEvent("toronto:loadingScreenReady", root)
         updateBrowser()
         if serverLoadingPending then
             runJS("window.TorontoUI&&window.TorontoUI.setServerLoading(true);")
@@ -234,14 +236,15 @@ end)
 addEventHandler("onClientResourceStart", resourceRoot, function()
     accountReadyPending = isElement(localPlayer) and getElementData(localPlayer, "toronto:accountReady") == true
     serverLoadingPending = isElement(localPlayer) and getElementData(localPlayer, "toronto:serverLoading") == true
-    if isElement(localPlayer) then setElementData(localPlayer, "toronto:loadingScreen", false, false) end
-    createDownloadBrowser()
-    -- Show immediately for every fresh connection, even if MTA completed the
-    -- transfer before this resource received its visibility event.
-    if not accountReadyPending then
-        showDownloadUI()
-        if serverLoadingPending then runJS("window.TorontoUI&&window.TorontoUI.setServerLoading(true);") end
+    if isElement(localPlayer) then
+        setElementData(localPlayer, "toronto:loadingScreen", false, false)
+        setElementData(localPlayer, "toronto:loadingScreenReady", false, false)
     end
+    createDownloadBrowser()
+    -- Always display on resource start. If Accounts has already reached its
+    -- ready state, the browser-ready callback performs the normal handoff.
+    showDownloadUI()
+    if serverLoadingPending then runJS("window.TorontoUI&&window.TorontoUI.setServerLoading(true);") end
 end)
 
 addEventHandler("onClientResourceStop", resourceRoot, function()

@@ -119,6 +119,7 @@ function checkTransfer()
     end
     if not downloadFinished then
         downloadFinished = true
+        setElementData(localPlayer, "toronto:serverLoading", true, false)
         triggerEvent("toronto:serverLoading", root)
         outputDebugString("[Accounts] Client file transfer complete; waiting for server resource readiness.", 3)
         requestServerReadiness()

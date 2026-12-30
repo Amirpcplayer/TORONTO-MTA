@@ -100,12 +100,12 @@ local function scheduleServerReady()
 end
 
 addEventHandler("onResourceStart", root, function()
+    -- A late-starting resource invalidates the previous settled state.
+    serverReady = false
     scheduleServerReady()
 end)
 addEventHandler("onResourceStop", root, function()
-    if serverReady then
-        serverReady = false
-    end
+    serverReady = false
     scheduleServerReady()
 end)
 addEventHandler("onPlayerJoin", root, function()
@@ -116,6 +116,16 @@ addEventHandler("onPlayerJoin", root, function()
                 triggerClientEvent(player, "accounts:serverReady", resourceRoot)
             end
         end, 750, 1, joiningPlayer)
+    end
+end)
+
+-- Clients retry this request after finishing their file transfer. This prevents
+-- the readiness signal from being lost if the client resource/CEF starts later.
+addEvent("accounts:requestServerReady", true)
+addEventHandler("accounts:requestServerReady", root, function()
+    if not client then return end
+    if serverReady and Connection and joinAllowed then
+        triggerClientEvent(client, "accounts:serverReady", resourceRoot)
     end
 end)
 

@@ -21,6 +21,8 @@ local accountReadyPending = false
 local accountReadyHideScheduled = false
 local accountRevealTimer = nil
 local bringToFrontTimer = nil
+local browserLoadTimer = nil
+local browserLoadAttempts = 0
 local beginAccountHandoff
 local finishBrowserStartup
 local resourceFeed = {}
@@ -139,6 +141,20 @@ local function scheduleHide(delay)
     end, delay, 1)
 end
 
+local function requestLoadingPage()
+    if not isElement(webBrowser) or browserDocumentReady then return end
+    browserLoadAttempts = browserLoadAttempts + 1
+    local accepted = loadBrowserURL(webBrowser, "http://mta/local/index.html")
+    outputDebugString("[TORONTO Update] index.html request #" .. browserLoadAttempts
+        .. " accepted=" .. tostring(accepted), accepted and 3 or 1)
+    if not accepted and browserLoadAttempts < 8 and not isTimer(browserLoadTimer) then
+        browserLoadTimer = setTimer(function()
+            browserLoadTimer = nil
+            requestLoadingPage()
+        end, 1000, 1)
+    end
+end
+
 local function createDownloadBrowser()
     if isElement(browserGUI) then return end
 
@@ -154,14 +170,13 @@ local function createDownloadBrowser()
     guiSetAlpha(browserGUI, 1)
     webBrowser = guiGetBrowser(browserGUI)
     if not isElement(webBrowser) then
-        outputDebugString("[TORONTO Update] guiGetBrowser failed; using DX fallback.", 1)
+        outputDebugString("[TORONTO Update] guiGetBrowser failed; real CEF browser is unavailable.", 1)
         return
     end
     addEventHandler("onClientBrowserCreated", webBrowser, function()
         outputDebugString("[TORONTO Update] CEF browser created; requesting index.html.", 3)
         setBrowserProperty(source, "transparency", true)
-        local accepted = loadBrowserURL(source, "http://mta/local/index.html")
-        outputDebugString("[TORONTO Update] loadBrowserURL accepted=" .. tostring(accepted), accepted and 3 or 1)
+        requestLoadingPage()
     end)
     addEventHandler("onClientBrowserDocumentReady", webBrowser, function()
         browserDocumentReady = true
@@ -189,6 +204,12 @@ local function createDownloadBrowser()
     end)
     addEventHandler("onClientBrowserFailed", webBrowser, function(url)
         outputDebugString("[TORONTO Update] CEF page failed: " .. tostring(url), 1)
+        if browserLoadAttempts < 8 and not isTimer(browserLoadTimer) then
+            browserLoadTimer = setTimer(function()
+                browserLoadTimer = nil
+                requestLoadingPage()
+            end, 1000, 1)
+        end
     end)
     addEventHandler("onClientBrowserConsole", webBrowser, function(message, sourceURL, line)
         outputDebugString("[TORONTO Update] CEF JS: " .. tostring(message)
@@ -261,6 +282,7 @@ addEventHandler("onClientResourceStart", root, function()
     local resourceName = getStartedResourceName(source)
     if resourceName and resourceName ~= getResourceName(getThisResource()) then
         addResourceToFeed(resourceName)
+        outputDebugString("[TORONTO Update] Client resource started: " .. resourceName, 3)
     end
 end)
 
@@ -365,6 +387,7 @@ end)
 
 addEventHandler("onClientResourceStop", resourceRoot, function()
     if isTimer(bringToFrontTimer) then killTimer(bringToFrontTimer); bringToFrontTimer = nil end
+    if isTimer(browserLoadTimer) then killTimer(browserLoadTimer); browserLoadTimer = nil end
     if isTimer(hideTimer) then killTimer(hideTimer) end
     if isTimer(accountRevealTimer) then killTimer(accountRevealTimer) end
     if isElement(localPlayer) then setElementData(localPlayer, "toronto:loadingScreen", false, false) end

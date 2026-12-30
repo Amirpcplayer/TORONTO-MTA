@@ -218,6 +218,12 @@ local function createDownloadBrowser()
     addEventHandler("onClientBrowserLoadingFailed", webBrowser, function(url, errorCode, errorDescription)
         outputDebugString("[TORONTO Update] CEF loading failed: " .. tostring(url)
             .. " (" .. tostring(errorCode) .. ") " .. tostring(errorDescription), 1)
+        if browserLoadAttempts < 8 and not isTimer(browserLoadTimer) then
+            browserLoadTimer = setTimer(function()
+                browserLoadTimer = nil
+                requestLoadingPage()
+            end, 1000, 1)
+        end
     end)
 end
 
@@ -366,8 +372,11 @@ addEventHandler("toronto:accountReady", root, function()
 end)
 
 addEventHandler("onClientResourceStart", resourceRoot, function()
+    outputDebugString("[TORONTO Update] LoadScreen client resource started; preparing fullscreen CEF.", 3)
     accountReadyPending = isElement(localPlayer) and getElementData(localPlayer, "toronto:accountReady") == true
-    serverLoadingPending = isElement(localPlayer) and getElementData(localPlayer, "toronto:serverLoading") == true
+    -- This is the login/startup phase, not necessarily a file-download phase.
+    -- Always show the server initialization state even when transfer totals are zero.
+    serverLoadingPending = true
     resourceFeed = {}
     for _, resource in ipairs(getResources()) do
         if getResourceState(resource) == "starting" then
@@ -382,7 +391,7 @@ addEventHandler("onClientResourceStart", resourceRoot, function()
     -- Always display on resource start. If Accounts has already reached its
     -- ready state, the browser-ready callback performs the normal handoff.
     showDownloadUI()
-    if serverLoadingPending then runJS("window.TorontoUI&&window.TorontoUI.setServerLoading(true);") end
+    runJS("window.TorontoUI&&window.TorontoUI.setServerLoading(true);")
 end)
 
 addEventHandler("onClientResourceStop", resourceRoot, function()

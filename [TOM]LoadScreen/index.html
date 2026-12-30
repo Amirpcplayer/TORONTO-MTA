@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Loading</title>
-<link rel="stylesheet" href="style.css?v=20261230city4k1">
+<link rel="stylesheet" href="style.css?v=20261230resources1">
 </head>
 <body>
 <main class="scene">
@@ -28,9 +28,13 @@
   <div class="status" id="status">Preparing your connection</div>
   <div class="progress">
    <div class="track"><div class="fill" id="fill"></div></div>
-   <div class="metrics">
+   <div class="metrics" id="metrics">
     <div class="transfer"><strong id="transferred">0 MB</strong><span>/</span><strong id="total">0 MB</strong><span class="speed-label">SPEED</span><strong id="speed">0.0 MB/s</strong></div>
     <strong class="percent" id="percent">0%</strong>
+   </div>
+   <div class="resource-panel" id="resource-panel">
+    <div class="resource-heading">RESOURCES INITIALIZING</div>
+    <ul class="resource-list" id="resource-list"><li class="resource-empty">Waiting for resource initialization...</li></ul>
    </div>
   </div>
  </section>

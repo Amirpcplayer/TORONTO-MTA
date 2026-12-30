@@ -61,6 +61,7 @@ local serverStartupReady = false
 local accountPageRequested = false
 local transferWaitTimer = nil
 local readinessRequestTimer = nil
+local loginDocumentHandled = false
 
 local function requestServerReadiness()
     if serverStartupReady then
@@ -137,6 +138,10 @@ end)
 addEventHandler("onClientBrowserCreated", browser, checkTransfer)
 	
 addEventHandler("onClientBrowserDocumentReady", browser,function ()
+    -- Chromium can emit document-ready again after an internal navigation.
+    -- The login transition and loading-screen handoff must happen only once.
+    if loginDocumentHandled then return end
+    loginDocumentHandled = true
 	hideLoginHudComponents()
 	outputDebugString("[Accounts] Login CEF page loaded successfully.", 3)
 	-- Start the entrance animation before revealing the fully loaded page.
@@ -147,6 +152,7 @@ addEventHandler("onClientBrowserDocumentReady", browser,function ()
 	end
     -- Reveal the account browser first; the loading screen fades only after
     -- the login document is actually ready to be shown.
+    setElementData(localPlayer, "toronto:accountReady", true, false)
     triggerEvent("toronto:accountReady", root)
 	fadeCamera(true, 0.35)
 	local username, password = loginFile("get")

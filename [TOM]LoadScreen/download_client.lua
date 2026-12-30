@@ -18,6 +18,40 @@ local accountReadyPending = false
 local accountReadyHideScheduled = false
 local accountRevealTimer = nil
 local beginAccountHandoff
+local resourceFeed = {}
+local resourceFeedLimit = 6
+
+local function getStartedResourceName(resourceRootElement)
+    if not isElement(resourceRootElement) then return nil end
+    local elementID = getElementID(resourceRootElement)
+    if elementID and elementID ~= "" then
+        local resource = getResourceFromName(elementID)
+        if resource then return getResourceName(resource) end
+    end
+    for _, resource in ipairs(getResources()) do
+        if getResourceRootElement(resource) == resourceRootElement then
+            return getResourceName(resource)
+        end
+    end
+    return nil
+end
+
+local function updateResourceFeed()
+    if browserReady then
+        local payload = toJSON(resourceFeed) or "[]"
+        runJS("window.TorontoUI&&window.TorontoUI.setResources(" .. payload .. ");")
+    end
+end
+
+local function addResourceToFeed(resourceName)
+    if type(resourceName) ~= "string" or resourceName == "" then return end
+    for i = #resourceFeed, 1, -1 do
+        if resourceFeed[i] == resourceName then table.remove(resourceFeed, i) end
+    end
+    table.insert(resourceFeed, 1, resourceName)
+    while #resourceFeed > resourceFeedLimit do table.remove(resourceFeed) end
+    updateResourceFeed()
+end
 
 local function formatMB(bytes)
     return string.format("%.2f", math.max(0, tonumber(bytes) or 0) / 1048576)
@@ -106,6 +140,7 @@ local function createDownloadBrowser()
         if isElement(localPlayer) then setElementData(localPlayer, "toronto:loadingScreenReady", true, false) end
         triggerEvent("toronto:loadingScreenReady", root)
         updateBrowser()
+        updateResourceFeed()
         if serverLoadingPending then
             runJS("window.TorontoUI&&window.TorontoUI.setServerLoading(true);")
         end
@@ -161,6 +196,13 @@ addEventHandler("toronto:testDownloadComplete", resourceRoot, function()
     updateBrowser()
     runJS("window.TorontoUI&&window.TorontoUI.setComplete(true);")
     scheduleHide(1800)
+end)
+
+addEventHandler("onClientResourceStart", root, function()
+    local resourceName = getStartedResourceName(source)
+    if resourceName and resourceName ~= getResourceName(getThisResource()) then
+        addResourceToFeed(resourceName)
+    end
 end)
 
 addEventHandler("onClientTransferBoxVisibilityChange", root, function(isTransferVisible)
@@ -244,6 +286,12 @@ end)
 addEventHandler("onClientResourceStart", resourceRoot, function()
     accountReadyPending = isElement(localPlayer) and getElementData(localPlayer, "toronto:accountReady") == true
     serverLoadingPending = isElement(localPlayer) and getElementData(localPlayer, "toronto:serverLoading") == true
+    resourceFeed = {}
+    for _, resource in ipairs(getResources()) do
+        if getResourceState(resource) == "starting" then
+            addResourceToFeed(getResourceName(resource))
+        end
+    end
     if isElement(localPlayer) then
         setElementData(localPlayer, "toronto:loadingScreen", false, false)
         setElementData(localPlayer, "toronto:loadingScreenReady", false, false)

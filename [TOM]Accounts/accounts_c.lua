@@ -164,33 +164,49 @@ end)
 
 addEventHandler("onClientBrowserCreated", browser, checkTransfer)
 	
+local accountRevealFallbackTimer = nil
+local function revealAccountPanel()
+    if not loginDocumentHandled or not isElement(initBrowser) then return end
+    if isTimer(accountRevealFallbackTimer) then killTimer(accountRevealFallbackTimer); accountRevealFallbackTimer = nil end
+    -- Animate only when the loading layer is ready to hand over the screen.
+    executeBrowserJavascript(browser, "document.body.classList.add('login-enter');")
+    guiSetVisible(initBrowser, true)
+    guiSetAlpha(initBrowser, 1)
+    fadeCamera(true, 0.35)
+    showCursor(true)
+    outputDebugString("[Accounts] Login panel revealed after loading handoff.", 3)
+end
+
+addEvent("toronto:revealAccount", true)
+addEventHandler("toronto:revealAccount", root, revealAccountPanel)
+
 addEventHandler("onClientBrowserDocumentReady", browser,function ()
     -- Chromium can emit document-ready again after an internal navigation.
-    -- The login transition and loading-screen handoff must happen only once.
     if loginDocumentHandled then return end
     loginDocumentHandled = true
-	hideLoginHudComponents()
-	outputDebugString("[Accounts] Login CEF page loaded successfully.", 3)
-	-- Start the entrance animation before revealing the fully loaded page.
-	executeBrowserJavascript(source, "document.body.classList.add('login-enter');")
-	if isElement(initBrowser) then
-		guiSetVisible(initBrowser, true)
-		guiSetAlpha(initBrowser, 1)
-	end
-    -- Reveal the account browser first; the loading screen fades only after
-    -- the login document is actually ready to be shown.
-    setElementData(localPlayer, "toronto:accountReady", true, false)
-    triggerEvent("toronto:accountReady", root)
-	fadeCamera(true, 0.35)
-	local username, password = loginFile("get")
-	if not (username == "" or password == "") then
-		executeBrowserJavascript(source, "document.getElementById('loginUser').value = '" .. username .. "'");
-		executeBrowserJavascript(source, "document.getElementById('loginPass').value = '" .. password .. "'");
-		executeBrowserJavascript(source, "document.getElementById('loginSave').checked = true");
-	else
-		executeBrowserJavascript(source, "document.getElementById('loginSave').checked = false");
-	end
-	showCursor(true)
+    hideLoginHudComponents()
+    outputDebugString("[Accounts] Login CEF page loaded; waiting for loading-screen handoff.", 3)
+    local username, password = loginFile("get")
+    if not (username == "" or password == "") then
+        local safeUser = toJSON(username, true)
+        local safePass = toJSON(password, true)
+        executeBrowserJavascript(source, "document.getElementById('loginUser').value = "..safeUser..";")
+        executeBrowserJavascript(source, "document.getElementById('loginPass').value = "..safePass..";")
+        executeBrowserJavascript(source, "document.getElementById('loginSave').checked = true;")
+    else
+        executeBrowserJavascript(source, "document.getElementById('loginSave').checked = false;")
+    end
+
+    local loadScreenResource = getResourceFromName("[TOM]LoadScreen")
+    if loadScreenResource and getResourceState(loadScreenResource) == "running"
+        and getElementData(localPlayer, "toronto:loadingScreenReady") == true then
+        setElementData(localPlayer, "toronto:accountReady", true, false)
+        triggerEvent("toronto:accountReady", root)
+        -- Safety fallback in case the loading resource fails during handoff.
+        accountRevealFallbackTimer = setTimer(revealAccountPanel, 5000, 1)
+    else
+        revealAccountPanel()
+    end
 end)
 
 addEventHandler("onClientBrowserLoadingFailed", browser, function(failedBrowser, url, errorCode, errorDescription)

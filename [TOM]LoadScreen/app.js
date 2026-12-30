@@ -68,6 +68,22 @@
     },
     reset:function(){this.update(0,0,0,0);this.setResources([]);status.textContent='Preparing your connection';document.body.classList.remove('server-loading','load-done');}
   };
-  // Match F1/F2: announce readiness only after the UI API is fully registered.
-  if(window.mta&&typeof window.mta.triggerEvent==="function")window.mta.triggerEvent("toronto:cefReady");
+  // Match F1/F2's real CEF-to-Lua bridge. Retry briefly in case MTA injects
+  // the bridge after the local page script starts executing.
+  let bridgeAttempts=0;
+  const announceLuaReady=()=>{
+    if(window.mta&&typeof window.mta.triggerEvent==="function"){
+      try{
+        window.mta.triggerEvent("toronto:cefReady");
+        console.info("[TORONTO] CEF-to-Lua handshake sent.");
+        return;
+      }catch(error){
+        console.error("[TORONTO] CEF-to-Lua handshake failed:",error);
+      }
+    }
+    bridgeAttempts++;
+    if(bridgeAttempts<40)setTimeout(announceLuaReady,250);
+    else console.error("[TORONTO] MTA CEF bridge is unavailable; live Lua updates cannot start.");
+  };
+  announceLuaReady();
 })();

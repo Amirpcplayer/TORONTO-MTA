@@ -56,29 +56,69 @@ end
 
 
 
-function checkTransfer()
-	if isTransferBoxActive() then
-		setTimer(checkTransfer, 2000, 1)
-	else 
-		-- Keep the game camera available if CEF fails; the login browser covers it when loaded.
-		local loaded = loadBrowserURL(browser, link)
-		outputDebugString("[Accounts] Requested login page: "..tostring(link).." | accepted="..tostring(loaded), 3)
-		setTimer(function()
-			if isElement(initBrowser) and not isBrowserLoading(browser) then
-				fadeCamera(true, 0.35)
-				outputDebugString("[Accounts] Login page did not reach document-ready state; camera restored as fallback.", 2)
-			end
-		end, 10000, 1)
-		if exports["[TOM]Notification"] then
-			exports["[TOM]Notification"]:addNotification("Baraye Mute Kardan Music Az Dokme ((Space)) Estefade Konid","warning")
-		end
-		mainMusic = playSound("sounds/login.mp3",true)
-		if isElement(mainMusic) then setSoundVolume(mainMusic,1.00) end
-		inLogin = true
-		soundstatus = "played"
-	end
+local downloadFinished = false
+local serverStartupReady = false
+local accountPageRequested = false
+local transferWaitTimer = nil
+
+local function tryStartAccountPage()
+    if accountPageRequested or not downloadFinished or not serverStartupReady then return end
+    if isTransferBoxActive() then
+        downloadFinished = false
+        if isTimer(transferWaitTimer) then killTimer(transferWaitTimer) end
+        transferWaitTimer = setTimer(function()
+            transferWaitTimer = nil
+            if not isTransferBoxActive() then
+                downloadFinished = true
+                tryStartAccountPage()
+            else
+                tryStartAccountPage()
+            end
+        end, 1200, 1)
+        return
+    end
+
+    accountPageRequested = true
+    if isTimer(transferWaitTimer) then killTimer(transferWaitTimer); transferWaitTimer = nil end
+    triggerEvent("toronto:accountReady", root)
+    local loaded = loadBrowserURL(browser, link)
+    outputDebugString("[Accounts] Server ready; requested login page: "..tostring(link).." | accepted="..tostring(loaded), 3)
+    setTimer(function()
+        if isElement(initBrowser) and not isBrowserLoading(browser) then
+            fadeCamera(true, 0.35)
+            outputDebugString("[Accounts] Login page did not reach document-ready state; camera restored as fallback.", 2)
+        end
+    end, 10000, 1)
+    if exports["[TOM]Notification"] then
+        exports["[TOM]Notification"]:addNotification("Baraye Mute Kardan Music Az Dokme ((Space)) Estefade Konid","warning")
+    end
+    mainMusic = playSound("sounds/login.mp3",true)
+    if isElement(mainMusic) then setSoundVolume(mainMusic,1.00) end
+    inLogin = true
+    soundstatus = "played"
 end
---addEventHandler("onClientResourceStart", browser, checkTransfer)
+
+function checkTransfer()
+    if isTransferBoxActive() then
+        if isTimer(transferWaitTimer) then killTimer(transferWaitTimer) end
+        transferWaitTimer = setTimer(checkTransfer, 1200, 1)
+        return
+    end
+    if not downloadFinished then
+        downloadFinished = true
+        triggerEvent("toronto:serverLoading", root)
+        outputDebugString("[Accounts] Client file transfer complete; waiting for server resource readiness.", 3)
+    end
+    tryStartAccountPage()
+end
+
+addEvent("accounts:serverReady", true)
+addEventHandler("accounts:serverReady", root, function()
+    serverStartupReady = true
+    outputDebugString("[Accounts] Server readiness handshake received.", 3)
+    tryStartAccountPage()
+end)
+
 addEventHandler("onClientBrowserCreated", browser, checkTransfer)
 	
 addEventHandler("onClientBrowserDocumentReady", browser,function ()

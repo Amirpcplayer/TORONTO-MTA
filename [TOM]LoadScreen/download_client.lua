@@ -111,6 +111,7 @@ local function createDownloadBrowser()
         end
         if accountReadyPending and not accountReadyHideScheduled then
             accountReadyHideScheduled = true
+            runJS("window.TorontoUI&&window.TorontoUI.setAccountReady(true);")
             scheduleHide(650)
         end
     end)
@@ -229,6 +230,7 @@ end)
 
 addEventHandler("onClientResourceStart", resourceRoot, function()
     accountReadyPending = isElement(localPlayer) and getElementData(localPlayer, "toronto:accountReady") == true
+    serverLoadingPending = isElement(localPlayer) and getElementData(localPlayer, "toronto:serverLoading") == true
     if isElement(localPlayer) then setElementData(localPlayer, "toronto:loadingScreen", false, false) end
     createDownloadBrowser()
     -- Show immediately for every fresh connection, even if MTA completed the

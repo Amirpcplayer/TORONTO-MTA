@@ -1,0 +1,22 @@
+[2027-01-01 18:28:47] [DEBUG] Pool Bank iAmirM Set Shod | source=[TOM]Bank\bank_s.lua | line=36
+[2027-01-01 18:28:47] [DEBUG] Player iAmirM DC Dad Va 17717220$ Saved | source=[TOM]Staff\Admin_S.lua | line=4260
+[2027-01-01 18:53:27] [ERROR] Bad argument @ 'destroyElement' [Expected element at argument 1, got nil] | source=[TOM]KamionMaterial\KamionMat_S.lua | line=105
+[2027-01-01 18:53:27] [ERROR] Bad argument @ 'destroyElement' [Expected element at argument 1, got nil] | source=[TOM]KamionMaterial\KamionMat_S.lua | line=106
+[2027-01-01 20:05:31] [DEBUG] change_nick : Player ZK@mr2Yv Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: TORONTOPlayer-2) | source=[TOM]Log\Server.lua | line=12
+[CLIENT:TORONTOPlayer-2] [2027-01-01 20:06:51] [DEBUG] [BIZ-DEBUG][CLIENT] biz_c.lua started; localPlayer=userdata: 0000310E | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:06:51] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-2 biz_c.lua started; localPlayer=userdata: 0000310E | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-2] [2027-01-01 20:06:53] [DEBUG] [TOM]Hud: CEF HUD client started. | source=[TOM]Hud\client.lua | line=142
+[CLIENT:TORONTOPlayer-2] [2027-01-01 20:06:54] [DEBUG] [ID-DEBUG][CLIENT] ID resource started. | source=ID\Scripts\Client.lua | line=130
+[2027-01-01 20:06:54] [DEBUG] [ID-SOURCE][CLIENT_CLIENT_BOOT] player=TORONTOPlayer-2 details=ID client script started | source=ID\Scripts\Server.lua | line=27
+[CLIENT:TORONTOPlayer-2] [2027-01-01 20:06:54] [DEBUG] [ID-SOURCE-CLIENT][BROWSER_CREATE_REQUESTED] element created; waiting for onClientBrowserCreated | source=ID\Scripts\Client.lua | line=31
+[CLIENT:TORONTOPlayer-2] [2027-01-01 20:07:22] [ERROR] Error loading TXD @ 'engineLoadTXD' [Skins/152.txd] | source=[TOM]Staff\Helper_C.lua | line=1
+[CLIENT:TORONTOPlayer-2] [2027-01-01 20:07:22] [ERROR] Bad argument @ 'engineImportTXD' [Expected txd at argument 1, got boolean] | source=[TOM]Staff\Helper_C.lua | line=1
+[CLIENT:TORONTOPlayer-2] [2027-01-01 20:07:22] [ERROR] Error loading DFF @ 'engineLoadDFF' [Skins/152.dff] | source=[TOM]Staff\Helper_C.lua | line=2
+[CLIENT:TORONTOPlayer-2] [2027-01-01 20:07:22] [ERROR] Bad argument @ 'engineReplaceModel' [Expected dff at argument 1, got boolean] | source=[TOM]Staff\Helper_C.lua | line=2
+[CLIENT:TORONTOPlayer-2] [2027-01-01 20:07:22] [ERROR] Error loading TXD @ 'engineLoadTXD' [Skins/177.txd] | source=[TOM]Staff\Helper_C.lua | line=3
+[CLIENT:TORONTOPlayer-2] [2027-01-01 20:07:22] [ERROR] Bad argument @ 'engineImportTXD' [Expected txd at argument 1, got boolean] | source=[TOM]Staff\Helper_C.lua | line=3
+[CLIENT:TORONTOPlayer-2] [2027-01-01 20:07:22] [ERROR] Error loading DFF @ 'engineLoadDFF' [Skins/177.dff] | source=[TOM]Staff\Helper_C.lua | line=4
+[CLIENT:TORONTOPlayer-2] [2027-01-01 20:07:22] [ERROR] Bad argument @ 'engineReplaceModel' [Expected dff at argument 1, got boolean] | source=[TOM]Staff\Helper_C.lua | line=4
+[2027-01-01 20:08:59] [DEBUG] Pool Bank TORONTOPlayer-2 Set Shod | source=[TOM]Bank\bank_s.lua | line=36
+[2027-01-01 20:08:59] [WARNING] attempt to compare number with boolean | source=[TOM]Material\material_s.lua | line=562
+[2027-01-01 20:08:59] [DEBUG] Player TORONTOPlayer-2 DC Dad Va 0$ Saved | source=[TOM]Staff\Admin_S.lua | line=4260

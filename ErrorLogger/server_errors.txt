@@ -160,3 +160,5 @@
 [2027-01-01 20:17:11] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=iAmirM CEF SHOW_DONE: id=11 name=Hotel price=100,000,000 file=business.html line=0 source=userdata: 00020454 | source=[TOM]Biz\biz_s.lua | line=20
 [CLIENT:iAmirM] [2027-01-01 20:17:12] [DEBUG] [BIZ-DEBUG][CLIENT] streamBusinessDisplay id=11 table=table name=Hotel price=100000000 forsell=0 | source=[TOM]Biz\biz_c.lua | line=10
 [2027-01-01 20:17:12] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=iAmirM streamBusinessDisplay id=11 table=table name=Hotel price=100000000 forsell=0 | source=[TOM]Biz\biz_s.lua | line=20
+[2027-01-01 20:21:45] [DEBUG] Pool Bank iAmirM Set Shod | source=[TOM]Bank\bank_s.lua | line=36
+[2027-01-01 20:21:45] [DEBUG] Player iAmirM DC Dad Va 17716220$ Saved | source=[TOM]Staff\Admin_S.lua | line=4260

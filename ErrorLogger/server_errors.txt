@@ -20,3 +20,125 @@
 [2027-01-01 20:08:59] [DEBUG] Pool Bank TORONTOPlayer-2 Set Shod | source=[TOM]Bank\bank_s.lua | line=36
 [2027-01-01 20:08:59] [WARNING] attempt to compare number with boolean | source=[TOM]Material\material_s.lua | line=562
 [2027-01-01 20:08:59] [DEBUG] Player TORONTOPlayer-2 DC Dad Va 0$ Saved | source=[TOM]Staff\Admin_S.lua | line=4260
+[2027-01-01 20:12:47] [DEBUG] change_nick : Player ZK@mr2Yv Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: TORONTOPlayer-3) | source=[TOM]Log\Server.lua | line=12
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:56] [DEBUG] [BIZ-DEBUG][CLIENT] biz_c.lua started; localPlayer=userdata: 00003122 | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:12:56] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-3 biz_c.lua started; localPlayer=userdata: 00003122 | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:57] [DEBUG] [TOM]Hud: CEF HUD client started. | source=[TOM]Hud\client.lua | line=142
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:57] [DEBUG] [ID-DEBUG][CLIENT] ID resource started. | source=ID\Scripts\Client.lua | line=130
+[2027-01-01 20:12:57] [DEBUG] [ID-SOURCE][CLIENT_CLIENT_BOOT] player=TORONTOPlayer-3 details=ID client script started | source=ID\Scripts\Server.lua | line=27
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:57] [DEBUG] [ID-SOURCE-CLIENT][BROWSER_CREATE_REQUESTED] element created; waiting for onClientBrowserCreated | source=ID\Scripts\Client.lua | line=31
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:58] [ERROR] Error loading TXD @ 'engineLoadTXD' [Skins/152.txd] | source=[TOM]Staff\Helper_C.lua | line=1
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:58] [ERROR] Bad argument @ 'engineImportTXD' [Expected txd at argument 1, got boolean] | source=[TOM]Staff\Helper_C.lua | line=1
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:58] [ERROR] Error loading DFF @ 'engineLoadDFF' [Skins/152.dff] | source=[TOM]Staff\Helper_C.lua | line=2
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:58] [ERROR] Bad argument @ 'engineReplaceModel' [Expected dff at argument 1, got boolean] | source=[TOM]Staff\Helper_C.lua | line=2
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:58] [ERROR] Error loading TXD @ 'engineLoadTXD' [Skins/177.txd] | source=[TOM]Staff\Helper_C.lua | line=3
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:58] [ERROR] Bad argument @ 'engineImportTXD' [Expected txd at argument 1, got boolean] | source=[TOM]Staff\Helper_C.lua | line=3
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:58] [ERROR] Error loading DFF @ 'engineLoadDFF' [Skins/177.dff] | source=[TOM]Staff\Helper_C.lua | line=4
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:58] [ERROR] Bad argument @ 'engineReplaceModel' [Expected dff at argument 1, got boolean] | source=[TOM]Staff\Helper_C.lua | line=4
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [Accounts] Server readiness handshake received. | source=[TOM]Accounts\accounts_c.lua | line=186
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [MaketShop] CEF load requested: true | source=MaketShop\client.lua | line=317
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [Accounts] Client file transfer complete; waiting for server resource readiness. | source=[TOM]Accounts\accounts_c.lua | line=170
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [ERROR] [Accounts] WARNING: LoadScreen handshake unavailable; continuing with Login fallback. | source=[TOM]Accounts\accounts_c.lua | line=111
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [Accounts] Server ready; requested login page (attempt 1): http://mta/local/html/login.html | accepted=true | source=[TOM]Accounts\accounts_c.lua | line=128
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [TOM]Inventory CEF: browser created; loading inventory page. | source=[TOM]Inventory\Scripts\inventory_cef.lua | line=90
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [ERROR] Bad argument @ 'setBrowserProperty' [Expected string at argument 3, got boolean] | source=[TOM]Inventory\Scripts\inventory_cef.lua | line=91
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][CLIENT] CEF browser created | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-3 CEF browser created | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][CLIENT] loadBrowserURL result=true | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-3 loadBrowserURL result=true | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][CLIENT] Shop CEF browser created. | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-3 Shop CEF browser created. | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [ID-DEBUG][CLIENT] CEF browser created; loading card.html. | source=ID\Scripts\Client.lua | line=140
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [ID-SOURCE-CLIENT][BROWSER_URL] loadBrowserURL result=true | source=ID\Scripts\Client.lua | line=31
+[2027-01-01 20:12:59] [DEBUG] [ID-SOURCE][CLIENT_BROWSER_URL] player=TORONTOPlayer-3 details=loadBrowserURL result=true | source=ID\Scripts\Server.lua | line=27
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [TOM]Panel CLIENT: browser created; loading F1 page. | source=[TOM]Panel\Panel_C.lua | line=141
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [ERROR] Bad argument @ 'setBrowserProperty' [Expected string at argument 3, got boolean] | source=[TOM]Speaker\client.lua | line=178
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [Tune CEF DEBUG] Browser created. | source=[TOM]Tune\VehiclePanel_CEF.lua | line=111
+[2027-01-01 20:12:59] [DEBUG] [Tune Client Report RX] sender=TORONTOPlayer-3 source=userdata: 00003122 client=userdata: 00003122 vehicle=0 stage=BROWSER_CREATED details=browser element created | source=[TOM]Tune\Tune_S.lua | line=85
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [Tune CEF REPORT TX] stage=BROWSER_CREATED sent=true vehicle=false | source=[TOM]Tune\VehiclePanel_CEF.lua | line=46
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [ERROR] Bad argument @ 'setBrowserProperty' [Expected string at argument 3, got boolean] | source=[TOM]Tune\VehiclePanel_CEF.lua | line=113
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][CLIENT] streamBusinessDisplay id=1 table=table name=Market 24/7 price=100000000 forsell=0 | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-3 streamBusinessDisplay id=1 table=table name=Market 24/7 price=100000000 forsell=0 | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][CLIENT] streamBusinessDisplay id=2 table=table name=Skin Shop price=100000000 forsell=0 | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-3 streamBusinessDisplay id=2 table=table name=Skin Shop price=100000000 forsell=0 | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][CLIENT] streamBusinessDisplay id=3 table=table name=Bank price=100000000 forsell=0 | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-3 streamBusinessDisplay id=3 table=table name=Bank price=100000000 forsell=0 | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][CLIENT] streamBusinessDisplay id=4 table=table name=Temple Spray price=100000000 forsell=0 | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-3 streamBusinessDisplay id=4 table=table name=Temple Spray price=100000000 forsell=0 | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][CLIENT] streamBusinessDisplay id=5 table=table name=SMB Spray price=100000000 forsell=0 | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-3 streamBusinessDisplay id=5 table=table name=SMB Spray price=100000000 forsell=0 | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][CLIENT] streamBusinessDisplay id=6 table=table name=Gun Shop price=100000000 forsell=0 | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-3 streamBusinessDisplay id=6 table=table name=Gun Shop price=100000000 forsell=0 | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][CLIENT] streamBusinessDisplay id=7 table=table name=SuperSport Gallery price=100000000 forsell=0 | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-3 streamBusinessDisplay id=7 table=table name=SuperSport Gallery price=100000000 forsell=0 | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][CLIENT] streamBusinessDisplay id=8 table=table name=Paintball price=100000000 forsell=0 | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-3 streamBusinessDisplay id=8 table=table name=Paintball price=100000000 forsell=0 | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][CLIENT] streamBusinessDisplay id=9 table=table name=Aparatie Sana price=100000000 forsell=0 | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-3 streamBusinessDisplay id=9 table=table name=Aparatie Sana price=100000000 forsell=0 | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][CLIENT] streamBusinessDisplay id=10 table=table name=Auto Gallery Parvaz price=100000000 forsell=0 | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-3 streamBusinessDisplay id=10 table=table name=Auto Gallery Parvaz price=100000000 forsell=0 | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][CLIENT] streamBusinessDisplay id=11 table=table name=Hotel price=100000000 forsell=0 | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-3 streamBusinessDisplay id=11 table=table name=Hotel price=100000000 forsell=0 | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][CLIENT] streamBusinessDisplay id=12 table=table name=Pompe Benzin price=100000000 forsell=0 | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:12:59] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-3 streamBusinessDisplay id=12 table=table name=Pompe Benzin price=100000000 forsell=0 | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:00] [DEBUG] [BIZ-DEBUG][CLIENT] streamBusinessDisplay id=13 table=table name=Pompe Benzin price=100000000 forsell=0 | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:13:00] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-3 streamBusinessDisplay id=13 table=table name=Pompe Benzin price=100000000 forsell=0 | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:00] [DEBUG] [BIZ-DEBUG][CLIENT] streamBusinessDisplay id=14 table=table name=Spray price=100000000 forsell=0 | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:13:00] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-3 streamBusinessDisplay id=14 table=table name=Spray price=100000000 forsell=0 | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:00] [DEBUG] [BIZ-DEBUG][CLIENT] streamBusinessDisplay id=15 table=table name=Mokhaberat price=100000000 forsell=0 | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:13:00] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-3 streamBusinessDisplay id=15 table=table name=Mokhaberat price=100000000 forsell=0 | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:00] [ERROR] Bad usage @ 'engineReplaceModel' [Model ID 37 replace failed] | source=[TON]Mods\client.lua | line=30
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:00] [ERROR] [TON:Mods] engineReplaceModel failed for model 37 | source=[TON]Mods\client.lua | line=32
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:00] [ERROR] Bad usage @ 'engineReplaceModel' [Model ID 62 replace failed] | source=[TON]Mods\client.lua | line=30
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:00] [ERROR] [TON:Mods] engineReplaceModel failed for model 62 | source=[TON]Mods\client.lua | line=32
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:01] [ERROR] Bad usage @ 'engineReplaceModel' [Model ID 99 replace failed] | source=[TON]Mods\client.lua | line=30
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:01] [ERROR] [TON:Mods] engineReplaceModel failed for model 99 | source=[TON]Mods\client.lua | line=32
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:01] [DEBUG] [TON:Mods] Vehicle models: 122 loaded, 0 failed. | source=[TON]Mods\client.lua | line=46
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:04] [DEBUG] [BIZ-DEBUG][CLIENT] CEF document ready | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:13:04] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-3 CEF document ready | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:04] [DEBUG] [ID-SOURCE-CLIENT][CEF_HANDSHAKE] card.html JavaScript bridge is ready | source=ID\Scripts\Client.lua | line=31
+[2027-01-01 20:13:04] [DEBUG] [ID-SOURCE][CLIENT_CEF_HANDSHAKE] player=TORONTOPlayer-3 details=card.html JavaScript bridge ready | source=ID\Scripts\Server.lua | line=27
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:04] [ERROR] [ID-SOURCE-CLIENT][CARD_UPDATE_WAIT] browser=true ready=true | source=ID\Scripts\Client.lua | line=31
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:06] [DEBUG] [BIZ-DEBUG][CLIENT] CEF SCRIPT_READY: showBusiness=function; readyState=loading file=business.html line=0 source=userdata: 00020454 | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:13:06] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-3 CEF SCRIPT_READY: showBusiness=function; readyState=loading file=business.html line=0 source=userdata: 00020454 | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:06] [DEBUG] [MaketShop] CEF document ready. | source=MaketShop\client.lua | line=321
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:06] [DEBUG] [TOM]Inventory CEF: app.js handshake received. | source=[TOM]Inventory\Scripts\inventory_cef.lua | line=70
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:06] [DEBUG] [TOM]Panel CEF: F1 app.js loaded; CEF bridge=true | source=[TOM]Panel\Panel_C.lua | line=192
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:06] [DEBUG] [TOM]Panel CLIENT: F1 document ready. | source=[TOM]Panel\Panel_C.lua | line=155
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:06] [DEBUG] [TOM]Speaker CEF: JavaScript bridge ready. | source=[TOM]Speaker\client.lua | line=201
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:06] [DEBUG] [TOM]Hud: CEF document is ready. | source=[TOM]Hud\client.lua | line=129
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:06] [DEBUG] [TOM]Inventory CEF: inventory page is ready. | source=[TOM]Inventory\Scripts\inventory_cef.lua | line=96
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:06] [DEBUG] [TOM]Speaker CEF: interface document ready. | source=[TOM]Speaker\client.lua | line=184
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:06] [DEBUG] [BIZ-DEBUG][CLIENT] Shop CEF handshake received. | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:13:06] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-3 Shop CEF handshake received. | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:06] [DEBUG] [ID-SOURCE-CLIENT][BROWSER_DOCUMENT_READY] card.html loaded successfully; paused while hidden | source=ID\Scripts\Client.lua | line=31
+[2027-01-01 20:13:06] [DEBUG] [ID-SOURCE][CLIENT_BROWSER_DOCUMENT_READY] player=TORONTOPlayer-3 details=card.html loaded | source=ID\Scripts\Server.lua | line=27
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:06] [ERROR] [ID-SOURCE-CLIENT][CARD_UPDATE_WAIT] browser=true ready=true | source=ID\Scripts\Client.lua | line=31
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:06] [DEBUG] [TOM] Speedo: premium CEF interface is ready. | source=[TOM]Speedo\speedo_cef.lua | line=133
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:06] [DEBUG] [Accounts] Login CEF page loaded; waiting for loading-screen handoff. | source=[TOM]Accounts\accounts_c.lua | line=214
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:06] [ERROR] [Accounts] Revealing Login directly because the loading overlay did not initialize. | source=[TOM]Accounts\accounts_c.lua | line=234
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:06] [DEBUG] [Accounts] Login panel revealed after loading handoff. | source=[TOM]Accounts\accounts_c.lua | line=202
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:06] [DEBUG] [Tune CEF] JavaScript bridge and renderers are ready. | source=[TOM]Tune\VehiclePanel_CEF.lua | line=131
+[2027-01-01 20:13:06] [DEBUG] [Tune Client Report RX] sender=TORONTOPlayer-3 source=userdata: 00003122 client=userdata: 00003122 vehicle=0 stage=JS_BRIDGE_READY details=Tune:CEFReady received from browser | source=[TOM]Tune\Tune_S.lua | line=85
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:06] [DEBUG] [Tune CEF REPORT TX] stage=JS_BRIDGE_READY sent=true vehicle=false | source=[TOM]Tune\VehiclePanel_CEF.lua | line=46
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:06] [DEBUG] [Tune CEF DEBUG] Browser document ready; enabling dispatch and requesting JS handshake. | source=[TOM]Tune\VehiclePanel_CEF.lua | line=117
+[2027-01-01 20:13:06] [DEBUG] [Tune Client Report RX] sender=TORONTOPlayer-3 source=userdata: 00003122 client=userdata: 00003122 vehicle=0 stage=DOCUMENT_READY details=MTA browser document ready | source=[TOM]Tune\Tune_S.lua | line=85
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:06] [DEBUG] [Tune CEF REPORT TX] stage=DOCUMENT_READY sent=true vehicle=false | source=[TOM]Tune\VehiclePanel_CEF.lua | line=46
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:06] [ERROR] [TON:Mods] Skin models: 260 loaded, 3 failed. | source=[TON]Mods\client.lua | line=46
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:06] [DEBUG] [BIZ-DEBUG][CLIENT] Shop CEF document ready. | source=[TOM]Biz\biz_c.lua | line=10
+[2027-01-01 20:13:06] [DEBUG] [BIZ-DEBUG][SERVER] [CLIENT->SERVER] player=TORONTOPlayer-3 Shop CEF document ready. | source=[TOM]Biz\biz_s.lua | line=20
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:06] [DEBUG] [4L MiniMap] CEF vector minimap is ready. | source=MiniMap\minimap_cef.lua | line=158
+[CLIENT:TORONTOPlayer-3] [2027-01-01 20:13:09] [ERROR] [Accounts] Login page did not reach document-ready state; camera restored as fallback. | source=[TOM]Accounts\accounts_c.lua | line=148
+[2027-01-01 20:13:11] [DEBUG] change_nick : Player TORONTOPlayer-3 Attempted To Change Nickname (Serial: F9E7040E322288954A045B72380A7104) (Nick: iAmirM) | source=[TOM]Log\Server.lua | line=12
+[2027-01-01 20:13:11] [DEBUG] Pool Bank iAmirM Behine Shod | source=[TOM]Bank\bank_s.lua | line=29
+[2027-01-01 20:13:11] [DEBUG] [TOM]Inventory: loaded 2 occupied slots for iAmirM (pID 1). | source=[TOM]Inventory\Scripts\inventory_s.lua | line=174
+[CLIENT:iAmirM] [2027-01-01 20:13:11] [DEBUG] [TOM]Hud: CEF HUD ready; native HUD components hidden. | source=[TOM]Hud\client.lua | line=101
+[2027-01-01 20:13:11] [DEBUG] [Accounts] Login spawn finalized for iAmirM at 1714.6337890625,-1663.07421875,20.228128433228 / interior 1 / dimension 0 | source=[TOM]Accounts\accounts_s.lua | line=489
+[2027-01-01 20:13:12] [DEBUG] [TOM]Panel SERVER: F1 payload from ID shared source for iAmirM | accountID=1 | skin=213 | registered=2026-12-23 16:47:11 | gender=Mard | fields=17 | source=[TOM]Panel\Panel_S.lua | line=183
+[2027-01-01 20:13:12] [DEBUG] [TOM]Panel SERVER: sent named F1 payload to iAmirM | source=[TOM]Panel\Panel_S.lua | line=190
+[CLIENT:iAmirM] [2027-01-01 20:13:12] [DEBUG] [TOM]Panel CLIENT: named stats response received; type=table | source=[TOM]Panel\Panel_C.lua | line=186
+[CLIENT:iAmirM] [2027-01-01 20:13:12] [DEBUG] [TOM]Panel CLIENT: named F1 payload forwarded to CEF; skin=213 | source=[TOM]Panel\Panel_C.lua | line=175
+[CLIENT:iAmirM] [2027-01-01 20:13:12] [DEBUG] [TOM]Panel CEF: normalized MTA toJSON single-item root wrapper | source=[TOM]Panel\Panel_C.lua | line=192
+[CLIENT:iAmirM] [2027-01-01 20:13:13] [DEBUG] [TOM]Panel CEF: setF1Data rendered named profile payload; fields=17, skin=213 | source=[TOM]Panel\Panel_C.lua | line=192
+[CLIENT:iAmirM] [2027-01-01 20:13:13] [DEBUG] [TOM]Panel CEF: rendered fields=17, avatarSkin=213 | source=[TOM]Panel\Panel_C.lua | line=197
+[CLIENT:iAmirM] [2027-01-01 20:13:13] [DEBUG] [TOM]Panel CEF: avatar image loaded: 213.png | source=[TOM]Panel\Panel_C.lua | line=192

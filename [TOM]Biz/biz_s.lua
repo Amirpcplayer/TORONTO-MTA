@@ -3,7 +3,17 @@ local adminSys = exports["[TOM]Staff"]
 local notfSys = exports["[TOM]Notification"]
 local miscSys = exports["[TOM]Core"]
 local dbpTime = 500
-local inventory = exports["[TOM]Inventory"]
+-- Resolve Inventory lazily because resources may initialize in parallel.
+local inventory = nil
+local function getInventory()
+ local resource = getResourceFromName("[TOM]Inventory")
+ if not resource or getResourceState(resource) ~= "running" then
+  inventory = nil
+  return nil
+ end
+ if not inventory then inventory = exports["[TOM]Inventory"] end
+ return inventory
+end
 local goldSys = exports["[TOM]Gold-System"]
 
 local function bizDebug(message)
@@ -1034,7 +1044,10 @@ local function drawTokenPeriod(periodStart, callback)
 	end
 	for accountID in pairs(accounts) do
 		local onlinePlayer = findOnlineAccount(accountID)
-		if onlinePlayer then inventory:RefreshPlayerInventoryFromDatabase(onlinePlayer) end
+		if onlinePlayer then
+   local inventoryAPI = getInventory()
+   if inventoryAPI then inventoryAPI:RefreshPlayerInventoryFromDatabase(onlinePlayer) end
+  end
 	end
 
 	outputChatBox("#F0C979[TOKEN DRAW] #FFFFFFBarande In Saat Token #8DB8F5["..code.."] #FFFFFFAst! #79D6A5$500,000 #FFFFFFBe #8DB8F5"..winnerName.." #FFFFFFTalogh Gereft!", root, 255,255,255,true)
@@ -1183,7 +1196,8 @@ addEventHandler("requestBuyFromMarket", root, function(_, requestedItemID)
 		takePlayerMoney(player, item.price)
 		-- Token haye ghadimi agar dar Inventory baqi mande bashand, hame pak mishavand.
 		if clearTokenInventory(accountID) then
-			inventory:RefreshPlayerInventoryFromDatabase(player)
+   local inventoryAPI = getInventory()
+   if inventoryAPI then inventoryAPI:RefreshPlayerInventoryFromDatabase(player) end
 		else
 			bizDebug("[TOKEN] Could not clear legacy inventory tokens for account="..tostring(accountID))
 		end
@@ -1205,18 +1219,24 @@ addEventHandler("requestBuyFromMarket", root, function(_, requestedItemID)
 
 	-- Inventory data is loaded asynchronously after login. On slower VPS hosts,
 	-- the player can reach the shop before the first database read has completed.
-	if not inventory:IsPlayerInventoryLoaded(player) then
+	local inventoryAPI = getInventory()
+ if not inventoryAPI then
+  bizDebug("[SHOP] Purchase rejected because [TOM]Inventory is not running.")
+  sendPlayerMessage("#ffcc55Inventory Dar Hal Amade Sazi Ast. Chand Lahze Dige Dobare Kharid Konid.", player)
+  return
+ end
+ if not inventoryAPI:IsPlayerInventoryLoaded(player) then
 		bizDebug("[SHOP] Purchase delayed/rejected because inventory is not loaded yet: player="..getPlayerName(player).." account="..tostring(accountID))
 		sendPlayerMessage("#ffcc55[SHOP] Inventory Dar Hal Load Shodan Ast. Chand Lahze Dige Dobare Kharid Konid.", player)
 		return
 	end
 
-	local freeSlot = inventory:GetPlayerFreeSlot(player, itemID)
+	local freeSlot = inventoryAPI:GetPlayerFreeSlot(player, itemID)
 	if not freeSlot or freeSlot < 1 then
 		sendPlayerMessage("#ff4040Inventory Shoma Por Ast.", player)
 		return
 	end
-	if not inventory:GivePlayerItem(player, itemID, 1, freeSlot) then
+	if not inventoryAPI:GivePlayerItem(player, itemID, 1, freeSlot) then
 		sendPlayerMessage("#ff4040Ezafe Kardan Item Be Inventory Movafagh Nabood.", player)
 		return
 	end

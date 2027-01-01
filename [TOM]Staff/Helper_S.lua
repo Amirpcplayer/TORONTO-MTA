@@ -339,13 +339,8 @@ function GetOnlineLeaders()
 end
 
 
-addCommandHandler("helpers",function(thePlayer,cmd)
-	local onlineHelpers = GetOnlineLeaders()
-	sendPlayerMessage("#00FF00* Helper Haye Online: "..#onlineHelpers.."",thePlayer,255,255,255,true)
-	for i,v in ipairs(onlineHelpers) do
-		sendPlayerMessage("#cdcdcd"..i.." - #00FF00Name: #FFFFFF"..tostring(v.player).."#00FF00 Rank:#FFFFFF "..tostring(helperRanks[tonumber(v.HelperLevel)] or "Unknown"),thePlayer,255,255,255,true)
-	end
-end,false,false)
+-- /helpers is registered by staff_roster_s.lua and opens the premium roster UI.
+
 
 TpTimer1 = {}
 
@@ -497,6 +492,11 @@ addCommandHandler("hv",function(thePlayer,cmd)
 			local x = x - math.sin ( math.rad ( r ) ) * 3.5
 			local y = y + math.cos ( math.rad ( r ) ) * 3.5
 			helperVeh[thePlayer] = createVehicle(516,x,y,z)
+			if not isElement(helperVeh[thePlayer]) then
+				helperVeh[thePlayer] = nil
+				return
+			end
+			setElementData(helperVeh[thePlayer],"fuel",100)
 			setElementRotation(helperVeh[thePlayer],0,0,r,"default",true)
 			vehOwner[helperVeh[thePlayer]] = thePlayer
 			IsHelperVeh[helperVeh[thePlayer]] = true

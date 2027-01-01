@@ -48,3 +48,49 @@ h2{font-size:25px;margin:9px 0 8px;line-height:1.2}
 @media(max-width:760px){.panel{min-width:0;padding:18px}.body{grid-template-columns:minmax(0,1fr) minmax(210px,.8fr);gap:12px}.details{padding:16px}.item{grid-template-columns:42px minmax(0,1fr) auto;gap:8px;padding:8px}.item-mark{width:40px;height:40px}.item-name{font-size:12px}.item-price{font-size:10px}.action{min-width:90px;padding:0 10px}}
 @media(max-height:540px){.panel{padding:14px}.header{padding-bottom:10px}.body{padding-top:12px}.details{padding:14px}.preview-mark{width:60px;height:60px;margin:0 0 12px}.detail-bottom{padding-top:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* Premium collection rows: each owned accessory has its own independent switch. */
+.item{grid-template-columns:48px minmax(0,1fr) auto;min-height:68px;padding:9px 13px}
+.item-copy{min-width:0;padding:0;border:0;background:transparent;text-align:left;color:inherit;cursor:pointer}
+.item-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;min-width:66px}
+.switch{position:relative;width:42px;height:24px;padding:0;border:1px solid rgba(255,255,255,.15);border-radius:20px;background:#343746;cursor:pointer;transition:background .16s,border-color .16s}
+.switch i{position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#e8eaf0;box-shadow:0 2px 5px #0006;transition:transform .16s}
+.switch.on{background:linear-gradient(110deg,#6c52d4,#a78bfa);border-color:#a88af5}
+.switch.on i{transform:translateX(18px)}
+.item-state{min-width:19px;color:#a49db6;font-size:9px;font-weight:900}
+.item:has(.switch.on) .item-state{color:#8fe0b4}
+.panel.editor-mode .body{display:none}
+.bag-editor{display:none;min-height:0;flex:1;flex-direction:column;padding-top:17px}
+.panel.editor-mode .bag-editor{display:flex}
+.editor-top{display:flex;align-items:center;justify-content:space-between;padding:0 2px 15px;border-bottom:1px solid rgba(255,255,255,.07)}
+.editor-top h2{margin:0;font-size:22px}
+.editor-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;min-height:0;flex:1;padding-top:17px}
+.editor-items{display:flex;flex-direction:column;gap:7px;overflow:auto;padding-right:5px}
+.editor-item{height:44px;flex:0 0 44px;padding:0 14px;border:1px solid rgba(190,176,226,.1);border-radius:10px;background:rgba(32,33,54,.8);color:#c5c0d3;text-align:left;font-weight:700;cursor:pointer}
+.editor-item:hover,.editor-item.active{border-color:rgba(174,145,246,.55);background:linear-gradient(100deg,rgba(92,69,151,.4),rgba(29,28,48,.95));color:#fff}
+.editor-controls{min-width:0;display:flex;flex-direction:column;padding:16px;border:1px solid rgba(180,157,232,.14);border-radius:15px;background:linear-gradient(150deg,rgba(27,27,48,.94),rgba(13,15,29,.97))}
+.editor-summary{display:flex;justify-content:space-between;align-items:center;color:#eee8ff;font-size:14px}
+.editor-summary span{color:#a99acb;font-size:10px;font-weight:800;letter-spacing:1px}
+.part-nav{display:flex;gap:8px;margin:14px 0}
+.part-nav button,.axis-buttons button{height:32px;padding:0 13px;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:#26283b;color:#d9d3e8;font-weight:700;cursor:pointer}
+.part-nav button:disabled{opacity:.35;cursor:default}
+.axis-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.axis-card{min-width:0;display:flex;flex-direction:column;gap:8px;padding:11px;border:1px solid rgba(190,176,226,.1);border-radius:10px;background:rgba(10,13,25,.55)}
+.axis-card>span{font-size:10px;color:#a9a1ba;font-weight:700}
+.axis-card>strong{font-size:16px;color:#f0d38c;font-variant-numeric:tabular-nums}
+.axis-buttons{display:flex;gap:6px}
+.axis-buttons button{width:32px;height:27px;padding:0;font-size:16px}
+.axis-buttons button:last-child{background:linear-gradient(120deg,#7154c8,#9b7bea);color:white;border:0}
+.editor-hint{margin-top:auto;padding:12px 0 8px;color:#9992aa;font-size:10px}
+.editor-footer{display:flex;align-items:center;gap:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)}
+.save-btn{height:40px;padding:0 20px;border:0;border-radius:9px;background:linear-gradient(120deg,#7454d3,#a184f2);color:#fff;font-weight:900;cursor:pointer}
+.editor-footer span{color:#8f899f;font-size:10px}
+@media(max-width:850px){.editor-layout{grid-template-columns:165px minmax(0,1fr);gap:10px}.axis-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.editor-controls{padding:11px}}
+@media(max-height:650px){.editor-layout{padding-top:10px}.editor-controls{padding:10px}.axis-grid{gap:6px}.axis-card{padding:7px}.editor-hint{padding:6px 0}.editor-footer{padding-top:7px}}
+
+.panel.editor-mode>.header{display:none}
+
+/* Numeric position controls for precise manual attachment tuning. */
+.axis-value{width:100%;height:31px;padding:0 8px;border:1px solid rgba(183,158,246,.22);border-radius:7px;background:rgba(8,11,22,.82);color:#f3eaff;font:700 13px "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;outline:none}
+.axis-value:focus{border-color:#b99aff;box-shadow:0 0 0 2px rgba(168,138,245,.15)}
+.axis-value::-webkit-inner-spin-button,.axis-value::-webkit-outer-spin-button{opacity:.7}

@@ -58,7 +58,7 @@ end)
 
 
 notfSys = exports["[TOM]Notification"]
-TicketBG = guiCreateWindow(0.24, 0.23, 0.52, 0.54, "Edare Police", true)
+TicketBG = guiCreateWindow(0.24, 0.23, 0.52, 0.54, "Police Department", true)
 guiWindowSetMovable(TicketBG, false)
 guiWindowSetSizable(TicketBG, false)
 guiSetAlpha(TicketBG, 1.00)

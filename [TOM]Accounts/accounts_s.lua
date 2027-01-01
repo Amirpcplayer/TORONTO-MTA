@@ -65,17 +65,15 @@ addEventHandler("onResourceStart",resourceRoot,function(defaultResource)
                 outputDebugString("[Accounts] [TOM]LoadScreen resource was not found.", 1)
             end
 
-			-- If a previous stop/restart could not finish disconnecting an authenticated
-			-- player, finish it now. Never leave a ghost player in TAB without a live session.
+			-- Resource restarts must never disconnect connected players.
+			-- Rebuild temporary session state and return authenticated players to login.
 			for _, onlinePlayer in ipairs(getElementsByType("player")) do
-				if getElementData(onlinePlayer, "toronto:accountsRestartKick") == true then
-					kickPlayer(onlinePlayer, "Accounts", "Account system restarted. Please reconnect.")
-				else
-					loggedIn[onlinePlayer] = nil
-					setElementData(onlinePlayer, "loggedIn", false)
-					setElementData(onlinePlayer, "sessionID", false, true)
-					allocateSessionID(onlinePlayer)
-				end
+				loggedIn[onlinePlayer] = nil
+				setElementData(onlinePlayer, "loggedIn", false, true)
+				setElementData(onlinePlayer, "toronto:accountsRestartKick", false, true)
+				setElementData(onlinePlayer, "sessionID", false, true)
+				setElementFrozen(onlinePlayer, false)
+				allocateSessionID(onlinePlayer)
 			end
 		else
 			joinAllowed = false
@@ -649,10 +647,18 @@ local pendingJoinWelcome = {}
 addEvent("accounts:loadingScreenReady", true)
 addEventHandler("accounts:loadingScreenReady", root, function()
     if not client or not pendingJoinWelcome[client] then return end
-    pendingJoinWelcome[client] = nil
-    exports["[TOM]Notification"]:addNotification(client, "Welcome To TORONTO MTA !", "info")
-    outputChatBox("Welcome To TORONTO : Roleplay Server", client, 255, 255, 255)
-    outputChatBox("#5c071aLoading Game, Please Wait ...", client, 255, 255, 255, true)
+
+    -- The CEF loading page has completed its Lua/JavaScript handshake, but
+    -- Chromium needs a short paint interval before it is visibly on screen.
+    -- Defer join notifications so they never appear ahead of the loading UI.
+    local joiningPlayer = client
+    pendingJoinWelcome[joiningPlayer] = nil
+    setTimer(function(player)
+        if not isElement(player) then return end
+        exports["[TOM]Notification"]:addNotification(player, "Welcome To TORONTO MTA !", "info")
+        outputChatBox("Welcome To TORONTO : Roleplay Server", player, 255, 255, 255)
+        outputChatBox("#5c071aLoading Game, Please Wait ...", player, 255, 255, 255, true)
+    end, 1000, 1, joiningPlayer)
 end)
 
 addEventHandler("onPlayerJoin", root, function()
@@ -712,18 +718,30 @@ addEventHandler("onPlayerQuit",getRootElement(),function(quitType)
 			end
 		end
 		
-		quittimer[tonumber(GetPlayerData(source,"pID"))] = setTimer(function(referralID)
-			for index,ppl in ipairs(getElementsByType("player")) do
-				if playerID[ppl] and tonumber(playerID[ppl]) == tonumber(referralID) then
-					kickPlayer(ppl,"Account-Defender","Lotfan Dobare Vared Shavid!")
+		local referralID = tonumber(GetPlayerData(source,"pID"))
+		if referralID then
+			-- Only inspect sessions that already existed when this player quit.
+			-- A fast reconnect must not be mistaken for a stale duplicate and kicked.
+			local duplicateCandidates = {}
+			for _, onlinePlayer in ipairs(getElementsByType("player")) do
+				if playerID[onlinePlayer] and tonumber(playerID[onlinePlayer]) == referralID then
+					duplicateCandidates[#duplicateCandidates + 1] = onlinePlayer
 				end
 			end
-			if AccountsTable[tonumber(referralID)] then
-				AccountsTable[tonumber(referralID)] = nil
-			end
-			
-			-- outputServerLog("Accounte "..referralID.." Nil Shod!")
-		end,3000,1,tonumber(GetPlayerData(source,"pID")))
+			if isTimer(quittimer[referralID]) then killTimer(quittimer[referralID]) end
+			quittimer[referralID] = setTimer(function(accountID, candidates)
+				for _, candidate in ipairs(candidates) do
+					if isElement(candidate) and playerID[candidate]
+						and tonumber(playerID[candidate]) == tonumber(accountID) then
+						kickPlayer(candidate, "Account-Defender", "Lotfan Dobare Vared Shavid!")
+					end
+				end
+				if AccountsTable[tonumber(accountID)] then
+					AccountsTable[tonumber(accountID)] = nil
+				end
+				quittimer[tonumber(accountID)] = nil
+			end, 3000, 1, referralID, duplicateCandidates)
+		end
 	end
 end)
 
@@ -906,16 +924,14 @@ addCommandHandler("repair",function(thePlayer,cmd,target)
 end,false,false)
 --]]
 
--- Disconnect authenticated players when Accounts is restarted.
--- A resource restart does not disconnect clients automatically; only changing
--- loggedIn to false leaves their connection alive and creates ghost entries in TAB.
+-- Keep every player connected when Accounts stops. The next start rebuilds
+-- the in-memory session tables and the client can authenticate again normally.
 addEventHandler("onResourceStop", resourceRoot, function()
 	for _, player in ipairs(getElementsByType("player")) do
 		if getElementData(player, "loggedIn") == true then
-			setElementData(player, "toronto:accountsRestartKick", true, true)
 			setElementData(player, "loggedIn", false, true)
+			setElementData(player, "toronto:accountsRestartKick", false, true)
 			setElementFrozen(player, false)
-			kickPlayer(player, "Accounts", "Account system restarted. Please reconnect.")
 		end
 		loggedIn[player] = nil
 	end

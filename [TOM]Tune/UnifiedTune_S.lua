@@ -95,6 +95,85 @@ local KIT_HANDLING_KEYS = {}
 for key in pairs(HANDLING_SCHEMA) do KIT_HANDLING_KEYS[#KIT_HANDLING_KEYS+1]=key end
 table.sort(KIT_HANDLING_KEYS)
 
+-- Drift Kit uses the user's selected 2-exhaust RWD handling profile.
+-- These are the writable handling.cfg fields; the original handling is captured
+-- before activation and restored when the kit is disabled or another kit is selected.
+-- High-performance arcade RWD drift profile.
+-- Lower cornering grip lets the rear rotate progressively; strong engine output
+-- and reduced (but non-zero) inertia keep acceleration responsive under load.
+local DRIFT_HANDLING = {
+    -- Stable RWD drift profile: predictable in a straight line, progressive
+    -- rear slip under steering/throttle input, without sudden snap oversteer.
+    mass = 1800,
+    turnMass = 4000,
+    dragCoeff = 0,
+    centerOfMass = {0, 0, -0.25},
+    percentSubmerged = 70,
+    tractionMultiplier = 1.0,
+    tractionLoss = 0.75,
+    tractionBias = 0.50,
+    numberOfGears = 5,
+    maxVelocity = 600,
+    -- Reduce instant wheel torque so the rear does not break loose abruptly.
+    engineAcceleration = 250,
+    engineInertia = 15,
+    driveType = "rwd",
+    engineType = "petrol",
+    brakeDeceleration = 8,
+    brakeBias = 0.45,
+    steeringLock = 40,
+    suspensionForceLevel = 1.0,
+    suspensionDamping = 0.35,
+    suspensionHighSpeedDamping = 0.15,
+    suspensionUpperLimit = 0.25,
+    suspensionLowerLimit = -0.15,
+    suspensionFrontRearBias = 0.50,
+    suspensionAntiDiveMultiplier = 0.20,
+    seatOffsetDistance = 1,
+    collisionDamageMultiplier = 0
+}
+
+-- Vincent (model 540) gets a dedicated drift setup. Its stock FWD character is
+-- changed to progressive RWD, while power and grip stay far below the old
+-- one-size-fits-all profile to prevent snap oversteer on straight roads.
+local MODEL_DRIFT_HANDLING = {
+    [540] = {
+        mass = 1650,
+        -- Keep enough rotational resistance for stability while allowing
+        -- the front end to respond more readily during high-angle countersteer.
+        turnMass = 3400,
+        dragCoeff = 2.0,
+        centerOfMass = {0, 0.15, -0.30},
+        percentSubmerged = 70,
+        -- Increase cornering and longitudinal grip so the rear slides
+        -- progressively instead of breaking away in one sudden step.
+        tractionMultiplier = 1.10,
+        tractionLoss = 1.05,
+        tractionBias = 0.50,
+        numberOfGears = 5,
+        maxVelocity = 210,
+        -- Keep engine output close to stock and smooth its response.
+        engineAcceleration = 7.2,
+        engineInertia = 35,
+        driveType = "rwd",
+        engineType = "petrol",
+        -- Keep service braking progressive instead of making it feel like a handbrake.
+        brakeDeceleration = 5.4,
+        brakeBias = 0.60,
+        -- Slightly wider steering range improves response at large drift angles.
+        steeringLock = 48,
+        suspensionForceLevel = 1.0,
+        suspensionDamping = 0.18,
+        suspensionHighSpeedDamping = 0.10,
+        suspensionUpperLimit = 0.25,
+        suspensionLowerLimit = -0.15,
+        suspensionFrontRearBias = 0.50,
+        suspensionAntiDiveMultiplier = 0.20,
+        seatOffsetDistance = 1,
+        collisionDamageMultiplier = 0.25
+    }
+}
+
 local function safeSetHandling(vehicle,key,value)
     local rule=HANDLING_SCHEMA[key]
     if not rule or not isElement(vehicle) then return false end
@@ -139,7 +218,9 @@ local MODEL_HANDLING_PROFILES = {
         engineAcceleration=220,
         engineInertia=20,
         driveType="rwd",
-        engineType="electric",
+        -- Elegy is a petrol-powered drift platform; electric changes the
+        -- throttle/gear response and was suppressing the expected drift feel.
+        engineType="petrol",
         brakeDeceleration=8,
         brakeBias=0.45,
         steeringLock=60,
@@ -199,59 +280,35 @@ local function restoreKitBase(vehicle,kits)
     end
 end
 local function applyActiveKit(vehicle,kits)
-    local active=tostring(kits.active or ""); local base=kits.baseHandling or (kits.drift and kits.drift.base) or {}
-    local h=getVehicleHandling(vehicle)
+    local active=tostring(kits.active or "")
+    local base=kits.baseHandling or (kits.drift and kits.drift.base) or {}
+    local h=getVehicleHandling(vehicle) or {}
     local function baseValue(key)
-        local value=tonumber(base[key]) or tonumber(h[key])
-        return value or 1
+        local value=base[key]
+        if type(value)=="table" then return value end
+        return tonumber(value) or tonumber(h[key])
     end
     if active=="drift" and kits.drift and kits.drift.installed then
-        -- Drift setup: rear-wheel drive with near-normal overall grip and only a mild
-        -- rear bias. The kit should slide when the driver steers and applies throttle,
-        -- not spin by itself while travelling straight.
-        local isModel562=getElementModel(vehicle)==562
-        -- Keep model 562 AWD: all four wheels participate in the slide, while
-        -- GTA's normal front steering remains responsible for direction.
-        safeSetHandling(vehicle,"driveType",isModel562 and "awd" or "rwd")
-        -- Keep the axle balance close to neutral to avoid snap oversteer.
-        safeSetHandling(vehicle,"tractionBias",math.max(0.46,math.min(0.50,baseValue("tractionBias")-0.02)))
-        -- A mild grip reduction allows controllable drift without a sudden spin.
-        safeSetHandling(vehicle,"tractionMultiplier",math.max(0.82,baseValue("tractionMultiplier")*(isModel562 and 0.94 or 0.92)))
-        safeSetHandling(vehicle,"tractionLoss",math.max(0.82,baseValue("tractionLoss")*(isModel562 and 0.96 or 0.95)))
-        -- Keep the requested model 562 speed and acceleration even when old
-        -- saved kit baseHandling values exist from an earlier profile.
-        if isModel562 then
-            -- Model 562 uses the responsive lightweight setup while Drift Kit is active.
-            safeSetHandling(vehicle,"mass",1800)
-            safeSetHandling(vehicle,"turnMass",4000)
-            safeSetHandling(vehicle,"maxVelocity",300)
-            safeSetHandling(vehicle,"engineAcceleration",220)
-            safeSetHandling(vehicle,"engineInertia",20)
-        else
-            safeSetHandling(vehicle,"maxVelocity",baseValue("maxVelocity")*1.35)
-            safeSetHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.30)
-            safeSetHandling(vehicle,"engineInertia",math.max(10,baseValue("engineInertia")*0.95))
-        end
-        safeSetHandling(vehicle,"steeringLock",math.min(52,baseValue("steeringLock")+8))
-        -- Lower and soften the suspension only while Drift is active.
-        safeSetHandling(vehicle,"suspensionLowerLimit",baseValue("suspensionLowerLimit")-0.08)
-        safeSetHandling(vehicle,"suspensionForceLevel",math.max(0.1,baseValue("suspensionForceLevel")*0.88))
-        safeSetHandling(vehicle,"suspensionDamping",math.max(0.1,baseValue("suspensionDamping")*0.92))
-        safeSetHandling(vehicle,"suspensionHighSpeedDamping",math.max(0.1,baseValue("suspensionHighSpeedDamping")*0.92))
-        -- Lower center of mass to reduce roll-over while the car is sideways.
-        local com=base.centerOfMass
-        if type(com)=="table" then
-            safeSetHandling(vehicle,"centerOfMass",{com[1] or 0,com[2] or 0,(com[3] or 0)-0.15})
+        local driftProfile = MODEL_DRIFT_HANDLING[getElementModel(vehicle)] or DRIFT_HANDLING
+        for key,value in pairs(driftProfile) do
+            safeSetHandling(vehicle,key,value)
         end
     elseif active=="shoty" and kits.shoty and kits.shoty.installed then
-        safeSetHandling(vehicle,"maxVelocity",baseValue("maxVelocity")*1.12)
-        safeSetHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.20)
-        safeSetHandling(vehicle,"brakeDeceleration",baseValue("brakeDeceleration")*1.08)
+        local maxVelocity=baseValue("maxVelocity") or 1
+        local acceleration=baseValue("engineAcceleration") or 1
+        local brake=baseValue("brakeDeceleration") or 1
+        safeSetHandling(vehicle,"maxVelocity",maxVelocity*1.12)
+        safeSetHandling(vehicle,"engineAcceleration",acceleration*1.20)
+        safeSetHandling(vehicle,"brakeDeceleration",brake*1.08)
     elseif active=="sport" and kits.sport and kits.sport.installed then
-        safeSetHandling(vehicle,"maxVelocity",baseValue("maxVelocity")*1.10)
-        safeSetHandling(vehicle,"engineAcceleration",baseValue("engineAcceleration")*1.10)
-        safeSetHandling(vehicle,"tractionMultiplier",baseValue("tractionMultiplier")*1.08)
-        safeSetHandling(vehicle,"tractionLoss",baseValue("tractionLoss")*1.04)
+        local maxVelocity=baseValue("maxVelocity") or 1
+        local acceleration=baseValue("engineAcceleration") or 1
+        local traction=baseValue("tractionMultiplier") or 1
+        local loss=baseValue("tractionLoss") or 1
+        safeSetHandling(vehicle,"maxVelocity",maxVelocity*1.10)
+        safeSetHandling(vehicle,"engineAcceleration",acceleration*1.10)
+        safeSetHandling(vehicle,"tractionMultiplier",traction*1.08)
+        safeSetHandling(vehicle,"tractionLoss",loss*1.04)
     end
     setElementData(vehicle,"DriftKit:Installed",kits.drift and kits.drift.installed==true or false,true)
     setElementData(vehicle,"DriftKit:Enabled",active=="drift",true)
@@ -280,6 +337,13 @@ local function loadVehicleEquipment(vehicle)
                     base[key]=copyHandlingValue(savedValue)
                 end
             end
+        end
+        -- Normalize legacy Elegy records that captured the old electric profile.
+        -- Persist only when the saved baseline actually needs correction.
+        if getElementModel(vehicle)==562 and base.engineType~="petrol" then
+            base.engineType="petrol"
+            kits.baseHandling=base
+            saveEquipment(vehicleID(vehicle),kits,neon)
         end
         kits.baseHandling=base
     end
@@ -377,6 +441,7 @@ function refreshVehicleUpGrade(vehicle)
     if getElementModel(vehicle)==562 then
         safeSetHandling(vehicle,"maxVelocity",300)
         safeSetHandling(vehicle,"engineAcceleration",220)
+        safeSetHandling(vehicle,"engineType","petrol")
         safeSetHandling(vehicle,"mass",1800)
         safeSetHandling(vehicle,"turnMass",4000)
         safeSetHandling(vehicle,"engineInertia",20)
@@ -390,119 +455,8 @@ function refreshVehicleUpGrade(vehicle)
     return result
 end
 
--- /sell <drift|shoty|sport> <playerID> <price> (alias: /sellkit).
--- Sales work on every persistent vehicle, including the seller's own vehicle.
-local function sellKitCommand(seller,_,kit,targetID,price)
-    kit=tostring(kit or ""):lower()
-    targetID,price=tonumber(targetID),tonumber(price)
-    if not mechanic(seller) then
-        outputChatBox("Only Mechanic faction members can sell kits.",seller,255,70,70)
-        return
-    end
-    if not KIT_NAMES[kit] or not targetID or not price or price<1 or price~=math.floor(price) then
-        outputChatBox("Use: /sell <drift|shoty|sport> <PlayerID> <Price>",seller,255,190,60)
-        return
-    end
-    local target
-    for _,p in ipairs(getElementsByType("player")) do
-        if getElementData(p,"loggedIn")==true and tonumber(getElementData(p,"ID"))==targetID then
-            target=p
-            break
-        end
-    end
-    if not target or not isPedInVehicle(target) or getPedOccupiedVehicleSeat(target)~=0 then
-        outputChatBox("Target must be online and driving the vehicle.",seller,255,70,70)
-        return
-    end
-    local v=getPedOccupiedVehicle(target)
-    if not validSaleVehicle(v) or not nearby(seller,v,6) then
-        outputChatBox("Stand next to the target vehicle. This vehicle cannot receive persistent tuning data.",seller,255,70,70)
-        return
-    end
-    local kits=getSaleEquipment(v)
-    if not kits or (kits[kit] and kits[kit].installed) then
-        outputChatBox("This vehicle already has this kit installed or its data could not be loaded.",seller,255,70,70)
-        return
-    end
-    if pendingSales[target] then
-        outputChatBox("This player already has a pending kit offer.",seller,255,70,70)
-        return
-    end
-    local offer={seller=seller,vehicle=v,vehicleID=saleVehicleID(v),kit=kit,price=price}
-    pendingSales[target]=offer
-    outputChatBox("Mechanic offered "..kit.." kit for $"..price..". Type /acceptkit within 30 seconds.",target,80,220,130)
-    outputChatBox("Kit offer sent.",seller,80,220,130)
-    setTimer(function(p,o)
-        if pendingSales[p]==o then
-            pendingSales[p]=nil
-            if isElement(p) then outputChatBox("Kit offer expired.",p,255,170,60) end
-            if isElement(o.seller) then outputChatBox("Kit offer expired.",o.seller,255,170,60) end
-        end
-    end,30000,1,target,offer)
-end
-addCommandHandler("sell",sellKitCommand)
-addCommandHandler("sellkit",sellKitCommand)
-
-addCommandHandler("acceptkit",function(player)
-    local o=pendingSales[player]
-    if not o then outputChatBox("You have no pending kit offer.",player,255,70,70); return end
-    pendingSales[player]=nil
-    local v,seller,kit,price=o.vehicle,o.seller,o.kit,o.price
-    if not isElement(seller) or not mechanic(seller) or not validSaleVehicle(v)
-        or saleVehicleID(v)~=o.vehicleID or not isPedInVehicle(player)
-        or getPedOccupiedVehicle(player)~=v or getPedOccupiedVehicleSeat(player)~=0
-        or not nearby(seller,v,6) then
-        outputChatBox("Kit offer is no longer valid.",player,255,70,70)
-        return
-    end
-    local kits,neon=getSaleEquipment(v)
-    if not kits or (kits[kit] and kits[kit].installed) then
-        outputChatBox("Kit is already installed or vehicle data could not be loaded.",player,255,70,70)
-        return
-    end
-    if getPlayerMoney(player)<price then outputChatBox("Not enough cash.",player,255,70,70); return end
-    kits[kit]=kits[kit] or {}
-    kits[kit].installed=true
-    if kit=="drift" then
-        local h=getVehicleHandling(v)
-        kits.drift.base={tractionMultiplier=tonumber(h.tractionMultiplier) or 1,tractionLoss=tonumber(h.tractionLoss) or 1}
-    end
-    if not takePlayerMoney(player,price) then outputChatBox("Payment failed.",player,255,70,70); return end
-    if not saveEquipment(o.vehicleID,kits,neon) then
-        givePlayerMoney(player,price)
-        outputChatBox("Database save failed; your cash was refunded.",player,255,70,70)
-        return
-    end
-    -- A self-sale charges the mechanic once without transferring the money back to them.
-    if seller~=player then givePlayerMoney(seller,price) end
-    setElementData(v,"Tune:Kits",kits,true)
-    setElementData(v,"Tune:Neon",neon,true)
-    applyActiveKit(v,kits)
-    outputChatBox(kit.." kit installed. Manage it from the vehicle panel.",player,80,220,130)
-    if seller==player then
-        outputChatBox("You installed "..kit.." kit on your own vehicle for $"..price..".",seller,80,220,130)
-    else
-        outputChatBox("Kit sale completed for $"..price..".",seller,80,220,130)
-    end
-end)
-local function toggleKit(player,kit)
-    if not isPedInVehicle(player) or getPedOccupiedVehicleSeat(player)~=0 then outputChatBox("You must be driving your personal vehicle.",player,255,70,70); return end
-    local v=getPedOccupiedVehicle(player)
-    if not validVehicle(v) or not isOwner(player,v) then outputChatBox("This is not your personal vehicle.",player,255,70,70); return end
-    local kits,neon=getEquipment(v)
-    if not kits or not (kits[kit] and kits[kit].installed) then outputChatBox("This vehicle does not have this kit installed.",player,255,70,70); return end
-    local old=tostring(kits.active or "")
-    if old==kit then restoreKitBase(v,kits); kits.active=false; kits.baseHandling=nil
-    else
-        if old~="" then restoreKitBase(v,kits) end
-        captureKitBase(v,kits); kits.active=kit
-    end
-    saveEquipment(vehicleID(v),kits,neon); setEquipmentData(v,kits,neon); applyActiveKit(v,kits)
-    outputChatBox(kits.active==kit and (kit.." mode enabled.") or (kit.." mode disabled."),player,90,210,140)
-end
-addCommandHandler("drift",function(p) toggleKit(p,"drift") end)
-addCommandHandler("shoty",function(p) toggleKit(p,"shoty") end)
-addCommandHandler("sport",function(p) toggleKit(p,"sport") end)
+-- Kit purchase/installation is available only through the CEF offer and approval flow.
+-- Kit installation and activation are controlled by the mechanic tuning CEF panel.
 
 -- Dedicated mechanic CEF color picker: /neonpanel <playerID>
 addCommandHandler("neonpanel",function(mech,_,targetID)
@@ -562,6 +516,30 @@ addCommandHandler("installneon",function(mech,_,targetID,r,g,b)
     outputChatBox("Neon installed on your vehicle. Toggle it from the vehicle panel.",target,80,220,130)
 end)
 
+addEvent("Tune:RequestQuickKitPanel",true)
+addEventHandler("Tune:RequestQuickKitPanel",root,function(v)
+    local p=client
+    local function reject(reason)
+        outputDebugString("[Tune QUICK KIT SERVER] Rejected player="..tostring(isElement(p) and getPlayerName(p) or p).." reason="..tostring(reason),2)
+        if isElement(p) then outputChatBox("[TORONTO] پنل کیت باز نشد: "..tostring(reason),p,255,150,90) end
+    end
+    if not isElement(p) or getElementType(p)~="player" then
+        outputDebugString("[Tune QUICK KIT SERVER] Rejected request without valid client player.",2)
+        return
+    end
+    if source~=p then return reject("اعتبار مبدأ درخواست نامعتبر است.") end
+    if not isElement(v) or getElementType(v)~="vehicle" then return reject("ماشین انتخاب‌شده معتبر نیست.") end
+    if not validVehicle(v) then return reject("این ماشین در سیستم Tune قابل پشتیبانی نیست یا شناسه دیتابیس ندارد.") end
+    if not isOwner(p,v) then return reject("این ماشین متعلق به حساب شما نیست.") end
+    if not nearby(p,v,8) then return reject("باید حداکثر ۸ متر از ماشین فاصله داشته باشی.") end
+    local kits=getEquipment(v)
+    if not kits then return reject("اطلاعات کیت ماشین از دیتابیس دریافت نشد.") end
+    local id=vehicleID(v)
+    local sent=triggerClientEvent(p,"Tune:OpenQuickKitPanel",resourceRoot,id,kits)
+    outputDebugString("[Tune QUICK KIT SERVER] Accepted player="..getPlayerName(p).." vehicleID="..tostring(id).." eventSent="..tostring(sent),3)
+    if not sent then reject("ارسال پنل به کلاینت ناموفق بود.") end
+end)
+
 addEvent("Tune:RequestVehiclePanel",true)
 addEventHandler("Tune:RequestVehiclePanel",root,function(v)
     local p=client
@@ -593,3 +571,151 @@ addEventHandler("Tune:VehiclePanelAction",root,function(id,action,value)
     triggerClientEvent(p,"Tune:VehiclePanelUpdated",resourceRoot,id,kits,neon)
 end)
 addEventHandler("onPlayerQuit",root,function() pendingSales[source]=nil end)
+
+
+-- Panel-based kit offers. The customer approves/rejects inside the same CEF UI;
+-- no /sell or /acceptkit chat commands are required.
+local function findLoggedPlayerByName(name)
+    name = tostring(name or "")
+    for _, player in ipairs(getElementsByType("player")) do
+        if getElementData(player,"loggedIn")==true and getPlayerName(player)==name then
+            return player
+        end
+    end
+    return false
+end
+
+addEvent("Tune:MechanicToggleKit", true)
+addEventHandler("Tune:MechanicToggleKit", root, function(id, targetName, kit)
+    local mech=client
+    id,kit=tonumber(id),tostring(kit or ""):lower()
+    if not mech or source~=mech or not mechanic(mech) or not isPlayerInGrage(mech)
+        or not id or not KIT_NAMES[kit] or not isPedInVehicle(mech) then return end
+    local target=findLoggedPlayerByName(targetName)
+    local vehicle=getPedOccupiedVehicle(mech)
+    if not target or not isElement(vehicle) or not validVehicle(vehicle) or vehicleID(vehicle)~=id
+        or not isPedInVehicle(target) or getPedOccupiedVehicle(target)~=vehicle
+        or getPedOccupiedVehicleSeat(target)~=0 or not isOwner(target,vehicle)
+        or (target~=mech and getPedOccupiedVehicleSeat(mech)==0)
+        or not nearby(mech,vehicle,6) then return end
+    local kits,neon=getEquipment(vehicle)
+    if not kits or not (kits[kit] and kits[kit].installed) then return end
+
+    local previousHandling=getVehicleHandling(vehicle)
+    local oldActive=tostring(kits.active or "")
+    if oldActive==kit then
+        restoreKitBase(vehicle,kits)
+        kits.active=false
+        kits.baseHandling=nil
+    else
+        if oldActive~="" then restoreKitBase(vehicle,kits) end
+        captureKitBase(vehicle,kits)
+        kits.active=kit
+    end
+    if not saveEquipment(id,kits,neon) then
+        for _,key in ipairs(KIT_HANDLING_KEYS) do
+            if previousHandling[key]~=nil then safeSetHandling(vehicle,key,previousHandling[key]) end
+        end
+        outputChatBox("[Mechanic] Could not save kit state; vehicle settings were restored.",mech,255,80,80)
+        return
+    end
+    setEquipmentData(vehicle,kits,neon)
+    applyActiveKit(vehicle,kits)
+    triggerClientEvent(mech,"Tune:LegacyKitStateUpdated",resourceRoot,id,kits)
+    outputChatBox("[Mechanic] "..kit.." kit "..(kits.active==kit and "activated." or "deactivated."),mech,80,220,130)
+end)
+
+addEvent("Tune:MechanicOfferKit", true)
+addEventHandler("Tune:MechanicOfferKit", root, function(id, targetName, kit, price)
+    local mech = client
+    id, kit, price = tonumber(id), tostring(kit or ""):lower(), tonumber(price)
+    if not mech or source~=mech or not mechanic(mech) or not isPlayerInGrage(mech)
+        or not KIT_NAMES[kit] or not price or price<1 or price>10000000 or price%1~=0 then return end
+    local target = findLoggedPlayerByName(targetName)
+    if not target or pendingSales[target] then
+        outputChatBox("[Mechanic] Customer is unavailable or already has a pending offer.",mech,255,90,90)
+        return
+    end
+    local vehicle = getPedOccupiedVehicle(mech)
+    if not isElement(vehicle) or not validVehicle(vehicle) or vehicleID(vehicle)~=id
+        or not isPedInVehicle(target) or getPedOccupiedVehicle(target)~=vehicle
+        or getPedOccupiedVehicleSeat(target)~=0 or not isOwner(target,vehicle)
+        or (target~=mech and getPedOccupiedVehicleSeat(mech)==0)
+        or not nearby(mech,vehicle,6) then return end
+    local kits, neon = getEquipment(vehicle)
+    if not kits or (kits[kit] and kits[kit].installed) then
+        outputChatBox("[Mechanic] This kit is already installed or equipment data is unavailable.",mech,255,90,90)
+        return
+    end
+    local offer={seller=mech,vehicle=vehicle,vehicleID=id,kit=kit,price=price}
+    pendingSales[target]=offer
+    triggerClientEvent(target,"Tune:OpenKitOffer",resourceRoot,{
+        sellerName=getPlayerName(mech),kit=kit,price=price,vehicleID=id
+    })
+    setTimer(function(customer,pending)
+        if pendingSales[customer]==pending then
+            pendingSales[customer]=nil
+            if isElement(customer) then outputChatBox("[Mechanic] Kit offer expired.",customer,255,170,60) end
+            if isElement(pending.seller) then outputChatBox("[Mechanic] Kit offer expired.",pending.seller,255,170,60) end
+        end
+    end,30000,1,target,offer)
+    outputChatBox("[Mechanic] Kit offer sent to "..getPlayerName(target)..".",mech,80,220,130)
+end)
+
+addEvent("Tune:KitOfferDecision", true)
+addEventHandler("Tune:KitOfferDecision", root, function(accepted)
+    local customer=client
+    if not customer or source~=customer then return end
+    local offer=pendingSales[customer]
+    if not offer then return end
+    pendingSales[customer]=nil
+    local seller,vehicle,kit,price=offer.seller,offer.vehicle,offer.kit,offer.price
+    if accepted~=true then
+        if isElement(seller) then outputChatBox("[Mechanic] Customer declined the kit offer.",seller,255,170,60) end
+        outputChatBox("[Mechanic] Kit offer declined.",customer,255,170,60)
+        return
+    end
+    if not isElement(seller) or not mechanic(seller) or not isElement(vehicle)
+        or not validVehicle(vehicle) or vehicleID(vehicle)~=offer.vehicleID
+        or not isPedInVehicle(customer) or getPedOccupiedVehicle(customer)~=vehicle
+        or getPedOccupiedVehicleSeat(customer)~=0 or not isOwner(customer,vehicle)
+        or not isPedInVehicle(seller) or getPedOccupiedVehicle(seller)~=vehicle
+        or (seller~=customer and getPedOccupiedVehicleSeat(seller)==0)
+        or not nearby(seller,vehicle,6) then
+        outputChatBox("[Mechanic] Kit offer is no longer valid.",customer,255,80,80)
+        return
+    end
+    local kits,neon=getEquipment(vehicle)
+    if not kits or (kits[kit] and kits[kit].installed) then
+        outputChatBox("[Mechanic] Kit is already installed or data could not be loaded.",customer,255,80,80)
+        return
+    end
+    if getPlayerMoney(customer)<price or not takePlayerMoney(customer,price) then
+        outputChatBox("[Mechanic] Not enough money to accept this offer.",customer,255,80,80)
+        return
+    end
+    kits[kit]=kits[kit] or {}
+    kits[kit].installed=true
+    if kit=="drift" then
+        local handling=getVehicleHandling(vehicle)
+        kits.drift.base={}
+        for _,key in ipairs(KIT_HANDLING_KEYS) do
+            local value=handling[key]
+            if type(value)=="number" or type(value)=="string" or (key=="centerOfMass" and type(value)=="table") then
+                kits.drift.base[key]=copyHandlingValue(value)
+            end
+        end
+    end
+    if not saveEquipment(offer.vehicleID,kits,neon) then
+        givePlayerMoney(customer,price)
+        outputChatBox("[Mechanic] Database save failed; payment was refunded.",customer,255,80,80)
+        return
+    end
+    if seller~=customer then givePlayerMoney(seller,price) end
+    triggerClientEvent(seller,"Tune:LegacyKitStateUpdated",resourceRoot,offer.vehicleID,kits)
+    setElementData(vehicle,"Tune:Kits",kits,true)
+    setElementData(vehicle,"Tune:Neon",neon,true)
+    applyActiveKit(vehicle,kits)
+    outputChatBox("[Mechanic] "..kit.." kit installed successfully.",customer,80,220,130)
+    if seller~=customer then outputChatBox("[Mechanic] Kit sale completed for $"..price..".",seller,80,220,130) end
+end)

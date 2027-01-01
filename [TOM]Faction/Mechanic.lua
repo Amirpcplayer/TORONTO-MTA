@@ -18,6 +18,7 @@ local function isMechanic(player)
         and getElementType(player) == "player"
         and getElementData(player, "loggedIn") == true
         and tonumber(accSys:GetPlayerData(player, "pFaction")) == MECHANIC_FACTION_ID
+        and getPlayerDutyStatus(player) == true
 end
 
 local function getPlayerByArgument(player, argument)

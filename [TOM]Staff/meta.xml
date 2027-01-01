@@ -39,6 +39,7 @@
     <file src="Files/spray-start.mp3"/>
     <file src="Files/spray.mp3"/>
 		
+	<script src="staff_roster_s.lua" type="server" cache="false"/>
 	<script src="Rocket_S.lua" type="server" />
     <script src="Rocket_C.lua" type="client" cache="false"/>
 	<export function="CreateCrClient" type="server" />

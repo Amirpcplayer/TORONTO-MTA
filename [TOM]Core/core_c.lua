@@ -229,7 +229,7 @@ locations[5] = {"Hotel",1498.7578125,-1585.4619140625,13.244524002075}
 locations[6] = {"Mashin Forooshi 1",1344.8564453125,-984.3193359375,29.208086013794}
 locations[7] = {"Civilian Spawn",1282.5341796875,-1329.2099609375,13.378747940063}
 locations[8] = {"News Reporter",641.5029296875,-1357.9853515625,13.079931259155}
-locations[9] = {"Edare Police",1533.0791015625,-1673.1904296875,13.048879623413}
+locations[9] = {"Police Department",1533.0791015625,-1673.1904296875,13.048879623413}
 locations[10] = {"Skin Shop",459.8359375,-1501.068359375,31.039342880249}
 locations[11] = {"Mashin Forooshi 2",1109.873046875,-1793.794921875,16.59375}
 locations[12] = {"Medic Department",2041.3505859375,-1408.9580078125,17.1640625}
@@ -757,7 +757,18 @@ end)
 
 
 
-bindKey("x","down",function()
+-- Handle X before the default key binding so it cannot trigger chat/other actions.
+addEventHandler("onClientKey", root, function(button, press)
+	if button ~= "x" or not press then
+		return
+	end
+
+	cancelEvent()
+	-- Quick Kit owns X while vehicle selection is active.
+	-- Keep Core's global cursor toggle from fighting the Tune resource.
+	if getElementData(localPlayer, "toronto:quickKitSelecting") == true then
+		return
+	end
 	showCursor(not isCursorShowing())
 end)
 
@@ -855,23 +866,26 @@ addEventHandler("EngineOff",root,function()
 end)
 
 
-spamtimer1 = false
-bindKey ("1", "down",
-function()
-	if not spamtimer1 == true then
-	if isPedInVehicle (localPlayer) then
-		local veh = getPedOccupiedVehicle(getLocalPlayer())
-		local id = getElementModel(veh)
-		spamtimer1 = setTimer(function()
-			spamtimer1 = false
-		end,1500,1)
-		if id ~= "481" then
-			---local engineSound = playSound("sound/engine.mp3")
-			----setSoundVolume(engineSound,2)
-			triggerServerEvent("roshanKon", getLocalPlayer())
-		end
-	else
-		--outputChatBox("#ff0000Shoma Piade ied!",0, 200, 100, true)
-	end
-	end
+-- Engine toggle (top-row 1). Use a short debounce so every deliberate press responds.
+local engineToggleDebounce
+bindKey("1", "down", function()
+    if isTimer(engineToggleDebounce) then
+        return
+    end
+
+    local vehicle = getPedOccupiedVehicle(localPlayer)
+    if not isElement(vehicle) or getPedOccupiedVehicleSeat(localPlayer) ~= 0 then
+        return
+    end
+
+    -- Keep the existing server event; server-side logic remains authoritative.
+    if getElementModel(vehicle) == 481 then
+        return
+    end
+
+    engineToggleDebounce = setTimer(function()
+        engineToggleDebounce = nil
+    end, 250, 1)
+
+    triggerServerEvent("roshanKon", localPlayer)
 end)

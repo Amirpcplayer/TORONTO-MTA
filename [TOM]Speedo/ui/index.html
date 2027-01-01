@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+<main id="speedo" class="speedo is-hidden" aria-label="Vehicle speedometer">
+  <div class="ambient-glow"></div>
+  <svg class="dial" viewBox="0 0 520 320" aria-hidden="true">
+    <defs>
+      <filter id="needleMotionBlur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur id="needleMotionBlurAmount" stdDeviation="0.12"/></filter>\n      <filter id="needleGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="hubGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <linearGradient id="needlePaint" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#b8c1c4"/><stop offset=".48" stop-color="#fff"/><stop offset="1" stop-color="#d7e0e2"/></linearGradient>
+    </defs>
+    <g transform="translate(80 0)">
+    <path class="dial-shadow" d="M118.7 276.3 A143 143 0 1 1 363 175"/>
+    <path class="dial-base" d="M118.7 276.3 A143 143 0 1 1 363 175"/>
+    <path class="dial-red-zone" d="M333.3 86.4 A143 143 0 0 1 363 175"/>
+    <g id="dialTicks"></g>
+    <g id="needle" class="needle" filter="url(#needleMotionBlur)">
+      <path d="M216 181 L217.5 61 Q220 49 222.5 61 L224 181 Z" fill="url(#needlePaint)" filter="url(#needleGlow)"/>
+      <path d="M218.5 176 L220 58 L221.5 176 Z" fill="#fff" opacity=".92"/>
+    </g>
+    <circle class="hub-outer" cx="220" cy="175" r="27"/>
+    <circle class="hub-ring" cx="220" cy="175" r="21"/>
+    <text id="gearValue" class="gear-value" x="220" y="184" text-anchor="middle">N</text>
+    <text class="dial-unit" x="371" y="210" text-anchor="end">KM/H</text>
+    </g>
+  </svg>
+
+  <section class="speed-readout">
+    <span class="speed-ghost" aria-hidden="true">000</span>
+    <strong id="speedValue">000</strong>
+  </section>
+
+  <section class="fuel-panel" aria-label="Fuel">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h10v17M5 9h10M15 8h2l2 3v6a2 2 0 0 0 4 0v-5l-3-3"/></svg>
+    <div class="fuel-track"><i id="fuelBar" class="fuel-fill"></i></div>
+  </section>
+
+  <div class="status-row">
+    <div class="status-item" id="engineStatus" title="Engine"><svg viewBox="0 0 24 24"><path d="M4 10h3l2-3h5l2 3h2a2 2 0 0 1 2 2v5h-4v-3H9v3H5v-5H3v-2z"/><path d="M11 7V4h4"/></svg></div>
+    <div class="status-item" id="lockStatus" title="Lock"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+    <div class="status-item" id="lightsStatus" title="Lights"><svg viewBox="0 0 24 24"><path d="M4 8h7a4 4 0 0 1 0 8H4zM15 8l5-3M16 12h6M15 16l5 3"/></svg></div>
+    <div class="status-item" id="brakeStatus" title="Handbrake"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 7v10m4-10v10"/></svg></div>
+  </div>
+</main>
+<script src="app.js?v=4"></script>
+</body>
+</html>

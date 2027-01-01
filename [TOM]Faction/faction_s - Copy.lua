@@ -136,19 +136,7 @@ function getAllLeaders()
 	return leadertables
 end
 
-FactionAdminA = ""
-addCommandHandler("leaders",function(thePlayer,cmd)
-	local tedad = getAllLeaders()
-	sendPlayerMessage("#00FF00**Faction Leaders**",thePlayer,255,255,255,true)
-	for i,v in ipairs(leadertables) do
-		if i >= 1 then
-			
-			local id = tonumber(v.adminlevel)
-			sendPlayerMessage(""..factions[id][2]..""..i.." - "..(v.player).." ("..factions[id][1].." ) ",thePlayer,255,255,255,true)
-		end
-	end
-end,false,false)
-
+-- Legacy chat-based /leaders handler removed; the CEF roster owns this command.
 
 addCommandHandler("makemember",function(thePlayer,cmd,target,facid)
 	if accSys:GetPlayerData(thePlayer,"pAdmin") >= 8 then

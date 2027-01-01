@@ -29,6 +29,7 @@ mainMusic = nil
 inLogin = true
 -- Local client-side gate shared with the custom HUD and minimap resources.
 setElementData(localPlayer, "loginPanelActive", true, false)
+setElementData(localPlayer, "toronto:loadingScreenFallback", false, false)
 soundstatus = "stopped"
 
 initBrowser = guiCreateBrowser(0, 0, sx, sy, true, false, false)
@@ -63,7 +64,9 @@ local transferWaitTimer = nil
 local readinessRequestTimer = nil
 local loadScreenWaitTimer = nil
 local loadScreenWaitStarted = nil
+local loadScreenFallback = false
 local loginDocumentHandled = false
+local browserLoadAttempts = 0
 
 local function requestServerReadiness()
     if serverStartupReady then
@@ -85,28 +88,27 @@ end
 local function tryStartAccountPage()
     if accountPageRequested or not downloadFinished or not serverStartupReady then return end
 
-    -- Wait until the custom loading CEF has rendered before revealing Login.
+    -- Prefer the custom loading CEF, but never let a failed overlay permanently block Login.
     local loadScreenResource = getResourceFromName("[TOM]LoadScreen")
-    if loadScreenResource then
-        local loadScreenState = getResourceState(loadScreenResource)
-        if loadScreenState ~= "running" or getElementData(localPlayer, "toronto:loadingScreenReady") ~= true then
-            if not loadScreenWaitStarted then loadScreenWaitStarted = getTickCount() end
-            local waited = getTickCount() - loadScreenWaitStarted
-            if waited >= 30000 then
-                outputDebugString("[Accounts] WARNING: LoadScreen is still initializing; Login remains safely hidden and will keep retrying.", 2)
-                loadScreenWaitStarted = getTickCount()
-            end
+    local loadScreenReady = loadScreenResource
+        and getResourceState(loadScreenResource) == "running"
+        and getElementData(localPlayer, "toronto:loadingScreenReady") == true
+    if not loadScreenReady and not loadScreenFallback then
+        if not loadScreenWaitStarted then loadScreenWaitStarted = getTickCount() end
+        local waited = getTickCount() - loadScreenWaitStarted
+        if loadScreenResource and waited < 12000 then
             if not isTimer(loadScreenWaitTimer) then
                 loadScreenWaitTimer = setTimer(function()
                     loadScreenWaitTimer = nil
                     tryStartAccountPage()
-                end, waited >= 30000 and 1000 or 250, 1)
+                end, 250, 1)
             end
             return
         end
-    else
-        outputDebugString("[Accounts] ERROR: [TOM]LoadScreen resource is missing; Login remains blocked.", 1)
-        return
+        loadScreenFallback = true
+        setElementData(localPlayer, "toronto:loadingScreenFallback", true, false)
+        triggerEvent("toronto:forceHideLoadingScreen", root, loadScreenResource and "cef-ready-timeout" or "resource-missing")
+        outputDebugString("[Accounts] WARNING: LoadScreen handshake unavailable; continuing with Login fallback.", 2)
     end
     if isTimer(loadScreenWaitTimer) then killTimer(loadScreenWaitTimer); loadScreenWaitTimer = nil end
 
@@ -121,14 +123,22 @@ local function tryStartAccountPage()
     end
 
     if isTimer(transferWaitTimer) then killTimer(transferWaitTimer); transferWaitTimer = nil end
+    browserLoadAttempts = browserLoadAttempts + 1
     local loaded = loadBrowserURL(browser, link)
-    outputDebugString("[Accounts] Server ready; requested login page: "..tostring(link).." | accepted="..tostring(loaded), loaded and 3 or 1)
+    outputDebugString("[Accounts] Server ready; requested login page (attempt "..browserLoadAttempts.."): "..tostring(link).." | accepted="..tostring(loaded), loaded and 3 or 1)
     if not loaded then
         accountPageRequested = false
-        transferWaitTimer = setTimer(function()
-            transferWaitTimer = nil
-            checkTransfer()
-        end, 1000, 1)
+        if isTimer(transferWaitTimer) then killTimer(transferWaitTimer) end
+        if browserLoadAttempts < 5 then
+            transferWaitTimer = setTimer(function()
+                transferWaitTimer = nil
+                tryStartAccountPage()
+            end, 1000, 1)
+        else
+            outputDebugString("[Accounts] Login CEF could not accept the page after 5 attempts.", 1)
+            triggerEvent("toronto:forceHideLoadingScreen", root, "login-cef-load-failed")
+            fadeCamera(true, 0.35)
+        end
         return
     end
     accountPageRequested = true
@@ -199,6 +209,7 @@ addEventHandler("onClientBrowserDocumentReady", browser,function ()
     -- Chromium can emit document-ready again after an internal navigation.
     if loginDocumentHandled then return end
     loginDocumentHandled = true
+    browserLoadAttempts = 0
     hideLoginHudComponents()
     outputDebugString("[Accounts] Login CEF page loaded; waiting for loading-screen handoff.", 3)
     local username, password = loginFile("get")
@@ -217,17 +228,37 @@ addEventHandler("onClientBrowserDocumentReady", browser,function ()
         and getElementData(localPlayer, "toronto:loadingScreenReady") == true then
         setElementData(localPlayer, "toronto:accountReady", true, false)
         triggerEvent("toronto:accountReady", root)
-        -- Safety fallback is deliberately omitted: never flash Login over a
-        -- loading screen that has not completed its CEF startup handshake.
+    elseif loadScreenFallback then
+        -- The login document is ready; reveal it directly when the loading overlay failed.
+        triggerEvent("toronto:forceHideLoadingScreen", root, "login-document-ready")
+        outputDebugString("[Accounts] Revealing Login directly because the loading overlay did not initialize.", 2)
+        revealAccountPanel()
     else
-        outputDebugString("[Accounts] Login document is ready but LoadScreen is not; keeping Login hidden.", 2)
+        -- Handle a LoadScreen stop/restart that happens after the Login page was requested.
+        loadScreenFallback = true
+        setElementData(localPlayer, "toronto:loadingScreenFallback", true, false)
+        triggerEvent("toronto:forceHideLoadingScreen", root, "loadscreen-stopped-during-login")
+        outputDebugString("[Accounts] LoadScreen became unavailable during Login startup; revealing Login directly.", 2)
+        revealAccountPanel()
     end
 end)
 
 addEventHandler("onClientBrowserLoadingFailed", browser, function(failedBrowser, url, errorCode, errorDescription)
-	outputDebugString("[Accounts] CEF failed to load "..tostring(url).." ("..tostring(errorCode).."): "..tostring(errorDescription), 1)
-	fadeCamera(true, 0.35)
-	showCursor(false)
+    outputDebugString("[Accounts] CEF failed to load "..tostring(url).." ("..tostring(errorCode).."): "..tostring(errorDescription), 1)
+    accountPageRequested = false
+    loginDocumentHandled = false
+    if isTimer(transferWaitTimer) then killTimer(transferWaitTimer); transferWaitTimer = nil end
+    if browserLoadAttempts < 5 then
+        transferWaitTimer = setTimer(function()
+            transferWaitTimer = nil
+            tryStartAccountPage()
+        end, 1000, 1)
+    else
+        outputDebugString("[Accounts] Login CEF retry limit reached; loading overlay is being released.", 1)
+        triggerEvent("toronto:forceHideLoadingScreen", root, "login-cef-retry-limit")
+        fadeCamera(true, 0.35)
+        showCursor(false)
+    end
 end)
 
 bindKey("space","down",function()

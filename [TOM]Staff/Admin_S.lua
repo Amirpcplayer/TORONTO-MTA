@@ -163,13 +163,14 @@ fzplayer=true,admincam=true,showmeid=true,aglall=true,rglall=true,setfill=true,s
 banwarns=true,serverupdate=true,gotos=true,a=true,updateveh=true,setskill=true,setmat=true,setmmat=true,setbmat=true,
 givemat=true,setfp=true,getfp=true,jolo=true,freezep=true,gunrv=true,getmeter=true,resetkm=true,gold=true,addwarp=true,
 warp=true,delwarp=true,mutep=true,unmutep=true,checkref=true,lastref=true,spamlogs=true,spamlogsoff=true,setsvslot=true,
-pnews=true,update=true,ann=true,makeveh=true,delveh=true,parkveh=true,colorveh=true,rv=true,setrp=true,setarmor=true,
+pnews=true,update=true,ann=true,makeveh=true,delveh=true,parkveh=true,colorveh=true,setrp=true,setarmor=true,
 cskin=true,asw=true,adv=true,notf=true,respect=true,rec=true,shonod=true,ahelp=true,scan=true,aoffjail=true,ss=true,
 resetnt=true,changepass=true,shonood=true,sex=true,ghorekeshi=true,gunf=true,giveamval=true,lock=true
 }
 addEventHandler("onPlayerCommand",root,function(command)
  command=string.lower(tostring(command or ""))
- if adminDutyCommands[command] and getElementData(source,"loggedIn")==true
+ -- /rv is a faction command. Admin rank must never make it require Admin Duty.
+ if command ~= "rv" and adminDutyCommands[command] and getElementData(source,"loggedIn")==true
  and (tonumber(accSys:GetPlayerData(source,"pAdmin")) or 0)>=1
  and getElementData(source,"AdminDuty")~=true then
   cancelEvent()
@@ -1601,103 +1602,8 @@ end
 
 
 
-addCommandHandler("admins", function(thePlayer, cmd)
+-- /admins is registered by staff_roster_s.lua and opens the premium roster UI.
 
-    local admins = GetAllAdmins()
-
-    local onlineCount = #admins
-    local dutyCount = 0
-    local offDutyCount = 0
-
-    -- Sort admins: On-Duty first, then higher rank
-    table.sort(admins, function(a, b)
-
-        local playerA = getPlayerFromName(a.player)
-        local playerB = getPlayerFromName(b.player)
-
-        local dutyA = playerA and getElementData(playerA, "AdminDuty") or false
-        local dutyB = playerB and getElementData(playerB, "AdminDuty") or false
-
-        if dutyA ~= dutyB then
-            return dutyA
-        end
-
-        return a.adminlevel > b.adminlevel
-    end)
-
-    -- Count duty status
-    for _, v in ipairs(admins) do
-
-        local player = getPlayerFromName(v.player)
-
-        if player and getElementData(player, "AdminDuty") then
-            dutyCount = dutyCount + 1
-        else
-            offDutyCount = offDutyCount + 1
-        end
-
-    end
-
-    -- Header
-    sendPlayerMessage(
-        "#D4AF37==============================",
-        thePlayer, 255, 255, 255, true
-    )
-
-    sendPlayerMessage(
-        "#FFFFFF       ADMINISTRATION TEAM",
-        thePlayer, 255, 255, 255, true
-    )
-
-    sendPlayerMessage(
-        "#AAAAAA Online: #FFFFFF" .. onlineCount ..
-        "  #00FF00On-Duty: " .. dutyCount ..
-        "  #FF4444Off-Duty: " .. offDutyCount,
-        thePlayer, 255, 255, 255, true
-    )
-
-    sendPlayerMessage(
-        "#D4AF37==============================",
-        thePlayer, 255, 255, 255, true
-    )
-
-    -- Admin list
-    for i, v in ipairs(admins) do
-
-        local player = getPlayerFromName(v.player)
-        local isDuty = player and getElementData(player, "AdminDuty")
-
-        local rankName = adminRanks[v.adminlevel] and
-                         adminRanks[v.adminlevel][1] or "Unknown"
-
-        local nameColor = v.adminlevel >= 11 and
-                          "#FFD700" or "#FFFFFF"
-
-        local status = ""
-
-        if isDuty then
-            status = "#00FF00[ON-DUTY]"
-        else
-            status = "#FF4444[OFF-DUTY]"
-        end
-
-        sendPlayerMessage(
-            "#AAAAAA[" .. i .. "] " ..
-            nameColor .. v.player ..
-            " #AAAAAA| #D4AF37" .. rankName ..
-            " #AAAAAA| " .. status,
-            thePlayer, 255, 255, 255, true
-        )
-
-    end
-
-    -- Footer
-    sendPlayerMessage(
-        "#D4AF37==============================",
-        thePlayer, 255, 255, 255, true
-    )
-
-end, false, false)
 
 
 
@@ -2147,10 +2053,10 @@ function getPlayerNameFromReferralIDNow(ReferralID)
 end
 
 local factions = {
-{"Edare Police","#507dde",80,125,222, 281},-- 1
-{"Criminal Investigation Department","#2f64e1",47,100,225, 265},-- 2
-{"Security Unit","#1953e6",25,83,230, 282},-- 3
-{"Pezeshk","#ff7700",255,119,0, 70},-- 4
+{"Police Department","#507dde",80,125,222, 281},-- 1
+{"Federal","#2f64e1",47,100,225, 265},-- 2
+{"Garde Meli","#1953e6",25,83,230, 282},-- 3
+{"Medic","#ff7700",255,119,0, 70},-- 4
 {"Hitman Agency","#7a0707",122,7,7, 117},-- 5
 {"Edare Amoozesh","#2fa1d6",47,161,214, 172},-- 6
 {"KhabarNegar","#cd5c5c",205,92,92, 295},-- 7
@@ -2377,7 +2283,7 @@ locations["ng"] = {"National Guard",3394.9443359375,44.741214752197,20.636507034
 locations["aa"] = {"Admin Area",-2405.78515625,-582.3486328125,132.76388549805,173,0,0}
 locations["buym"] = {"Buy Material",2276.0849609375,-2202.84375,13.546875,0,0,0}
 locations["sellm"] = {"Sell Material",1993.3505859375,956.8525390625,10.8203125,0,0,0}
-locations["gotols"] = {"Edare Police",1536.4013671875,-1656.47265625,13.182849884033,180,0,0}
+locations["gotols"] = {"Police Department",1536.4013671875,-1656.47265625,13.182849884033,180,0,0}
 locations["gotom"] = {"Meshanic",891.921875,-1182.171875,16.9765625,180,0,0}
 locations["sana"] = {"Sana Land",-2752.23828125,-340.2939453125,6.8194460868835,0,0,0}
 locations["nr"] = {"News Reporter",644.51953125,-1357.1669921875,13.569458961487,0,0,0}
@@ -3479,7 +3385,7 @@ function PmForAll3 ( thePlayer, _, ... )
     local message = table.concat ( { ... }, " " )
     if ... then
       for index, allpl in ipairs(getElementsByType("player")) do
-        outputChatBox ( "#ff0000(**[By TORONTO]): #ffffff".. message.." #ff0000",  allpl,255, 255, 255, true )
+        outputChatBox ( "#40E0D0[Toronto-News]: #ffffff".. message.." #ff0000",  allpl,255, 255, 255, true )
       end
     else
       outputChatBox ("#bababaBezan : /pnews <Matn>", thePlayer, 255, 255, 255, true)
@@ -3693,9 +3599,9 @@ local result, numrows = dbPoll(query, dbpTime)
 	if (result and numrows > 0) then
 		for index, row in pairs(result) do
 			local ID = row['ID']
-			local faction = row['factionID']
+			local faction = tonumber(row['factionID'])
 			local Model = row['Model']
-			local FactionName = row['FactionName']
+			local FactionName = (factions[faction] and factions[faction][1]) or row['FactionName']
 			local x = row['parkX']
 			local y = row['parkY']
 			local z = row['parkZ']
@@ -3707,11 +3613,15 @@ local result, numrows = dbPoll(query, dbpTime)
 			local g = row['g']
 			local b = row['b']
 			local factionVehicle = createVehicle ( tonumber(Model), tonumber(x), tonumber(y), tonumber(z), tonumber(rX), tonumber(rY), tonumber(rZ))
-			setElementData( factionVehicle, "factionVeh", true)
+			if isElement(factionVehicle) then
+				-- Faction vehicles have no persisted fuel column; start them with a full tank.
+				setElementData(factionVehicle, "fuel", 100)
+				setElementData( factionVehicle, "factionVeh", true)
 			setElementData( factionVehicle, "FactionID", tonumber(faction))
 			setElementData( factionVehicle, "FactionName", FactionName)
 			setElementData( factionVehicle, "plate", plate)
-			setVehicleColor( factionVehicle, r, g, b)
+				setVehicleColor( factionVehicle, r, g, b)
+			end
 		end
 	end
 dbFree(query)
@@ -3719,17 +3629,26 @@ end
 CreateFactionCars()
 
 
-addEventHandler ( "onVehicleStartEnter", getRootElement(),
-function ( player, seat, jacked ) 
-	if seat == 0 then
-		if not getElementData(source, "factionVeh") == true then return false end
-		local vehid = getElementID ( source )
-		if tonumber(accSys:GetPlayerData(player, "pFaction")) ~= tonumber(getElementData(source, "FactionID")) then
-			cancelEvent()
-			outputChatBox ( "#ff0000Error: #ffffffBaraye Inkar Bayad Ozve "..getElementData(source, "FactionName").." #ffffffBashid! [ "..getElementData(source, "FactionID").." ]", player, 230,0,0 ,true) 
-			exports["[TOM]Notification"]:addNotification(player, "In Mashin Faction Shoma Nist" , 'error')
-		end		
+addEventHandler("onVehicleStartEnter", root, function(player, seat, jacked)
+	if not isElement(player) or getElementType(player) ~= "player" then return end
+	if getElementData(source, "factionVeh") ~= true then return end
+
+	local ownerFaction = tonumber(getElementData(source, "FactionID"))
+	local playerFaction = tonumber(accSys:GetPlayerData(player, "pFaction")) or 0
+	local isPublicPassenger = playerFaction == 0 and seat > 0 and ownerFaction ~= nil and ownerFaction > 0 and ownerFaction ~= 99
+	local isPoliceGroup = playerFaction >= 1 and playerFaction <= 3
+	local isPoliceGroupVehicle = ownerFaction ~= nil and ownerFaction >= 1 and ownerFaction <= 3
+	local isSameFaction = ownerFaction ~= nil and playerFaction == ownerFaction
+
+	if isSameFaction or (isPoliceGroup and isPoliceGroupVehicle) or isPublicPassenger then
+		return
 	end
+
+	cancelEvent()
+	local factionName = tostring(getElementData(source, "FactionName") or "Faction")
+	local factionID = tostring(ownerFaction or getElementData(source, "FactionID") or "?")
+	outputChatBox("#ff0000Error: #ffffffBaraye savar shodan bayad ozv-e " .. factionName .. " bashid! [" .. factionID .. "]", player, 230, 0, 0, true)
+	exports["[TOM]Notification"]:addNotification(player, "In mashin baraye faction shoma mojaz nist.", "error")
 end)
 
 
@@ -3744,10 +3663,20 @@ if factionID == nil then exports["[TOM]Notification"]:addNotification(thePlayer,
 if Model < "400" or Model == nil  then exports["[TOM]Notification"]:addNotification(thePlayer, "Model Mashin Bayad Bishtar Az 400 Bashad!" , 'error') return false end
 local FactionName = table.concat ( { ... }, " " )
 if FactionName == nil then exports["[TOM]Notification"]:addNotification(thePlayer, "/makeveh [FactionID] [Model] [FactionName]" , 'error') return false end
+local normalizedFactionID = tonumber(factionID)
+if factions[normalizedFactionID] then
+	FactionName = factions[normalizedFactionID][1]
+end
 local x,y,z = getElementPosition(thePlayer)
 local plate = math.random(1,9999999)
 local createSQL = dbQuery(accSys:getMySQLC(), "INSERT INTO `factionvehicles` SET `factionID` = ?, `Model` = ?, `FactionName` = ?, `parkX` = ?, `parkY` = ?, `parkZ` = ?,`parkRotX` = ?, `parkRotY` = ?, `parkRotZ` = ?, `plate` = ? ",factionID, Model, FactionName, x, y, z,0,0,0, plate )			
 local factionVehicle = createVehicle ( tonumber(Model), tonumber(x+1), tonumber(y+1), tonumber(z))
+if not isElement(factionVehicle) then
+	dbFree(createSQL)
+	exports["[TOM]Notification"]:addNotification(thePlayer, "Sakht Mashin Faction Movafagh Nabood." , 'error')
+	return false
+end
+setElementData(factionVehicle, "fuel", 100)
 setElementData( factionVehicle, "factionVeh", true)
 setElementData( factionVehicle, "FactionID", tonumber(factionID))
 setElementData( factionVehicle, "FactionName", FactionName)
@@ -3816,34 +3745,6 @@ local inCar = getPedOccupiedVehicle(thePlayer)
 		exports["[TOM]Notification"]:addNotification(thePlayer, "(Faction-System) Baraye Inkar Bayad Dakhel Mashin Bashid!" , 'error')
 	end
 end)
-
-
-
-addCommandHandler("rv",
-function(thePlayer, cmd)
-	if (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) > 0 and (tonumber(accSys:GetPlayerData(thePlayer,"pFactionRank")) or 0) > 5 then 
-		MyFactionID = tonumber(accSys:GetPlayerData(thePlayer, "pFaction"))
-		for index, FactionMembers in ipairs(getElementsByType("player")) do 
-			if getElementData(FactionMembers, "loggedIn") == true then
-				if tonumber(accSys:GetPlayerData(FactionMembers, "pFaction")) == MyFactionID then
-					outputChatBox("#ff0000[Faction-Warn]: #FFFFFFTamami Mashin Haye Faction Tavasot #ff0000"..getPlayerName(thePlayer).." #ffffffRespawn Shodand!", FactionMembers, 255, 255, 255, true)
-				end
-			end
-		end
-		for index, AllCars in ipairs(getElementsByType("vehicle")) do 
-				if tonumber(getElementData(AllCars, "FactionID")) == MyFactionID then
-						if not isVehicleOccupied(AllCars) then
-							respawnVehicle(AllCars)
-						end
-				end
-		end
-	else
-		outputChatBox ( "#ff0000Error: Shoma Co-Leader/Leader Factioni Nistid!", thePlayer, 230,0,0 ,true) 
-	end
-end
-)
-
-
 
 
 addCommandHandler("setrp",function(thePlayer,cmd,target,days)

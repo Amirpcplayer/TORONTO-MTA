@@ -10,6 +10,19 @@ local pendingSendPanel
 local mechanicMode=false
 local currentTargetName=false
 local selectingVehicle=false
+local function setVehicleSelectionMode(enabled)
+ selectingVehicle=enabled==true
+ setElementData(localPlayer,"toronto:quickKitSelecting",selectingVehicle,false)
+ for _,control in ipairs({"fire","aim_weapon","enter_exit","vehicle_fire","vehicle_secondary_fire","next_weapon","previous_weapon"}) do
+  toggleControl(control,not selectingVehicle)
+ end
+ showCursor(selectingVehicle)
+ showChat(true)
+end
+local quickKitMode=false
+local pendingQuickKitPayload=false
+local quickKitDispatchTimer=false
+local quickKitDispatchAttempts=0
 local legacyMode=false
 local legacyTargetName=false
 local legacyVehicleID=false
@@ -17,8 +30,17 @@ local legacySupported={}
 local legacyConfig={}
 local legacyKitState={}
 local legacySubmitting=false
+local pendingKitOffer=false
 local closeTuneCEF
 guiSetVisible(browserGUI,false)
+local function dispatchPendingKitOffer()
+ if not pendingKitOffer or not browserReady or not isElement(browser) then return false end
+ panelOpen=true
+ guiSetVisible(browserGUI,true);guiBringToFront(browserGUI);focusBrowser(browser);showCursor(true);showChat(false)
+ executeBrowserJavascript(browser,"if(window.setKitOffer){window.setKitOffer("..toJSON(pendingKitOffer)..");}")
+ return true
+end
+
 local function reportTuneClientStage(stage,details)
  local sent=triggerServerEvent("Tune:ClientRenderReport",localPlayer,currentVehicleID or 0,tostring(stage),tostring(details or ""))
  outputDebugString("[Tune CEF REPORT TX] stage="..tostring(stage).." sent="..tostring(sent).." vehicle="..tostring(currentVehicleID),3)
@@ -59,6 +81,32 @@ local function sendPanel(id,kits,neon,mode,targetName)
  pendingPanelPayload=toJSON({id=id,kits=kits,neon=neon,mechanicMode=mode==true,targetName=targetName}) or "{}"
  queuePendingPanel()
 end
+local function stopQuickKitDispatch()
+ if quickKitDispatchTimer and isTimer(quickKitDispatchTimer) then killTimer(quickKitDispatchTimer) end
+ quickKitDispatchTimer=false
+end
+local function dispatchQuickKitPanel()
+ if not quickKitMode or not pendingQuickKitPayload or not browserReady or not isElement(browser) then return false end
+ stopQuickKitDispatch()
+ quickKitDispatchAttempts=quickKitDispatchAttempts+1
+ local js="(function(){if(typeof window.setQuickKitPanel!=='function'){console.error('[Tune CEF] setQuickKitPanel is not available');return;}try{window.setQuickKitPanel("..pendingQuickKitPayload..");if(window.mta&&typeof window.mta.triggerEvent==='function'){window.mta.triggerEvent('Tune:QuickKitRendered');}}catch(e){console.error('[Tune CEF] Quick kit render failed: '+String(e&&e.stack||e));}})();"
+ local ok=executeBrowserJavascript(browser,js)
+ if quickKitDispatchAttempts<20 then
+  quickKitDispatchTimer=setTimer(dispatchQuickKitPanel,250,1)
+ else
+  outputDebugString("[Tune CEF] Quick kit renderer did not acknowledge after 20 attempts; execute="..tostring(ok),1)
+  reportTuneClientStage("QUICK_KIT_DISPATCH_TIMEOUT","attempts="..tostring(quickKitDispatchAttempts)..";execute="..tostring(ok))
+ end
+ return ok
+end
+addEvent("Tune:QuickKitRendered",true)
+addEventHandler("Tune:QuickKitRendered",browser,function()
+ stopQuickKitDispatch()
+ pendingQuickKitPayload=false
+ quickKitDispatchAttempts=0
+ outputDebugString("[Tune CEF] Quick kit panel rendered and acknowledged.",3)
+ reportTuneClientStage("QUICK_KIT_RENDERED","JavaScript quick-kit renderer acknowledged")
+end)
 addEventHandler("onClientBrowserCreated",browser,function()
  outputDebugString("[Tune CEF DEBUG] Browser created.",3)
  reportTuneClientStage("BROWSER_CREATED","browser element created")
@@ -73,6 +121,8 @@ addEventHandler("onClientBrowserDocumentReady",browser,function()
  browserReady=true
  executeBrowserJavascript(browser,"if(window.__tuneNotifyReady){window.__tuneNotifyReady();}else{console.warn('[Tune CEF] JS ready hook not available yet; Lua dispatch retry will continue.');}")
  if panelOpen and pendingPanelPayload then queuePendingPanel() end
+ dispatchQuickKitPanel()
+ dispatchPendingKitOffer()
 end)
 
 addEvent("Tune:CEFReady",true)
@@ -81,6 +131,8 @@ addEventHandler("Tune:CEFReady",browser,function()
  outputDebugString("[Tune CEF] JavaScript bridge and renderers are ready.",3)
  reportTuneClientStage("JS_BRIDGE_READY","Tune:CEFReady received from browser")
  if panelOpen and pendingPanelPayload then queuePendingPanel() end
+ dispatchQuickKitPanel()
+ dispatchPendingKitOffer()
 end)
 
 addEvent("Tune:PanelRendered",true)
@@ -99,6 +151,18 @@ addEventHandler("Tune:PanelRenderFailed",browser,function(message)
  outputDebugString("[Tune CEF] JavaScript render failed: "..tostring(message),1)
  reportTuneClientStage("PANEL_RENDER_FAILED",tostring(message))
 end)
+addEvent("Tune:OpenQuickKitPanel",true)
+addEventHandler("Tune:OpenQuickKitPanel",resourceRoot,function(id,kits)
+ outputDebugString("[Tune QUICK KIT] Open event received; vehicleID="..tostring(id).." kitsType="..type(kits),3)
+ currentVehicleID,panelOpen=tonumber(id),true
+ stopQuickKitDispatch(); quickKitDispatchAttempts=0
+ stopPendingSend(); pendingPanelPayload=false; pendingAdvancedPanel=false
+ quickKitMode=true
+ mechanicMode=false; currentTargetName=false; legacyMode=false
+ guiSetVisible(browserGUI,true);guiBringToFront(browserGUI);focusBrowser(browser);showCursor(true);showChat(false)
+ pendingQuickKitPayload=toJSON({id=id,kits=kits or {}}) or "{}"
+ dispatchQuickKitPanel()
+end)
 addEvent("Tune:OpenVehiclePanel",true)
 addEventHandler("Tune:OpenVehiclePanel",resourceRoot,function(id,kits,neon)
  currentVehicleID,panelOpen=tonumber(id),true
@@ -115,7 +179,17 @@ addEventHandler("Tune:OpenMechanicNeonPanel",resourceRoot,function(id,targetName
 end)
 addEvent("Tune:VehiclePanelUpdated",true)
 addEventHandler("Tune:VehiclePanelUpdated",resourceRoot,function(id,kits,neon)
- if panelOpen and tonumber(id)==currentVehicleID then sendPanel(id,kits,neon,mechanicMode,currentTargetName) end
+ if not panelOpen or tonumber(id)~=currentVehicleID then return end
+ if quickKitMode then
+  executeBrowserJavascript(browser,"if(window.setQuickKitPanel){window.setQuickKitPanel("..toJSON({id=id,kits=kits or {}})..");}")
+ else
+  sendPanel(id,kits,neon,mechanicMode,currentTargetName)
+ end
+end)
+addEvent("Tune:QuickKitAction",true)
+addEventHandler("Tune:QuickKitAction",browser,function(kit)
+ if not panelOpen or not quickKitMode or not currentVehicleID then return end
+ triggerServerEvent("Tune:VehiclePanelAction",localPlayer,currentVehicleID,"kit",tostring(kit or ""))
 end)
 addEvent("Tune:VehiclePanelAction",true)
 -- CEF mta.triggerEvent() raises the event on the browser element.
@@ -124,34 +198,78 @@ addEventHandler("Tune:VehiclePanelAction",browser,function(action,value)
  if not panelOpen or not currentVehicleID then return end
  if action=="mechanicNeon" and mechanicMode then
   triggerServerEvent("Tune:MechanicSetNeon",localPlayer,currentVehicleID,currentTargetName,value)
+ elseif action=="mechanicKitOffer" and legacyMode then
+  local offer=type(value)=="string" and fromJSON(value) or nil
+  if type(offer)=="table" then
+   triggerServerEvent("Tune:MechanicOfferKit",localPlayer,legacyVehicleID,legacyTargetName,offer.kit,offer.price)
+  end
+ elseif action=="mechanicKitToggle" and legacyMode then
+  triggerServerEvent("Tune:MechanicToggleKit",localPlayer,legacyVehicleID,legacyTargetName,tostring(value or ""))
  else
   triggerServerEvent("Tune:VehiclePanelAction",localPlayer,currentVehicleID,action,value)
  end
+end)
+addEvent("Tune:LegacyKitStateUpdated",true)
+addEventHandler("Tune:LegacyKitStateUpdated",resourceRoot,function(id,kits)
+ if not panelOpen or not legacyMode or tonumber(id)~=tonumber(legacyVehicleID) then return end
+ executeBrowserJavascript(browser,"if(window.updateLegacyKitState){window.updateLegacyKitState("..toJSON(kits or {})..");}")
+end)
+addEvent("Tune:OpenKitOffer",true)
+addEventHandler("Tune:OpenKitOffer",resourceRoot,function(offer)
+ if type(offer)~="table" then return end
+ pendingKitOffer=offer
+ dispatchPendingKitOffer()
+end)
+addEvent("Tune:KitOfferDecision",true)
+addEventHandler("Tune:KitOfferDecision",browser,function(accepted)
+ triggerServerEvent("Tune:KitOfferDecision",localPlayer,accepted==true)
+ pendingKitOffer=false
 end)
 addEvent("Tune:VehiclePanelClose",true)
 addEventHandler("Tune:VehiclePanelClose",browser,function()
  if closeTuneCEF then closeTuneCEF() return end
  if not panelOpen then return end
  panelOpen,currentVehicleID=false,false
+ quickKitMode=false; pendingQuickKitPayload=false
  mechanicMode=false; currentTargetName=false
  guiSetVisible(browserGUI,false)
  showCursor(false); showChat(true)
 end)
 bindKey("x","down",function()
- if panelOpen or getElementData(localPlayer,"disAll")==true then return end
- selectingVehicle=not selectingVehicle
- showCursor(selectingVehicle)
- if selectingVehicle then outputChatBox("Click your personal vehicle to open its equipment panel. Press X to cancel.",220,220,220) end
+ outputDebugString("[Tune QUICK KIT] X key pressed; panelOpen="..tostring(panelOpen).." selecting="..tostring(selectingVehicle),3)
+ if panelOpen or getElementData(localPlayer,"disAll")==true then
+  outputChatBox("[TORONTO] ابتدا پنل باز را ببند یا محدودیت فعلی را بررسی کن.",255,190,90)
+  return
+ end
+ setVehicleSelectionMode(not selectingVehicle)
+ outputDebugString("[Tune QUICK KIT] Selection mode="..tostring(selectingVehicle),3)
+ if selectingVehicle then outputChatBox("[TORONTO] حالت انتخاب فعال شد: با کلیک چپ روی بدنه ماشین شخصی انتخاب کن؛ X برای لغو.",220,220,220) end
 end)
-addEventHandler("onClientClick",root,function(button,state,cx,cy)
- if not selectingVehicle or button~="left" or state~="down" then return end
- local camX,camY,camZ=getCameraMatrix()
- local worldX,worldY,worldZ=getWorldFromScreenPosition(cx,cy,1000)
- local hit,_,_,_,hitElement=processLineOfSight(camX,camY,camZ,worldX,worldY,worldZ,true,true,true,true,true,false,false,false,localPlayer)
- selectingVehicle=false
- if isElement(hitElement) and getElementType(hitElement)=="vehicle" then
-  triggerServerEvent("Tune:RequestVehiclePanel",localPlayer,hitElement)
- else showCursor(false) end
+addEventHandler("onClientClick",root,function(button,state,cx,cy,worldX,worldY,worldZ,clickedWorld)
+ if not selectingVehicle then return end
+ -- Block right mouse input at the event layer as well as disabling GTA controls.
+ if button=="right" then
+  cancelEvent()
+  return
+ end
+ if state~="down" or button~="left" then return end
+ local target=clickedWorld
+ if not (isElement(target) and getElementType(target)=="vehicle") then
+  local camX,camY,camZ=getCameraMatrix()
+  local endX,endY,endZ=getWorldFromScreenPosition(cx,cy,1000)
+  local hit,hitX,hitY,hitZ,hitElement=processLineOfSight(camX,camY,camZ,endX,endY,endZ,true,true,true,true,true,false,false,false,localPlayer)
+  if hit and isElement(hitElement) and getElementType(hitElement)=="vehicle" then target=hitElement end
+ end
+ local targetType=isElement(target) and getElementType(target) or "none"
+ outputDebugString("[Tune QUICK KIT] Left click received; target="..tostring(target).." type="..tostring(targetType).." screen="..tostring(cx)..","..tostring(cy),3)
+ if targetType=="vehicle" then
+  setVehicleSelectionMode(false)
+  local sent=triggerServerEvent("Tune:RequestQuickKitPanel",localPlayer,target)
+  outputDebugString("[Tune QUICK KIT] Request sent="..tostring(sent),3)
+  if not sent then outputChatBox("[TORONTO] ارسال درخواست پنل ناموفق بود؛ debugscript 3 را بررسی کن.",255,90,90) end
+ else
+  outputChatBox("[TORONTO] ماشین تشخیص داده نشد؛ روی بدنه ماشین کلیک چپ کن یا X را برای لغو بزن.",255,190,90)
+ end
 end)
 addEventHandler("onClientRender",root,function()
  for _,v in ipairs(getElementsByType("vehicle",root,true)) do
@@ -166,6 +284,10 @@ addEventHandler("onClientRender",root,function()
  end
 end)
 addEventHandler("onClientResourceStop",resourceRoot,function()
+ if selectingVehicle then
+  setElementData(localPlayer,"toronto:quickKitSelecting",false,false)
+  for _,control in ipairs({"fire","aim_weapon","enter_exit","vehicle_fire","vehicle_secondary_fire","next_weapon","previous_weapon"}) do toggleControl(control,true) end
+ end
  if isElement(browserGUI) then destroyElement(browserGUI) end
  if panelOpen or selectingVehicle then showCursor(false); showChat(true) end
 end)
@@ -175,7 +297,10 @@ end)
 -- is intentionally no longer loaded by meta.xml.
 closeTuneCEF=function()
  if not panelOpen then return end
+ if pendingKitOffer then triggerServerEvent("Tune:KitOfferDecision",localPlayer,false); pendingKitOffer=false end
+ if legacyMode and legacyVehicleID then triggerServerEvent("TuneSystem:PreviewCancel",localPlayer,legacyVehicleID) end
  panelOpen,currentVehicleID=false,false
+ quickKitMode=false
  mechanicMode=false; currentTargetName=false
  legacyMode=false; pendingAdvancedPanel=false; legacyTargetName=false; legacyVehicleID=false
  legacySubmitting=false
@@ -195,7 +320,7 @@ local function buildLegacyOptions(supported,leftPrices,rightPrices,engineData,ha
    grouped[slot]=grouped[slot] or {}
    local price=leftPrices and leftPrices[slot]
    if slot=="Nitro" and leftPrices and leftPrices.Nitro then price=leftPrices.Nitro[id] end
-   table.insert(grouped[slot],{id=id,label="Upgrade #"..id,price=type(price)=="table" and tonumber(price[1]) or 0,installed=installed[id]==true})
+   table.insert(grouped[slot],{id=id,label=slot.." · Style "..tostring(#grouped[slot]+1).." (#"..id..")",price=type(price)=="table" and tonumber(price[1]) or 0,fee=type(price)=="table" and tonumber(price[2]) or 0,installed=installed[id]==true})
   end
  end
  local left={}
@@ -209,24 +334,37 @@ local function buildLegacyOptions(supported,leftPrices,rightPrices,engineData,ha
 
  -- Use the server's RightSideG as the authoritative configuration.
  local config=(type(engineData)=="table" and engineData) or (type(RightSide)=="table" and RightSide) or {}
- local combos={}
+ local handlingDescriptions = {
+   driveType="Choose front-wheel, rear-wheel or all-wheel drive.",
+   brakeDeceleration="Changes the vehicle's braking strength.",
+   steeringLock="Changes the maximum steering angle.",
+   mass="Changes the vehicle's weight.",
+   turnMass="Changes rotational inertia while turning.",
+   dragCoeff="Changes aerodynamic resistance; lower values reduce drag.",
+   tractionMultiplier="Changes how strongly the tires grip the road.",
+   tractionLoss="Changes how quickly tire grip is lost.",
+   suspensionLowerLimit="Adjusts the vehicle's ride height.",
+   suspensionHighSpeedDamping="Adjusts suspension damping at higher speeds.",
+   suspensionAntiDiveMultiplier="Reduces front-end dive under braking."
+  }
+  local combos={}
  for _,cfg in pairs(type(config.ComboBox)=="table" and config.ComboBox or {}) do
   local key=cfg[8]
-  local item={label=tostring(cfg[1] or key or "Handling"),key=key,current=key and handling and handling[key],options={}}
+  local item={label=tostring(cfg[1] or key or "Handling"),key=key,description=handlingDescriptions[key] or "Vehicle handling adjustment.",current=key and handling and handling[key],options={}}
   for _,opt in ipairs(type(cfg[7])=="table" and cfg[7] or {}) do
-   table.insert(item.options,{label=tostring(opt[1] or opt[4]),value=opt[4],price=tonumber(opt[2]) or 0})
+   table.insert(item.options,{label=tostring(opt[1] or opt[4]),value=opt[4],price=tonumber(opt[2]) or 0,fee=tonumber(opt[3]) or 0})
   end
   table.insert(combos,item)
  end
  local edits={}
  for _,cfg in pairs(type(config.EditBox)=="table" and config.EditBox or {}) do
   local key=cfg[9]
-  table.insert(edits,{label=tostring(cfg[1] or key or "Handling"),key=key,min=tonumber(cfg[10]),max=tonumber(cfg[11]),price=tonumber(cfg[7]) or 0,current=key and handling and handling[key]})
+  table.insert(edits,{label=tostring(cfg[1] or key or "Handling"),key=key,description=handlingDescriptions[key] or "Vehicle handling adjustment.",min=tonumber(cfg[10]),max=tonumber(cfg[11]),price=tonumber(cfg[7]) or 0,fee=tonumber(cfg[8]) or 0,current=key and handling and handling[key]})
  end
  table.sort(edits,function(a,b) return tostring(a.label)<tostring(b.label) end)
  local engines={}
  for i,e in ipairs(type(config.Engines)=="table" and config.Engines or {}) do
-  table.insert(engines,{id=i,label=tostring(e[1] or ("Engine "..i)),price=tonumber(e[2]) or 0})
+  table.insert(engines,{id=i,label=tostring(e[1] or ("Engine "..i)),description="Increases maximum speed and engine acceleration.",price=tonumber(e[2]) or 0,fee=tonumber(e[3]) or 0})
  end
  return {left=left,combos=combos,edits=edits,engines=engines}
 end
@@ -328,6 +466,12 @@ local function handleLegacySubmit(raw,doTest)
   outputChatBox("[Tune] Could not send request to server. Check resource/event state.",255,80,80)
  end
 end
+
+addEvent("Tune:LegacyPreview",true)
+addEventHandler("Tune:LegacyPreview",browser,function(raw)
+ if not panelOpen or not legacyMode or not legacyVehicleID or type(raw)~="string" then return end
+ triggerServerEvent("TuneSystem:Preview",localPlayer,raw)
+end)
 
 addEvent("Tune:LegacyApply",true)
 addEventHandler("Tune:LegacyApply",browser,function(raw) outputDebugString("[Tune CEF DEBUG] Apply event received from CEF.",3); handleLegacySubmit(raw,false) end)

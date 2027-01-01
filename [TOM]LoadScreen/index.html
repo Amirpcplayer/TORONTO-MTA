@@ -3,43 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Loading</title>
-<link rel="stylesheet" href="style.css?v=20261230resources1">
+<title>TORONTO | Loading</title>
+<link rel="stylesheet" href="style.css?v=20261230cinematic1">
 </head>
 <body>
 <main class="scene">
- <div class="city-sky"></div>
- <div class="city-glow"></div>
- <div class="city-layer city-far" aria-hidden="true"></div>
- <div class="city-layer city-mid" aria-hidden="true"></div>
- <div class="city-layer city-near" aria-hidden="true"></div>
- <div class="city-haze" aria-hidden="true"></div>
- <div class="road" aria-hidden="true">
-  <span class="traffic traffic-one"></span><span class="traffic traffic-two"></span><span class="traffic traffic-three"></span>
- </div>
- <div class="ambient ambient-a"></div>
- <div class="ambient ambient-b"></div>
- <section class="loading" aria-live="polite">
-  <div class="logo-frame">
-   <img class="server-logo" src="assets/server-logo.svg" alt="Server logo">
-   <span class="logo-sweep" aria-hidden="true"></span>
-  </div>
-  <div class="wordmark">TORONTO</div>
-  <div class="status" id="status">Preparing your connection</div>
-  <div class="progress">
-   <div class="track"><div class="fill" id="fill"></div></div>
-   <div class="metrics" id="metrics">
-    <div class="transfer"><strong id="transferred">0 MB</strong><span>/</span><strong id="total">0 MB</strong><span class="speed-label">SPEED</span><strong id="speed">0.0 MB/s</strong></div>
-    <strong class="percent" id="percent">0%</strong>
-   </div>
-   <div class="resource-panel" id="resource-panel">
-    <div class="resource-heading">RESOURCES INITIALIZING</div>
-    <ul class="resource-list" id="resource-list"><li class="resource-empty">Waiting for resource initialization...</li></ul>
-   </div>
-  </div>
- </section>
- <div class="vignette"></div>
+  <div class="ambient ambient-left" aria-hidden="true"></div>
+  <div class="ambient ambient-right" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <section class="loading" aria-live="polite">
+    <div class="logo-frame">
+      <img class="server-logo" src="assets/server-logo.png" alt="TORONTO">
+      <span class="logo-sweep" aria-hidden="true"></span>
+    </div>
+    <div class="status" id="status">Preparing your connection</div>
+    <div class="progress">
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <div class="metrics" id="metrics">
+        <div class="transfer"><strong id="transferred">0 MB</strong><span>/</span><strong id="total">0 MB</strong><span class="speed-label">SPEED</span><strong id="speed">0.0 MB/s</strong></div>
+        <strong class="percent" id="percent">0%</strong>
+      </div>
+      <div class="resource-panel" id="resource-panel">
+        <div class="resource-heading"><span class="live-dot"></span> SERVER INITIALIZATION</div>
+        <ul class="resource-list" id="resource-list"><li class="resource-empty">Preparing server resources...</li></ul>
+      </div>
+    </div>
+  </section>
 </main>
-<script src="app.js?v=20261230livebridge2"></script>
+<script src="app.js?v=20261230cinematic1"></script>
 </body>
 </html>

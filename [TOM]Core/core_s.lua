@@ -154,10 +154,10 @@ end
 addEventHandler("onResourceStart", getResourceRootElement(), resourceStart)
 
 local factions = {
-	{"Edare Police","#507dde",80,125,222,265}, -- 1 PD
-	{"Criminal Investigation Department","#2f64e1",47,100,225,126}, -- 2 FBI
-	{"Security Unit","#1953e6",25,83,230,282}, -- 3 NG
-	{"Pezeshk","#ff7700",255,119,0,258}, -- 4 Medic
+	{"Police Department","#507dde",80,125,222,265}, -- 1 PD
+	{"Federal","#2f64e1",47,100,225,126}, -- 2 FBI
+	{"Garde Meli","#1953e6",25,83,230,282}, -- 3 NG
+	{"Medic","#ff7700",255,119,0,258}, -- 4 Medic
 	{"ICA","#ffffff",255,255,255,279}, -- 5 ICA
 	{"Edare Amoozesh","#2fa1d6",47,161,214,227}, -- 6 Training
 	{"KhabarNegar","#cd5c5c",205,92,92,187}, -- 7 Khabar Negari
@@ -211,6 +211,28 @@ function setupBlips()
 end
 setupBlips()
 
+local function sendPaycheckReceipt(thePlayer, taxAmount, netAmount)
+	local taxValue = convertNumber(taxAmount)
+	local netValue = convertNumber(netAmount)
+	local line1 = "Pay Chek In Saat Shoma Pardakht Shod"
+	local line2 = "Mablaghe $" .. taxValue .. " Be Onvan Maliad Az Hesab Shoma Kasr Shod"
+	local line3 = "Mablaghe Varizi Hoqooq In Saat Be Hesabe Shoma $" .. netValue .. " Mibashad"
+	local lineWidth = math.max(#line1, #line2, #line3, #" TORONTO NATIONAL BANK ")
+
+	local bankTitle = "[ TORONTO NATIONAL BANK ]"
+	local remainingWidth = math.max(0, lineWidth - #bankTitle)
+	local leftPadding = math.floor(remainingWidth / 2)
+	local rightPadding = remainingWidth - leftPadding
+	local topBorder = string.rep("-", leftPadding) .. bankTitle .. string.rep("-", rightPadding)
+	local bottomBorder = string.rep("-", lineWidth)
+
+	outputChatBox("#1CCAD8" .. topBorder, thePlayer, 255, 255, 255, true)
+	outputChatBox("#FFFFFF" .. line1, thePlayer, 255, 255, 255, true)
+	outputChatBox("#FFFFFFMablaghe #FF4D5A$" .. taxValue .. " #FFFFFFBe Onvan Maliad Az Hesab Shoma Kasr Shod", thePlayer, 255, 255, 255, true)
+	outputChatBox("#FFFFFFMablaghe Varizi Hoqooq In Saat Be Hesabe Shoma #35D07F$" .. netValue .. " #FFFFFFMibashad", thePlayer, 255, 255, 255, true)
+	outputChatBox("#1CCAD8" .. bottomBorder, thePlayer, 255, 255, 255, true)
+end
+
 
 function getPayCheck(thePlayer)
 	if getElementData(thePlayer, "loggedIn") == true then
@@ -231,13 +253,9 @@ function getPayCheck(thePlayer)
 			elseif (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) >= 10 and (tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0) <= 15 then
 				Yaraneh = math.random(70000,160000)
 			end
-			outputChatBox("#ffffff________________[ #00ff00TORONTO ]________________",thePlayer,255,255,255,true)
-			outputChatBox("",thePlayer,255,255,255,true)
-			sendPlayerMessage("#00ff00PayCheck: #FFFFFF$"..convertNumber(Yaraneh),thePlayer,255,255,255,true)
-			sendPlayerMessage("#ff0000Maliyat: #FFFFFF$"..convertNumber(Maliyat),thePlayer,255,255,255,true)
-			outputChatBox("#ffffff__________________________________________",thePlayer,255,255,255,true)
 			-- Giving
 			local finalGiving = Yaraneh - Maliyat
+			sendPaycheckReceipt(thePlayer, Maliyat, finalGiving)
 			givePlayerMoney(thePlayer,finalGiving)
 			
 			-- VIP Practice Pointing
@@ -264,11 +282,10 @@ function getPayCheck(thePlayer)
 			end
 			local Yaraneh = math.random(100,250)
 			local Maliyat = math.random(30,50)
-			sendPlayerMessage("##0ad622PayCheck: #FFFFFF$"..convertNumber(Yaraneh),thePlayer,255,255,255,true)
-			sendPlayerMessage("#ff0000Maliyat: #FFFFFF$"..convertNumber(Maliyat),thePlayer,255,255,255,true)
 			
 			-- Giving
 			local finalGiving = Yaraneh - Maliyat
+			sendPaycheckReceipt(thePlayer, Maliyat, finalGiving)
 			givePlayerMoney(thePlayer,finalGiving)
 			
 			-- VIP Practice Pointing
@@ -1225,7 +1242,7 @@ locations[6] = {"Hotel",1498.7578125,-1585.4619140625,13.244524002075}
 locations[7] = {"Mashin Forooshi 1",1344.8564453125,-984.3193359375,29.208086013794}
 locations[8] = {"Civilian Spawn",1282.5341796875,-1329.2099609375,13.378747940063}
 locations[9] = {"News Reporter",641.5029296875,-1357.9853515625,13.079931259155}
-locations[10] = {"Edare Police",1533.0791015625,-1673.1904296875,13.048879623413}
+locations[10] = {"Police Department",1533.0791015625,-1673.1904296875,13.048879623413}
 locations[11] = {"Skin Shop",459.8359375,-1501.068359375,31.039342880249}
 locations[12] = {"Mashin Forooshi 2",1109.873046875,-1793.794921875,16.59375}
 locations[13] = {"Medic Department",2041.3505859375,-1408.9580078125,17.1640625}
@@ -1926,6 +1943,9 @@ addCommandHandler("veh",function(thePlayer,cmd,vehID)
 				local NowCar = createVehicle(finalVeh,x,y,z)
 				if isElement(NowCar) then
 					setElementRotation(NowCar,0,0,r)
+					-- /veh-created vehicles have no database fuel record; initialize
+					-- their actual fuel before warping the driver in so Speedo can sync it immediately.
+					setElementData(NowCar,"fuel",100)
 					-- Mark only vehicles created by /veh so /dav can target them safely.
 					setElementData(NowCar,"vehCommandSpawned",true,false)
 					isAdminVehicle[NowCar] = true
@@ -1954,9 +1974,13 @@ addCommandHandler("pveh",function(thePlayer,cmd,vehID)
 				local x = x - math.sin ( math.rad ( r ) ) * 3.5
 				local y = y + math.cos ( math.rad ( r ) ) * 3.5
 				local pCar = createVehicle(finalVeh,x,y,z)
-				setElementRotation(pCar,0,0,r)
-				isAdminVehicle[pCar] = true
-				warpPedIntoVehicle(thePlayer,pCar,0)
+				if isElement(pCar) then
+					setElementRotation(pCar,0,0,r)
+					-- Private command-spawned vehicles have no database fuel record.
+					setElementData(pCar,"fuel",100)
+					isAdminVehicle[pCar] = true
+					warpPedIntoVehicle(thePlayer,pCar,0)
+				end
 				sendAdminWarn("Admin #ffa700"..getPlayerName(thePlayer).."#ffffff Mashin ID #ffa700"..finalVeh.." #ffffffRa #ffa700Private #ffffffSpawn Dad.",accSys:GetPlayerData(thePlayer,"pAdmin"))
 				sendPlayerMessage("#00ff00[Vehicles]:#ffffff Shoma Yek Mashin Ba ID #00ff00"..finalVeh.."#ffffff #00ff00Private #ffffffSpawn Kardid!",thePlayer,255,255,255,true)
 				

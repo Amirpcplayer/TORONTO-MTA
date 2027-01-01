@@ -12,7 +12,7 @@ local BOT = { x=207.1016, y=-127.6844, z=1003.5078, int=3, dim=0 }
 -- =========================================================
 -- ACCESSORY ATTACH SETTINGS - edit values in this section only
 --
--- All requested accessories use Bone 5. Legacy saved Bone 3 values are ignored by using positions_v2.json.
+-- Back-mounted items use Attach bone 3 (spine); waist items use bone 4 (pelvis).
 -- pos:  x = left/right, y = forward/back, z = up/down.
 -- rot:  rx/ry/rz = rotation in degrees.
 -- scale: object size.
@@ -23,42 +23,45 @@ local items = {
         name="M4", price=15000,
         parts={
             -- Same attachment transform as the Sniper from the reference resource.
-            { model=356, bone=5, scale=1.0, pos={0.02,-0.425,0}, rot={0,210,250} }
+            { model=356, bone=3, scale=1.0, pos={0.02,-0.425,0}, rot={0,210,250} }
         }
     },
     ak47 = {
         name="AK47", price=17000,
         parts={
             -- Same attachment transform as the Sniper from the reference resource.
-            { model=355, bone=5, scale=1.0, pos={0.02,-0.425,0}, rot={0,210,250} }
+            { model=355, bone=3, scale=1.0, pos={0.02,-0.425,0}, rot={0,210,250} }
         }
     },
     katana = {
-        name="Katana", price=20000,
+        name="Katana /", price=20000,
         parts={
-            -- First Katana: reference position and rotation.
-            { model=339, bone=5, scale=0.92, pos={0.1,0.3,-0.2}, rot={0,50,270} },
-            -- Second Katana: mirrored across the player's center line.
-            { model=339, bone=5, scale=0.92, pos={-0.1,0.3,-0.2}, rot={0,-50,90} }
+            { model=339, bone=3, scale=0.92, pos={0.1,0.3,-0.2}, rot={0,50,270} }
+        }
+    },
+    katana2 = {
+        name="Katana \\", price=20000,
+        parts={
+            { model=339, bone=3, scale=0.92, pos={-0.1,0.3,-0.2}, rot={0,-50,90} }
         }
     },
     sniper = {
         name="Sniper", price=30000,
         parts={
-            { model=358, bone=5, scale=1.0, pos={0.02,-0.425,0}, rot={0,210,250} }
+            { model=358, bone=3, scale=1.0, pos={0.02,-0.425,0}, rot={0,210,250} }
         }
     },
     money = {
         name="Money", price=10000,
         parts={
-            { model=1550, bone=5, scale=0.68, pos={0.15,-0.25,0}, rot={-100,0,0} }
+            { model=1550, bone=4, scale=0.68, pos={0.15,-0.25,0}, rot={-100,0,0} }
         }
     },
     deagle = {
         name="Deagle", price=5000,
         parts={
             -- Bone 5, positioned at the usual waist/belt-side pistol location.
-            { model=348, bone=5, scale=0.9, pos={0.075,-0.105,-0.075}, rot={0,90,90} }
+            { model=348, bone=4, scale=0.9, pos={0.075,-0.105,-0.075}, rot={0,90,90} }
         }
     }
 }
@@ -80,7 +83,7 @@ local function loadSavedPositions()
             for index, values in pairs(parts) do
                 local part = items[key].parts[tonumber(index)]
                 if part and type(values) == "table" then
-                    if tonumber(values.bone) then part.bone = math.floor(tonumber(values.bone)) end
+                    if tonumber(values.bone) then part.bone = math.max(1, math.min(20, math.floor(tonumber(values.bone)))) end
                     if tonumber(values.scale) then part.scale = math.max(0.1, math.min(3, tonumber(values.scale))) end
                     for _, field in ipairs({"pos", "rot"}) do
                         if type(values[field]) == "table" then
@@ -91,6 +94,23 @@ local function loadSavedPositions()
                             end
                         end
                     end
+                end
+            end
+        end
+    end
+
+    -- Legacy Katana stored two parts under one key. Preserve the second part
+    -- when loading the new independent katana2 item configuration.
+    if type(saved.katana) == "table" and type(saved.katana[2]) == "table"
+        and type(saved.katana2) ~= "table" and items.katana2 and items.katana2.parts[1] then
+        local values, part = saved.katana[2], items.katana2.parts[1]
+        if tonumber(values.bone) then part.bone = math.max(1, math.min(20, math.floor(tonumber(values.bone)))) end
+        if tonumber(values.scale) then part.scale = math.max(0.1, math.min(3, tonumber(values.scale))) end
+        for _, field in ipairs({"pos", "rot"}) do
+            if type(values[field]) == "table" then
+                for axis = 1, 3 do
+                    local n = tonumber(values[field][axis])
+                    if n then part[field][axis] = n end
                 end
             end
         end
@@ -138,13 +158,13 @@ local function savePositions()
     fileSetSize(f, #encoded)
     fileFlush(f)
     fileClose(f)
-    outputDebugString("[MaketShop/posbag] Positions saved immediately to positions.json.", 3)
+    outputDebugString("[MaketShop/posbag] Positions saved immediately to positions_v2.json.", 3)
     return true
 end
 
 loadSavedPositions()
 
-local order = {"m4","ak47","katana","sniper","money","deagle"}
+local order = {"m4","ak47","katana","katana2","sniper","money","deagle"}
 local owned, attached, mode, nearNPC, loadingPlayer = {}, {}, {}, {}, {}
 
 local function chat(player, text, r, g, b)
@@ -333,7 +353,35 @@ addEventHandler("maket:posbag:adjust", resourceRoot, function(key, partIndex, fi
     elseif field == "scale" then
         part.scale = math.max(0.1, math.min(3, (tonumber(part.scale) or 1) + delta))
     elseif field == "bone" then
-        part.bone = math.max(1, math.min(100, math.floor((tonumber(part.bone) or 1) + delta)))
+        part.bone = math.max(1, math.min(20, math.floor((tonumber(part.bone) or 1) + delta)))
+    else
+        return
+    end
+
+    createPosPreview(player, key)
+    triggerClientEvent(player, "maket:posbag:update", resourceRoot, getEditorData())
+end)
+
+-- Direct numeric editor values, validated again on the server.
+addEvent("maket:posbag:set", true)
+addEventHandler("maket:posbag:set", resourceRoot, function(key, partIndex, field, value)
+    local player = client
+    if not posEditors[player] or not canUsePosBag(player) or type(key) ~= "string" or not items[key] then return end
+    partIndex, value = tonumber(partIndex), tonumber(value)
+    local part = partIndex and items[key].parts[partIndex]
+    if not part or not value or value ~= value or value == math.huge or value == -math.huge then return end
+
+    local axisFields = {
+        posX = {"pos", 1, -2, 2}, posY = {"pos", 2, -2, 2}, posZ = {"pos", 3, -2, 2},
+        rotX = {"rot", 1, -360, 360}, rotY = {"rot", 2, -360, 360}, rotZ = {"rot", 3, -360, 360}
+    }
+    if axisFields[field] then
+        local rule = axisFields[field]
+        part[rule[1]][rule[2]] = math.max(rule[3], math.min(rule[4], value))
+    elseif field == "scale" then
+        part.scale = math.max(0.1, math.min(3, value))
+    elseif field == "bone" then
+        part.bone = math.max(1, math.min(20, math.floor(value + 0.5)))
     else
         return
     end
@@ -363,7 +411,7 @@ addEventHandler("maket:posbag:save", resourceRoot, function()
         createPosPreview(player, posEditorSelected[player] or order[1])
         chat(player, "Movagha'an save shod! Jaye maket-ha hamin alan update shod.", 100, 255, 120)
     else
-        chat(player, "Save nashod! Dastresi file positions.json ra check konid.", 255, 90, 90)
+        chat(player, "Save nashod! Dastresi file positions_v2.json ra check konid.", 255, 90, 90)
     end
     triggerClientEvent(player, "maket:posbag:saved", resourceRoot, ok)
 end)

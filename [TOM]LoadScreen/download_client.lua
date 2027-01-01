@@ -35,11 +35,8 @@ local function getStartedResourceName(resourceRootElement)
         local resource = getResourceFromName(elementID)
         if resource then return getResourceName(resource) end
     end
-    for _, resource in ipairs(getResources()) do
-        if getResourceRootElement(resource) == resourceRootElement then
-            return getResourceName(resource)
-        end
-    end
+    -- getResources() is not available in the client runtime.
+    -- Resource-root IDs are the only safe local lookup here.
     return nil
 end
 
@@ -116,9 +113,26 @@ local function setVisible(state)
     end
 end
 
+local function drawStartupFallback()
+    -- Keep the player informed even if Chromium cannot create or render the CEF page.
+    if not visible or browserDocumentReady then return end
+    -- Minimal opaque cover only: the CEF page is the single visible loading UI.
+    -- Do not render a second title/progress layout while Chromium initializes.
+    dxDrawRectangle(0, 0, screenW, screenH, tocolor(7, 6, 16, 255), true)
+end
+addEventHandler("onClientRender", root, drawStartupFallback)
+
+addEvent("toronto:forceHideLoadingScreen", false)
+addEventHandler("toronto:forceHideLoadingScreen", root, function(reason)
+    setVisible(false)
+    outputDebugString("[TORONTO Update] Loading overlay dismissed by account fallback. reason=" .. tostring(reason or "unspecified"), 2)
+end)
+
 local function showDownloadUI()
+    -- The custom loading screen owns the full-screen experience. Hide MTA's
+    -- native transfer window immediately to prevent a second UI flashing first.
+    if isTransferBoxVisible() then setTransferBoxVisible(false) end
     setVisible(true)
-    -- Keep MTA's native transfer UI until our CEF app confirms it is rendered.
     updateBrowser()
 end
 
@@ -247,6 +261,7 @@ end)
 addEvent("toronto:testDownloadStart", true)
 addEventHandler("toronto:testDownloadStart", resourceRoot, function(total)
     testMode = true
+    runJS("window.TorontoUI&&window.TorontoUI.beginDownload();")
     downloadedBytes = 0
     totalBytes = tonumber(total) or (20 * 1024 * 1024)
     downloadSpeed = 0
@@ -327,10 +342,19 @@ addEventHandler("onClientTransferBoxProgressChange", root, function(progressByte
     showDownloadUI()
 
     if sizeBytes > 0 and progressBytes >= sizeBytes then
-        runJS("window.TorontoUI&&window.TorontoUI.setComplete(true);")
-        -- Keep the loading screen visible while the server resources initialize.
-        hideAt = 0
-        if isTimer(hideTimer) then killTimer(hideTimer); hideTimer = nil end
+        -- File transfer completion is not server startup completion. Keep the
+        -- server-loading phase authoritative once Accounts has signalled it.
+        if serverLoadingPending then
+            runJS("window.TorontoUI&&window.TorontoUI.setServerLoading(true);")
+            -- Initial server startup is still in progress; Accounts will release it.
+            hideAt = 0
+            if isTimer(hideTimer) then killTimer(hideTimer); hideTimer = nil end
+        else
+            -- Later resource downloads are independent of the initial login handoff.
+            -- Complete and dismiss this transfer instead of waiting for accountReady again.
+            runJS("window.TorontoUI&&window.TorontoUI.setComplete(true);")
+            scheduleHide(1800)
+        end
     else
         hideAt = 0
     end
@@ -350,6 +374,9 @@ end)
 
 beginAccountHandoff = function()
     if not browserReady or not accountReadyPending or accountReadyHideScheduled then return end
+    -- Once the first account handoff has completed, future resource transfers
+    -- must use the normal completion path rather than waiting for this one-shot event.
+    serverLoadingPending = false
     accountReadyHideScheduled = true
     if isTimer(accountRevealTimer) then killTimer(accountRevealTimer) end
     -- Hold the loading screen on top, show a clear completion state, then
@@ -365,8 +392,18 @@ end
 
 addEvent("toronto:accountReady", true)
 addEventHandler("toronto:accountReady", root, function()
+    -- Accounts can be restarted independently while LoadScreen stays running.
+    -- Re-arm the one-shot handoff and make the existing CEF overlay visible again.
+    if isTimer(accountRevealTimer) then killTimer(accountRevealTimer); accountRevealTimer = nil end
+    if isTimer(hideTimer) then killTimer(hideTimer); hideTimer = nil end
+    if isTimer(bringToFrontTimer) then killTimer(bringToFrontTimer); bringToFrontTimer = nil end
+    accountReadyHideScheduled = false
     accountReadyPending = true
+    serverLoadingPending = true
+    hideAt = 0
     if isElement(localPlayer) then setElementData(localPlayer, "toronto:accountReady", true, false) end
+    showDownloadUI()
+    runJS("window.TorontoUI&&window.TorontoUI.setServerLoading(true);")
     if browserReady and isElement(browserGUI) then guiBringToFront(browserGUI) end
     beginAccountHandoff()
 end)
@@ -377,12 +414,10 @@ addEventHandler("onClientResourceStart", resourceRoot, function()
     -- This is the login/startup phase, not necessarily a file-download phase.
     -- Always show the server initialization state even when transfer totals are zero.
     serverLoadingPending = true
+    -- Client-side MTA does not expose getResources().
+    -- The feed is populated by onClientResourceStart events after this
+    -- resource starts; do not enumerate server resource objects here.
     resourceFeed = {}
-    for _, resource in ipairs(getResources()) do
-        if getResourceState(resource) == "starting" then
-            addResourceToFeed(getResourceName(resource))
-        end
-    end
     if isElement(localPlayer) then
         setElementData(localPlayer, "toronto:loadingScreen", false, false)
         setElementData(localPlayer, "toronto:loadingScreenReady", false, false)

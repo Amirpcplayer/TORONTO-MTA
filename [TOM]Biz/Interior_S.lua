@@ -9,7 +9,11 @@ function Interior(hitElement,matchingDimension)
  if getElementDimension(source)~=getElementDimension(hitElement) or getElementInterior(source)~=getElementInterior(hitElement) then return end
  local fac=tonumber(getElementData(source,"Faction")) or 0
  local pf=tonumber(accSys:GetPlayerData(hitElement,"pFaction")) or 0
- if fac~=0 and not (pf>0 and pf<4) and fac~=pf then OutPutFactionError(hitElement,fac); return end
+ if fac~=0 and not (pf>0 and pf<4) and fac~=pf then
+  OutPutFactionError(hitElement,fac)
+  triggerClientEvent(hitElement,"bizElevator:denied",resourceRoot)
+  return
+ end
  local d={x=tonumber(getElementData(source,"X")),y=tonumber(getElementData(source,"Y")),z=tonumber(getElementData(source,"Z")),rx=tonumber(getElementData(source,"RotX")) or 0,ry=tonumber(getElementData(source,"RotY")) or 0,rz=tonumber(getElementData(source,"RotZ")) or 0,int=tonumber(getElementData(source,"Int")) or 0,dim=tonumber(getElementData(source,"Dim")) or 0,marker=source}
  if not d.x or not d.y or not d.z then return end
  pendingElevators[hitElement]=d
@@ -27,7 +31,7 @@ function Interior(hitElement,matchingDimension)
  elseif tonumber(d.int)==0 and tonumber(d.dim)==0 then
   actionLabel="KHOROOJ"
  end
- triggerClientEvent(hitElement,"bizElevator:open",resourceRoot,tostring(label),actionLabel)
+ triggerClientEvent(hitElement,"bizElevator:open",resourceRoot,tostring(label),actionLabel,elevatorIndex,source)
 end
 addEvent("bizElevator:enter",true)
 addEventHandler("bizElevator:enter",resourceRoot,function()
@@ -333,15 +337,23 @@ addEventHandler("bizElevator:requestVisuals", resourceRoot, function()
     local p = client
     if not isElement(p) then return end
     local visuals = {}
+    local elevatorRegistry = {}
     for i = 1, #InteriorsTable do
         local row = InteriorsTable[i]
-        if not isRemovedElevatorRow(row) and not isFactionElevatorIndex(i) then
-            visuals[#visuals + 1] = {
-                x = row[1], y = row[2], z = row[3] + 0.3,
-                interior = row[10] or 0, dimension = row[11] or 0,
-                index = i
-            }
+        if not isRemovedElevatorRow(row) then
+            -- Preload static labels once per client; marker entry only needs to send its index.
+            if type(row[16]) == "string" and row[16] ~= "" then
+                elevatorRegistry[i] = row[16]
+            end
+            if not isFactionElevatorIndex(i) then
+                visuals[#visuals + 1] = {
+                    x = row[1], y = row[2], z = row[3] + 0.3,
+                    interior = row[10] or 0, dimension = row[11] or 0,
+                    index = i
+                }
+            end
         end
     end
     triggerClientEvent(p, "bizElevator:visuals", resourceRoot, visuals)
+    triggerClientEvent(p, "bizElevator:registry", resourceRoot, elevatorRegistry)
 end)

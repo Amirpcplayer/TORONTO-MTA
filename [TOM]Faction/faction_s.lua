@@ -109,10 +109,10 @@ docharkhe[462] = true
 -- Faction IDs are intentionally kept stable. IDs 8 and 10-16 are retired
 -- placeholders so old numeric IDs never shift into a different faction.
 local factions = {
-	{"Edare Police","#507dde",80,125,222,265}, -- 1
-	{"Criminal Investigation Department","#2f64e1",47,100,225,126}, -- 2
-	{"Security Unit","#1953e6",25,83,230,282}, -- 3
-	{"Pezeshk","#ff7700",255,119,0,258}, -- 4
+	{"Police Department","#507dde",80,125,222,265}, -- 1
+	{"Federal","#2f64e1",47,100,225,126}, -- 2
+	{"Garde Meli","#1953e6",25,83,230,282}, -- 3
+	{"Medic","#ff7700",255,119,0,258}, -- 4
 	{"ICA","#ffffff",255,255,255,279}, -- 5
 	{"Edare Amoozesh","#2fa1d6",47,161,214,227}, -- 6
 	{"KhabarNegar","#cd5c5c",205,92,92,187}, -- 7
@@ -165,18 +165,8 @@ function getAllLeaders()
 	return leadertables
 end
 
-FactionAdminA = ""
-addCommandHandler("leaders",function(thePlayer,cmd)
-	local onlineLeaders = getAllLeaders()
-	sendPlayerMessage("#00FF00**Online Faction Leaders: "..#onlineLeaders.."**",thePlayer,255,255,255,true)
-	for i,v in ipairs(onlineLeaders) do
-		local factionID = tonumber(v.adminlevel)
-		local faction = factions[factionID]
-		if faction then
-			sendPlayerMessage(tostring(faction[2])..i.." - "..tostring(v.player).." ("..tostring(faction[1])..")",thePlayer,255,255,255,true)
-		end
-	end
-end,false,false)
+-- /leaders is registered by [TOM]Staff/staff_roster_s.lua to open the CEF roster.
+-- Keep getAllLeaders() available for faction-leader data consumers.
 
 
 addCommandHandler("makemember",function(thePlayer,cmd,target,facid)
@@ -282,9 +272,17 @@ function MakeTheLeaders(thePlayer,cmd,target,facid)
 					accSys:SetPlayerData(taraf,"pFaction",0)
 					accSys:SetPlayerData(taraf,"pFactionRank",0)
 					accSys:SetPlayerData(taraf,"pFactionSkin",0)
-					setPlayerNametagColor(taraf,255,255,255)
-					
-					setElementModel(taraf,accSys:GetPlayerData(taraf,"pSkin"))
+
+					-- Removing faction membership must not override an active Admin Duty skin.
+					if getElementData(taraf,"AdminDuty") == true then
+						-- Admin Duty owns the current skin and nametag color until /aduty is disabled.
+					else
+						setPlayerNametagColor(taraf,255,255,255)
+						local personalSkin = tonumber(accSys:GetPlayerData(taraf,"pSkin"))
+						if personalSkin and IsValidPed(personalSkin) then
+							setElementModel(taraf,personalSkin)
+						end
+					end
 				else
 					sendPlayerMessage("#ff0000[Error]:#ffffffFaction ID Haye Dorost Az 1 Ta "..#factions.." Hastand!",thePlayer,255,255,255,true)
 				end
@@ -678,7 +676,7 @@ factionHelps[4] = "/duty - Duty/Off Duty\n/lists - Emergency list\n/b - Radio\n/
 factionHelps[5] = "/duty - Duty/Off Duty\n/lebas 1-10 - Entekhab lebase makhfi\n/contracts - Liste contract haye faal\n/hide <ID> - Makhfi kardan identity\n/chide - Bazgardani identity khod\n/hides - Liste hidden ha\n/hids <ID> - Didane identity asli"
 factionHelps[6] = "/duty - Duty/Off Duty\n/gl - Dadane mojavez\n/starttest - Shoroo azmoon\n/stoptest - Payane azmoon"
 factionHelps[7] = "/duty - Duty/Off Duty\n/news - Ersale akhbar\n/live - Shoroo live\n/mh - Chat live\n/stoplive - Payane live\n/addmh - Ezafe kardan mehman\n/remmh - Hazfe mehman"
-factionHelps[9] = "/duty - Duty/Off Duty\n/fixcar - Tamir mashin khod ya darkhast tamir\n/afix - Ghabool darkhast tamir\n/refill - Por kardan benzin khod ya darkhast\n/arefill - Ghabool darkhast benzin\n/tune - Tuninge mashin shakhsi\n/installdrift - Nasbe drift kit\n/sellkit drift <ID> <Price> - Forooshe drift kit\n/acceptkit - Ghabool foroosh kit\n/drift - Faal/khamoosh kardan drift kit"
+factionHelps[9] = "/duty - Duty/Off Duty\n/fixcar - Tamir mashin khod ya darkhast tamir\n/afix - Ghabool darkhast tamir\n/refill - Por kardan benzin khod ya darkhast\n/arefill - Ghabool darkhast benzin\n/tune - Panel kamel tune, preview, engine, install va activation kit"
 
 addCommandHandler("fhelp",function(player)
 	local factionID = tonumber(accSys:GetPlayerData(player,"pFaction")) or 0
@@ -844,11 +842,28 @@ makemember=true,makeleader=true,ml=true,setfskin=true,invite=true,factionkick=tr
 f=true,d=true,b=true,lc=true,cover=true,order=true,jarime=true,wanted=true,cwanted=true,m=true,m1=true,m2=true,m3=true,m4=true,
 take=true,find=true,frisk=true,rv=true,heal=true,aheal=true,rheal=true,ajail=true,aoffjail=true,unjail=true,arrest=true,
 gov=true,news=true,live=true,addmh=true,remmh=true,mh=true,stoplive=true,sl=true,gl=true,starttest=true,stoptest=true,
-contract=true,contracts=true,service=true,lists=true,paeen=true,bala=true,lebas=true,hide=true,chide=true,hides=true,hids=true
+contract=true,contracts=true,service=true,lists=true,paeen=true,bala=true,lebas=true,hide=true,chide=true,hides=true,hids=true,
+ -- Mechanic faction actions are duty-gated like every other faction service.
+ fixcar=true,afix=true,refill=true,arefill=true,tune=true,testcancel=true,
+ drift=true,shoty=true,sport=true,neonpanel=true,installneon=true
 }
 addEventHandler("onPlayerCommand",root,function(command)
  command=string.lower(tostring(command or ""))
  local factionID=tonumber(accSys:GetPlayerData(source,"pFaction")) or 0
+ local adminRank=tonumber(accSys:GetPlayerData(source,"pAdmin")) or 0
+
+ -- /makeleader and /ml are admin management commands:
+ -- require Admin Duty, not Faction Duty.
+ local isLeaderAdminCommand=(command=="makeleader" or command=="ml") and adminRank>=3
+ if isLeaderAdminCommand and getElementData(source,"loggedIn")==true then
+  if getElementData(source,"AdminDuty")~=true then
+   cancelEvent()
+   exports["[TOM]Notification"]:addNotification(source,"Shoma Bayad Admin Duty Bashid","error")
+   return
+  end
+  return
+ end
+
  if isFactionActive(factionID) and factionDutyCommands[command]
  and getElementData(source,"loggedIn")==true and not getPlayerDutyStatus(source) then
   cancelEvent()
@@ -1344,7 +1359,7 @@ RegisterCommand("jarime",function(thePlayer,cmd,target,meghdar,...)
 								dbFree(tickerModifier)
 								sendPlayerMessage("#00ff00[Jarime]:#FFFFFF Shoma #00ff00"..getPlayerName(taraf).."#FFFFFF ra Be Meghdare #00ff00$"..convertNumber(amount).."#FFFFFF Jarime Kardid!",thePlayer)
 								sendPlayerMessage("#00ff00[Punishment]:#FFFFFF Shoma Tavasote Cop #00ff00"..getPlayerName(thePlayer).."#FFFFFF Meghdare #00ff00$"..convertNumber(amount).."#FFFFFF Jarime Shodid!",taraf)
-								sendPlayerMessage("#00ff00[Punishment]:#FFFFFF Baraye Pardakhte Jarime Be Edare Police Moraje'e Konid!",taraf)
+								sendPlayerMessage("#00ff00[Punishment]:#FFFFFF Baraye Pardakhte Jarime Be Police Department Moraje'e Konid!",taraf)
 								
 								-- Reload Data
 								--dbQuery(loadTickets,{taraf},getMySQLC(), "SELECT * FROM tickets WHERE `ticketTo` = ?",tonumber(accSys:GetPlayerData(taraf,"ID")))
@@ -1365,7 +1380,7 @@ RegisterCommand("jarime",function(thePlayer,cmd,target,meghdar,...)
 			sendPlayerMessage("#CDCDCDSyntax: /jarime <PartofName/ID> <Meghdar> <Dalil>",thePlayer)
 		end
 	else
-		sendPlayerMessage("#ff0000[Error]:#FFFFFF Shoma Dar Factione #507DDEEdare Police #FFFFFFNisti",thePlayer)
+		sendPlayerMessage("#ff0000[Error]:#FFFFFF Shoma Dar Factione #507DDEPolice Department #FFFFFFNisti",thePlayer)
 	end
 end)
 
@@ -2126,12 +2141,17 @@ function ( player, seat, jacked )
 				return false
 			end
 		end
-		-- Faction fleet authorization is handled once below for every seat.
+		-- Faction fleet access is enforced by the central handler below.
 	end
 end)
 
 addCommandHandler("rv",
 function(thePlayer, cmd)
+-- /rv is authorized by Faction Duty only, regardless of the player's Admin rank/duty.
+if not getPlayerDutyStatus(thePlayer) then
+	exports["[TOM]Notification"]:addNotification(thePlayer,"Shoma Duty Faction Nistid","error")
+	return
+end
 if isFactionActive((tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) or 0)) and (tonumber(accSys:GetPlayerData(thePlayer,"pFactionRank")) or 0) > 5 then 
 local MyFactionID = tonumber(accSys:GetPlayerData(thePlayer,"pFaction"))
 local myVehiclePrefixes = {}
@@ -4298,10 +4318,10 @@ addEventHandler("onResourceStart",resourceRoot,function() createICAFleet() end)
 -- Unified faction and Mafia vehicle access notifications (driver + passengers).
 -- A faction fleet vehicle belongs to exactly one faction; access also requires duty.
 local factionVehicleDisplayNames = {
-    [1] = "Edare Police",
-    [2] = "Criminal Investigation Department",
-    [3] = "Security Unit",
-    [4] = "Pezeshk",
+    [1] = "Police Department",
+    [2] = "Federal",
+    [3] = "Garde Meli",
+    [4] = "Medic",
     [5] = "ICA",
     [6] = "Edare Amoozesh",
     [7] = "KhabarNegar",
@@ -4340,6 +4360,10 @@ addEventHandler("onVehicleStartEnter", root, function(player, seat, jacked)
     -- ICA fleet vehicles are spawned dynamically and may not have an element ID.
     if getElementData(source, "ICA:Fleet") == true then
         local playerFactionID = tonumber(accSys:GetPlayerData(player, "pFaction")) or 0
+        local isCivilianPassenger = playerFactionID == 0 and seat > 0
+        if isCivilianPassenger then
+            return
+        end
         if playerFactionID ~= 5 then
             cancelEvent()
             notifyVehicleAccessDenied(player, "In "..getVehicleDisplayName(source).." Motealegh Be 'ICA' Ast !")
@@ -4369,13 +4393,29 @@ addEventHandler("onVehicleStartEnter", root, function(player, seat, jacked)
         if vehicleID:find(tostring(entry[1]), 1, true) then
             local ownerFactionID = tonumber(entry[2]) or 0
             local playerFactionID = tonumber(accSys:GetPlayerData(player, "pFaction")) or 0
-            if playerFactionID ~= ownerFactionID then
+            local isCivilianPassenger = playerFactionID == 0 and seat > 0
+            local isSameFaction = playerFactionID == ownerFactionID
+            local isPoliceGroupMember = playerFactionID >= 1 and playerFactionID <= 3
+            local isPoliceGroupVehicle = ownerFactionID >= 1 and ownerFactionID <= 3
+            local hasFactionAccess = isSameFaction or (isPoliceGroupMember and isPoliceGroupVehicle)
+
+            if isCivilianPassenger and ownerFactionID > 0 and ownerFactionID ~= 99 then
+                return
+            end
+            if not hasFactionAccess then
                 cancelEvent()
                 local ownerFactionName = factionVehicleDisplayNames[ownerFactionID]
                     or (factions[ownerFactionID] and factions[ownerFactionID][1])
                     or "Faction"
                 notifyVehicleAccessDenied(player, "In "..getVehicleDisplayName(source).." Motealegh Be '"..ownerFactionName.."' Ast !")
-            elseif getPlayerDutyStatus(player) ~= true then
+                return
+            end
+            -- Mechanic members may only ride as passengers while off duty.
+            -- Driving any faction vehicle still requires active Faction Duty.
+            local mechanicOffDutyPassenger = ownerFactionID == 9
+                and playerFactionID == 9 and seat > 0
+                and getPlayerDutyStatus(player) ~= true
+            if getPlayerDutyStatus(player) ~= true and not mechanicOffDutyPassenger then
                 cancelEvent()
                 notifyVehicleAccessDenied(player, "Shoma Faction Duty Nistid !")
             end

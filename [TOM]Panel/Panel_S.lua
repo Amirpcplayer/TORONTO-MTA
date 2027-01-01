@@ -155,7 +155,9 @@ addEventHandler("requestDataFromServer",root,function()
     local warns=tostring(number("pWarns",0)).."/3"
     local fp=tostring(math.max(0,number("pFactionPunish",0)))
     local memberText=epic>0 and (epic.." Days") or "No"
-    local accountID=tostring(idCardData.id or readAccount("pID") or getElementData(player,"ID") or "-")
+    -- The F1 field is labelled REFERRAL and must show the permanent database account ID,
+    -- never the temporary session ID exposed as id by the ID resource.
+    local accountID=tostring(idCardData.reff or readAccount("pID") or getElementData(player,"ID") or "-")
 
     -- Named payload: avoids positional argument / JSON array ambiguity between Lua and CEF.
     local payload={

@@ -530,6 +530,25 @@ function aAdminMenu ( player, command )
 end
 addCommandHandler ( "admin", aAdminMenu )
 
+-- Show the underlying GTA vehicle model ID, including vehicles using custom skins.
+addCommandHandler ( "carid", function ( player )
+	if not isElement ( player ) or getElementType ( player ) ~= "player" then return end
+	if not hasObjectPermissionTo ( player, "general.adminpanel" ) then
+		outputChatBox ( "Access denied.", player, 255, 80, 80 )
+		return
+	end
+
+	local vehicle = getPedOccupiedVehicle ( player )
+	if not vehicle then
+		outputChatBox ( "[TORONTO] You must be inside a vehicle to use /carid.", player, 255, 190, 70 )
+		return
+	end
+
+	local modelID = getElementModel ( vehicle )
+	local vehicleName = getVehicleNameFromModel ( modelID ) or "Unknown"
+	outputChatBox ( "[TORONTO] Vehicle Model ID: "..tostring ( modelID ).." | "..vehicleName, player, 80, 190, 255 )
+end )
+
 function aAction ( type, action, admin, player, data, more )
 	if ( aLogMessages[type] ) then
 		function aStripString ( string )

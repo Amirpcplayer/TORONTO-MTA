@@ -14,7 +14,7 @@ _commands = {}
 addEventHandler("onPlayerCommand", root, function(command)
     command = string.lower(tostring(command or ""))
     local adminLevel = tonumber(exports["[TOM]Accounts"]:GetPlayerData(source, "pAdmin")) or 0
-    if _commands[command] and getElementData(source, "loggedIn") == true
+    if command ~= "rv" and _commands[command] and getElementData(source, "loggedIn") == true
         and adminLevel >= 1 and getElementData(source, "AdminDuty") ~= true then
         cancelEvent()
         exports["[TOM]Notification"]:addNotification(source, "Shoma Duty Admin Nistid", "error")

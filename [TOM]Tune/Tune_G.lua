@@ -213,7 +213,7 @@ tunining_suport = {
 
  --[562] = { 1000, 1001, 1002, 1003, 1008, 1009, 1010, 1014, 1015, 1016, 1023, 1025, 1049, 1050, 1058, 1060, 1073, 1074, 1075, 1076, 1077, 1078, 1079, 1080, 1081, 1082, 1083, 1084, 1085, 1086, 1087, 1096, 1097, 1098, 1138, 1139, 1146, 1147, 1158, 1162, 1163, 1164 },
 
-TestTuningTimer = 30000
+TestTuningTimer = 20000
 RightSideG = {
 	Engines =  {
 		-- Price,Mechanic,+Sorat,+Shetab
@@ -222,45 +222,45 @@ RightSideG = {
 		{"Ultra",1000000,70000,"maxVelocity","engineAcceleration",80,5}, -- Done
     },
 	ComboBox = {
-		{"Differential",290+45, 177-40, 157, 117,false,{
-			{"Differential: RWD",100000,20000,"rwd"}, -- Done
-			{"Differential: FWD",100000,20000,"fwd"}, -- Done
-			{"Differential: AWD",500000,30000,"awd"}, -- Done
+		{"Drive layout",290+45, 177-40, 157, 117,false,{
+			{"Drive layout · RWD",100000,20000,"rwd"}, -- Done
+			{"Drive layout · FWD",100000,20000,"fwd"}, -- Done
+			{"Drive layout · AWD",500000,30000,"awd"}, -- Done
 		},"driveType"},
-		{"Tormoz",455+45, 177-40, 165, 117,false,{
-			{"Tormoz: +10",120000,20000,10}, -- Done
-			{"Tormoz: +15",130000,30000,15}, -- Done
-			{"Tormoz: +20",140000,40000,20}, -- Done
+		{"Brake strength",455+45, 177-40, 165, 117,false,{
+			{"Brake strength · 10",120000,20000,10}, -- Done
+			{"Brake strength · 15",130000,30000,15}, -- Done
+			{"Brake strength · 20",140000,40000,20}, -- Done
 		},"brakeDeceleration"},
-		{"Charkhesh Farman",290+45, 207-40, 157, 117,false,{
-			{"Farman: +30",120000,20000,30}, -- Done
-			{"Farman: +35",175000,25000,35}, -- Done
-			{"Farman: +40",230000,30000,40}, -- Done
+		{"Steering angle",290+45, 207-40, 157, 117,false,{
+			{"Steering angle · 30°",120000,20000,30}, -- Done
+			{"Steering angle · 35°",175000,25000,35}, -- Done
+			{"Steering angle · 40°",230000,30000,40}, -- Done
 		},"steeringLock"},
-		{"Vazn",455+45, 207-40, 165, 117,false,{
-			{"Vazn: -100kg",50000,10000,-100}, -- Done
-			{"Vazn: -200kg",50000,10000,-200}, --  Done
-			{"Vazn: -300kg",50000,10000,-300}, -- Done
-			{"Vazn: +100kg",110000,10000,100}, -- Done
-			{"Vazn: +200kg",110000,10000,200}, -- Done
-			{"Vazn: +300kg",110000,10000,300}, -- Done
+		{"Vehicle weight",455+45, 207-40, 165, 117,false,{
+			{"Weight · -100 kg",50000,10000,-100}, -- Done
+			{"Weight · -200 kg",50000,10000,-200}, --  Done
+			{"Weight · -300 kg",50000,10000,-300}, -- Done
+			{"Weight · +100 kg",110000,10000,100}, -- Done
+			{"Weight · +200 kg",110000,10000,200}, -- Done
+			{"Weight · +300 kg",110000,10000,300}, -- Done
         },"mass"},
-		{"Vazn Dar Hengam Pich",290+45, 237-40, 330, 117,false,{
-			{"V-Pich: -100kg",50000,10000,-100}, -- Done
-			{"V-Pich: -200kg",50000,10000,-200}, -- Done
-			{"V-Pich: -300kg",50000,10000,-300}, -- Done
-			{"V-Pich: +100kg",110000,10000,100}, -- Done
-			{"V-Pich: +200kg",110000,10000,200}, -- Done
-			{"V-Pich: +300kg",110000,10000,300}, -- Done
+		{"Cornering inertia",290+45, 237-40, 330, 117,false,{
+			{"Cornering inertia · -100 kg",50000,10000,-100}, -- Done
+			{"Cornering inertia · -200 kg",50000,10000,-200}, -- Done
+			{"Cornering inertia · -300 kg",50000,10000,-300}, -- Done
+			{"Cornering inertia · +100 kg",110000,10000,100}, -- Done
+			{"Cornering inertia · +200 kg",110000,10000,200}, -- Done
+			{"Cornering inertia · +300 kg",110000,10000,300}, -- Done
 		},"turnMass"},
     },
 	EditBox = {
-		["DragMultipler"] = {"Drag Multipler",290+45, 267-40, 155, 28,false,230000,30000,"dragCoeff",10,20}, -- Done
-		["TractionMultipler"] = {"Traction Multipler",455+45, 267-40, 165, 28,false,135000,30000,"tractionMultiplier",10,20}, -- Done
-		["TractionLoss"] = {"Traction Loss",290+45, 298-40, 155, 28,false,110000,30000,"tractionLoss",10,20},  -- Done
-		["Ertefa"] = {"Ertefa",455+45, 298-40, 165, 28,false,85000,15000,"suspensionLowerLimit",10,20},  -- Done
-		["SuspensionHSDamping"] = {"Suspension HS Damping",455+45, 298+31-40, 165, 28,false,220000,30000,"suspensionHighSpeedDamping",10,20}, -- Done
-		["SuspensionADMultipler"] = {"Suspension A-D Multipler",290+45, 298+31-40, 155, 28,false,220000,30000,"suspensionAntiDiveMultiplier",10,20}, -- Done
+		["DragMultipler"] = {"Drag coefficient",290+45, 267-40, 155, 28,false,230000,30000,"dragCoeff",0.1,10}, -- Done
+		["TractionMultipler"] = {"Traction multiplier",455+45, 267-40, 165, 28,false,135000,30000,"tractionMultiplier",0.5,2}, -- Done
+		["TractionLoss"] = {"Traction Loss",290+45, 298-40, 155, 28,false,110000,30000,"tractionLoss",0.1,1.5},  -- Done
+		["Ride height"] = {"Ride height",455+45, 298-40, 165, 28,false,85000,15000,"suspensionLowerLimit",-0.5,0.5},  -- Done
+		["SuspensionHSDamping"] = {"High-speed suspension damping",455+45, 298+31-40, 165, 28,false,220000,30000,"suspensionHighSpeedDamping",0,1}, -- Done
+		["SuspensionADMultipler"] = {"Anti-dive multiplier",290+45, 298+31-40, 155, 28,false,220000,30000,"suspensionAntiDiveMultiplier",0,1}, -- Done
 	}
 }
 LeftSideMechanicDastmoz = 15000
@@ -290,7 +290,7 @@ RightSidePrices = {}
 RightSidePrices["DragMultipler"] = {230000,30000}
 RightSidePrices["TractionMultipler"] = {135000,30000}
 RightSidePrices["TractionLoss"] = {110000,30000}
-RightSidePrices["Ertefa"] = {85000,15000}
+RightSidePrices["Ride height"] = {85000,15000}
 RightSidePrices["SuspensionHSDamping"] = {220000,30000}
 RightSidePrices["SuspensionADMultipler"] = {220000,30000}
 
@@ -338,7 +338,7 @@ TuningFa["turnMass"] = "Vazn Dar Hengam Pich"
 TuningFa["dragCoeff"] = "DragMultipler"
 TuningFa["tractionMultiplier"] = "TractionMultipler"
 TuningFa["tractionLoss"] = "TractionLoss"
-TuningFa["suspensionLowerLimit"] = "Ertefa"
+TuningFa["suspensionLowerLimit"] = "Ride height"
 TuningFa["suspensionHighSpeedDamping"] = "SuspensionHSDamping"
 TuningFa["suspensionAntiDiveMultiplier"] = "SuspensionADMultipler"
 -- Functions
@@ -386,11 +386,14 @@ function isPlayerInGrage(thePlayer)
 end
 local accSys = exports["[TOM]Accounts"]
 function isPlayerinMechanicFaction(thePlayer)
-    if tonumber(accSys:GetPlayerData(thePlayer, "pFaction")) == 9 then 
-        return true 
-    else 
-        return false 
-    end
+    if not isElement(thePlayer) or getElementType(thePlayer) ~= "player" then return false end
+    if tonumber(accSys:GetPlayerData(thePlayer, "pFaction")) ~= 9 then return false end
+    local factionResource = getResourceFromName("[TOM]Faction")
+    if not factionResource or getResourceState(factionResource) ~= "running" then return false end
+    local ok, onDuty = pcall(function()
+        return exports["[TOM]Faction"]:getPlayerDutyStatus(thePlayer)
+    end)
+    return ok and onDuty == true
 end
 MotorIDTable = {}
 DataBaseName = 'mysv'

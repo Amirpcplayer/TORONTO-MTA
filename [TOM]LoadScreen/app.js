@@ -2,6 +2,9 @@
   const $=id=>document.getElementById(id);
   const fill=$('fill'),percent=$('percent'),transferred=$('transferred'),total=$('total'),speed=$('speed'),status=$('status');
   const metrics=$('metrics'),resourcePanel=$('resource-panel'),resourceList=$('resource-list');
+  // Explicit UI phases prevent late transfer callbacks from replacing the
+  // server-startup or account-handoff state with a stale 100% download label.
+  let uiPhase='download';
   // Lua sends raw byte counts for transferred and total download size.
   const mb=value=>{
     const megabytes=Math.max(0,Number(value)||0)/1048576;
@@ -23,11 +26,13 @@
       transferred.textContent=mb(d);
       total.textContent=mb(t);
       speed.textContent=speedText(s);
-      const transferring=Number(t)>0;
-      if(metrics)metrics.hidden=!transferring;
-      if(resourcePanel)resourcePanel.hidden=transferring;
-      if(p>=100)status.textContent='Download complete — welcome to TORONTO.';
-      else if(p>0)status.textContent='Downloading server files. Please wait...';
+      if(uiPhase==='download'){
+        const transferring=Number(t)>0;
+        if(metrics)metrics.hidden=!transferring;
+        if(resourcePanel)resourcePanel.hidden=transferring;
+        if(p>=100)status.textContent='Download complete — welcome to TORONTO.';
+        else if(p>0)status.textContent='Downloading server files. Please wait...';
+      }
     },
     setResources:function(names){
       if(!resourceList)return;
@@ -43,11 +48,19 @@
       const el=$('mode');if(el)el.textContent=mode||'LIVE SERVER UPDATE';
       if(mode==='CONNECTION TEST')status.textContent='Testing your connection with a real data transfer...';
     },
+    beginDownload:function(){
+      uiPhase='download';
+      document.body.classList.remove('server-loading','load-done');
+      if(resourcePanel)resourcePanel.hidden=true;
+    },
     setComplete:function(done){
-      if(done){fill.style.width='100%';percent.textContent='100%';status.textContent='Download complete.';}
+      if(done && uiPhase==='download'){
+        fill.style.width='100%';percent.textContent='100%';status.textContent='Download complete.';
+      }
     },
     setServerLoading:function(active){
       if(active){
+        uiPhase='server-loading';
         fill.style.width='100%';percent.textContent='100%';speed.textContent='—';
         status.textContent='Loading Server';
         if(metrics)metrics.hidden=true;
@@ -58,6 +71,7 @@
     },
     setAccountReady:function(ready){
       if(ready){
+        uiPhase='account-ready';
         fill.style.width='100%';percent.textContent='100%';speed.textContent='—';
         status.textContent='Load Done...';
         if(resourcePanel)resourcePanel.hidden=true;
@@ -66,7 +80,13 @@
         document.body.classList.add('load-done');
       }
     },
-    reset:function(){this.update(0,0,0,0);this.setResources([]);status.textContent='Preparing your connection';document.body.classList.remove('server-loading','load-done');}
+    reset:function(){
+      uiPhase='download';
+      this.update(0,0,0,0);
+      this.setResources([]);
+      status.textContent='Preparing your connection';
+      document.body.classList.remove('server-loading','load-done');
+    }
   };
   // Match F1/F2's real CEF-to-Lua bridge. Retry briefly in case MTA injects
   // the bridge after the local page script starts executing.

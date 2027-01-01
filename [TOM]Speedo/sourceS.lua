@@ -139,3 +139,25 @@ end
 
 
 
+
+
+-- Send the authoritative server-side fuel value as soon as the driver enters.
+-- This bypasses delayed client element-data replication without changing vehicle fuel.
+addEventHandler("onVehicleEnter", root, function(player, seat)
+    if seat ~= 0 or not isElement(player) or getElementType(player) ~= "player" then return end
+
+    local vehicle = source
+    local function syncFuelToDriver()
+        if not isElement(vehicle) or not isElement(player) then return end
+        if getPedOccupiedVehicle(player) ~= vehicle or getPedOccupiedVehicleSeat(player) ~= 0 then return end
+
+        local fuel = tonumber(getElementData(vehicle, "fuel"))
+        if fuel and fuel == fuel then
+            triggerClientEvent(player, "TOM:Speedo:fuelSync", resourceRoot, vehicle, math.max(0, math.min(100, fuel)))
+        end
+    end
+
+    syncFuelToDriver()
+    -- Catch values assigned by other vehicle-enter handlers in the same frame.
+    setTimer(syncFuelToDriver, 100, 1)
+end)

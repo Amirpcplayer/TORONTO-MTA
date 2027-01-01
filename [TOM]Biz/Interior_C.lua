@@ -4,7 +4,12 @@ local activeMode,activeBusinessID=nil,nil
 local activeActionLabel='VOROOD'
 local actionPending=false
 local pendingElevatorOpen=nil
+local elevatorOpenSequence=0
 local elevatorVisuals={}
+local elevatorRegistry={}
+local pendingRevealToken=nil
+local revealTimer=nil
+local activeElevatorMarker=nil
 local disabledFactionElevatorIndexes = {
  [6]=true,[7]=true,[8]=true,[9]=true,[10]=true,[11]=true,
  [12]=true,[13]=true,[24]=true,[25]=true,
@@ -13,6 +18,30 @@ local disabledFactionElevatorIndexes = {
  [30]=true,[31]=true
 }
 local bw,bh=560,300
+local animFrom,animTo=0,0
+local animStarted=0
+local animDuration=210
+local closeAction=nil
+local function easeOutCubic(t)
+ local inv=1-t
+ return 1-inv*inv*inv
+end
+local function panelProgress()
+ local t=math.max(0,math.min(1,(getTickCount()-animStarted)/animDuration))
+ return animFrom+(animTo-animFrom)*easeOutCubic(t)
+end
+local function beginPanelAnimation(target)
+ animFrom=panelProgress()
+ animTo=target
+ animStarted=getTickCount()
+end
+
+-- Static elevator labels are received once during resource startup and cached locally.
+-- The marker-hit event then carries only a compact index plus a fallback label.
+addEvent("bizElevator:registry",true)
+addEventHandler("bizElevator:registry",resourceRoot,function(registry)
+ if type(registry)=="table" then elevatorRegistry=registry end
+end)
 
 -- Build visual-only elevator icons locally and keep them streamed at all distances.
 addEvent("bizElevator:visuals",true)
@@ -73,98 +102,127 @@ addEventHandler("onClientElementStreamIn",root,function()
  end
 end)
 local function toggle(state)
- visible=state
- if state then actionPending=false end
- showCursor(state)
- if isElement(browser) then focusBrowser(state and browser or nil) end
+ if not state then
+  pendingRevealToken=nil
+  if isTimer(revealTimer) then killTimer(revealTimer) end
+  revealTimer=nil
+ end
+ if state then
+  visible=true
+  actionPending=false
+  closeAction=nil
+  beginPanelAnimation(1)
+  showCursor(true)
+  if isElement(browser) then focusBrowser(browser) end
+ else
+  visible=false
+  actionPending=false
+  closeAction=nil
+  beginPanelAnimation(0)
+  showCursor(false)
+  if isElement(browser) then focusBrowser(nil) end
+ end
 end
+
+-- Apply the title in CEF before revealing the panel. A short fallback prevents
+-- a broken/missing CEF callback from leaving the elevator inaccessible.
+local function displayElevator(data)
+ if type(data)~="table" or not ready or not isElement(browser) then return false end
+ elevatorOpenSequence=elevatorOpenSequence+1
+ activeMode=data.mode
+ activeBusinessID=data.businessID
+ activeActionLabel=data.actionLabel or "VOROOD"
+ -- CEF is preloaded: set all content before revealing the panel in this frame.
+ local js="showElevator("..toJSON(data.name)..","..toJSON(data.kind)..","..toJSON(data.mode)..","..toJSON(activeActionLabel)..",0)"
+ executeBrowserJavascript(browser,js)
+ pendingRevealToken=nil
+ if isTimer(revealTimer) then killTimer(revealTimer) end
+ revealTimer=nil
+ toggle(true)
+ return true
+end
+
+-- CEF content is set synchronously before the panel is revealed.
+
 addEventHandler("onClientResourceStart",resourceRoot,function()
  triggerServerEvent("bizElevator:requestVisuals",resourceRoot)
  cleanupRemovedExitVisualDuplicates()
  setTimer(cleanupRemovedExitVisualDuplicates,1000,60)
- browser=createBrowser(560,300,true,true)
+ browser=createBrowser(1120,600,true,true)
  addEventHandler("onClientBrowserCreated",browser,function() loadBrowserURL(source,"http://mta/local/elevator.html") end)
  addEventHandler("onClientBrowserDocumentReady",browser,function()
   ready=true
   if pendingElevatorOpen then
    local p=pendingElevatorOpen
    pendingElevatorOpen=nil
-   activeMode=p.mode
-   activeBusinessID=p.businessID
-   activeActionLabel=p.actionLabel or 'VOROOD'
-   toggle(true)
-   executeBrowserJavascript(browser,"showElevator("..toJSON(p.name)..","..toJSON(p.kind)..","..toJSON(p.mode)..","..toJSON(activeActionLabel)..")")
+   displayElevator(p)
   end
  end)
 end)
--- Open the elevator panel locally on marker contact instead of waiting
--- for a server round-trip. The server still validates access and teleportation.
+-- The server opens the panel only after validating the marker and recording
+-- pendingElevators. This prevents a fast click from arriving before server state exists.
+addEvent("bizElevator:open",true)
+addEventHandler("bizElevator:open",resourceRoot,function(name,actionLabel,elevatorIndex,marker)
+ -- Server confirmation prepares the authoritative teleport target.
+ if isElement(marker) and activeElevatorMarker==marker and visible then return end
+ activeElevatorMarker=isElement(marker) and marker or nil
+ local cachedName=elevatorRegistry[tonumber(elevatorIndex)]
+ local data={name=tostring(cachedName or name or "ELEVATOR"),kind="faction",mode="faction",actionLabel=tostring(actionLabel or "VOROOD")}
+ if not ready or not isElement(browser) then pendingElevatorOpen=data; return end
+ pendingElevatorOpen=nil
+ displayElevator(data)
+end)
+
+-- Immediate presentation from the local marker and preloaded index/label cache.
+-- Faction access and teleport destination remain exclusively server-authoritative.
 addEventHandler("onClientMarkerHit",root,function(hitElement,matchingDimension)
  if hitElement~=localPlayer or not matchingDimension or isPedInVehicle(localPlayer) then return end
+ if getElementData(source,"Biz:ElevatorVisual") then return end
  local index=tonumber(getElementData(source,"Elevator:Index"))
- if not index or disabledFactionElevatorIndexes[index] then return end
- local name=getElementData(source,"ElevatorLabel")
-  or getElementData(source,"Biz:Name")
-  or getElementData(source,"bName")
-  or getElementData(source,"BusinessName")
-  or "ELEVATOR"
- local dx=tonumber(getElementData(source,"Int")) or 0
- local dd=tonumber(getElementData(source,"Dim")) or 0
+ if not index then return end
+ if getElementInterior(localPlayer)~=getElementInterior(source) or getElementDimension(localPlayer)~=getElementDimension(source) then return end
+ local x,y=getElementPosition(source)
+ local name=getElementData(source,"ElevatorLabel") or elevatorRegistry[index] or "ELEVATOR"
+ local destInt=tonumber(getElementData(source,"Int")) or 0
+ local destDim=tonumber(getElementData(source,"Dim")) or 0
  local action="VOROOD"
- local mx,my=getElementPosition(source)
- if math.abs(mx-914.1616)<2.0 and math.abs(my+1037.6444)<2.0 then
+ if math.abs(x-914.1616)<2.0 and math.abs(y+1037.6444)<2.0 then
   action="VOROOD"
  elseif index==1 or index==2 or index==10 then
   action="PARKING"
  elseif index==8 then
   action="POSHTE-BAM"
- elseif dx==0 and dd==0 then
+ elseif destInt==0 and destDim==0 then
   action="KHOROOJ"
  end
- activeMode="faction"
- activeBusinessID=nil
- activeActionLabel=action
- if ready and isElement(browser) then
-  toggle(true)
-  executeBrowserJavascript(browser,"showElevator("..toJSON(tostring(name))..",'faction','faction',"..toJSON(action)..")")
- else
-  pendingElevatorOpen={name=tostring(name),kind="faction",mode="faction",actionLabel=action}
- end
+ activeElevatorMarker=source
+ local data={name=tostring(name),kind="faction",mode="faction",actionLabel=action}
+ if ready and isElement(browser) then displayElevator(data) else pendingElevatorOpen=data end
 end)
 
-addEvent("bizElevator:open",true)
-addEventHandler("bizElevator:open",resourceRoot,function(name,actionLabel)
- activeMode="faction"; activeBusinessID=nil; activeActionLabel=tostring(actionLabel or "VOROOD")
- if not ready or not isElement(browser) then
-  pendingElevatorOpen={name=tostring(name or "ELEVATOR"),kind="faction",mode="faction",actionLabel=activeActionLabel}
-  return
+addEvent("bizElevator:denied",true)
+addEventHandler("bizElevator:denied",resourceRoot,function()
+ if activeMode=="faction" and visible then
+  activeElevatorMarker=nil
+  toggle(false)
+  activeMode,activeBusinessID=nil,nil
  end
- toggle(true)
- executeBrowserJavascript(browser,"showElevator("..toJSON(tostring(name or "ELEVATOR"))..",'faction','faction',"..toJSON(activeActionLabel)..")")
 end)
 addEvent("businessElevator:open",true)
 addEventHandler("businessElevator:open",resourceRoot,function(name,mode,businessID)
- activeMode=mode=="exit" and "business-exit" or "business-enter"
- activeActionLabel=activeMode=="business-exit" and "KHOROOJ" or "VOROOD"
- activeBusinessID=tonumber(businessID)
- if not ready or not isElement(browser) then
-  pendingElevatorOpen={name=tostring(name or "BUSINESS"),kind="business",mode=activeMode,businessID=activeBusinessID,actionLabel=activeActionLabel}
-  return
- end
- toggle(true)
- executeBrowserJavascript(browser,"showElevator("..toJSON(tostring(name or "BUSINESS"))..",'business',"..toJSON(activeMode)..","..toJSON(activeActionLabel)..")")
+ local resolvedMode=mode=="exit" and "business-exit" or "business-enter"
+ local actionLabel=resolvedMode=="business-exit" and "KHOROOJ" or "VOROOD"
+ local data={name=tostring(name or "BUSINESS"),kind="business",mode=resolvedMode,businessID=tonumber(businessID),actionLabel=actionLabel}
+ if not ready or not isElement(browser) then pendingElevatorOpen=data; return end
+ pendingElevatorOpen=nil
+ displayElevator(data)
 end)
 addEvent("businessElevator:openLocal",false)
 addEventHandler("businessElevator:openLocal",root,function(name,businessID)
- activeMode="business-enter"
- activeActionLabel="VOROOD"
- activeBusinessID=tonumber(businessID)
- if not ready or not isElement(browser) then
-  pendingElevatorOpen={name=tostring(name or "BUSINESS"),kind="business",mode=activeMode,businessID=activeBusinessID}
-  return
- end
- toggle(true)
- executeBrowserJavascript(browser,"showElevator("..toJSON(tostring(name or "BUSINESS"))..",'business','business-enter',"..toJSON(activeActionLabel)..")")
+ local data={name=tostring(name or "BUSINESS"),kind="business",mode="business-enter",businessID=tonumber(businessID),actionLabel="VOROOD"}
+ if not ready or not isElement(browser) then pendingElevatorOpen=data; return end
+ pendingElevatorOpen=nil
+ displayElevator(data)
 end)
 
 addEvent("bizElevator:enter",true)
@@ -179,6 +237,7 @@ addEventHandler("bizElevator:enter",root,function()
    triggerServerEvent("bizElevator:enter",resourceRoot)
   end
   activeMode,activeBusinessID=nil,nil
+  activeElevatorMarker=nil
  end
 end)
 addEvent("bizElevator:cancel",true)
@@ -187,24 +246,42 @@ addEventHandler("bizElevator:cancel",root,function()
   toggle(false)
   if activeMode=="faction" then triggerServerEvent("bizElevator:cancel",resourceRoot) end
   activeMode,activeBusinessID=nil,nil
+  activeElevatorMarker=nil
  end
 end)
 addEventHandler("onClientRender",root,function()
- if ready and isElement(browser) then
-  if visible then
-   dxDrawImage((sw-bw)/2,(sh-bh)/2,bw,bh,browser,0,0,0,tocolor(255,255,255,255),true)
-  else
-   -- Keep CEF's texture actively rendered while hidden, so opening the
-   -- elevator panel does not wait for its first visible frame.
-   dxDrawImage(0,0,1,1,browser,0,0,0,tocolor(255,255,255,0),true)
+ if not ready or not isElement(browser) then return end
+ local progress=panelProgress()
+ if progress<=0 then
+  if visible and animTo==0 then
+   local action=closeAction
+   closeAction=nil
+   if action then
+    triggerEvent(action,root)
+   else
+    visible=false
+    showCursor(false)
+    focusBrowser(nil)
+   end
   end
+  return
  end
+ local scale=0.965+(0.035*progress)
+ local drawW,drawH=bw*scale,bh*scale
+ local x=(sw-drawW)/2
+ local y=(sh-drawH)/2-sh*0.072+(1-progress)*10
+ local alpha=math.floor(255*progress)
+ -- CEF renders the complete HTML panel; Lua only applies a single smooth alpha/scale pass.
+ dxDrawImage(x,y,drawW,drawH,browser,0,0,0,tocolor(255,255,255,alpha),true)
 end)
 addEventHandler("onClientCursorMove",root,function(_,_,ax,ay)
  if not visible or not isElement(browser) then return end
- local x,y=(sw-bw)/2,(sh-bh)/2
- if ax>=x and ax<=x+bw and ay>=y and ay<=y+bh then
-  injectBrowserMouseMove(browser,ax-x,ay-y)
+ local progress=panelProgress()
+ local scale=0.965+(0.035*progress)
+ local drawW,drawH=bw*scale,bh*scale
+ local x,y=(sw-drawW)/2,(sh-drawH)/2-sh*0.072+(1-progress)*10
+ if ax>=x and ax<=x+drawW and ay>=y and ay<=y+drawH then
+  injectBrowserMouseMove(browser,(ax-x)/scale*2,(ay-y)/scale*2)
  else
   injectBrowserMouseMove(browser,-1,-1)
  end
@@ -212,45 +289,44 @@ end)
 local function requestElevatorAction(action)
  if not visible or not isElement(browser) or actionPending then return end
  actionPending=true
- executeBrowserJavascript(browser,"startClosing()")
- setTimer(function()
-  if visible then triggerEvent(action,root) end
- end,75,1)
+ closeAction=action
+ beginPanelAnimation(0)
 end
 
 addEventHandler("onClientClick",root,function(btn,state,ax,ay)
- if not visible or not isElement(browser) or btn~="left" or state~="down" then return end
- local x,y=(sw-bw)/2,(sh-bh)/2
- if ax<x or ax>x+bw or ay<y or ay>y+bh then return end
- local bx,by=ax-x,ay-y
- -- Handle the two visible buttons in Lua so CEF mouse injection cannot swallow clicks.
- if by>=210 and by<=276 then
-  if bx>=90 and bx<=280 then
-   requestElevatorAction("bizElevator:enter")
+ if not visible or not isElement(browser) or btn~="left" then return end
+ local progress=panelProgress()
+ local scale=0.965+(0.035*progress)
+ local drawW,drawH=bw*scale,bh*scale
+ local x,y=(sw-drawW)/2,(sh-drawH)/2-sh*0.072+(1-progress)*10
+ if ax<x or ax>x+drawW or ay<y or ay>y+drawH then return end
+ local bx,by=(ax-x)/scale,(ay-y)/scale
+ if state=="down" then
+  if actionPending then cancelEvent(); return end
+  if by>=190 and by<=228 then
+   if bx>=125 and bx<277 then
+    requestElevatorAction("bizElevator:cancel")
+   elseif bx>=284 and bx<=435 then
+    requestElevatorAction("bizElevator:enter")
+   end
    cancelEvent()
    return
-  elseif bx>=280 and bx<=470 then
+  elseif bx>=405 and bx<=440 and by>=70 and by<=108 then
    requestElevatorAction("bizElevator:cancel")
    cancelEvent()
    return
   end
- end
- injectBrowserMouseMove(browser,bx,by)
- injectBrowserMouseDown(browser,"left")
-end)
-addEventHandler("onClientClick",root,function(btn,state,ax,ay)
- if visible and isElement(browser) and btn=="left" and state=="up" then
-  local x,y=(sw-bw)/2,(sh-bh)/2
-  if ax>=x and ax<=x+bw and ay>=y and ay<=y+bh then
-   local bx,by=ax-x,ay-y
-   if not (by>=210 and by<=276 and ((bx>=90 and bx<=280) or (bx>=280 and bx<=470))) then
-    injectBrowserMouseUp(browser,"left")
-   end
-  end
+  injectBrowserMouseMove(browser,bx*2,by*2)
+  injectBrowserMouseDown(browser,"left")
+  cancelEvent()
+ elseif state=="up" then
+  injectBrowserMouseMove(browser,bx*2,by*2)
+  injectBrowserMouseUp(browser,"left")
+  cancelEvent()
  end
 end)
 addEventHandler("onClientKey",root,function(key,press)
- if not visible or not press then return end
+ if not visible or not press or actionPending then return end
  if key=="escape" then
   cancelEvent()
   requestElevatorAction("bizElevator:cancel")

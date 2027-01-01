@@ -9,7 +9,9 @@ local MarkerGate2 = createMarker(876.4794921875,-1191.2001953125,23.29, 'cylinde
 local easing = "InOutQuad"
 
 addEventHandler("onMarkerHit",MarkerGate1,function(thePlayer)
-	if accSys:GetPlayerData(thePlayer,"pFaction") == 9 then
+	if isElement(thePlayer) and getElementType(thePlayer)=="player"
+		and tonumber(accSys:GetPlayerData(thePlayer,"pFaction")) == 9
+		and getPlayerDutyStatus(thePlayer) == true then
 		moveObject(Gate1,3095,876,-1173.900390625,24.29,0,0,0,easing)
 		for index,allplayers in ipairs(getElementsByType("player")) do
 			triggerClientEvent('Gate1', root,allplayers)

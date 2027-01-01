@@ -5,6 +5,7 @@
     <script src="server/admin_serverprefs.lua" />
     <script src="server/admin_coroutines.lua" />
     <script src="server/admin_server.lua" />
+    <script src="server/admin_bans_panel.lua" />
     <script src="server/admin_sync.lua" />
     <script src="server/admin_commands.lua" />
     <script src="server/admin_community.lua" />
@@ -17,6 +18,7 @@
     <script src="client/admin_clientjoiner.lua" type="client" />
     <script src="client/admin_clientprefs.lua" type="client" />
     <script src="client/admin_client.lua" type="client" />
+    <script src="client/admin_bans_panel.lua" type="client" />
     <script src="client/admin_gui.lua" type="client" />
     <script src="client/admin_ACL.lua" type="client" />
     <script src="client/gui/admin_main.lua" type="client" />

@@ -1,9 +1,10 @@
 # MaketShop install
 
-1. Import `database/updates/004_maket_shop.sql` into the same MySQL database used by `[TOM]Accounts`.
-2. Copy the complete `MaketShop` folder into the server's `resources` directory.
-3. Ensure `[TOM]Accounts`, `[TOM]Gold-System`, `[TOM]Attach`, `[TOM]Notification`, and `[TOM]Biz` are running.
-4. Start or restart `MaketShop`.
+1. Import `database/updates/004_maket_shop.sql` if the `player_makets` table does not exist.
+2. Import `database/updates/005_maket_katana_split.sql` to preserve existing Katana ownership while creating two independent Katana slots.
+3. Copy the complete `MaketShop` folder into the server's `resources` directory.
+4. Ensure `[TOM]Accounts`, `[TOM]Gold-System`, `[TOM]Attach`, `[TOM]Notification`, and `[TOM]Biz` are running.
+5. Start or restart `MaketShop`.
 
 ## Entrance and exit
 

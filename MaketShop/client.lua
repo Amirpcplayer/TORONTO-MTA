@@ -1,7 +1,7 @@
 local visible, screenMode, itemData, owned = false, "shop", {}, {}
 local sx, sy = guiGetScreenSize()
-local rows = {"m4","ak47","katana","sniper","money","deagle"}
-local names = {m4="M4",ak47="AK47",katana="Katana",sniper="Sniper",money="Money",deagle="Deagle"}
+local rows = {"m4","ak47","katana","katana2","sniper","money","deagle"}
+local names = {m4="M4",ak47="AK47",katana="Katana /",katana2="Katana \\",sniper="Sniper",money="Money",deagle="Deagle"}
 local hiddenPlayers, previewObjects = {}, {}
 local savedHud, savedDisAll, savedChat, savedFrozen, savedCursor = nil, nil, nil, nil, nil
 local closeRect, selectedKey = nil, nil
@@ -20,6 +20,11 @@ local browserWidth, browserHeight = 1280, 820
 local animationProgress, animationFrom, animationTarget = 0, 0, 0
 local animationStarted, animationDuration = 0, 240
 local animationClosing = false
+-- Position editor state must be declared before buildUiData so its closures capture locals.
+local posBagOpen = false
+local posBagItems, posBagOrder = {}, {}
+local posBagKey, posBagPart = "m4", 1
+local posBagOldCursor = false
 local function applyMaketSafeZone(state)
     state = state == true
     if inMaketSafeZone == state then return end
@@ -100,12 +105,23 @@ local function setPanelAnimation(target)
 end
 local function panelRect()
     local sw, sh = guiGetScreenSize()
-    local scale = math.min((sw * 0.9) / browserWidth, (sh * 0.88) / browserHeight)
+    local scale
+    if posBagOpen then
+        -- /posbag is a lower-screen workspace, leaving the character visible above it.
+        scale = math.min((sw * 0.94) / browserWidth, (sh * 0.62) / browserHeight)
+        local w, h = browserWidth * scale, browserHeight * scale
+        return (sw-w)/2, sh-h-16, w, h
+    end
+    scale = math.min((sw * 0.9) / browserWidth, (sh * 0.88) / browserHeight)
     local w, h = browserWidth * scale, browserHeight * scale
     return (sw-w)/2, (sh-h)/2, w, h
 end
 local function buildUiData()
-    local result = {mode=screenMode, selected=selectedKey, items={}}
+    local result = {mode=posBagOpen and "editor" or screenMode, selected=selectedKey, items={}}
+    if posBagOpen then
+        result.editor = {items=posBagItems, order=posBagOrder, selected=posBagKey, part=posBagPart}
+        return result
+    end
     for _, key in ipairs(rows) do
         if screenMode == "shop" or owned[key] ~= nil then
             local data = itemData[key] or {}
@@ -216,7 +232,7 @@ addEvent("maket:uiReady", true)
 addEventHandler("maket:uiReady", root, function()
     browserReady = true
     updateBrowserData()
-    if panelOpen then
+    if panelOpen or posBagOpen then
         setBrowserOpen(true)
         if not renderVisible then setPanelAnimation(1) end
     end
@@ -255,12 +271,12 @@ local function browserMousePosition(mx,my)
     return (mx-x)*browserWidth/w, (my-y)*browserHeight/h
 end
 addEventHandler("onClientCursorMove", root, function(_,_,mx,my)
-    if not panelOpen or not browserReady or not isElement(browser) then return end
+    if (not panelOpen and not posBagOpen) or not browserReady or not isElement(browser) then return end
     local bx,by = browserMousePosition(mx,my)
     if bx then injectBrowserMouseMove(browser,bx,by) end
 end)
 addEventHandler("onClientClick", root, function(button,state,mx,my)
-    if not panelOpen or not browserReady or not isElement(browser) or button ~= "left" then return end
+    if (not panelOpen and not posBagOpen) or not browserReady or not isElement(browser) or button ~= "left" then return end
     local bx,by = browserMousePosition(mx,my)
     if not bx then return end
     injectBrowserMouseMove(browser,bx,by)
@@ -269,7 +285,7 @@ addEventHandler("onClientClick", root, function(button,state,mx,my)
     cancelEvent()
 end)
 addEventHandler("onClientRender", root, function()
-    if not renderVisible or not browserReady or not isElement(browser) then return end
+    if not renderVisible or (not panelOpen and not posBagOpen) or not browserReady or not isElement(browser) then return end
     local now = getTickCount()
     local elapsed = math.min(1, math.max(0, (now-animationStarted)/animationDuration))
     local eased = elapsed*elapsed*(3-2*elapsed)
@@ -283,7 +299,11 @@ addEventHandler("onClientRender", root, function()
         renderVisible = false
         animationProgress = 0
         animationClosing = false
-        restorePanelState()
+        if panelOpen then restorePanelState() end
+        if posBagOpen then
+            posBagOpen = false
+            showCursor(posBagOldCursor)
+        end
     end
 end)
 addEventHandler("onClientResourceStart", resourceRoot, function()
@@ -300,7 +320,7 @@ addEventHandler("onClientResourceStart", resourceRoot, function()
         browserReady = true
         outputDebugString("[MaketShop] CEF document ready.",3)
         updateBrowserData()
-        if panelOpen then
+        if panelOpen or posBagOpen then
             setBrowserOpen(true)
             if not renderVisible then setPanelAnimation(1) end
         end
@@ -327,175 +347,84 @@ end)
 
 -- Temporary admin editor for live accessory placement (/posbag).
 
-local posBagOpen = false
-local posBagItems, posBagOrder = {}, {}
-local posBagKey, posBagPart = "m4", 1
-local posBagRects = {}
-local posBagOldCursor = false
-local posBagX, posBagY = nil, nil
-local posBagDragging = false
-local posBagDragOffsetX, posBagDragOffsetY = 0, 0
-
 local function closePosBag()
     if not posBagOpen then return end
-    posBagOpen = false
     triggerServerEvent("maket:posbag:close", resourceRoot)
-    showCursor(posBagOldCursor)
-    posBagRects = {}
+    setBrowserOpen(false)
+    setPanelAnimation(0)
 end
 
 addEvent("maket:posbag:open", true)
 addEventHandler("maket:posbag:open", resourceRoot, function(data, orderList)
-    posBagItems = data or {}
-    posBagOrder = orderList or {}
-    posBagKey = posBagOrder[1] or "m4"
-    posBagPart = 1
+    posBagItems, posBagOrder = data or {}, orderList or {}
+    posBagKey, posBagPart = posBagOrder[1] or "m4", 1
     posBagOldCursor = isCursorShowing()
     posBagOpen = true
     showCursor(true)
+    updateBrowserData()
+    if browserReady then
+        setBrowserOpen(true)
+        setPanelAnimation(1)
+    end
     triggerServerEvent("maket:posbag:select", resourceRoot, posBagKey)
 end)
 
 addEvent("maket:posbag:update", true)
 addEventHandler("maket:posbag:update", resourceRoot, function(data)
     posBagItems = data or posBagItems
+    updateBrowserData()
 end)
 
 addEvent("maket:posbag:saved", true)
 addEventHandler("maket:posbag:saved", resourceRoot, function(success)
-    -- Server sends the Finglish success/failure message after the file operation.
-    -- Keep this event for UI acknowledgement without duplicating chat messages.
+    if browserReady and isElement(browser) then
+        executeBrowserJavascript(browser, "if(window.maketToast)window.maketToast("..
+            toJSON(success and "Positions saved successfully." or "Could not save positions.", true)..
+            ","..(success and "'success'" or "'error'")..");")
+    end
 end)
 
-local function posBagButton(x, y, w, h, label, action, color)
-    dxDrawRectangle(x, y, w, h, color or tocolor(45, 70, 95, 245))
-    dxDrawText(label, x, y, x+w, y+h, tocolor(255,255,255), 0.85, "default-bold", "center", "center")
-    table.insert(posBagRects, {x=x,y=y,w=w,h=h,action=action})
-end
+addEvent("maket:posbag:uiClose", true)
+addEventHandler("maket:posbag:uiClose", root, closePosBag)
 
-local function drawPosBagEditor()
+addEvent("maket:posbag:uiSelect", true)
+addEventHandler("maket:posbag:uiSelect", root, function(key)
+    if not posBagOpen or type(key) ~= "string" or not posBagItems[key] then return end
+    posBagKey, posBagPart = key, 1
+    triggerServerEvent("maket:posbag:select", resourceRoot, key)
+    updateBrowserData()
+end)
+
+addEvent("maket:posbag:uiPart", true)
+addEventHandler("maket:posbag:uiPart", root, function(delta)
     if not posBagOpen then return end
-    posBagRects = {}
-    local sw, sh = guiGetScreenSize()
-    local w, h = math.min(700, sw-30), math.min(570, sh-30)
-    if not posBagX or not posBagY then
-        posBagX, posBagY = (sw-w)/2, (sh-h)/2
-    end
-    local x, y = posBagX, posBagY
-    x = math.max(0, math.min(sw-w, x))
-    y = math.max(0, math.min(sh-h, y))
-    posBagX, posBagY = x, y
-    dxDrawRectangle(x, y, w, h, tocolor(10, 15, 23, 248))
-    dxDrawRectangle(x, y, w, 48, tocolor(28, 48, 68, 255))
-    dxDrawText("MAKET POSITION EDITOR  |  LIVE PREVIEW", x+18, y, x+w-18, y+48,
-        tocolor(255,255,255), 1.05, "default-bold", "left", "center")
-    posBagButton(x+w-42, y+8, 30, 30, "X", "close", tocolor(160,55,60,250))
+    local item = posBagItems[posBagKey]
+    local count = item and #item.parts or 1
+    posBagPart = math.max(1, math.min(count, posBagPart + (tonumber(delta) or 0)))
+    updateBrowserData()
+end)
 
-    local gap = 7
-    local itemW = (w-32-(#posBagOrder-1)*gap)/math.max(1,#posBagOrder)
-    for i, key in ipairs(posBagOrder) do
-        local ix = x+16+(i-1)*(itemW+gap)
-        posBagButton(ix, y+62, itemW, 34, string.upper(key),
-            {type="item",key=key},
-            key == posBagKey and tocolor(45,125,105,255) or tocolor(42,53,68,245))
-    end
-
+addEvent("maket:posbag:uiAdjust", true)
+addEventHandler("maket:posbag:uiAdjust", root, function(field, delta)
+    if not posBagOpen or type(field) ~= "string" then return end
     local item = posBagItems[posBagKey]
     local part = item and item.parts and item.parts[posBagPart]
-    if not part then
-        dxDrawText("No accessory part selected.", x+20, y+115, x+w-20, y+160,
-            tocolor(255,180,120), 1, "default", "center", "center")
-        return
-    end
-
-    dxDrawText((item.name or posBagKey).."   |   Part "..posBagPart.." / "..#item.parts,
-        x+20, y+108, x+w-20, y+142, tocolor(220,230,240), 1, "default-bold", "center", "center")
-    posBagButton(x+18, y+146, 95, 30, "< Part", "partPrev")
-    posBagButton(x+w-113, y+146, 95, 30, "Part >", "partNext")
-
-    local rows = {
-        {field="bone", label="Bone ID", value=tostring(part.bone or 1), step=1, delta=1},
-        {field="scale", label="Scale", value=string.format("%.2f",part.scale or 1), step=0.01, delta=0.01},
-        {field="posX", label="Position X (left/right)", value=string.format("%.3f",part.pos[1]), step=0.01, delta=0.01},
-        {field="posY", label="Position Y (front/back)", value=string.format("%.3f",part.pos[2]), step=0.01, delta=0.01},
-        {field="posZ", label="Position Z (up/down)", value=string.format("%.3f",part.pos[3]), step=0.01, delta=0.01},
-        {field="rotX", label="Rotation X", value=string.format("%.1f",part.rot[1]), step=1, delta=1},
-        {field="rotY", label="Rotation Y", value=string.format("%.1f",part.rot[2]), step=1, delta=1},
-        {field="rotZ", label="Rotation Z", value=string.format("%.1f",part.rot[3]), step=1, delta=1}
-    }
-    local startY = y+190
-    for i, row in ipairs(rows) do
-        local ry = startY+(i-1)*37
-        dxDrawRectangle(x+18, ry, w-36, 32, tocolor(25,34,46,235))
-        dxDrawText(row.label, x+30, ry, x+260, ry+32, tocolor(225,230,238), 0.88, "default", "left", "center")
-        dxDrawText(row.value, x+270, ry, x+w-105, ry+32, tocolor(255,210,120), 0.95, "default-bold", "center", "center")
-        posBagButton(x+w-91, ry+3, 32, 26, "-", {type="adjust",field=row.field,delta=-row.delta}, tocolor(135,65,65,245))
-        posBagButton(x+w-53, ry+3, 32, 26, "+", {type="adjust",field=row.field,delta=row.delta}, tocolor(55,125,85,245))
-    end
-
-    posBagButton(x+18, y+h-48, 120, 32, "SAVE", "save", tocolor(40,135,85,255))
-    dxDrawText("Changes update the preview immediately. SAVE stores them in MaketShop/positions.json.",
-        x+150, y+h-48, x+w-18, y+h-16, tocolor(165,180,195), 0.76, "default", "right", "center")
-end
-addEventHandler("onClientRender", root, drawPosBagEditor)
-
-addEventHandler("onClientClick", root, function(button, state, mx, my)
-    if not posBagOpen or button ~= "left" then return end
-    if state == "up" then
-        posBagDragging = false
-        return
-    end
-    if state ~= "down" then return end
-
-    -- Drag the editor by its title bar; leave the close button clickable.
-    local sw, sh = guiGetScreenSize()
-    local w, h = math.min(700, sw-30), math.min(570, sh-30)
-    local x, y = posBagX or (sw-w)/2, posBagY or (sh-h)/2
-    local closeX, closeY = x+w-42, y+8
-    local onClose = mx >= closeX and mx <= closeX+30 and my >= closeY and my <= closeY+30
-    if not onClose and mx >= x and mx <= x+w and my >= y and my <= y+48 then
-        posBagDragging = true
-        posBagDragOffsetX, posBagDragOffsetY = mx-x, my-y
-        return
-    end
-
-    for _, rect in ipairs(posBagRects) do
-        if mx >= rect.x and mx <= rect.x+rect.w and my >= rect.y and my <= rect.y+rect.h then
-            local action = rect.action
-            if action == "close" then
-                closePosBag()
-            elseif action == "save" then
-                triggerServerEvent("maket:posbag:save", resourceRoot)
-            elseif action == "partPrev" or action == "partNext" then
-                local item = posBagItems[posBagKey]
-                local count = item and #item.parts or 1
-                posBagPart = action == "partPrev" and math.max(1,posBagPart-1) or math.min(count,posBagPart+1)
-            elseif type(action) == "table" and action.type == "item" then
-                posBagKey = action.key
-                posBagPart = 1
-                triggerServerEvent("maket:posbag:select", resourceRoot, posBagKey)
-            elseif type(action) == "table" and action.type == "adjust" then
-                triggerServerEvent("maket:posbag:adjust", resourceRoot,
-                    posBagKey, posBagPart, action.field, action.delta)
-            end
-            return
-        end
-    end
+    if not part then return end
+    triggerServerEvent("maket:posbag:adjust", resourceRoot, posBagKey, posBagPart, field, tonumber(delta) or 0)
 end)
 
-addEventHandler("onClientCursorMove", root, function(_, _, cursorX, cursorY)
-    if not posBagOpen or not posBagDragging then return end
-    local sw, sh = guiGetScreenSize()
-    local w, h = math.min(700, sw-30), math.min(570, sh-30)
-    posBagX = math.max(0, math.min(sw-w, cursorX-posBagDragOffsetX))
-    posBagY = math.max(0, math.min(sh-h, cursorY-posBagDragOffsetY))
+addEvent("maket:posbag:uiSave", true)
+addEventHandler("maket:posbag:uiSave", root, function()
+    if posBagOpen then triggerServerEvent("maket:posbag:save", resourceRoot) end
 end)
 
-addEventHandler("onClientKey", root, function(button, press)
-    if posBagOpen and press and button == "escape" then
-        cancelEvent()
-        closePosBag()
-    end
+addEvent("maket:posbag:uiSet", true)
+addEventHandler("maket:posbag:uiSet", root, function(field, value)
+    if not posBagOpen or type(field) ~= "string" then return end
+    local allowed = {bone=true, scale=true, posX=true, posY=true, posZ=true, rotX=true, rotY=true, rotZ=true}
+    local number = tonumber(value)
+    if not allowed[field] or not number or number ~= number or number == math.huge or number == -math.huge then return end
+    triggerServerEvent("maket:posbag:set", resourceRoot, posBagKey, posBagPart, field, number)
 end)
 
 addEventHandler("onClientResourceStop", resourceRoot, function()

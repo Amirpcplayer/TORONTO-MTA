@@ -317,5 +317,6 @@
 	<file src="Files/Avatars/311.png" />
 	<file src="Files/Avatars/312.png" />
 	<file src="Files/Avatars/None.png" />
+    <file src="staff_roster.html" />
     <export function="getPlayerCardData" type="server" />
 </meta>
